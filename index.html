@@ -5292,8 +5292,8 @@ const CRIME = [
   out:{good:`By the time customs reaches the plane, the coolers really are full of fish. Dez winks at you over the officer's shoulder. Up in her office, Mari watches through the blinds.`,ok:`Customs takes twenty minutes and finds nothing but fish. Dez lets out a long breath. Mari watches from her office window.`,bad:`Customs takes an hour. They find nothing, but they write down your name. Mari asks what's going on, and you lie to her for the first time.`},rep:{dez:6,mari:-2}},
  {id:'CR4',arc:'Clean Hands',title:`The Offer`,chars:['castillo','dez'],req:{after:'CR3'},from:'TNCM',to:'TAPA',ac:['C172','DA40','G36','DA62','C208'],pax:2,cargo:30,cargoLabel:`two leather briefcases`,time:'dusk',dep:1020,wx:'trades',
   hook:`A charter to Antigua for a polite man in a linen suit, who has a jet with no pilot.`,
-  recap:`Mateo Castillo, the man behind Dez's "friend", offered you a place in his network, and a Vision Jet if you get your jet rating. You said yes.`,
-  brief:[`The quiet one sits up front, asks good questions about flying, and seems to know a lot about you already: where you trained, where you live, how far behind Coral Wing is on its loans.`,`At the Antigua FBO, he buys you a coffee. "My name is Mateo Castillo. Dez works for me. Now and then, so does Coral Wing. I'd like you to work for me too. Not as a favor. As a career. I have a Vision Jet in San Juan with no pilot. Get your jet rating, and I'll pay for every hour of it."`],
+  recap:`Mateo Castillo, the man behind Dez's "friend", offered you a place in his network, and a Vision Jet if you get your jet rating. Whatever you told him, he paid for the rating anyway.`,
+  brief:[`Dez books you a charter to Antigua: two passengers and two leather briefcases. One talks on his phone the whole way. The quiet one sits up front in a linen suit, asks good questions about flying, and seems to know a lot about you already: where you trained, where you live, how far behind Coral Wing is on its loans.`,`When you ask his name, he just smiles. "After we land. Let's see how you fly first."`],
   teach:[`Antigua is a big international field. Expect a long straight-in at dusk, and turn on your landing light early.`],
   out:{good:`Castillo watched you fly the whole way. "Smooth," he says. "Calm hands. That's rare." At the Antigua FBO he buys you a coffee. "My name is Mateo Castillo. Dez works for me. Now and then, so does Coral Wing. I'd like you to work for me too. Not as a favor. As a career." He lets that sit. "I have a Vision Jet in San Juan with no pilot. Get your jet rating, and I'll pay for every hour of it."`,ok:`"Good enough," Castillo says. "We'll make it better." At the Antigua FBO he buys you a coffee. "My name is Mateo Castillo. Dez works for me. I'd like you to work for me too. Not as a favor. As a career. I have a Vision Jet in San Juan with no pilot. Get your jet rating, and I'll pay for every hour of it."`,bad:`Castillo straightens his cuffs after the landing. "We'll work on that." Then, at the FBO, he buys you a coffee anyway. "My name is Mateo Castillo. Dez works for me. I'd like you to work for me too. I have a Vision Jet in San Juan with no pilot. Get your jet rating, and I'll pay for every hour of it."`},rep:{castillo:8},
   choice:{q:`Castillo slides an envelope across the table. "Ten thousand. A welcome. Fly for me, and one day you won't need me at all."`,opts:[
@@ -5321,7 +5321,7 @@ const CRIME = [
   recap:`You flew Castillo's lawyer and his hard drive out of Tortola. Two days later he was found in the harbor.`,
   brief:[`Philippe Arnaud does Castillo's paperwork, and the police are searching his Tortola office at noon. He's on your jet at eleven, sweating through his shirt, with a hard drive in a sandwich bag.`,`He talks the whole way: about his daughter, about how he only ever did the paperwork. You catch yourself thinking about your cut instead of listening.`],
   teach:[`San Juan is busy airspace. Expect vectors, keep your speed up until they slow you, and brief the ILS early.`],
-  out:{good:`Arnaud shakes your hand twice on the ramp. Two days later, a lawyer is found floating in San Juan harbor. Castillo calls: "Loose ends. Not yours." You're surprised by how little you feel.`,ok:`Arnaud hurries into the terminal. Two days later he's found in the harbor. Castillo calls: "Loose ends. Not yours."`,bad:`Arnaud is shaking when he climbs out. Two days later he's found in the harbor.`},rep:{castillo:4}},
+  out:{good:`Arnaud shakes your hand twice on the ramp. Two days later, Arnaud is found floating in San Juan harbor. Castillo calls: "Loose ends. Not yours." You're surprised by how little you feel.`,ok:`Arnaud hurries into the terminal. Two days later he's found in the harbor. Castillo calls: "Loose ends. Not yours."`,bad:`Arnaud is shaking when he climbs out. Two days later he's found in the harbor.`},rep:{castillo:4}},
  {id:'CR8',arc:'Fast Money',title:`Into the Storm`,chars:['castillo','tico'],req:{after:'CR7'},from:'TJSJ',to:'MDPC',ac:BIZJ,pax:0,cargo:600,cargoLabel:`twenty duffel bags`,time:'day',dep:960,wx:'wave',
   hook:`The Coast Guard is grounded by a storm. You volunteer to fly through it.`,
   recap:`You volunteered to fly twenty bags through a tropical wave to Punta Cana while the Coast Guard sat on the ground.`,
@@ -5333,7 +5333,7 @@ const CRIME = [
  {id:'CR9',arc:'Bigger Wings',title:`Reyes`,chars:['reyes','castillo'],req:{after:'CR8'},from:'MDPC',to:'TISX',ac:BIZJ,pax:0,cargo:40,cargoLabel:`a sealed case for Castillo's contact`,time:'day',dep:600,wx:'trades',
   hook:`St. Croix is American soil. Someone is waiting there for you.`,
   recap:`DEA Agent Elena Reyes was waiting at St. Croix with photos of you and the jet.`,
-  brief:[`A sealed case for a contact on St. Croix. Routine now.`,`But St. Croix is United States territory, and when you shut down on the ramp, two dark SUVs pull up beside the jet. A tired-looking woman shows you a badge. "Agent Elena Reyes, DEA. Nice airplane. Whose is it?" She has photos of you in San Juan, loading bags.`],
+  brief:[`A sealed case for a contact on St. Croix. Routine now.`,`Halfway there you remember that St. Croix is United States territory. US customs, US agents, US prisons. Castillo says it's fine. Castillo always says it's fine.`],
   teach:[`St. Croix is a long, wide runway. An easy landing for a very hard day.`],
   out:{good:`A clean landing, for all the good it does you. Two dark SUVs pull up beside the jet before the engines have spooled down. A tired-looking woman holds up a badge. "Agent Elena Reyes, DEA. Nice airplane. Whose is it?" She has photos of you in San Juan, loading bags. They search the jet and take you to a small room with no windows.`,ok:`Two dark SUVs pull up beside the jet before the engines have spooled down. A tired-looking woman holds up a badge. "Agent Elena Reyes, DEA. Nice airplane. Whose is it?" She has photos of you in San Juan, loading bags. They search the jet and take you to a small room with no windows.`,bad:`A rough landing, and an audience. Two dark SUVs pull up beside the jet before the engines have spooled down. A tired-looking woman holds up a badge. "Agent Elena Reyes, DEA. Nice airplane. Whose is it?" She has photos of you in San Juan, loading bags. They search the jet and take you to a small room with no windows.`},rep:{reyes:5},
   choice:{q:`Reyes slides a phone across the table. "Keep flying for Castillo. Tell me what you see. Do that, and you walk. Or I make one call and you do twenty years."`,opts:[
@@ -5405,7 +5405,7 @@ const CRIME = [
  {id:'CRB',arc:'Heavy Metal',title:`The Setup`,chars:['castillo','medina'],req:{after:'CR15'},from:'MPTO',to:'MMUN',ac:LINER,pax:0,cargo:34000,cargoLabel:`17 tons for Castillo's buyers`,time:'night',dep:1200,wx:'trades',
   hook:`Castillo booked this run himself. That should have been your first warning.`,
   recap:`Castillo sold you out to the Medinas at Cancún. Medina's men took the whole load.`,
-  brief:[`Since the fight over Caribe Cargo, Castillo is suddenly friendly again. He books you a run himself: seventeen tons to Cancún for his Mexican buyers. "Like old times," he says.`,`It's the nicest he's been in months. That bothers you all the way up to cruising altitude.`],
+  brief:[`Ever since Caribe Cargo started flying, Castillo is suddenly friendly again. He books you a run himself: seventeen tons to Cancún for his Mexican buyers. "Like old times," he says.`,`It's the nicest he's been in months. That bothers you all the way up to cruising altitude.`],
   teach:[`Cancún is long and wide. A good place for a smooth landing, whatever is waiting on the ramp.`],
   out:{good:`On the cargo ramp, three trucks box the airliner in. Medina's men take the whole load at gunpoint. "Castillo sold you to me," Medina says. "I just wanted you to know."`,ok:`On the cargo ramp, three trucks box you in. Medina's men take the whole load. "Castillo sold you to me," Medina says.`,bad:`On the cargo ramp, three trucks box you in. Medina's men take the whole load. "Castillo sold you to me," Medina says.`},rep:{castillo:-30},
   choice:{q:`Castillo sold you out. Everything you've built is on the line.`,opts:[
@@ -5433,7 +5433,7 @@ const CRIME = [
   recap:`You flew the last run into Miami with Castillo in the jump seat.`,
   brief:[`One final run: a 747 into Miami with a hundred tons on board, everything the network has. Castillo has asked to ride in the jump seat "to make peace". You both know that's a lie.`,`Reyes has a team waiting at Miami. Castillo wants his network back. And you hold the airline, the ledgers, the routes and the pilots. Tonight decides who runs the Caribbean.`],
   teach:[`Miami is huge and busy. Fly the full STAR and ILS, keep your speed exactly where approach wants it, and land in the touchdown zone.`],
-  out:{good:`Wheels down at Miami, smooth as glass.`,ok:`Wheels down at Miami.`,bad:`A hard landing at Miami jolts Castillo awake.`},rep:{},
+  out:{good:`Wheels down at Miami, smooth as glass. Rain on the windshield. Blue lights circling the cargo ramp. Every flight for two years has been heading to this one. Castillo unbuckles slowly. Nobody says a word.`,ok:`Wheels down at Miami. Rain on the windshield. Blue lights circling the cargo ramp. Every flight for two years has been heading to this one. Castillo unbuckles slowly. Nobody says a word.`,bad:`A hard landing at Miami jolts Castillo awake. Rain on the windshield. Blue lights circling the cargo ramp. Every flight for two years has been heading to this one. Castillo unbuckles slowly. Nobody says a word.`},rep:{},
   choice:{q:`Engines off on the Miami cargo ramp. Castillo is unbuckling in the jump seat. Three things can happen next, and only you decide.`,opts:[
     {t:`Take his place`,out:`You make one phone call. When the cargo door opens, it isn't Castillo's people on the ramp. It's yours. By morning, every route, every airline and every pilot in the Caribbean answers to you.`,power:100,ending:'kingpin'},
     {t:`Hand him to Reyes`,out:`Agents swarm the 747. Castillo looks at you once and smiles, as if he always knew. You testify, lose your licenses and your name, and start over on an island nobody has heard of.`,heat:-100,ending:'witness'},
@@ -6517,7 +6517,7 @@ function slotsSet(a){ try{ localStorage.setItem('tw.slots', JSON.stringify(a.sli
 function slotSummary(st){ const MC=mainChapters(); const n=MC.filter(m=>st.story.done[m.id]).length; return {name:(st.pilot&&st.pilot.name)||'Pilot', ch:n, of:MC.length, cash:st.cash, day:st.day, diff:st.difficulty||'standard'}; }
 function slotPut(st){ const id=careerId(st); const a=slotsAll().filter(x=>x.id!==id); a.push({id, at:Date.now(), sum:slotSummary(st), st:JSON.parse(JSON.stringify(st))}); return slotsSet(a); }
 function careersSheet(){ const cur=S.st, a=slotsAll(); const row=(s,cur)=>`<li class="row between" style="gap:12px;padding:12px 0;border-top:1px solid var(--line)"><div><b>${esc(s.name)}</b><p class="small muted" style="margin:2px 0 0">Chapter ${s.ch}/${s.of} · day ${s.day} · ${money(s.cash)} · ${esc((DIFF[s.diff]||{}).n||'')}</p></div>${cur?'<span class="chip">Playing</span>':''}</li>`;
-  const body=`<ul style="list-style:none;margin:12px 0 0;padding:0">${cur?row(slotSummary(cur),true):''}${a.slice().reverse().map(x=>row(x.sum,false).replace('</li>',`<div class="row"><button class="btn sm primary" data-act="slot-load" data-id="${x.id}">Switch to</button><button class="btn sm ghost" data-act="slot-del" data-id="${x.id}">Delete</button></div></li>`)).join('')}</ul>${!a.length?'<p class="small muted">Start a new game and your current career waits here.</p>':''}`;
+  const body=`<ul style="list-style:none;margin:12px 0 0;padding:0">${cur?row(slotSummary(cur),true):''}${a.slice().reverse().map(x=>row(x.sum,false).replace('</li>',`<div class="row"><button class="btn sm primary" data-act="slot-load" data-id="${x.id}">Switch to</button><button class="btn sm ghost" data-act="slot-del" data-id="${x.id}">Delete</button></div></li>`)).join('')}</ul>${!a.length?'<p class="small muted">Start a new game and your current career waits here.</p>':''}<div class="row" style="gap:8px;margin-top:14px"><button class="btn sm" data-act="export-file">Export this career to a file</button><button class="btn sm ghost" data-act="import-file">Import from a file</button></div><p class="tiny muted">Use a file to move a career to another PC.</p>`;
   twSheet("Careers", body); }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="slot-load"],[data-act="slot-del"]'); if(!b) return; const a=slotsAll(), x=a.find(s=>s.id===b.dataset.id); if(!x) return;
   if(b.dataset.act==='slot-del'){ if(!b.dataset.ok){ b.dataset.ok=1; b.textContent='Click again to delete'; return; } slotsSet(a.filter(s=>s.id!==x.id)); twSheetClose(); careersSheet(); return; }
@@ -6881,6 +6881,7 @@ WHATS_NEW.unshift(['0.87','Big update. Seven chapters get a third choice, and wh
 WHATS_NEW.unshift(['0.87.1','Castillo\'s deadline now starts only once you can actually fly the chapter.']);
 WHATS_NEW.unshift(['0.88','Story page tabs (Chapter, Case, People) and an endings tracker. Up to four careers under Careers on the title screen. Buy your own plane: it costs upkeep but pays 20% more. Customs odds shown before you fly, and landing tips after. Contacts open up with their own stories. Difficulty now matters: shorter deadlines, harder customs and IFR limits on Expert, guided flying on Casual. Share chapter cards and Butter Cup times to Discord. Cutscenes get an Auto button and screen reader support.']);
 WHATS_NEW.unshift(['0.89','Pick a backstory when you start. Story side jobs while you build hours for a rating. Halcón now steals runs from Act 1. A daily forecast, with storm pay. Long-leg warnings with a fuel stop on the way. Night network runs face lighter customs. Investments to spend your money on, including buying out Castillo. Logbook filters and totals. More story choices come back chapters later. Everyday texts from the cast, and a phone split into People and Business. A short scene when a load is seized. Favourite airports, sorted nearest first. Next achievements on the Pilot page, keyboard access everywhere, ambience that changes by page, and an epilogue line for everyone.']);
+WHATS_NEW.unshift(['0.90','Story polish: tighter briefings that don\'t spoil the reveal, fixed continuity (Tico, Mari and Dez only show up when they still can), a stronger finale at Miami, and Halcón gets his own entrance. Your backstory comes back in Acts 2 and 4. New: Coral Wing group chat, Mari\'s night and low-cloud lessons, milestone cards, examiner debriefs after a failed checkride, network runs of different kinds, island perks, a flight school you can buy, a cash chart, storm landing bonuses, clients who change plans, a compact jobs view, achievement rewards, plane names, a network guide, an airline career after the ending, and photo mode in the desktop app.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9173,7 +9174,8 @@ function phoneAnswer(id, i){ const w=twW(); const m=w.phone.msgs.find(x=>x.id===
   w.stats=w.stats||{atc:0,ph:0,fuel:0}; w.stats.ph++; save(); phoneBadge(); }
 /* the phone has two tabs: texts (the ones waiting for an answer first) and the game's notifications */
 function phoneHTML(tab){ tab=tab||S._phTab||'msgs'; S._phTab=tab; const w=twW(); const nN=notifUnread(), nM=phoneUnread(); const nB=w.phone.msgs.filter(m=>(!m.read||phoneNeedsAnswer(m))&&phoneBiz(m)).length, nP=Math.max(0,nM-nB);
-  const tabs=`<div class="ph-tabs" role="tablist"><button role="tab" aria-selected="${tab==='msgs'}" class="${tab==='msgs'?'on':''}" data-act="ph-tab" data-v="msgs">People${nP?` <i>${nP}</i>`:''}</button><button role="tab" aria-selected="${tab==='biz'}" class="${tab==='biz'?'on':''}" data-act="ph-tab" data-v="biz">Business${nB?` <i>${nB}</i>`:''}</button><button role="tab" aria-selected="${tab==='notifs'}" class="${tab==='notifs'?'on':''}" data-act="ph-tab" data-v="notifs">Notifications${nN?` <i>${nN}</i>`:''}</button></div>`;
+  const tabs=`<div class="ph-tabs" role="tablist"><button role="tab" aria-selected="${tab==='msgs'}" class="${tab==='msgs'?'on':''}" data-act="ph-tab" data-v="msgs">People${nP?` <i>${nP}</i>`:''}</button><button role="tab" aria-selected="${tab==='biz'}" class="${tab==='biz'?'on':''}" data-act="ph-tab" data-v="biz">Business${nB?` <i>${nB}</i>`:''}</button><button role="tab" aria-selected="${tab==='group'}" class="${tab==='group'?'on':''}" data-act="ph-tab" data-v="group">Coral Wing${(r5().gUnread||0)?` <i>${r5().gUnread}</i>`:''}</button><button role="tab" aria-selected="${tab==='notifs'}" class="${tab==='notifs'?'on':''}" data-act="ph-tab" data-v="notifs">Notifications${nN?` <i>${nN}</i>`:''}</button></div>`;
+  if(tab==='group') return tabs + groupHTML();
   if(tab==='notifs'){ const L=S.notifs||[]; return tabs + (L.length ? `<div class="row between ph-top"><span class="small muted">This session</span><button class="btn sm ghost" data-act="ph-clear">Clear</button></div><ul class="ph-notifs">${L.map(n=>`<li><small class="mono">${new Date(n.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</small><span>${esc(n.m)}</span></li>`).join('')}</ul>` : `<p class="muted">Nothing yet this session.</p>`); }
   const all=w.phone.msgs.filter(m=>tab==='biz'?phoneBiz(m):!phoneBiz(m)); if(!all.length) return tabs+`<p class="muted">${tab==='biz'?'No business messages.':'No messages. Quiet days are allowed.'}</p>`;
   const L=all.filter(phoneNeedsAnswer).concat(all.filter(m=>!phoneNeedsAnswer(m))); const n=all.filter(m=>!m.read).length;
@@ -10069,7 +10071,7 @@ PHONE_POOL.push({id:'ng1', from:'reyes', need:['CR11'], crime:true, gate:()=>!!(
   add('CR4',{t:`Turn the envelope down, politely`, flag:'politeNo', power:2, heat:2, out:`Castillo slides the envelope back into his jacket without a flicker. "A careful man. Careful men live longer." He pays for lunch anyway. You get the feeling you've been measured.`});
   add('CR6',{t:`Drive them to the clinic yourself`, flag:'clinic', power:2, heat:8, out:`You leave the plane with the door open and drive the truck yourself. The nurse at the clinic doesn't ask how they got hurt. She does write down the registration on your flight bag.`});
   add('CR9',{t:`Lie to her, then warn Castillo`, flag:'warned', power:10, heat:12, out:`You tell Reyes you'll think about it. Ten minutes later you're calling Castillo from the pay phone at the marina. He's quiet for a long time. "Thank you," he says, which is somehow worse.`});
-  add('CR11',{t:`Fly him somewhere else and tell no one`, flag:'ticoHidden', power:-10, heat:12, out:`You file for Grand Cayman and land on Cayman Brac. Tico walks into the dark with your last two hundred dollars. When Castillo calls, you tell him the man ran at the fuel stop.`});
+  add('CR11',{t:`Fly him somewhere else and tell no one`, flag:'ticoHidden', power:-10, heat:12, out:`You tell the driver you need fuel and start the engines again before he can argue, with Tico still in the back. Twenty minutes later you land on Cayman Brac. Tico walks into the dark with your last two hundred dollars. When Castillo calls, you tell him the man ran on the ramp.`});
   add('CR13',{t:`Ask her to run the books, not the flying`, flag:'mariBooks', power:4, out:`Mari thinks about it for a whole leg. "Somebody has to make this look legitimate," she says. "And somebody has to keep you out of the paperwork."`});
   add('CR15',{t:`Split it 50/50 and take three of his pilots`, flag:'castilloPilots', power:6, heat:4, out:`Castillo raises an eyebrow, then laughs. "Half. And you train three of my boys to fly like you." It sounds generous. It also means three of his people on your ramp.`});
 
@@ -10506,7 +10508,7 @@ function applyBackstory(st, k){ const b=BACKSTORY[k]; if(!b || k==='school') ret
 document.addEventListener('change', e=>{ if(e.target.name!=='pback') return; const d=document.querySelector('.setup-back-d'); if(d) d.textContent=(BACKSTORY[e.target.value]||{}).d||''; });
 
 /* ---- 2. story side jobs: while a rating blocks the next chapter, the cast finds you work that builds hours ---- */
-const SIDE_GIVER = n=> n<6 ? ['mari','Mari'] : n<12 ? ['vivienne','Vivienne'] : ['medina','Medina'];
+const SIDE_GIVER = n=> n<5 ? ['mari','Mari'] : n<11 ? ['dez','Dez'] : ['castillo','Castillo'];
 GEN_JOB_STEPS.push(function sideJobs(st, L){ if(!L) return; const MC=mainChapters(); const next=MC.find(m=>!st.story.done[m.id]); if(!next) return L;
   const need=storyRatingNeed(st,next); if(!need) return L; const [k,nm]=SIDE_GIVER(MC.indexOf(next)); const archs=ARCH.filter(a=>!a.airline && (typeof archOk!=='function' || archOk(st,a)));
   let n=0; for(let t=0;t<8 && n<2;t++){ const j=makeJob(st, pick(archs), false); if(!j || j.network || !j.title) continue; j.side=need; j.sideBy=k; j.pay=Math.round(j.pay*1.3/10)*10; j.title=`${nm}: ${j.title}`;
@@ -10516,8 +10518,8 @@ AFTER_RESULT.push(function sideJobDone(st, job, f, res){ if(!job.side || res.cra
 
 /* ---- 3. Halcón shows up early: he takes the best network run some days ---- */
 PH_WHO.halcon='Halcón';
-const HALCON_TEXTS=[`Saw your load at the ramp. Took it. Medina says faster pilot gets the work. 🦅`,`You're slow, Coral Wing. I flew your run before you finished breakfast.`,`Nothing personal. The Falcon just gets there first.`,`They gave me your route again. Maybe fly at night, like a real pilot.`];
-GEN_JOB_STEPS.push(function halconEarly(st, L){ if(!L) return; const c=crime(st); if(!c.on || !st.story.done.CR3 || st.story.done.CRM) return L; const R=r4();
+const HALCON_TEXTS=[`Saw your load at the ramp. Took it. My people say the faster pilot gets the work. 🦅`,`You're slow, Coral Wing. I flew your run before you finished breakfast.`,`Nothing personal. The Falcon just gets there first.`,`They gave me your route again. Maybe fly at night, like a real pilot.`];
+GEN_JOB_STEPS.push(function halconEarly(st, L){ if(!L) return; const c=crime(st); if(!c.on || !st.story.done.CR5 || st.story.done.CRM) return L; const R=r4();
   if(R.halDay===st.day){ return R.halKey ? L.filter(j=>(j.from+j.to+j.title)!==R.halKey) : L; }
   R.halDay=st.day; R.halKey=null; const net=L.filter(j=>j.network); if(!net.length || Math.random()>0.22) return L;
   const best=net.reduce((a,b)=>b.pay>a.pay?b:a); R.halKey=best.from+best.to+best.title; R.halN=(R.halN||0)+1;
@@ -10566,7 +10568,7 @@ logView=function(){ const st=S.st; if(!st.log.length) return `<main class="wrap"
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><select data-act="log-kind" aria-label="Which flights">${opt('all','All flights')}${opt('clean','Legit work')}${opt('net','Network runs')}${opt('story','Story chapters')}</select><select data-act="log-ac" aria-label="Aircraft"><option value="">Every aircraft</option>${acs.map(k=>`<option value="${k}" ${F.ac===k?'selected':''}>${esc(AC[k].n)}</option>`).join('')}</select></div>
     <div class="ro-strip"><div><small>Flights</small><b class="mono">${L.length}</b></div><div><small>Time</small><b class="mono">${fmtH(mins)}</b></div><div><small>Earned</small><b class="mono">${money(earned)}</b></div><div><small>A grades</small><b class="mono">${L.length?Math.round(gA/L.length*100):0}%</b></div></div>
     ${L.length?`<div class="scroll-x" tabindex="0"><table><thead><tr><th>Day</th><th>Route</th><th>Aircraft</th><th>Flight</th><th class="num">Block</th><th>Landing</th><th>Grade</th><th class="num">Net pay</th></tr></thead>
-    <tbody>${L.map(l=>`<tr><td class="mono">${l.day} · ${hhmm(l.dep)}</td><td class="mono">${esc(l.from)} → ${esc(l.to)}</td><td>${esc(AC[l.ac]?.n||l.ac)}</td><td>${esc(l.title)}${l.net?' <span class="chip warn">Network</span>':''}</td><td class="num">${durTxt(l.min)}</td><td>${esc((LANDING[l.landing]?.n||'').split(' (')[0])}</td><td><b>${l.grade}</b>${l.verified?' <span class="chip sea" title="Recorded by MSFS">MSFS</span>':''}</td><td class="num">${money(l.pay)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No flights match.</p>'}</section></main>`; };
+    <tbody>${L.map(l=>`<tr><td class="mono">${l.day} · ${hhmm(l.dep)}</td><td class="mono">${esc(l.from)} → ${esc(l.to)}</td><td>${esc(AC[l.ac]?planeName(l.ac):l.ac)}</td><td>${esc(l.title)}${l.net?' <span class="chip warn">Network</span>':''}</td><td class="num">${durTxt(l.min)}</td><td>${esc((LANDING[l.landing]?.n||'').split(' (')[0])}</td><td><b>${l.grade}</b>${l.verified?' <span class="chip sea" title="Recorded by MSFS">MSFS</span>':''}</td><td class="num">${money(l.pay)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No flights match.</p>'}</section></main>`; };
 document.addEventListener('change', e=>{ const a=e.target.dataset&&e.target.dataset.act; if(a!=='log-kind'&&a!=='log-ac') return; S.logF=Object.assign({kind:'all',ac:''},S.logF||{}); S.logF[a==='log-kind'?'kind':'ac']=e.target.value; render(); });
 AFTER_RESULT.push(function logStoryTag(st, job){ if(job.kind==='story' && st.log[0]) st.log[0].story=1; });
 
@@ -10588,18 +10590,19 @@ const R4_TXT=[
   ['r4m1','mari',['CW1'],['CR3'],`Dez fixed the coffee machine. It now makes tea. Nobody knows how.`,[`Amazing`,`😂`],[`Leave it, it's better`,`Agreed. Don't tell Dez.`]],
   ['r4d1','dez',['CR2'],['CR5'],`rookie you left your sunglasses in the cessna again. third pair. im keeping them`,[`Fair`,`👍`],[`Give them back!`,`come get them`]],
   ['r4m2','mari',['CR3'],['CR6'],`Rain tomorrow, they say. Fly the morning or don't fly at all.`,[`Morning it is`,`Good.`],[`I like the rain`,`You would.`]],
-  ['r4t1','tico',['CR5'],['CR9'],`I landed the Bonanza at Saba today. SABA!! I'm shaking`,[`Proud of you`,`🙏 couldn't have done it without you`],[`Show-off`,`ha. jealous`]],
-  ['r4v1','vivienne',['CR6'],['CR10'],`Champagne on the jet next time, or is that unprofessional? Asking for myself.`,[`Unprofessional`,`Boring. Fine.`],[`After we land`,`That's the spirit.`]],
+  ['r4t1','tico',['CR8'],['CR11'],`I landed the Bonanza at Saba today. SABA!! I'm shaking`,[`Proud of you`,`🙏 couldn't have done it without you`],[`Show-off`,`ha. jealous`]],
+  ['r4v1','vivienne',['VJ1','CR6'],['CR10'],`Champagne on the jet next time, or is that unprofessional? Asking for myself.`,[`Unprofessional`,`Boring. Fine.`],[`After we land`,`That's the spirit.`]],
   ['r4dz2','dez',['CR7'],['CR11'],`mari's been quiet. buy her lunch or something. not from me`,[`I'll do it`,`good`],[`Why me?`,`because she likes you better. obviously`]],
-  ['r4r1','reyes',['CR8'],['CR12'],`Saw your plane at Anguilla. Nice landing. I'm not following you, it's a small island.`,[`Sure`,`Fly safe.`],[`Thanks?`,`You're welcome.`]],
+  ['r4r1','reyes',['CR9'],['CR12'],`Saw your plane at Anguilla. Nice landing. I'm not following you, it's a small island.`,[`Sure`,`Fly safe.`],[`Thanks?`,`You're welcome.`]],
   ['r4t2','tico',['CR9'],['CR11'],`can I ask you something about Medina? not on the phone. never mind`,[`Call me`,`later. its fine`],[`Be careful`,`always`]],
-  ['r4m3','mari',['CR10'],['CR14'],`Found your first logbook entry from Coral Wing. 0.9 hours. You were so nervous.`,[`I wasn't!`,`You checked the fuel four times.`],[`Still am`,`Good. Stay that way.`]],
+  ['r4m3','mari',['CR10'],['CR13'],`Found your first logbook entry from Coral Wing. 0.9 hours. You were so nervous.`,[`I wasn't!`,`You checked the fuel four times.`],[`Still am`,`Good. Stay that way.`]],
   ['r4me1','medina',['CRM'],['CR13'],`My niece wants to be a pilot. I told her to ask you. Be nice.`,[`Happy to`,`Good.`],[`Tell her to go to school`,`Ha. She will.`]],
   ['r4dz3','dez',['CR12'],['CR15'],`hangar roof leaks over your parking spot. coincidence`,[`Fix it`,`fix it yourself rookie`],[`😂`,`😎`]],
-  ['r4v2','vivienne',['CR13'],['CR16'],`I sold the Florida house. Islands are home now. Don't make me regret it.`,[`You won't`,`Promise?`],[`Too late`,`Rude. Accurate.`]],
+  ['r4v2','vivienne',['VJ1','CR13'],['CR16'],`I sold the Florida house. Islands are home now. Don't make me regret it.`,[`You won't`,`Promise?`],[`Too late`,`Rude. Accurate.`]],
   ['r4m4','mari',['CR15'],['CRT'],`Whatever happens, the Cessna still has your seat set. Nobody touches it.`,[`Thank you`,`❤️`],[`Keep it that way`,`I will.`]],
 ];
-R4_TXT.forEach(([id,from,need,not,text,a,b])=>PHONE_POOL.push({id, from, need, not, text, opts:[{t:a[0],reply:a[1],rep:{[from]:2}},{t:b[0],reply:b[1],rep:{[from]:1}}]}));
+const R4_GATE={r4m4:f=>f.mari||f.mariBooks, r4dz3:f=>!f.dezJail};
+R4_TXT.forEach(([id,from,need,not,text,a,b])=>PHONE_POOL.push({id, from, need, not, text, gate:R4_GATE[id], opts:[{t:a[0],reply:a[1],rep:{[from]:2}},{t:b[0],reply:b[1],rep:{[from]:1}}]}));
 
 /* ---- 11. a one-time tour of the Money page ---- */
 AFTER_RENDER.push(function moneyTour(){ const st=S.st; if(!st || S.view!=='money') return; st.ui=st.ui||{}; if(st.ui.moneyTour) return; st.ui.moneyTour=1; save();
@@ -10638,7 +10641,7 @@ AFTER_RENDER.push(function nextAch(){ const st=S.st; if(!st || S.view!=='pilot' 
 /* ---- 19. the epilogue says where everyone ended up ---- */
 (function(){ const o=epilogueExtra; epilogueExtra=function(st, L){ const r=o(st,L); const out=Array.isArray(r)?r:L; const f=flagsOf(st), end=crime(st).ending; const has=n=>out.some(x=>x.includes(n));
   if(!has('Reyes')) out.push(end==='walk'||end==='ghost' ? `Reyes closed her file on you without a word. She keeps a copy at home.` : `Reyes made deputy director. She still has your photo on a whiteboard, with a question mark.`);
-  if(!has('Vivienne')) out.push(`Vivienne flies the Starling II herself now. She calls when she needs a second pilot, and sometimes when she doesn't.`);
+  if(!has('Vivienne') && st.story.done.VJ1) out.push(`Vivienne flies the Starling II herself now. She calls when she needs a second pilot, and sometimes when she doesn't.`);
   if(!has('Dez')&&!f.dezJail) out.push(`Dez never left the hangar. Someone has to keep the coffee machine making tea.`);
   if(!has('Medina')) out.push(end==='kingpin' ? `Medina works for you now. Neither of you says it out loud.` : `Medina moved to Panama. He sends a bottle of rum every Christmas, with no card.`);
   if(!has('Castillo')) out.push(r4().inv.buyout ? `You bought Castillo out and shut it all down. He lives in Miami and plays golf badly.` : end==='kingpin' ? `Castillo is a name people use to scare new pilots now. Nobody has seen him in years.` : `Castillo is in a federal prison in Florida. He still gets letters from people who owe him.`);
@@ -10649,6 +10652,164 @@ AFTER_RENDER.push(function nextAch(){ const st=S.st; if(!st || S.view!=='pilot' 
 AFTER_RENDER.push(function r4Panels(){ const st=S.st; if(!st) return;
   if(S.view==='board' && !document.querySelector('.r4-fc')){ const h=document.querySelector('.b2-head'); if(h) h.insertAdjacentHTML('beforebegin', forecastHTML(st)); }
   if(S.view==='money' && !document.querySelector('.r4-inv')){ const m=document.querySelector('main'); if(m) m.insertAdjacentHTML('beforeend', investHTML(st)); } });
+/* =====================================================================
+   ROUND 5 (0.90)
+   1 backstory moments · 2 flight school · 3 Halcón's entrance · 4 storm landings · 5 island perks
+   6 network run types · 7 airline career after the story · 8 cash chart · 9 moods in scenes
+   10 checkride debrief · 11 jobs that change · 12 Mari's lessons · 13 export from Careers
+   14 compact board · 15 milestone cards · 16 Coral Wing group chat · 17 photo mode
+   18 achievement rewards · 19 name your plane · 20 network guide
+   ===================================================================== */
+function r5(){ const w=twW(); w.r5=w.r5||{}; const R=w.r5; R.names=R.names||{}; R.lessons=R.lessons||{}; R.ms=R.ms||{}; R.group=R.group||[]; R.gseen=R.gseen||{}; R.cash=R.cash||[]; return R; }
+
+/* ---- 1. your backstory comes back in Acts 2 and 4 ---- */
+const BACK_ECHO = {
+  CR5:{ bush:`The Vision Jet's glass cockpit is a long way from the Rupununi strips. You catch yourself looking for cattle on the runway.`, airline:`Castillo knows about Miami. He brings it up once, gently: "Airlines throw away good pilots. I don't."`, local:`Your aunt in Philipsburg has heard you fly "for a rich man now". She asks you to bring mangoes next time.`, school:`Your flight instructor back home would love this jet. You decide not to send him a photo.` },
+  CR14:{ bush:`Hartwell asks where you learned to fly. When you say Guyana, he laughs. "Then you know how to keep your mouth shut."`, airline:`Your old airline flies the same 737. Somewhere a captain who signed your dismissal is on this frequency.`, local:`Below you, the island you grew up on. Your mother thinks you fly freight. You do.`, school:`Two years ago you couldn't afford the fuel for a Cessna. Now you're carrying fifteen tons of somebody else's money.` },
+};
+(function(){ const o=echoFor; echoFor=function(st,id){ const e=o(st,id); const b=BACK_ECHO[id]&&BACK_ECHO[id][st.backstory||'school']; return b ? (e?e+' '+b:b) : e; }; })();
+
+/* ---- 2. a flight school you own: weekly income ---- */
+INVEST.splice(3,0,{k:'school', n:'Coral Wing Flight School', cost:120000, d:'Trains new pilots on your old Cessna. Pays about $3,000 a week, more as your reputation grows.'});
+DAY_HOOKS.push(function schoolPay(st){ if(!invOwned('school') || st.day%7!==0) return; const amt=Math.round((2500+(st.reputation||0)*12)/50)*50; txn(st,amt,'Business','Flight school: weekly income'); try{ phonePush({from:'bank', text:`Island Credit Union: deposit from Coral Wing Flight School, ${money(amt)}.`}); }catch(_){} });
+
+/* ---- 3. Halcón walks onto the ramp at the start of Act 2 ---- */
+AFTER_RESULT.push(function halconIntro(st, job, f, res){ if(job.story!=='CR5' || res.crash || r5().halIntro) return; r5().halIntro=1;
+  setTimeout(()=>{ try{ cutscene({col:'#2f6fa8', art:(typeof dayRampArt==='function'?dayRampArt('SF50'):''), shots:[{card:true,kicker:'Act 2',title:'Halcón',sub:'<p>Every fast pilot has a faster one waiting.</p>',auto:2000},
+    [`Ramp · ${job.to}`, null, `A pilot in mirrored sunglasses is leaning on your wingtip. He's younger than you, and he's already looked inside your cockpit.`],
+    [`Ramp · ${job.to}`, null, `"They call me Halcón. The falcon." He taps the Vision Jet's nose. "Nice toy. I fly for people who pay better than Castillo. When they want your routes, I'll take them."`],
+    [`Ramp · ${job.to}`, null, `He walks off before you can answer. His jet is gone before you finish the shutdown checklist.`]], onEnd:()=>{} }); }catch(_){} }, 1200); });
+
+/* ---- 4. storms: landing in one is worth something ---- */
+AFTER_RESULT.push(function stormLanding(st, job, f, res){ if(!job.storm || res.crash) return; const o=st.last&&st.last.out; if(!o) return;
+  if(typeof o.score==='number') o.score=Math.min(100,o.score+4);
+  if(res.grade==='A'||res.grade==='B'){ const b=Math.round(Math.max(150,(o.pay||0)*0.1)/10)*10; txn(st,b,'Gifts & windfalls','Storm landing bonus'); o.pay+=b; o.notes.push(`A clean landing in a storm. The client adds ${money(b)}. (Scoring is a little more forgiving on storm days.)`); }
+  else o.notes.push(`Storm landings are hard. Scoring was a little more forgiving today.`); });
+
+/* ---- 5. island reputation unlocks perks ---- */
+const ISL_PERKS=[[15,'Local favourite: legit jobs here pay 5% more'],[30,'Friends on the ramp: customs here is easier on you']];
+function islPerks(isl){ const r=islRep(isl); return ISL_PERKS.filter(p=>r>=p[0]).map(p=>p[1]); }
+GEN_JOB_STEPS.push(function islPerkPay(st, L){ if(!L) return L; const isl=islOf(st.loc); if(islRep(isl)<15) return L; for(const j of L){ if(!j.network && j.kind!=='story' && !j.islPerk){ j.islPerk=1; j.pay=Math.round(j.pay*1.05/10)*10; } } return L; });
+(function(){ const o=customsOdds; customsOdds=function(st, ap){ const p=o(st,ap); return p>0 && islRep(islOf(ap))>=30 ? Math.max(0.1, p-0.1) : p; }; })();
+
+/* ---- 6. network runs come in different kinds ---- */
+const NET_KINDS=[
+  {k:'rush', chip:'Rush: +25%, more Heat', mul:1.25, para:`The buyer is in a hurry. Fly it fast and don't dawdle on the ground: rush loads get noticed.`},
+  {k:'boat', chip:'Meet a boat', mul:1.15, para:`A fishing boat will meet your plane at the dock end of the ramp. Park near the water and keep the engine warm.`},
+  {k:'quiet', chip:'Quiet run: −Heat', mul:0.9, para:`Small and boring on purpose: less money, but nobody looks twice at a run like this.`},
+];
+GEN_JOB_STEPS.push(function netKinds(st, L){ if(!L) return L; for(const j of L){ if(!j.network || j.netKind || j.drop) continue; const h=hashStr(j.id||j.title)%5; if(h>2) { j.netKind='plain'; continue; } const k=NET_KINDS[h]; j.netKind=k.k; j.pay=Math.round(j.pay*k.mul/10)*10; j.paras=(j.paras||[]).concat([k.para]); } return L; });
+AFTER_RESULT.push(function netKindHeat(st, job){ if(!job.network) return; const c=crime(st); if(job.netKind==='rush') crBump(c,'heat',3); if(job.netKind==='quiet') crBump(c,'heat',-3); });
+
+/* ---- 7. after the story: a clean airline career ---- */
+const CW_LADDER=[[0,'First Officer'],[10,'Captain'],[30,'Senior Captain'],[60,'Chief Pilot'],[100,'Director of Flight Operations']];
+function storyDone(st){ return mainChapters().every(m=>st.story.done[m.id]); }
+function ladderRank(n){ let r=CW_LADDER[0]; for(const x of CW_LADDER) if(n>=x[0]) r=x; return r; }
+AFTER_RESULT.push(function ladderStep(st, job, f, res){ if(!storyDone(st) || job.network || job.kind==='story' || res.crash) return; const R=r5(); const before=ladderRank(R.post||0); R.post=(R.post||0)+1; const now=ladderRank(R.post);
+  if(now!==before){ const o=st.last&&st.last.out; if(o) o.notes.push(`Promoted: ${now[1]} at Coral Wing Airlines. Clean jobs now pay ${CW_LADDER.indexOf(now)*10}% more.`); addJournal(st,`Promoted to ${now[1]}`,`Coral Wing Airlines, the clean way.`,['mari'],'milestone'); } });
+GEN_JOB_STEPS.push(function ladderPay(st, L){ if(!L || !storyDone(st)) return L; const i=CW_LADDER.indexOf(ladderRank(r5().post||0)); if(!i) return L; for(const j of L){ if(!j.network && j.kind!=='story' && !j.ladder){ j.ladder=1; j.pay=Math.round(j.pay*(1+i*0.1)/10)*10; } } return L; });
+function ladderHTML(st){ if(!storyDone(st)) return ''; const n=r5().post||0, r=ladderRank(n), nx=CW_LADDER[CW_LADDER.indexOf(r)+1];
+  return `<section class="panel r5-ladder"><p class="label">After the story</p><h3>Coral Wing Airlines · ${esc(r[1])}</h3><p class="small muted">${n} clean flight${n===1?'':'s'} since the ending.${nx?` ${nx[0]-n} more to ${esc(nx[1])}.`:' The top of the ladder.'} Each step adds 10% to clean pay.</p></section>`; }
+
+/* ---- 8. cash over the last 30 days ---- */
+DAY_HOOKS.push(function cashHist(st){ const R=r5(); R.cash.push([st.day, Math.round(st.cash)]); if(R.cash.length>30) R.cash.splice(0,R.cash.length-30); });
+function cashChartHTML(st){ const P=r5().cash.concat([[st.day,Math.round(st.cash)]]).filter((p,i,a)=>!a[i+1]||a[i+1][0]!==p[0]); if(P.length<3) return '';
+  const W=600,H=120, xs=P.map(p=>p[0]), ys=P.map(p=>p[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(0,...ys), y1=Math.max(...ys)||1;
+  const X=x=>(x1===x0?0:(x-x0)/(x1-x0))*(W-8)+4, Y=y=>H-6-((y-y0)/(y1-y0||1))*(H-14);
+  const d=P.map((p,i)=>`${i?'L':'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(' '); const up=ys.at(-1)>=ys[0];
+  return `<section class="panel r5-cash"><div class="section-title"><h2>Cash, last ${P.length} days</h2><span class="small ${up?'':'muted'}">${up?'▲':'▼'} ${money(Math.abs(ys.at(-1)-ys[0]))}</span></div><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Cash went from ${money(ys[0])} to ${money(ys.at(-1))}"><path d="${d}" fill="none" stroke="var(--accent,#c8962a)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(P.at(-1)[0])}" cy="${Y(P.at(-1)[1])}" r="4" fill="var(--accent,#c8962a)"/></svg><div class="row between tiny muted"><span>Day ${x0}</span><span>${money(ys.at(-1))} today</span></div></section>`; }
+
+/* ---- 9. faces in scenes react to what's said ---- */
+function moodOf(t){ t=String(t||''); if(/scream|wheez|shak|afraid|scared|please|pale|sweat|panic|blood/i.test(t)) return 'worry'; if(/laugh|grin|smil|wink|proud|cheer/i.test(t)) return 'happy'; if(/gun|kill|lie|traitor|sold you|loose ends|waste/i.test(t)) return 'hard'; return ''; }
+const _moodObs=new MutationObserver(()=>{ document.querySelectorAll('.cut').forEach(c=>{ const txt=(c.querySelector('.cut-text,.cut-line,p')||{}).textContent||''; const m=moodOf(txt); if(c.dataset.mood!==m) c.dataset.mood=m; }); });
+try{ _moodObs.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(_){}
+
+/* ---- 10. a failed checkride comes with the examiner's debrief ---- */
+AFTER_RESULT.push(function checkDebrief(st, job, f, res){ if(job.kind!=='check' || !job.rating) return; if(st.ratings[job.rating]) return; const o=st.last&&st.last.out; if(!o) return; const R=RATINGS[job.rating]||{}; const ex=(CAST[R.examiner]||{}).n||'The examiner';
+  const why=[]; const missed=(job.tasks||[]).filter(t=>!((f&&f.tasks)||[]).includes(t)); if(missed.length) why.push(`you skipped ${missed.length===1?'one of the tasks':missed.length+' tasks'} (${missed.slice(0,2).map(t=>(typeof TASKS!=='undefined'&&TASKS[t]&&TASKS[t].n)||t).join(', ')})`);
+  if(f&&f.landing==='hard') why.push(`the landing was hard${f.simFpm?` (${Math.round(f.simFpm)} fpm)`:''}: aim for under 300`); if(res.crash) why.push(`the airplane didn't survive it`); if(!why.length) why.push(`the score came in at ${Math.round(res.score||0)}: you need 70`);
+  o.notes.unshift(`${ex}'s debrief: "Not today. ${why.join('; ')}. Fix that and come back. Half price next time."`); });
+
+/* ---- 11. clients change their minds ---- */
+document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="accept"]')) return; setTimeout(()=>{ const st=S.st, a=st&&st.active; if(!a || a.started || a.r5chg || a.job.kind!=='gen' || a.job.network) return; a.r5chg=1; const r=Math.random(), j=a.job;
+  if(r<0.08 && j.pax && AC[j.ac] && j.pax<AC[j.ac].pax){ j.pax+=1; j.pay=Math.round(j.pay*1.12/10)*10; save(); render(); phonePush({from:'contact', fromName:j.client||'Your client', text:`One more passenger is coming. Sorry for the short notice. We'll pay for the seat: the job now pays ${money(j.pay)}.`}); }
+  else if(r<0.12){ const fee=Math.round(j.pay*0.3/10)*10; st.active=null; txn(st,fee,'Charter','Cancellation fee'); save(); render(); phonePush({from:'contact', fromName:j.client||'Your client', text:`So sorry, we have to cancel. Keep ${money(fee)} for your trouble.`}); toast(`The client cancelled. You keep a ${money(fee)} fee.`); } }, 700); });
+
+/* ---- 12. Mari's lessons: one night flight and one low-cloud flight, early on ---- */
+const MARI_LESSONS={ night:{t:`Mari's lesson: night circuits`, p:[`"Everybody's scared of the dark at first," Mari says. "So we fly in it." Three circuits after sunset, full stop landings.`,`Tips: turn the panel lights down so your eyes adapt. Use the runway lights to judge your height on final, not the black water around them. Fly the numbers: same speed, same power, every circuit.`], dep:19*60+30},
+  cloud:{t:`Mari's lesson: under the cloud`, p:[`Low cloud over the island today. "Not dangerous if you respect it," says Mari. "Stay under it, stay slow, stay close to the coast."`,`Tips: set a hard floor of 800 ft and don't go below it. If the cloud comes down to meet you, turn back early, not late. A 180-degree turn is never wrong.`], dep:null} };
+GEN_JOB_STEPS.push(function lessons(st, L){ if(!L || !st.story.done.CW1 || st.story.done.CR5) return L; const R=r5(); for(const k of ['night','cloud']){ if(R.lessons[k]) continue; const arch=ARCH.find(a=>a.local && (typeof archOk!=='function'||archOk(st,a))); if(!arch) break; const j=makeJob(st, arch, false); if(!j) continue;
+    j.lesson=k; j.title=MARI_LESSONS[k].t; j.client='Mari'; j.paras=MARI_LESSONS[k].p; j.pay=Math.round(j.pay*1.2/10)*10; if(MARI_LESSONS[k].dep) j.dep=MARI_LESSONS[k].dep; if(k==='cloud' && j.wx){ j.wx.ifr=false; j.wx.ceil=900; } L.unshift(j); break; } return L; });
+AFTER_RESULT.push(function lessonDone(st, job, f, res){ if(!job.lesson || res.crash) return; r5().lessons[job.lesson]=st.day; if(st.rep) st.rep.mari=Math.min(100,(st.rep.mari||0)+3); const o=st.last&&st.last.out; if(o) o.notes.push(job.lesson==='night'?`Mari: "See? The dark is just the day with the lights off."`:`Mari: "You turned back once. Good. That's the whole lesson."`); });
+
+/* ---- 14. a compact jobs board for small screens ---- */
+function boardCompact(){ const st=S.st; const v=st&&st.ui&&st.ui.compact; return v==null ? window.innerWidth<560 : !!v; }
+AFTER_RENDER.push(function compactBoard(){ if(S.view!=='board') return; const m=document.querySelector('main.board2'); if(!m) return; m.classList.toggle('b2-compact', boardCompact()); const h=m.querySelector('.b2-head'); if(h && !h.querySelector('[data-act="b2-compact"]')) h.insertAdjacentHTML('beforeend', `<button class="btn sm ghost" data-act="b2-compact" aria-pressed="${boardCompact()}">${boardCompact()?'Full view':'Compact view'}</button>`); });
+document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="b2-compact"]')||!S.st) return; S.st.ui=S.st.ui||{}; S.st.ui.compact=!boardCompact(); save(); render(); });
+
+/* ---- 15. milestone cards ---- */
+const MILESTONES=[ ['h10',st=>st.minutes>=600,'10 hours','The logbook is starting to look like a pilot\'s.'], ['h50',st=>st.minutes>=3000,'50 hours','Mari stopped checking your fuel. You noticed.'], ['h100',st=>st.minutes>=6000,'100 hours','A hundred hours in the islands. Most pilots never get here.'], ['h250',st=>st.minutes>=15000,'250 hours','Two hundred and fifty hours. The trade winds feel like home.'],
+  ['jet',(st,j)=>AC[j.ac]&&AC[j.ac].cls==='jet','Your first jet','Faster than anything you\'ve flown. Your hands only shook a little.'], ['liner',(st,j)=>AC[j.ac]&&AC[j.ac].cls==='airliner','Your first airliner','A hundred and fifty seats behind you. Nobody back home will believe it.'], ['jumbo',(st,j)=>j.ac==='B748','The 747','Four engines. The Queen of the Skies, and you\'re flying her.'] ];
+AFTER_RESULT.push(function milestones(st, job, f, res){ if(res.crash) return; const R=r5(); const hit=MILESTONES.find(m=>!R.ms[m[0]] && m[1](st,job)); MILESTONES.forEach(m=>{ if(!R.ms[m[0]] && m[1](st,job)) R.ms[m[0]]=st.day; }); if(!hit) return;
+  addJournal(st,`Milestone: ${hit[2]}`,hit[3],[],'milestone'); setTimeout(()=>{ try{ if(!document.querySelector('.cut')) cutscene({col:'#c8962a', shots:[{card:true,kicker:'Milestone',title:hit[2],sub:`<p>${esc(hit[3])}</p>`,auto:3200}], onEnd:()=>{} }); }catch(_){} }, 2500); });
+
+/* ---- 16. the Coral Wing group chat ---- */
+const GROUP=[
+  {id:'g1', need:'CW1', not:'CR3', L:[['dez','who parked the cessna crooked'],['mari','You did, Dez.'],['dez','slander']]},
+  {id:'g2', need:'CR2', not:'CR4', L:[['mari','Fuel delivery Thursday. Someone has to be awake at 6.'],['dez','not it'],['mari','@you then. Sorry.']]},
+  {id:'g3', need:'CR3', not:'CR5', L:[['dez','customs guy today was sweating more than me'],['mari','Why was anyone sweating?'],['dez','its hot mari. caribbean']]},
+  {id:'g4', need:'CR5', not:'CR8', L:[['mari','Saw a Vision Jet on the ramp at Juliana. Very shiny.'],['dez','👀'],['mari','Whose is it?']]},
+  {id:'g5', need:'CR8', not:'CR11', L:[['tico','is this the pilot chat?? can I be in the pilot chat'],['dez','no'],['mari','Welcome, Tico.']]},
+  {id:'g6', need:'CR9', not:'CR11', L:[['tico','landed the sim at Saba 3 times today'],['dez','sim doesnt count'],['tico','it counts to ME']]},
+  {id:'g7', need:'CR10', not:'CR12', L:[['mari','Hangar three is locked. Who has the key?'],['dez','dont worry about hangar three'],['mari','I worry about everything, Dez.']]},
+  {id:'g8', need:'CR12', not:'CR14', gate:f=>f.dezFree, L:[['dez','im out. dont make it weird'],['mari',"We're making it weird. Dinner Friday."],['dez','fine. 🙏']]},
+  {id:'g8b', need:'CR12', not:'CR14', gate:f=>f.dezJail, L:[['mari','Visiting day at Pointe Blanche is Thursday.'],['mari',"I'll take him the newspaper. He asked about you."],['mari',"He didn't say anything else."]]},
+  {id:'g9', need:'CR13', not:'CR16', gate:f=>f.mari||f.mariBooks, L:[['mari',"I'm not leaving this chat. Just so everyone knows."],['dez',"good"],['mari','Somebody has to keep you all honest. Ish.']]},
+  {id:'g9b', need:'CR13', not:'CR16', gate:f=>!(f.mari||f.mariBooks)&&!f.dezJail, L:[['dez','mari left the chat'],['dez','just you and me rookie'],['dez','this is sad. im adding the coffee machine']]},
+  {id:'g10', need:'CR16', not:'CR17', gate:f=>!f.dezJail, L:[['dez','saw a 747 with caribe cargo on it. on the news'],['dez','turn off the news dez. thats what mari would say'],['dez','proud of you rookie. scared too']]},
+];
+const GROUP_WHO={dez:'Dez',mari:'Mari',tico:'Tico'};
+DAY_HOOKS.push(function groupChat(st){ const R=r5(); const F=flagsOf(st); const g=GROUP.find(x=>!R.gseen[x.id] && st.story.done[x.need] && !st.story.done[x.not] && (!x.gate||x.gate(F))); if(!g || Math.random()<0.4) return; R.gseen[g.id]=st.day; R.group.unshift({id:g.id, day:st.day, L:g.L}); if(R.group.length>20) R.group.length=20; R.gUnread=(R.gUnread||0)+1; try{ phoneBadge(); }catch(_){} });
+function groupHTML(){ const R=r5(); R.gUnread=0; if(!R.group.length) return `<p class="muted">The Coral Wing chat is quiet. Give it a day.</p>`;
+  return `<ol class="ph-list r5-group">${R.group.map(m=>`<li><small class="mono muted">Day ${m.day}</small>${m.L.map(([w,t])=>`<p style="margin:4px 0"><b>${esc(GROUP_WHO[w]||w)}:</b> ${esc(t.replace('@you',(S.st.pilot&&S.st.pilot.name)||'you'))}</p>`).join('')}</li>`).join('')}</ol>`; }
+
+/* ---- 17. photo mode (desktop app): a picture of your screen, MSFS and all ---- */
+async function photoShot(){ const n=window.twNative; if(!n||!n.shot){ toast('Photo mode works in the desktop app.'); return; } const a=S.st&&S.st.active; const f=await n.shot(a?`${a.job.from}-${a.job.local?a.job.from:a.job.to}`:'trade-winds'); toast(f?'Photo saved in your Trade Winds photos folder.':'Couldn\'t take the photo.'); if(f) try{ twSfx&&twSfx('stamp'); }catch(_){} }
+AFTER_RENDER.push(function photoBtn(){ if(S.view!=='flight' || !window.twNative || !window.twNative.shot) return; const m=document.querySelector('main'); if(!m || m.querySelector('[data-act="photo"]')) return; m.insertAdjacentHTML('beforeend', `<div class="row" style="justify-content:flex-end;margin-top:10px;gap:6px"><button class="btn sm ghost" data-act="photo">📷 Take a photo</button><button class="btn sm ghost" data-act="photo-dir">Photos folder</button></div>`); });
+document.addEventListener('click', e=>{ if(e.target.closest('[data-act="photo"]')) photoShot(); if(e.target.closest('[data-act="photo-dir"]') && window.twNative && window.twNative.openFolder) window.twNative.openFolder('photos'); });
+
+/* ---- 18. achievements pay a small reward ---- */
+(function(){ const o=checkAch; checkAch=function(st){ const fresh=o(st)||[]; if(fresh.length){ const amt=fresh.length*250; txn(st,amt,'Gifts & windfalls',`Achievement reward${fresh.length>1?'s':''}`); } return fresh; }; })();
+
+/* ---- 19. name the planes you own ---- */
+function planeName(k){ const n=S.st&&r5().names[k]; return n ? `${n} (${AC[k].n})` : (AC[k]||{}).n||k; }
+AFTER_RENDER.push(function nameBtns(){ document.querySelectorAll('.w-own [data-act="own-sell"]').forEach(b=>{ const k=b.dataset.id; if(b.parentElement.querySelector('[data-act="own-name"]')) return; b.insertAdjacentHTML('beforebegin', `<button class="btn sm ghost" data-act="own-name" data-id="${k}">${r5().names[k]?'Rename':'Name it'}</button>`); const t=b.closest('.row')&&b.closest('.row').querySelector('b'); if(t && r5().names[k]) t.textContent=planeName(k); }); });
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="own-name"]'); if(!b||!S.st) return; const k=b.dataset.id; twSheet('Name your plane', `<label class="field"><span>Name painted by the door</span><input id="r5-pname" maxlength="24" value="${esc(r5().names[k]||'')}" placeholder="Starling, Lucky Lady, Old Blue…"></label><div class="row" style="gap:8px;margin-top:12px"><button class="btn primary" data-act="own-name-ok" data-id="${k}">Save</button></div>`); setTimeout(()=>{ const i=document.getElementById('r5-pname'); if(i) i.focus(); },50); });
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="own-name-ok"]'); if(!b||!S.st) return; const v=(document.getElementById('r5-pname')||{}).value||''; const k=b.dataset.id; if(v.trim()) r5().names[k]=v.trim().slice(0,24); else delete r5().names[k]; twSheetClose(); save(); render(); });
+
+/* ---- 20. a first-time guide to network runs ---- */
+AFTER_RENDER.push(function netGuide(){ const st=S.st; if(!st || S.view!=='board' || !crime(st).on || !st.jobs.some(j=>j.network)) return; st.ui=st.ui||{}; if(st.ui.netGuide) return; st.ui.netGuide=1; save();
+  const step=(n,t,d)=>`<li style="margin:0 0 12px"><b>${n}. ${t}</b><p class="small muted" style="margin:2px 0 0">${d}</p></li>`;
+  twSheet('How network runs work', `<ol style="list-style:none;padding:0;margin:0">${step(1,'They pay dirty money','More than legit work, but it lands as Dirty cash. Clean it on the Money page before you spend big.')}${step(2,'They raise Heat','Every run adds Heat. Legit jobs bring it back down. High Heat means customs looks harder.')}${step(3,'Customs is about your landing','If customs comes out, a clean, calm landing (A, or B under 75 Heat) gets you waved through.')}${step(4,'Night runs and quiet runs help','Customs is thinner after dark. Quiet runs pay less but cool things down.')}</ol><button class="btn primary" onclick="twSheetClose()">Got it</button>`); });
+
+/* where the round 5 panels show up */
+AFTER_RENDER.push(function r5Panels(){ const st=S.st; if(!st) return;
+  if(S.view==='money' && !document.querySelector('.r5-cash')){ const m=document.querySelector('main'); const h=cashChartHTML(st); if(m&&h){ const f=m.querySelector('section.panel'); if(f) f.insertAdjacentHTML('afterend',h); else m.insertAdjacentHTML('afterbegin',h); } }
+  if(S.view==='story' && !document.querySelector('.r5-ladder')){ const h=ladderHTML(st); const m=document.querySelector('main'); if(h&&m) m.insertAdjacentHTML('afterbegin',h); } });
+
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cut[data-mood="worry"] .cut-who .av, .cut[data-mood="worry"] .cut-who img, .cut[data-mood="worry"] .cut-who svg{filter:saturate(.6) brightness(.9);box-shadow:0 0 0 3px rgba(120,160,220,.55)}
+.cut[data-mood="happy"] .cut-who .av, .cut[data-mood="happy"] .cut-who img, .cut[data-mood="happy"] .cut-who svg{filter:saturate(1.2) brightness(1.06);box-shadow:0 0 0 3px rgba(240,190,80,.6)}
+.cut[data-mood="hard"] .cut-who .av, .cut[data-mood="hard"] .cut-who img, .cut[data-mood="hard"] .cut-who svg{filter:contrast(1.15) saturate(.8);box-shadow:0 0 0 3px rgba(200,70,50,.6)}
+.cut .cut-who{transition:filter .4s}
+main.b2-compact .jc-line, main.b2-compact .jc-art{display:none}
+main.b2-compact .jcard{padding-top:10px;padding-bottom:10px}
+</style>`);
+
+/* story: the 747 landing only puts Mari in the right seat if she's still with you */
+AFTER_RESULT.push(function cr16Mari(st, job){ if(job.story!=='CR16') return; const o=st.last&&st.last.out; const f=flagsOf(st); if(!o||!o.story||f.mari||f.mariBooks) return; o.story=String(o.story).replace('Mari, in the right seat, just shakes her head and laughs.','Your first officer lets out a long, quiet whistle.'); });
+/* story: Mari only texts from the office if she stayed */
+(function(){ const p=PHONE_POOL.find(x=>x.id==='m4'); if(p && !p.gate) p.gate=f=>f.mari||f.mariBooks; })();
 /* ===================== GLASS COCKPIT THEME (0.65) =====================
    One visual system for the whole app, loaded last so it wins over the older layers:
    near-black, square corners, 1px lines, one amber accent for "do this", avionics-style numbers.

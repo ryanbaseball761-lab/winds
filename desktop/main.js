@@ -114,6 +114,10 @@ ipcMain.on('companion-state', (_e, json) => { companionState = json; });
    and the checklist never need an alt-tab. Remembers where you put it. */
 let miniWin = null;
 function miniCfg(){ try{ return JSON.parse(fs.readFileSync(path.join(app.getPath('userData'),'mini.json'),'utf8')); }catch(e){ return {}; } }
+/* photo mode: grab the whole screen (MSFS included) into a 'photos' folder next to the save */
+ipcMain.handle('shot', async (_e, name) => { try{ const { desktopCapturer, screen } = require('electron'); const d=screen.getDisplayMatching(mainWin?mainWin.getBounds():{x:0,y:0,width:1,height:1}); const sz=d.size, sf=d.scaleFactor||1;
+  const hide=mainWin && mainWin.isVisible() && !mainWin.isMinimized(); if(hide){ mainWin.minimize(); await new Promise(r=>setTimeout(r,500)); } let srcs; try{ srcs=await desktopCapturer.getSources({types:['screen'], thumbnailSize:{width:Math.round(sz.width*sf), height:Math.round(sz.height*sf)}}); } finally { if(hide) mainWin.restore(); } const s=srcs.find(x=>String(x.display_id)===String(d.id))||srcs[0]; if(!s) return null;
+  const dir=path.join(saveDir(),'photos'); fs.mkdirSync(dir,{recursive:true}); const f=path.join(dir, String(name||'trade-winds').replace(/[^A-Za-z0-9_.-]/g,'_').slice(0,60)+'-'+Date.now()+'.png'); fs.writeFileSync(f, s.thumbnail.toPNG()); return f; }catch(e){ return null; } });
 ipcMain.handle('mini', (_e, on) => {
   if(!on){ if(miniWin && !miniWin.isDestroyed()) miniWin.close(); return false; }
   if(miniWin && !miniWin.isDestroyed()){ miniWin.show(); miniWin.focus(); return true; }

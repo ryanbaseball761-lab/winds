@@ -32,7 +32,7 @@ const results=[]; const ok=(n,c,info)=>{ results.push([n,!!c,info||'']); };
   ok('cancelled checkride is refunded', rf.c0===rf.after && rf.mid<rf.c0, JSON.stringify(rf)); await p.close();
   // 7. economy, feds, New Game+
   p=await page(); const e=await p.evaluate(()=>{ const st=S.st; for(const m of mainChapters().slice(0,10)) st.story.done[m.id]=1; const c=crime(st); c.on=true; c.power=40; c.heat=85; S.view='story'; S.storyTab='case'; render(); const feds=!!document.querySelector('.feds');
-    st.jobs=genJobs(st); const net=st.jobs.filter(j=>j.network).length; document.querySelector('[data-act="pay-fix"]').click(); const h=c.heat; const cash0=st.cash; rest(st); const daily=cash0-st.cash;
+    st.jobs=genJobs(st); const net=st.jobs.filter(j=>j.network).length; document.querySelector('[data-act="pay-fix"]').click(); const h=c.heat; st.ach=st.ach||{}; ACH.forEach(a=>st.ach[a.id]=st.ach[a.id]||1); const cash0=st.cash; rest(st); const daily=cash0-st.cash;
     mainChapters().forEach(m=>st.story.done[m.id]=1); c.ending='kingpin'; S.view='story'; S.storyTab='chapter'; render(); const ng=document.querySelector('[data-act="ng-start"]'); ng.click(); ng.click(); document.querySelectorAll('.cut').forEach(x=>x.remove());
     return {feds,net,h,daily,ngDone:Object.keys(st.story.done).filter(k=>CRIME_IDS.has(k)).length, ng:crime(st).ng}; });
   ok('feds block at Heat 80+, no network runs then', e.feds && e.net===0, JSON.stringify(e)); ok('paying the fix cuts Heat', e.h<=55, String(e.h)); ok('new day charges fleet upkeep', e.daily>=330, String(e.daily)); ok('New Game+ restarts the story', e.ngDone===0 && e.ng===1, JSON.stringify(e));

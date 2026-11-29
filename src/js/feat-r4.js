@@ -21,7 +21,7 @@ function applyBackstory(st, k){ const b=BACKSTORY[k]; if(!b || k==='school') ret
 document.addEventListener('change', e=>{ if(e.target.name!=='pback') return; const d=document.querySelector('.setup-back-d'); if(d) d.textContent=(BACKSTORY[e.target.value]||{}).d||''; });
 
 /* ---- 2. story side jobs: while a rating blocks the next chapter, the cast finds you work that builds hours ---- */
-const SIDE_GIVER = n=> n<6 ? ['mari','Mari'] : n<12 ? ['vivienne','Vivienne'] : ['medina','Medina'];
+const SIDE_GIVER = n=> n<5 ? ['mari','Mari'] : n<11 ? ['dez','Dez'] : ['castillo','Castillo'];
 GEN_JOB_STEPS.push(function sideJobs(st, L){ if(!L) return; const MC=mainChapters(); const next=MC.find(m=>!st.story.done[m.id]); if(!next) return L;
   const need=storyRatingNeed(st,next); if(!need) return L; const [k,nm]=SIDE_GIVER(MC.indexOf(next)); const archs=ARCH.filter(a=>!a.airline && (typeof archOk!=='function' || archOk(st,a)));
   let n=0; for(let t=0;t<8 && n<2;t++){ const j=makeJob(st, pick(archs), false); if(!j || j.network || !j.title) continue; j.side=need; j.sideBy=k; j.pay=Math.round(j.pay*1.3/10)*10; j.title=`${nm}: ${j.title}`;
@@ -31,8 +31,8 @@ AFTER_RESULT.push(function sideJobDone(st, job, f, res){ if(!job.side || res.cra
 
 /* ---- 3. Halcón shows up early: he takes the best network run some days ---- */
 PH_WHO.halcon='Halcón';
-const HALCON_TEXTS=[`Saw your load at the ramp. Took it. Medina says faster pilot gets the work. 🦅`,`You're slow, Coral Wing. I flew your run before you finished breakfast.`,`Nothing personal. The Falcon just gets there first.`,`They gave me your route again. Maybe fly at night, like a real pilot.`];
-GEN_JOB_STEPS.push(function halconEarly(st, L){ if(!L) return; const c=crime(st); if(!c.on || !st.story.done.CR3 || st.story.done.CRM) return L; const R=r4();
+const HALCON_TEXTS=[`Saw your load at the ramp. Took it. My people say the faster pilot gets the work. 🦅`,`You're slow, Coral Wing. I flew your run before you finished breakfast.`,`Nothing personal. The Falcon just gets there first.`,`They gave me your route again. Maybe fly at night, like a real pilot.`];
+GEN_JOB_STEPS.push(function halconEarly(st, L){ if(!L) return; const c=crime(st); if(!c.on || !st.story.done.CR5 || st.story.done.CRM) return L; const R=r4();
   if(R.halDay===st.day){ return R.halKey ? L.filter(j=>(j.from+j.to+j.title)!==R.halKey) : L; }
   R.halDay=st.day; R.halKey=null; const net=L.filter(j=>j.network); if(!net.length || Math.random()>0.22) return L;
   const best=net.reduce((a,b)=>b.pay>a.pay?b:a); R.halKey=best.from+best.to+best.title; R.halN=(R.halN||0)+1;
@@ -81,7 +81,7 @@ logView=function(){ const st=S.st; if(!st.log.length) return `<main class="wrap"
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><select data-act="log-kind" aria-label="Which flights">${opt('all','All flights')}${opt('clean','Legit work')}${opt('net','Network runs')}${opt('story','Story chapters')}</select><select data-act="log-ac" aria-label="Aircraft"><option value="">Every aircraft</option>${acs.map(k=>`<option value="${k}" ${F.ac===k?'selected':''}>${esc(AC[k].n)}</option>`).join('')}</select></div>
     <div class="ro-strip"><div><small>Flights</small><b class="mono">${L.length}</b></div><div><small>Time</small><b class="mono">${fmtH(mins)}</b></div><div><small>Earned</small><b class="mono">${money(earned)}</b></div><div><small>A grades</small><b class="mono">${L.length?Math.round(gA/L.length*100):0}%</b></div></div>
     ${L.length?`<div class="scroll-x" tabindex="0"><table><thead><tr><th>Day</th><th>Route</th><th>Aircraft</th><th>Flight</th><th class="num">Block</th><th>Landing</th><th>Grade</th><th class="num">Net pay</th></tr></thead>
-    <tbody>${L.map(l=>`<tr><td class="mono">${l.day} · ${hhmm(l.dep)}</td><td class="mono">${esc(l.from)} → ${esc(l.to)}</td><td>${esc(AC[l.ac]?.n||l.ac)}</td><td>${esc(l.title)}${l.net?' <span class="chip warn">Network</span>':''}</td><td class="num">${durTxt(l.min)}</td><td>${esc((LANDING[l.landing]?.n||'').split(' (')[0])}</td><td><b>${l.grade}</b>${l.verified?' <span class="chip sea" title="Recorded by MSFS">MSFS</span>':''}</td><td class="num">${money(l.pay)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No flights match.</p>'}</section></main>`; };
+    <tbody>${L.map(l=>`<tr><td class="mono">${l.day} · ${hhmm(l.dep)}</td><td class="mono">${esc(l.from)} → ${esc(l.to)}</td><td>${esc(AC[l.ac]?planeName(l.ac):l.ac)}</td><td>${esc(l.title)}${l.net?' <span class="chip warn">Network</span>':''}</td><td class="num">${durTxt(l.min)}</td><td>${esc((LANDING[l.landing]?.n||'').split(' (')[0])}</td><td><b>${l.grade}</b>${l.verified?' <span class="chip sea" title="Recorded by MSFS">MSFS</span>':''}</td><td class="num">${money(l.pay)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No flights match.</p>'}</section></main>`; };
 document.addEventListener('change', e=>{ const a=e.target.dataset&&e.target.dataset.act; if(a!=='log-kind'&&a!=='log-ac') return; S.logF=Object.assign({kind:'all',ac:''},S.logF||{}); S.logF[a==='log-kind'?'kind':'ac']=e.target.value; render(); });
 AFTER_RESULT.push(function logStoryTag(st, job){ if(job.kind==='story' && st.log[0]) st.log[0].story=1; });
 
@@ -103,18 +103,19 @@ const R4_TXT=[
   ['r4m1','mari',['CW1'],['CR3'],`Dez fixed the coffee machine. It now makes tea. Nobody knows how.`,[`Amazing`,`😂`],[`Leave it, it's better`,`Agreed. Don't tell Dez.`]],
   ['r4d1','dez',['CR2'],['CR5'],`rookie you left your sunglasses in the cessna again. third pair. im keeping them`,[`Fair`,`👍`],[`Give them back!`,`come get them`]],
   ['r4m2','mari',['CR3'],['CR6'],`Rain tomorrow, they say. Fly the morning or don't fly at all.`,[`Morning it is`,`Good.`],[`I like the rain`,`You would.`]],
-  ['r4t1','tico',['CR5'],['CR9'],`I landed the Bonanza at Saba today. SABA!! I'm shaking`,[`Proud of you`,`🙏 couldn't have done it without you`],[`Show-off`,`ha. jealous`]],
-  ['r4v1','vivienne',['CR6'],['CR10'],`Champagne on the jet next time, or is that unprofessional? Asking for myself.`,[`Unprofessional`,`Boring. Fine.`],[`After we land`,`That's the spirit.`]],
+  ['r4t1','tico',['CR8'],['CR11'],`I landed the Bonanza at Saba today. SABA!! I'm shaking`,[`Proud of you`,`🙏 couldn't have done it without you`],[`Show-off`,`ha. jealous`]],
+  ['r4v1','vivienne',['VJ1','CR6'],['CR10'],`Champagne on the jet next time, or is that unprofessional? Asking for myself.`,[`Unprofessional`,`Boring. Fine.`],[`After we land`,`That's the spirit.`]],
   ['r4dz2','dez',['CR7'],['CR11'],`mari's been quiet. buy her lunch or something. not from me`,[`I'll do it`,`good`],[`Why me?`,`because she likes you better. obviously`]],
-  ['r4r1','reyes',['CR8'],['CR12'],`Saw your plane at Anguilla. Nice landing. I'm not following you, it's a small island.`,[`Sure`,`Fly safe.`],[`Thanks?`,`You're welcome.`]],
+  ['r4r1','reyes',['CR9'],['CR12'],`Saw your plane at Anguilla. Nice landing. I'm not following you, it's a small island.`,[`Sure`,`Fly safe.`],[`Thanks?`,`You're welcome.`]],
   ['r4t2','tico',['CR9'],['CR11'],`can I ask you something about Medina? not on the phone. never mind`,[`Call me`,`later. its fine`],[`Be careful`,`always`]],
-  ['r4m3','mari',['CR10'],['CR14'],`Found your first logbook entry from Coral Wing. 0.9 hours. You were so nervous.`,[`I wasn't!`,`You checked the fuel four times.`],[`Still am`,`Good. Stay that way.`]],
+  ['r4m3','mari',['CR10'],['CR13'],`Found your first logbook entry from Coral Wing. 0.9 hours. You were so nervous.`,[`I wasn't!`,`You checked the fuel four times.`],[`Still am`,`Good. Stay that way.`]],
   ['r4me1','medina',['CRM'],['CR13'],`My niece wants to be a pilot. I told her to ask you. Be nice.`,[`Happy to`,`Good.`],[`Tell her to go to school`,`Ha. She will.`]],
   ['r4dz3','dez',['CR12'],['CR15'],`hangar roof leaks over your parking spot. coincidence`,[`Fix it`,`fix it yourself rookie`],[`😂`,`😎`]],
-  ['r4v2','vivienne',['CR13'],['CR16'],`I sold the Florida house. Islands are home now. Don't make me regret it.`,[`You won't`,`Promise?`],[`Too late`,`Rude. Accurate.`]],
+  ['r4v2','vivienne',['VJ1','CR13'],['CR16'],`I sold the Florida house. Islands are home now. Don't make me regret it.`,[`You won't`,`Promise?`],[`Too late`,`Rude. Accurate.`]],
   ['r4m4','mari',['CR15'],['CRT'],`Whatever happens, the Cessna still has your seat set. Nobody touches it.`,[`Thank you`,`❤️`],[`Keep it that way`,`I will.`]],
 ];
-R4_TXT.forEach(([id,from,need,not,text,a,b])=>PHONE_POOL.push({id, from, need, not, text, opts:[{t:a[0],reply:a[1],rep:{[from]:2}},{t:b[0],reply:b[1],rep:{[from]:1}}]}));
+const R4_GATE={r4m4:f=>f.mari||f.mariBooks, r4dz3:f=>!f.dezJail};
+R4_TXT.forEach(([id,from,need,not,text,a,b])=>PHONE_POOL.push({id, from, need, not, text, gate:R4_GATE[id], opts:[{t:a[0],reply:a[1],rep:{[from]:2}},{t:b[0],reply:b[1],rep:{[from]:1}}]}));
 
 /* ---- 11. a one-time tour of the Money page ---- */
 AFTER_RENDER.push(function moneyTour(){ const st=S.st; if(!st || S.view!=='money') return; st.ui=st.ui||{}; if(st.ui.moneyTour) return; st.ui.moneyTour=1; save();
@@ -153,7 +154,7 @@ AFTER_RENDER.push(function nextAch(){ const st=S.st; if(!st || S.view!=='pilot' 
 /* ---- 19. the epilogue says where everyone ended up ---- */
 (function(){ const o=epilogueExtra; epilogueExtra=function(st, L){ const r=o(st,L); const out=Array.isArray(r)?r:L; const f=flagsOf(st), end=crime(st).ending; const has=n=>out.some(x=>x.includes(n));
   if(!has('Reyes')) out.push(end==='walk'||end==='ghost' ? `Reyes closed her file on you without a word. She keeps a copy at home.` : `Reyes made deputy director. She still has your photo on a whiteboard, with a question mark.`);
-  if(!has('Vivienne')) out.push(`Vivienne flies the Starling II herself now. She calls when she needs a second pilot, and sometimes when she doesn't.`);
+  if(!has('Vivienne') && st.story.done.VJ1) out.push(`Vivienne flies the Starling II herself now. She calls when she needs a second pilot, and sometimes when she doesn't.`);
   if(!has('Dez')&&!f.dezJail) out.push(`Dez never left the hangar. Someone has to keep the coffee machine making tea.`);
   if(!has('Medina')) out.push(end==='kingpin' ? `Medina works for you now. Neither of you says it out loud.` : `Medina moved to Panama. He sends a bottle of rum every Christmas, with no card.`);
   if(!has('Castillo')) out.push(r4().inv.buyout ? `You bought Castillo out and shut it all down. He lives in Miami and plays golf badly.` : end==='kingpin' ? `Castillo is a name people use to scare new pilots now. Nobody has seen him in years.` : `Castillo is in a federal prison in Florida. He still gets letters from people who owe him.`);

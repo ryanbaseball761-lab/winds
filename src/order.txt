@@ -119,6 +119,7 @@ feat-meta.js
 feat-focus.js
 feat-polish.js
 feat-r4.js
+feat-r5.js
 zz-cockpit.js
 zz-polish.js
 zz-boot.js
