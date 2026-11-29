@@ -120,6 +120,7 @@ feat-focus.js
 feat-polish.js
 feat-r4.js
 feat-r5.js
+feat-r6.js
 zz-cockpit.js
 zz-polish.js
 zz-boot.js

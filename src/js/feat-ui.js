@@ -14,7 +14,7 @@
 function twSfx(kind){ if(typeof sfxOn==='function' && !sfxOn()) return; const c=typeof actx==='function'?actx():null; if(!c) return; const t=c.currentTime;
   const osc=(f,type,dur,vol,at=0,slide)=>{ const o=c.createOscillator(); o.type=type; o.frequency.setValueAtTime(f,t+at); if(slide) o.frequency.exponentialRampToValueAtTime(slide,t+at+dur); const g=c.createGain(); g.gain.setValueAtTime(0,t+at); g.gain.linearRampToValueAtTime(vol,t+at+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+at+dur); o.connect(g).connect(c.destination); o.start(t+at); o.stop(t+at+dur+0.05); };
   const noise=(dur,vol,freq,at=0)=>{ const n=Math.floor(c.sampleRate*dur), b=c.createBuffer(1,n,c.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3); const s=c.createBufferSource(); s.buffer=b; const f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=freq; const g=c.createGain(); g.gain.value=vol; s.connect(f).connect(g).connect(c.destination); s.start(t+at); };
-  if(kind==='buzz'){ for(let i=0;i<2;i++) osc(150,'sawtooth',0.18,0.05,i*0.28); }
+  if(kind==='buzz'){ const p=(typeof TW_TONE!=='undefined'&&TW_TONE[S._buzzFrom])||1; for(let i=0;i<2;i++) osc(150*p,'sawtooth',0.18,0.05,i*0.28); }
   else if(kind==='stamp'){ noise(0.12,0.5,900); osc(90,'sine',0.18,0.25,0,45); }
   else if(kind==='paper'){ noise(0.09,0.12,4000); }
   else if(kind==='switch'){ osc(2400,'square',0.015,0.04); noise(0.02,0.1,6000); } }
