@@ -122,6 +122,8 @@ feat-r4.js
 feat-r5.js
 feat-r6.js
 feat-r7.js
+feat-r8.js
+feat-calm.js
 zz-cockpit.js
 zz-polish.js
 zz-boot.js
