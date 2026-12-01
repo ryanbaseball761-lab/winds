@@ -1,3 +1,4 @@
+aa-fonts.js
 000-core.js
 001-core.js
 002-core.js
@@ -124,6 +125,9 @@ feat-r6.js
 feat-r7.js
 feat-r8.js
 feat-calm.js
+feat-calm2.js
+feat-types.js
 zz-cockpit.js
 zz-polish.js
+zz-handmade.js
 zz-boot.js

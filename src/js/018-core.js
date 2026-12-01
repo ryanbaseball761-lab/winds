@@ -34,7 +34,7 @@ function weeklyPanel(st){ const all=st.ui&&st.ui.allTabs; if(st.flights<2 && !al
   if(st.flights>=5 || all) h=h.replace(/<\/section>\s*$/, leagueHTML(st)+'</section>');
   return h; }
 function realNowHTML(){ const evs=realEvents(); if(!(evs.length||REAL_STORMS.length)) return '';
-  return `<div class="realnow"><p class="label">In the real Caribbean right now</p>${REAL_STORMS.map(s=>`<p class="small">🌀 <b>${esc(s.name)}</b> (${esc(s.classification||'storm')}) is active, per the US National Hurricane Center. Relief work is in demand.</p>`).join('')}${evs.map(e=>`<p class="small">🌍 <b>${esc(e.n)}</b>: flights to ${e.ap.join(', ')} pay 20% more.</p>`).join('')}</div>`; }
+  return `<div class="realnow"><p class="label">In the real Caribbean right now</p>${REAL_STORMS.map(s=>`<p class="small"><b>${esc(s.name)}</b> (${esc(s.classification||'storm')}) is active, per the US National Hurricane Center. Relief work is in demand.</p>`).join('')}${evs.map(e=>`<p class="small">🌍 <b>${esc(e.n)}</b>: flights to ${e.ap.join(', ')} pay 20% more.</p>`).join('')}</div>`; }
 function leagueHTML(st){ const rows=leagueRows(st);
   return `<div class="league"><p class="label">Landing league · this week</p><ol>${rows.slice(0,6).map((r,i)=>`<li class="${r.me?'me':''}"><span>${i+1}</span><b>${esc(r.n)}</b><span class="mono">${r.fpm} fpm</span></li>`).join('')}</ol>${rows.some(r=>r.me)?'':'<p class="tiny muted">Land with MSFS connected to join the league.</p>'}</div>`; }
 

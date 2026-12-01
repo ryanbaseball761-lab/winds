@@ -13,7 +13,7 @@ NAV_ICON.cup = `<path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 
 VIEW_META.cup = ['The Butter Cup','Landing challenges at the Caribbean\'s most famous approaches'];
 function cupState(st){ st.cup = st.cup || {best:{}, tries:{}, cur:null, recId:null}; return st.cup; }
 function medalFor(c, fpm, bounces){ if(bounces>1) return fpm<c.par[2]?'bronze':null; if(fpm<=c.par[0] && !bounces) return 'gold'; if(fpm<=c.par[1]) return 'silver'; if(fpm<=c.par[2]) return 'bronze'; return null; }
-const MEDAL = {gold:['🥇','Gold'], silver:['🥈','Silver'], bronze:['🥉','Bronze']};
+const MEDAL = {gold:['<span class="medal g">G</span>','Gold'], silver:['<span class="medal s">S</span>','Silver'], bronze:['<span class="medal b">B</span>','Bronze']};
 function rivalScores(cid){ const key=isoWeek()+cid; let h=hashStr(key); const R=rng(h); return RIVALS.map(r=>({n:r.n, fpm:Math.round(r.base[0]+R()*(r.base[1]-r.base[0]))})); }
 function cupBoard(st, c){ const me=cupState(st).best[c.id]; const rows=rivalScores(c.id).concat(me?[{n:st.pilot.name+' (you)', fpm:me.fpm, me:true}]:[]).sort((a,b)=>a.fpm-b.fpm);
   return `<ol class="cup-board">${rows.map((r,i)=>`<li class="${r.me?'me':''}"><span>${i+1}</span><b>${esc(r.n)}</b><span class="mono">${r.fpm} fpm</span></li>`).join('')}</ol>` + cupFriendsHTML(st, c); }

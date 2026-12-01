@@ -6,7 +6,7 @@ function wizardHTML(st){ const live=S.simState==='live';
     <p class="label">Before your first flight</p><h2>Three quick choices</h2>
     <div class="wiz-sec"><b>Difficulty</b><div class="diff">${Object.keys(DIFF).map(d=>`<button class="${diff()===d?'on':''}" data-act="diff" data-v="${d}" title="${esc(DIFF[d].d)}">${DIFF[d].n}</button>`).join('')}</div><p class="tiny muted">${esc(DIFF[diff()].d)}</p></div>
     <div class="wiz-sec"><b>Microsoft Flight Simulator</b><div class="wiz-status ${live?'ok':''}"><span class="simdot ${live?'on':''}"></span><span>${conn}</span><button class="btn sm ghost" data-act="wiz-recheck">Check again</button></div><p class="tiny muted">Start MSFS and load into any flight; Trade Winds connects by itself. No sim right now? You can still look around.</p></div>
-    <div class="wiz-sec"><b>Voices</b><div class="row"><button class="btn sm" data-act="voice">${typeof voiceOn==='function'&&voiceOn()?'🔊 Voices on':'🔇 Voices off'}</button><button class="btn sm ghost" data-act="voice-test">▶ Test</button></div></div>
+    <div class="wiz-sec"><b>Voices</b><div class="row"><button class="btn sm" data-act="voice">${typeof voiceOn==='function'&&voiceOn()?'Voices on':'Voices off'}</button><button class="btn sm ghost" data-act="voice-test">▶ Test</button></div></div>
     <div class="row between wiz-go"><button class="btn ghost" data-act="wiz-academy">New to flight sims? Learn the basics first</button>${st.story.done.CW1?`<button class="btn primary" data-act="tour-skip">Done</button>`:`<button class="btn action" data-act="wiz-fly">▶ Play chapter 1</button>`}</div>
   </div></div>`;
 }

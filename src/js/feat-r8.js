@@ -97,7 +97,7 @@ AFTER_RESULT.push(function streak(st, job, f, res){ if(res.crash) return; const 
 
 /* ---- 19. share an achievement ---- */
 AFTER_RENDER.push(function achShare(){ const st=S.st; if(!st) return; document.querySelectorAll('[data-ach-id]').forEach(el=>{ const id=el.dataset.achId; if(!st.ach||!st.ach[id]||el.querySelector('[data-act="r8-ash"]')) return; const a=ACH.find(x=>x.id===id); if(a) el.insertAdjacentHTML('beforeend', ` <button class="btn sm ghost" data-act="r8-ash" data-id="${id}" aria-label="Share ${esc(a.n)} to Discord">Share</button>`); }); });
-document.addEventListener('click', async e=>{ const b=e.target.closest('[data-act="r8-ash"]'); if(!b) return; const a=ACH.find(x=>x.id===b.dataset.id); if(!a) return; const t=`🏆 Trade Winds achievement: ${a.n}. ${a.d}`; try{ await navigator.clipboard.writeText(t); }catch(_){} window.open(DISCORD_URL,'_blank','noopener'); toast('Copied. Paste it into Discord with Ctrl+V.'); });
+document.addEventListener('click', async e=>{ const b=e.target.closest('[data-act="r8-ash"]'); if(!b) return; const a=ACH.find(x=>x.id===b.dataset.id); if(!a) return; const t=`Trade Winds achievement: ${a.n}. ${a.d}`; try{ await navigator.clipboard.writeText(t); }catch(_){} window.open(DISCORD_URL,'_blank','noopener'); toast('Copied. Paste it into Discord with Ctrl+V.'); });
 
 /* ---- 20. an album of chapter cards and photos ---- */
 function albumAdd(kind, title, cv){ try{ const R=r8(); const c=document.createElement('canvas'); const w=320, h=Math.round(cv.height*320/cv.width); c.width=w; c.height=h; c.getContext('2d').drawImage(cv,0,0,w,h); R.album.unshift({k:kind, t:title, d:S.st.day, img:c.toDataURL('image/jpeg',0.7)}); if(R.album.length>18) R.album.length=18; save(); }catch(_){} }

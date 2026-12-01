@@ -89,7 +89,7 @@ const CALLS={ mari:[ [['mari','"Coral Wing, this is Mari. Oh, it\'s you. Everyth
 function canCall(st,k){ const f=flagsOf(st); if(k==='mari') return !(st.story.done.CR13 && !(f.mari||f.mariBooks)); if(k==='dez') return !f.dezJail; return false; }
 function phoneCall(k){ const st=S.st; const R=r7(); R.calls=R.calls||{}; if(R.calls[k]===st.day){ toast(`${PH_WHO[k]} isn't picking up again today.`); return; } R.calls[k]=st.day; const L=CALLS[k]; const n=(R['cn'+k]=(R['cn'+k]||0)+1); const c=L[(n-1)%L.length]; if(st.rep) st.rep[k]=Math.min(100,(st.rep[k]||0)+1); save();
   cutscene({col:k==='mari'?'#3d8a7a':'#a8743d', shots:c.map(([w,t])=>[`Phone call`, w, t]), onEnd:()=>{} }); }
-(function(){ const o=phoneHTML; phoneHTML=function(tab){ const h=o(tab); if(tab!=='msgs'||!S.st) return h; const b=['mari','dez'].filter(k=>canCall(S.st,k)).map(k=>`<button class="btn sm ghost" data-act="r7-call" data-k="${k}">📞 Call ${PH_WHO[k]}</button>`).join(''); return b ? h.replace(/(<div class="ph-tabs"[\s\S]*?<\/div>)/, `$1<div class="row" style="gap:6px;margin:8px 0">${b}</div>`) : h; }; })();
+(function(){ const o=phoneHTML; phoneHTML=function(tab){ const h=o(tab); if(tab!=='msgs'||!S.st) return h; const b=['mari','dez'].filter(k=>canCall(S.st,k)).map(k=>`<button class="btn sm ghost" data-act="r7-call" data-k="${k}">Call ${PH_WHO[k]}</button>`).join(''); return b ? h.replace(/(<div class="ph-tabs"[\s\S]*?<\/div>)/, `$1<div class="row" style="gap:6px;margin:8px 0">${b}</div>`) : h; }; })();
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="r7-call"]'); if(!b||!S.st) return; try{ twSheetClose(); }catch(_){} phoneCall(b.dataset.k); });
 
 /* ---- 17. one sheet at a time ---- */

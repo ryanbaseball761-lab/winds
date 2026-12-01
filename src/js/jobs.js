@@ -111,7 +111,7 @@ function filterJobs(list){ const p=boardPrefs(); let L=list.slice();
 /* The little tags on a job. */
 function chipsFor(st, job){
   const c=[];
-  if(job.loaded) c.push(`<span class="chip sky">✈ Loaded in MSFS</span>`);
+  if(job.loaded) c.push(`<span class="chip sky">Loaded in MSFS</span>`);
   if(job.mystery && !(st.active && st.active.job===job)){ c.push(`<span class="chip vio">Confidential</span>`); if(job.followup) c.push(`<span class="chip sea">Follow-up</span>`); if(job.request) c.push(`<span class="chip vio">Passenger request</span>`); if(!st.types[job.ac]) c.push(`<span class="chip new">New type</span>`); }
   else {
     if(job.followup) c.push(`<span class="chip sea">Follow-up</span>`);
@@ -133,8 +133,8 @@ function chipsFor(st, job){
     if(job.festival) c.push(`<span class="chip vio">${esc(job.festival)}</span>`);
     if(job.stormName) c.push(`<span class="chip bad">Hurricane ${esc(job.stormName)}</span>`);
   }
-  if(job.realEvent) c.push(`<span class="chip warn" title="Happening around this time in the real Caribbean">🌍 ${esc(job.realEvent)} +20%</span>`);
-  const A=st.airframes&&st.airframes[job.ac]; if(A && A.h<70) c.push(`<span class="chip ${A.h<50?'bad':'warn'}" title="Airframe health">🔧 ${A.h}%</span>`);
+  if(job.realEvent) c.push(`<span class="chip warn" title="Happening around this time in the real Caribbean">${esc(job.realEvent)} +20%</span>`);
+  const A=st.airframes&&st.airframes[job.ac]; if(A && A.h<70) c.push(`<span class="chip ${A.h<50?'bad':'warn'}" title="Airframe health">Airframe ${A.h}%</span>`);
   return c.join('');
 }
 
@@ -222,7 +222,7 @@ function migrate(st){
   registerCustomAc(st);   // first, so custom aircraft count as known in the repair below
   repairSave(st);
   st.celebs=st.celebs||{}; st.souvenirs=st.souvenirs||{}; st.gifts=st.gifts||{}; st.followups=st.followups||[]; st.ach=st.ach||{}; st.reviews=st.reviews||[]; if(!st.landedAt){ st.landedAt={}; (st.log||[]).forEach(l=>{ if(l.landing!=='crash') st.landedAt[l.to]=(st.landedAt[l.to]||0)+1; }); } if(!st.stats) st.stats={butter:0,smooth:0,firm:0,hard:0,crash:0,nm:0,diverts:0,scen:0}; if(!st.cooldown) st.cooldown={}; if(!st.visited) st.visited={}; Object.keys(AC).forEach(k=>{ if(st.hangar[k]===undefined) st.hangar[k]=true; }); Object.keys(CAST).forEach(k=>{ if(st.rep[k]===undefined) st.rep[k]=10; });
-  st.ui=st.ui||{}; if(st.ui.testSkip===undefined && (st.flights||0)>0) st.ui.testSkip=true;   // careers that already used the testing shortcut keep it
+  st.ui=st.ui||{}; if(!st.ui.tsReset094){ st.ui.tsReset094=1; st.ui.testSkip=false; }   // 0.94: the testing shortcut is opt-in again (Hangar, Settings); it had been switching itself on after the first flight
   /* careers that finished chapter 4 before Castillo paid for the jet rating get the money once */
   if(st.story && st.story.done && st.story.done.CR4 && !st.jetPaid){ const amt=TRAINING_FEES.JET; st.jetPaid=amt; try{ txn(st, amt, 'Gifts & windfalls', 'Castillo: your jet rating (back pay)'); setTimeout(()=>toast(`Castillo paid you back for your jet rating: +${money(amt)}.`), 2500); }catch(_){ st.cash+=amt; } }
   const r=finMigrate(st);

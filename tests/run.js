@@ -5,7 +5,7 @@ const results=[]; const ok=(n,c,info)=>{ results.push([n,!!c,info||'']); };
 (async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:1440,height:950}});
   const page=async()=>{ const p=await ctx.newPage(); p._errs=[]; p.on('pageerror',e=>p._errs.push(e.message)); await p.goto('file://'+ROOT+'/index.html'); await p.waitForTimeout(600);
     await p.evaluate(s=>{ localStorage.clear(); localStorage.setItem('tradewinds.career.v1',s); },FIX); await p.reload(); await p.waitForTimeout(1300);
-    await p.evaluate(()=>{ document.querySelectorAll('.cut,.title-screen').forEach(e=>e.remove()); S._title=false; S._walk=false; S.st.ui=S.st.ui||{}; S.st.ui.walk3=1; S.st.ratings=Object.assign(S.st.ratings,{PPL:1,COMM:1,IR:1,ME:1,JET:1,ATP:1,TURB:1}); S.st.minutes=99999; S.st.cash=500000; }); return p; };
+    await p.evaluate(()=>{ document.querySelectorAll('.cut,.title-screen').forEach(e=>e.remove()); S._title=false; S._walk=false; S.st.ui=S.st.ui||{}; S.st.ui.walk3=1; S.st.ui.testSkip=true; S.st.ratings=Object.assign(S.st.ratings,{PPL:1,COMM:1,IR:1,ME:1,JET:1,ATP:1,TURB:1}); S.st.minutes=99999; S.st.cash=500000; }); return p; };
   try{
   // 1. loads cleanly
   let p=await page(); ok('loads without script errors', p._errs.length===0, p._errs.join(' | '));

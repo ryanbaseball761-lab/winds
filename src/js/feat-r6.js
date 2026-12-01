@@ -27,7 +27,7 @@ function rivalHTML(st){ const w=twW(); const hw=(w.halcon&&w.halcon.w)||0, hl=(w
   return `<section class="panel r6-rival"><div class="section-title"><h2>You vs Halcón</h2><span class="small muted">${hw>hl?'You\'re ahead':hl>hw?'He\'s ahead':'Even'}</span></div><div class="ro-strip"><div><small>Races you won</small><b class="mono">${hw}</b></div><div><small>Races he won</small><b class="mono">${hl}</b></div><div><small>Runs he stole</small><b class="mono">${stolen}</b></div></div></section>`; }
 
 /* ---- 4. trophy shelf (hangar) ---- */
-function shelfHTML(st){ const ms=(twW().r5&&twW().r5.ms)||{}; const items=[]; (typeof MILESTONES!=='undefined'?MILESTONES:[]).forEach(m=>{ if(ms[m[0]]) items.push(['🏅',m[2]]); }); const got=ACH.filter(a=>st.ach&&st.ach[a.id]); got.slice(-6).forEach(a=>items.push(['🏆',a.n])); endsSeen().forEach(k=>items.push(['🎬',`Ending: ${END_N[k]||k}`]));
+function shelfHTML(st){ const ms=(twW().r5&&twW().r5.ms)||{}; const items=[]; (typeof MILESTONES!=='undefined'?MILESTONES:[]).forEach(m=>{ if(ms[m[0]]) items.push(['M',m[2]]); }); const got=ACH.filter(a=>st.ach&&st.ach[a.id]); got.slice(-6).forEach(a=>items.push(['A',a.n])); endsSeen().forEach(k=>items.push(['E',`Ending: ${END_N[k]||k}`]));
   return `<section class="panel r6-shelf"><div class="section-title"><h2>Trophy shelf</h2><span class="small muted">${got.length} achievement${got.length===1?'':'s'}</span></div>${items.length?`<ul class="r6-tro">${items.map(([i,n])=>`<li><span aria-hidden="true">${i}</span>${esc(n)}</li>`).join('')}</ul>`:'<p class="small muted">Empty for now. Milestones and achievements end up here.</p>'}</section>`; }
 
 /* ---- 5 + 20. texts that react to big choices ---- */
@@ -46,7 +46,7 @@ DAY_HOOKS.push(function nudge(st){ if(st.active || !st.log.length) return; const
 
 /* ---- 7. back to your flight, from anywhere ---- */
 AFTER_RENDER.push(function flightPill(){ const st=S.st; let p=document.querySelector('.r6-pill'); const want=st && st.active && S.view!=='flight' && !S._title; if(!want){ if(p) p.remove(); return; }
-  const j=st.active.job, t=`✈ Back to your flight · ${j.from} → ${j.local?j.from:j.to}`; if(!p){ document.body.insertAdjacentHTML('beforeend', `<button class="r6-pill" data-act="r6-goflight"></button>`); p=document.querySelector('.r6-pill'); } p.textContent=t; });
+  const j=st.active.job, t=`Back to your flight: ${j.from} to ${j.local?j.from:j.to}`; if(!p){ document.body.insertAdjacentHTML('beforeend', `<button class="r6-pill" data-act="r6-goflight"></button>`); p=document.querySelector('.r6-pill'); } p.textContent=t; });
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="r6-goflight"]')||!S.st) return; S.view='flight'; S.showResult=false; render(); });
 
 /* ---- 8. notes on logbook flights ---- */

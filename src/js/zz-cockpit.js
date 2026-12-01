@@ -6,9 +6,7 @@
 
 (function(){
   // sharper type: IBM Plex Sans / Condensed alongside the Plex Mono already loaded
-  const l=document.createElement('link'); l.rel='stylesheet';
-  l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap';
-  document.head.appendChild(l);
+  /* fonts are bundled in aa-fonts.js now: no Google Fonts request */
   document.documentElement.setAttribute('data-theme','dark');
   document.documentElement.classList.add('ckp');
 })();

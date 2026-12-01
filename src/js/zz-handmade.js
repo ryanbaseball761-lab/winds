@@ -1,0 +1,81 @@
+/* =====================================================================
+   THE LOOK (0.94): Coral Wing's operations office at night.
+   Coral and lagoon on warm dark, airport-sign lettering, typewritten paperwork, Mari's handwriting,
+   a paper chart for the map and a departures board for the jobs. Loaded after the cockpit theme so it wins.
+   ===================================================================== */
+Object.assign(VIEW_META,{academy:['Flight Academy','Lessons that watch you fly in MSFS and tick themselves off'],profile:['Pilot profile','Hours, landings and airports'],cockpit:['Cockpit','Checklists for a second screen'],types:['Aircraft guides','Speeds, flaps and the mistakes everyone makes']});
+LESSONS.forEach((l,i)=>{ l.icon=String(i+1).padStart(2,'0'); });
+try{ Object.values(TRAITS).forEach(t=>{ t.i=t.n.trim()[0]; }); }catch(_){}
+
+const HM_NOISE="data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`);
+const HM_PAPER="data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(#p)'/></svg>`);
+
+document.head.insertAdjacentHTML('beforeend', `<style id="hm">
+:root,:root[data-noir],:root[data-theme],html.ckp{
+  --bg:#13161a!important;--surface:#1b1f24!important;--surface-2:#16191d!important;--surface-3:#23282e!important;
+  --ink:#efe8da!important;--muted:#a49d90!important;--dim:#8c867b!important;--line:#2d3137!important;--line-2:#3b4148!important;
+  --amb:#e8765c!important;--amb-ink:#1c0c06!important;--amb-soft:rgba(232,118,92,.12)!important;
+  --sea:#57b6ab!important;--sea-soft:rgba(87,182,171,.12)!important;--coral:#e8765c!important;--coral-soft:rgba(232,118,92,.12)!important;
+  --sky:#9db7c9!important;--good:#6cc489!important;--warn:#e7b14c!important;--bad:#e5574a!important;--r:3px!important;
+  --f-display:'TW Sign','Barlow Condensed','Arial Narrow',sans-serif!important;--f-body:'TW Text',Barlow,'Segoe UI',sans-serif!important;--f-mono:'TW Type','Courier Prime','Courier New',monospace!important;
+  --f-hand:'TW Hand',Caveat,'Segoe Print',cursive;--paper:#f2ead8;--paper-ink:#2b2620;--stamp:#b3402c }
+body{font-family:var(--f-body)!important;background-image:url("${HM_NOISE}")!important;background-attachment:fixed}
+h1,h2,h3,.section-title h2,.b2-head h1,.res-head h1{font-family:var(--f-display)!important;font-weight:700!important;letter-spacing:.01em}
+h1{letter-spacing:.005em}
+.label,p.label,.tg-who,.cut-kicker,.cut-card .k,.kicker{font-family:var(--f-display)!important;font-weight:600!important;letter-spacing:.09em!important;color:var(--amb)!important;font-size:12.5px!important}
+.mono,.tiny.mono,code,kbd{font-family:var(--f-mono)!important}
+.btn.primary,button.primary{background:var(--amb)!important;color:var(--amb-ink)!important;border-color:var(--amb)!important;font-family:var(--f-display)!important;font-weight:700!important;letter-spacing:.04em;font-size:15px!important}
+.btn{font-family:var(--f-display)!important;font-weight:600!important;letter-spacing:.03em}
+.chip{font-family:var(--f-display)!important;font-weight:600!important;letter-spacing:.04em;border-radius:2px!important}
+.chip.warn{color:var(--warn)!important;border-color:rgba(231,177,76,.45)!important}
+.chip.sea{color:var(--sea)!important;border-color:rgba(87,182,171,.45)!important}
+
+/* paperwork: memos, the logbook and Mari's notes are on paper */
+html body main section.panel.w-week,html body main section.panel.r7-sofar,html body main section.panel.r6-fw,.w-week,.r7-sofar,.r6-fw{background:var(--paper) url("${HM_PAPER}")!important;color:var(--paper-ink)!important;border:0!important;box-shadow:0 1px 0 rgba(0,0,0,.25),0 8px 22px rgba(0,0,0,.35)!important;font-family:var(--f-mono)!important;position:relative}
+.w-week{transform:rotate(-.25deg)}.r6-fw{transform:rotate(.35deg)}
+.w-week *,.r7-sofar *,.r6-fw *{color:var(--paper-ink)!important;border-color:rgba(43,38,32,.18)!important}
+.w-week .label,.r7-sofar .label,.r6-fw .label{font-family:var(--f-hand)!important;font-size:22px!important;letter-spacing:0!important;color:#7a2f20!important;text-transform:none!important;font-weight:600!important}
+.w-week::before,.r6-fw::before{content:"";position:absolute;top:-9px;left:46%;width:84px;height:20px;background:rgba(235,225,190,.75);transform:rotate(-2deg);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.r6-fw s{text-decoration-color:#b3402c;text-decoration-thickness:2px}
+main .scroll-x table{font-family:var(--f-mono)}
+.paras p:first-child,.jdetail .brief p:first-child{font-family:var(--f-body)}
+.hand,.tg-story,.r4-fc b:first-child{font-family:var(--f-hand)}
+
+/* departures board */
+.jl-head,.jl-head *{font-family:var(--f-display)!important;letter-spacing:.12em;text-transform:uppercase;color:var(--warn)!important}
+.b2-table thead th,table thead th{font-family:var(--f-display)!important;font-weight:700!important;letter-spacing:.12em!important;text-transform:uppercase;color:var(--warn)!important;font-size:12px!important}
+.jrow .jr-dep,.b2-time{font-family:var(--f-display)!important;font-weight:700!important;color:var(--warn)!important;letter-spacing:.04em;font-size:17px!important}
+
+/* the paper chart */
+svg.map{background:#c9dde2!important;border-radius:2px}
+svg.map text{fill:#1d2a3a!important;font-family:var(--f-display)!important;font-weight:600!important;paint-order:stroke;stroke:#e8efe9;stroke-width:3px;stroke-linejoin:round}
+svg.map line,svg.map .grid,svg.map .mg{stroke:rgba(29,42,58,.2)!important}
+svg.map text.ml{stroke:none}
+svg.map circle{stroke:#1d2a3a!important}
+.hm-land path,.hm-land circle,.hm-land ellipse{fill:#eee3c3!important;stroke:#8f7a52!important;stroke-width:1.2px!important}
+.hm-name{font-family:Georgia,'Times New Roman',serif!important;font-style:italic;font-weight:400!important;fill:#5b4a2e!important;stroke:none!important;font-size:12px}
+
+/* name form: backstories as a tidy 2 by 2 */
+.setup-back{border:0!important;padding:0!important;margin:0 0 14px!important}.setup-back legend{padding:0!important;margin:0 0 8px;font-size:13px;color:var(--muted)}
+.setup-back .diff{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important}.setup-back .diff label{display:flex!important;align-items:center;gap:8px;padding:8px 10px!important;border:1px solid var(--line);border-radius:3px;font-size:14px;line-height:1.25;text-align:left;width:auto!important}.setup-back .diff label:has(input:checked){border-color:var(--amb);background:var(--amb-soft)}
+
+/* medals and manifest initials instead of emoji */
+.medal{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;font-family:var(--f-display);font-weight:700;color:#1c140a}.medal.g{background:#d9b44a}.medal.s{background:#c3c7cc}.medal.b{background:#c58a55}
+.mf-ic{font-family:var(--f-display);font-weight:700;color:var(--amb)}
+.ac-ic{font-family:var(--f-display)!important;font-weight:700!important;color:var(--amb)!important;font-size:22px!important}
+.r6-tro li span{font-family:var(--f-display);font-weight:700;color:var(--amb);width:1.5em;text-align:center}
+
+/* cutscene cards: a hand note over the dark scene */
+.cut-card .k,.cut .cut-kicker{font-family:var(--f-hand)!important;font-size:26px!important;letter-spacing:0!important;text-transform:none!important;color:#f0b49f!important}
+.cut-card h1,.cut-card h2,.cut h1{font-family:var(--f-display)!important;font-weight:700!important;letter-spacing:.005em}
+</style>`);
+
+/* the islands, drawn on the chart: each one is a wobbly blob around its airports */
+AFTER_RENDER.push(function chartLand(){ if(S.view!=='map') return; const svg=document.querySelector('svg.map'); if(!svg || svg.querySelector('.hm-land')) return; const v=(typeof MAPV!=='undefined')&&MAPV[S.mapZoom||'east']; if(!v) return; const vb=svg.viewBox.baseVal; const W=vb.width,H=vb.height;
+  const X=lon=>(lon-v.lon[0])/(v.lon[1]-v.lon[0])*W, Y=lat=>H-(lat-v.lat[0])/(v.lat[1]-v.lat[0])*H; const pxPerNm=W/((v.lon[1]-v.lon[0])*60*Math.cos(((v.lat[0]+v.lat[1])/2)*Math.PI/180));
+  const by={}; Object.keys(AP).forEach(k=>{ const a=AP[k]; if(a.lon<v.lon[0]-1||a.lon>v.lon[1]+1||a.lat<v.lat[0]-1||a.lat>v.lat[1]+1) return; const raw=(a.isl||islOf(k)||'').replace(/\s*\(.*\)/,''); const i=(raw.includes(',')?raw.split(',').pop():raw).trim().replace(/^St\.? /,'St. '); (by[i]=by[i]||[]).push(a); });
+  let g=`<defs><filter id="hm-coast" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></defs><rect class="hm-sea" x="0" y="0" width="${W}" height="${H}" fill="#c9dde2"/><g class="hm-land" filter="url(#hm-coast)">`, names='';
+  for(const i in by){ const L=by[i]; const big=L.length>2||/Jamaica|Puerto|Hispaniola|Cuba|Trinidad|Guadeloupe|Martinique|Bahamas|Dominican|Haiti/i.test(i); const r=Math.max(5, Math.min(60,(big?14:5)*pxPerNm));
+    L.forEach((a,j)=>{ const h=hashStr(i+j); g+=`<ellipse cx="${X(a.lon).toFixed(1)}" cy="${Y(a.lat).toFixed(1)}" rx="${(r*(0.9+(h%30)/60)).toFixed(1)}" ry="${(r*(0.6+(h%20)/50)).toFixed(1)}" transform="rotate(${h%60-30} ${X(a.lon).toFixed(1)} ${Y(a.lat).toFixed(1)})"/>`; });
+    if(L.length && r>6){ const cx=L.reduce((s,a)=>s+X(a.lon),0)/L.length, cy=L.reduce((s,a)=>s+Y(a.lat),0)/L.length; names+=`<text class="hm-name" x="${cx.toFixed(1)}" y="${(cy+r+12).toFixed(1)}" text-anchor="middle">${esc(i.replace(/\s*\(.*\)/,''))}</text>`; } }
+  g+=`</g><g class="hm-names" aria-hidden="true">${names}</g>`; const first=svg.querySelector('g,line,circle,path'); const wrap=document.createElementNS('http://www.w3.org/2000/svg','g'); wrap.innerHTML=g; svg.insertBefore(wrap, svg.firstChild); });
