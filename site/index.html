@@ -81,6 +81,18 @@ nav .links a{color:var(--muted);text-decoration:none}nav .links a:hover{color:va
 .clip .warn{font:600 22px/1.3 Hand,cursive;color:var(--coral-d);margin:18px 0 0}
 section.install{padding:40px 0 90px;position:relative;z-index:1}
 
+.price{padding:20px 0 90px;position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.tier{background:#fbf6ea;border:2px solid var(--ink);padding:28px 28px 24px;box-shadow:5px 6px 0 rgba(36,33,28,.9)}
+.tier.full{background:var(--ink);color:#f1e8d4;box-shadow:5px 6px 0 var(--coral)}
+.tier h3{font:700 30px/1 Sign,sans-serif;letter-spacing:.03em;text-transform:uppercase;margin:0 0 4px}
+.tier .cost{font:700 54px/1 Sign,sans-serif;margin:10px 0 4px}.tier .cost small{font:15px Type,monospace;color:inherit;opacity:.7;margin-left:6px}
+.tier ul{padding-left:18px;margin:14px 0 18px}.tier li{margin:4px 0}
+.tier.full a.go{display:inline-block;background:var(--coral);color:#fff;padding:12px 18px;font:700 18px/1 Sign,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.market{background:#1f6f6b;color:#eaf3ef;position:relative;z-index:1;padding:70px 0}
+.market h2{font-size:clamp(38px,5vw,60px);margin:4px 0 14px;max-width:18ch}.market p.sub{max-width:62ch;font-size:18px;color:#cfe6e0}
+.market .kick{font-size:28px;color:#f6c77d}
+.market .rows{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:28px}.market .rows div{border-top:2px solid #f6c77d;padding-top:12px}.market .rows b{font:700 22px/1.1 Sign,sans-serif;letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:6px}
+@media (max-width:860px){.price{grid-template-columns:1fr}.market .rows{grid-template-columns:1fr}}
 /* bottom */
 .small-print{padding:40px 0 60px;border-top:1.5px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);gap:36px;position:relative;z-index:1}
 .small-print h3{font:700 20px/1 Sign,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px}
@@ -92,14 +104,14 @@ footer{padding:0 0 50px;font:13px/1.6 Type,monospace;color:var(--muted);position
 </head>
 <body>
 <div class="wrap">
-  <nav><a class="brand" href="#"><img src="img/icon.png" alt="">Trade Winds</a><div class="links"><a href="#story">The story</a><a href="#learn">Learning to fly</a><a href="#install">Install</a></div></nav>
+  <nav><a class="brand" href="#"><img src="img/icon.png" alt="">Trade Winds</a><div class="links"><a href="#story">The story</a><a href="#learn">Learning to fly</a><a href="#market">The Market</a><a href="#buy">Price</a><a href="#install">Install</a></div></nav>
 
   <header class="poster">
     <div>
       <p class="hand note">Sint Maarten, about 1 a.m.</p>
       <h1 class="sign">Trade<span>Winds</span></h1>
       <p class="lede">You start with a borrowed Cessna and a job hauling bread to Statia. Twenty chapters later you're bringing a 747 into Miami with the DEA on the radio. You fly every leg yourself, in Microsoft Flight Simulator.</p>
-      <a class="ticket" href="https://github.com/ryanbaseball761-lab/winds/releases/latest"><span class="main"><b>Download the beta</b><small>Windows 10/11 · MSFS 2024 or 2020</small></span><span class="stub">Free</span></a>
+      <a class="ticket" href="https://github.com/ryanbaseball761-lab/winds/releases/latest"><span class="main"><b>Download the beta</b><small>Windows 10/11 · MSFS 2024 or 2020</small></span><span class="stub">Act 1<br>free</span></a>
       <a class="alt" href="#install">How to install ↓</a>
       <p class="facts">110 real airports · 20 chapters · 5 endings · any aircraft that fits the job</p>
     </div>
@@ -144,6 +156,15 @@ footer{padding:0 0 50px;font:13px/1.6 Type,monospace;color:var(--muted);position
   </div>
 </section>
 
+
+<section class="market" id="market">
+  <div class="wrap">
+    <p class="hand kick">The Market</p>
+    <h2 class="sign">Other pilots want your islands</h2>
+    <p class="sub">Every player in The Market flies the same Caribbean. Charter work wins you market share at an airport; night runs win you turf. Lead an airport and its jobs pay you more. Fly into someone else's turf and they'll make a call to customs.</p>
+    <div class="rows"><div><b>Two-week seasons</b>A fresh board every fortnight, with prizes for the top ten.</div><div><b>Weekly contracts</b>Three races a week: the St. Barth shuttle, Saba lifeline, butter week.</div><div><b>Rivals, always</b>AI companies keep the board busy at 3 a.m. Real pilots take it from them.</div></div>
+  </div>
+</section>
 <div class="wrap">
   <section class="learn" id="learn">
     <p class="hand note" style="font-size:28px;color:var(--lagoon);margin:0">Never flown a jet?</p>
@@ -152,6 +173,11 @@ footer{padding:0 0 50px;font:13px/1.6 Type,monospace;color:var(--muted);position
     <div class="types"><span>Cessna 172</span><span>Bonanza G36</span><span>Diamond DA62</span><span>Grand Caravan</span><span>Vision Jet</span><span>Citation CJ4</span><span>737 MAX 8</span><span>A320neo</span><span>A321LR</span><span>747-8</span><span>ICON A5</span></div>
   </section>
 
+
+  <section class="price" id="buy">
+    <div class="tier"><h3>Act 1</h3><p class="type small">Free download</p><div class="cost">$0</div><ul><li>The prologue and the first four chapters, up to Castillo's offer</li><li>Unlimited side jobs, checkrides and the Butter Cup</li><li>The Flight Academy and every aircraft guide</li></ul><a href="https://github.com/ryanbaseball761-lab/winds/releases/latest">Download</a></div>
+    <div class="tier full"><h3>The full story</h3><p class="type small">One payment, no subscription</p><div class="cost">$14.99<small>once</small></div><ul><li>Acts 2 to 5: sixteen more chapters, from the Vision Jet to the 747</li><li>Five endings and New Game+</li><li>The Market, against other pilots</li><li>Every update after this one</li></ul><a class="go" href="#install">Start with Act 1</a><p class="type small" style="opacity:.7;margin:10px 0 0">On sale at launch: you unlock it inside the game when Act 1 ends, and your save carries on. During the beta, the whole story is free.</p></div>
+  </section>
   <section class="install" id="install">
     <div class="clip">
       <h2 class="sign">Before your first flight</h2>

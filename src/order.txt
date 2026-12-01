@@ -127,6 +127,8 @@ feat-r8.js
 feat-calm.js
 feat-calm2.js
 feat-types.js
+feat-store.js
+feat-market.js
 zz-cockpit.js
 zz-polish.js
 zz-handmade.js

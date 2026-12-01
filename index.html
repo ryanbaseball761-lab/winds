@@ -6446,6 +6446,7 @@ function titleHTML(){ const st=S.st; const a=st&&st.active; let cont=''; if(st){
   <div class="ts-in"><div class="ts-logo"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#c8962a" stroke-width="2"/><path d="M32 6 L36 28 L58 32 L36 36 L32 58 L28 36 L6 32 L28 28Z" fill="#c8962a"/></svg><div><h1>TRADE WINDS</h1></div></div>
   <nav class="ts-menu" aria-label="Title menu">${st?`<button data-ts="continue" class="on"><b>${a?(a.started?'Resume flight':'Continue to your flight'):'Continue'}</b><span>${esc(st.pilot&&st.pilot.name||'')}${titleWhere(st)}${a?` · ${esc(a.job.from)} → ${esc(a.job.local?a.job.from:a.job.to)} · ${esc(a.job.title)}`:cont?` · ${esc(cont)}`:''}${titleLastPlayed()}</span></button>`:''}
     <button data-ts="new"><b>New game</b><span>${st?'Start a new career (your current one is kept under Careers)':'Start your career'}</span></button>
+    ${st && typeof ownsFull==='function' && !ownsFull() ? `<button data-ts="buy"><b>Get the full story</b><span>${esc(storeCfg().price)} once: Acts 2 to 5, every ending, The Market</span></button>`:''}
     ${(st||slotsAll().length)?`<button data-ts="careers"><b>Careers</b><span>${slotsAll().length?`${slotsAll().length+ (st?1:0)} saved · switch between them`:'Keep up to four careers'}</span></button>`:''}
     ${st?'<button data-ts="settings"><b>Settings</b><span>Sound, units, cutscenes</span></button>':''}
     <button data-ts-credits="1"><b>Credits</b><span>Who made this</span></button>
@@ -6461,6 +6462,7 @@ function showTitle(){ if(document.querySelector('.title-screen')) return; const 
     if(a==='quit'){ window.close(); return; }
     if(a==='new' && S.st && !b.dataset.ok){ b.dataset.ok=1; b.querySelector('span').textContent='Click again: your current career moves to Careers'; return; }
     if(a==='careers'){ careersSheet(); return; }
+    if(a==='buy'){ offerSheet(); return; }
     const close=after=>{ el.classList.remove('on'); setTimeout(()=>{ el.remove(); document.removeEventListener('keydown',key,true); S._title=false; try{ MUSIC&&MUSIC.stop(); }catch(_){} after&&after(); }, 500); };
     if(a==='continue') close(()=>{ S.view = S.st.active ? 'flight' : 'story'; render(); setTimeout(playRecapNow, 300); });
     if(a==='settings') close(()=>{ S.view='hangar'; S.hangarTab='settings'; render(); });
@@ -6886,6 +6888,7 @@ WHATS_NEW.unshift(['0.91','Press ? for a glossary and keys. Weekly reports from 
 WHATS_NEW.unshift(['0.92','Planes you own wear out: repair them in the Money page. Cheapest fuel nearby on the map. Reyes warns you before customs sets up, if she trusts you. Your history with each person on the People tab. Sitting on lots of dirty cash now draws Heat. Rolling credits after an ending. A birthday, with cake. Traffic on the map. Weather for each island on the forecast. More of the jobs you pick most. A quick start that skips the prologue. Expert players get a gold licence and two new achievements. Call Mari or Dez from the phone. Pop-ups now wait their turn. Coral Wing liveries in Settings. And "your story so far" before the last flight.']);
 WHATS_NEW.unshift(['0.93','A calmer game: the Money page is split into four tabs, duplicate boxes are gone, the forecast lives in the This week card, and the endings list shows which way you\'re leaning. New: regular clients who remember you, a cover story for network runs, your approach drawn from MSFS on the result page, crosswind bonuses using MSFS weather, passengers who react to hard landings, Tico\'s postcards, three Legend achievements, a three-day streak bonus, phone search, a scene for your first night run, musical stings, new office, beach bar and Miami scenes, a night look for night results, share buttons on achievements, an album of chapter cards in the hangar, and recurrent checks on Expert.']);
 WHATS_NEW.unshift(['0.94','New look: Coral Wing colours, real fonts built in (no more Windows defaults), a paper chart with actual islands on the map, memos on paper, and a departures board for jobs. New Learn tab: a guide for every plane the story puts you in, from the 172 to the 747, plus live lessons for the Bonanza, DA62, Caravan, Vision Jet, CJ4, 737, A320 and 747 that check your flaps, gear and speeds in MSFS. Flying a type for the first time? The flight page offers its guide. Tidier: jobs show two tags at most, achievements fold away, and Business and Notifications share one inbox. Fixed: the testing "Skip flight" button no longer turns itself on after your first flight.']);
+WHATS_NEW.unshift(['0.95','The Market is coming: play against other pilots for market share and turf, with two-week seasons, weekly contracts and AI rivals (Jobs, Market). The full story is getting a one-time unlock at launch; during the beta everything stays free. Cutscenes got the new lettering too.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9007,7 +9010,7 @@ function drawPage(){
   const y = window.scrollY;
   if(!S.st){ app.innerHTML = setupView(); return; }
   const v = S.view;
-  const body = v==='cockpit'?cockpitView(): v==='money'?moneyView(): v==='map'?mapView(): v==='flight'?flightView(): v==='pilot'?pilotView(): v==='story'?storyView(): v==='log'?logView(): v==='company'?companyView(): v==='hangar'?hangarView(): v==='cup'?cupView(): v==='academy'?academyView(): v==='types'?typesView(): v==='profile'?profileView(): boardView();
+  const body = v==='cockpit'?cockpitView(): v==='money'?moneyView(): v==='map'?mapView(): v==='flight'?flightView(): v==='pilot'?pilotView(): v==='story'?storyView(): v==='log'?logView(): v==='company'?companyView(): v==='hangar'?hangarView(): v==='cup'?cupView(): v==='academy'?academyView(): v==='types'?typesView(): v==='market'?marketView(): v==='profile'?profileView(): boardView();
   app.innerHTML = band() + body + tourHTML(S.st);
   if(S.keepScroll) window.scrollTo(0,y); S.keepScroll=false;
 }
@@ -11362,6 +11365,152 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 /* a new plane in the next chapter gets a pointer to its guide */
 AFTER_RENDER.push(function guideOnStory(){ const st=S.st; if(!st || S.view!=='story' || (S.storyTab&&S.storyTab!=='chapter')) return; const m=document.querySelector('main'); if(!m || m.querySelector('.tg-story')) return; const nx=mainChapters().find(c=>!st.story.done[c.id]); const k=nx&&nx.ac&&nx.ac[0]; if(!k||!AC[k]||(st.log||[]).some(l=>l.ac===k)) return;
   const go=m.querySelector('[data-act="story-go"], [data-act="accept-story"]'); const h=`<p class="tg-story small" style="margin:10px 0 0">New plane in this chapter. <button class="btn sm ghost" data-act="tg-open" data-k="${k}">How to fly the ${esc(AC[k].n)}</button></p>`; if(go) go.parentElement.insertAdjacentHTML('afterend',h); });
+/* =====================================================================
+   THE FULL STORY: free trial and a one-time unlock (0.95)
+   Free: Act 1 (the prologue to Castillo's offer), the first Starling chapter, side work, lessons.
+   Paid, once: Acts 2 to 5, the rest of Starling, the epilogue, New Game+ and The Market (multiplayer).
+   The switch lives in release.json in the repo, so the paywall can go on at launch without an update.
+   Licences: Lemon Squeezy or Gumroad. The key is checked once online, then works offline.
+   ===================================================================== */
+const STORE_DEFAULT = { paywall:false, price:'$14.99', provider:'lemonsqueezy', checkout:'', productIds:[], gumroadProduct:'', trialMain:4, freeIds:['VJ1'], supportEmail:'' };
+function storeCfg(){ let c={}; try{ c=JSON.parse(localStorage.getItem('tw.release')||'{}'); }catch(_){} return Object.assign({}, STORE_DEFAULT, c); }
+async function storeRefresh(){ try{ const u=(ART&&ART.bases&&ART.bases[0]||'').replace(/art\/$/,'')+'release.json'; if(!u) return; const r=await fetch(u+'?t='+Math.floor(Date.now()/3.6e6),{cache:'no-store'}); if(!r.ok) return; const j=await r.json(); if(j && typeof j==='object'){ localStorage.setItem('tw.release', JSON.stringify(j)); } }catch(_){} }
+function licence(){ try{ return JSON.parse(localStorage.getItem('tw.licence')||'null'); }catch(_){ return null; } }
+function devUnlocked(){ try{ return localStorage.getItem('tw.dev')==='1'; }catch(_){ return false; } }
+function ownsFull(){ const c=storeCfg(); if(!c.paywall) return true; if(devUnlocked()) return true; const L=licence(); return !!(L && L.ok); }
+function storyIsPaid(id){ const c=storeCfg(); if((c.freeIds||[]).includes(id)) return false; const MC=mainChapters(); const i=MC.findIndex(m=>m.id===id); if(i>=0) return i>=c.trialMain; return !/^CW/.test(id); }
+function storyLocked(id){ return storyIsPaid(id) && !ownsFull(); }
+
+/* licence check: through the desktop app when there is one (no browser CORS), else a plain fetch */
+async function licenceCall(o){ if(window.twNative && window.twNative.licence) return await window.twNative.licence(o);
+  const c=o.provider==='gumroad' ? {url:'https://api.gumroad.com/v2/licenses/verify', body:{product_id:o.product, license_key:o.key, increment_uses_count:o.mode==='activate'?'true':'false'}} : {url:`https://api.lemonsqueezy.com/v1/licenses/${o.mode==='activate'?'activate':'validate'}`, body:o.mode==='activate'?{license_key:o.key, instance_name:o.instance}:{license_key:o.key, instance_id:o.instanceId}};
+  const r=await fetch(c.url,{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(c.body)}); return await r.json(); }
+function licenceRead(provider, j, cfg){ if(provider==='gumroad'){ const p=j&&j.purchase; const ok=!!(j&&j.success&&p&&!p.refunded&&!p.chargebacked&&!p.disputed); return {ok, why: ok?'':(j&&j.message)||'That key was not accepted.'}; }
+  const meta=j&&j.meta||{}; const prodOk=!(cfg.productIds||[]).length || (cfg.productIds||[]).map(String).includes(String(meta.product_id)); const status=j&&j.license_key&&j.license_key.status; const ok=!!(j && (j.activated||j.valid) && prodOk && status!=='disabled' && status!=='expired');
+  return {ok, instanceId:j&&j.instance&&j.instance.id, why: ok?'': !prodOk?'That key is for a different product.' : (j&&j.error)||'That key was not accepted.'}; }
+async function activateLicence(key){ const cfg=storeCfg(); key=String(key||'').trim(); if(key.length<8) return {ok:false, why:'That doesn\'t look like a licence key.'};
+  const inst=('TW-'+(navigator.platform||'pc')+'-'+Math.random().toString(36).slice(2,8)).slice(0,40);
+  try{ const j=await licenceCall({provider:cfg.provider, mode:'activate', key, instance:inst, product:cfg.gumroadProduct}); if(j&&j.error==='offline') return {ok:false, why:'Couldn\'t reach the store. Check your connection and try again.'}; const r=licenceRead(cfg.provider,j,cfg); if(r.ok){ localStorage.setItem('tw.licence', JSON.stringify({key, provider:cfg.provider, instanceId:r.instanceId||null, ok:true, at:Date.now(), checked:Date.now()})); } return r; }
+  catch(e){ return {ok:false, why:'Couldn\'t reach the store. Check your connection and try again.'}; } }
+async function revalidateLicence(){ const L=licence(); if(!L||!L.ok) return; if(Date.now()-(L.checked||0)<7*864e5) return; const cfg=storeCfg();
+  try{ const j=await licenceCall({provider:L.provider, mode:'validate', key:L.key, instanceId:L.instanceId, product:cfg.gumroadProduct}); const r=licenceRead(L.provider,j,cfg); L.checked=Date.now(); if(j && (j.valid===false || (L.provider==='gumroad' && j.success===false)) && !r.ok) L.ok=false; localStorage.setItem('tw.licence', JSON.stringify(L)); }catch(_){ /* offline: keep it */ } }
+setTimeout(()=>{ storeRefresh().then(revalidateLicence); }, 4000);
+
+/* the gate: playing a paid chapter without the full story opens the offer instead */
+window.addEventListener('click', e=>{ const b=e.target.closest('[data-act="accept-story"],[data-act="story-go"],[data-act="ng-start"]'); if(!b||!S.st) return; const id=b.dataset.act==='ng-start'?'NG':b.dataset.id; if(id==='NG' ? ownsFull() : !storyLocked(id)) return; e.preventDefault(); e.stopImmediatePropagation(); offerSheet(id); }, true);
+
+const ACT_TEASE=[['Act 2','Fast Money','A Vision Jet with no pilot, a lawyer who knows too much, and a storm the Coast Guard won\'t fly into.'],['Act 3','Bigger Wings','Someone in the crew is talking. Castillo wants you to fly him out.'],['Act 4','Heavy Metal','Fifteen tons in a 737. Then a 747.'],['Act 5','The Last Run','Miami. 2:14 a.m. Rain on the windshield and blue lights on the ramp.']];
+function offerSheet(fromId){ const c=storeCfg(); const MC=mainChapters(); const left=MC.length-c.trialMain; const m=fromId&&STORY.find(x=>x.id===fromId);
+  const buy=c.checkout?`<a class="btn primary" href="${esc(c.checkout)}" target="_blank" rel="noopener" data-act="store-buy">Get the full story · ${esc(c.price)}</a>`:`<span class="small muted">The full story goes on sale at launch.</span>`;
+  twSheet('The rest of the story', `<div class="offer">${m?`<p class="offer-next">Next: <b>${esc(m.title)}</b></p>`:''}<p class="offer-lede">That's the end of the free part. Castillo has made his offer, and you know what he does now. The rest is ${left} more chapters, five endings and a 747 over Miami.</p>
+    <ul class="offer-acts">${ACT_TEASE.map(([a,t,d])=>`<li><b>${a}: ${t}</b><span>${esc(d)}</span></li>`).join('')}</ul>
+    <p class="small">One payment, no subscription. Unlocks every chapter, the Starling side story, New Game+, The Market (play against other pilots), and every update. Your save carries on from here.</p>
+    <div class="row" style="gap:10px;align-items:center;margin:12px 0 18px">${buy}</div>
+    <details class="offer-key"${c.checkout?'':' open'}><summary>Already bought it? Enter your licence key</summary><div class="row" style="gap:8px;margin-top:8px"><input id="tw-key" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" style="flex:1;min-width:220px"><button class="btn" data-act="store-key">Unlock</button></div><p class="small muted" id="tw-key-msg" aria-live="polite"></p></details></div>`); }
+document.addEventListener('click', async e=>{ const b=e.target.closest('[data-act="store-key"]'); if(!b) return; const i=document.getElementById('tw-key'), msg=document.getElementById('tw-key-msg'); b.disabled=true; if(msg) msg.textContent='Checking…';
+  const r=await activateLicence(i&&i.value); b.disabled=false; if(r.ok){ if(msg) msg.textContent=''; twSheetClose(); toast('Unlocked. The whole story is yours.'); try{ sting&&sting('win'); }catch(_){} render(); } else if(msg) msg.textContent=r.why; });
+document.addEventListener('click', e=>{ if(e.target.closest('[data-act="store-open"]')) offerSheet(e.target.closest('[data-act="store-open"]').dataset.id); if(e.target.closest('[data-act="store-buy"]') && window.twNative && window.twNative.openExternal){ e.preventDefault(); window.twNative.openExternal(storeCfg().checkout); } });
+
+/* at the end of Act 1: a look at what's coming, then the offer (once) */
+AFTER_RESULT.push(function trialEnd(st, job, f, res){ const c=storeCfg(); const MC=mainChapters(); const last=MC[c.trialMain-1]; if(!last || job.story!==last.id || res.crash || ownsFull()) return; if(st.ui&&st.ui.trialEndSeen) return; st.ui=st.ui||{}; st.ui.trialEndSeen=1;
+  setTimeout(()=>{ try{ cutscene({col:'#e8765c', shots:[{card:true,kicker:'End of Act 1',title:'Clean Hands',sub:'<p>You could still walk away. Nobody would blame you.</p>',auto:2600}].concat(ACT_TEASE.map(([a,t,d])=>({card:true,kicker:a,title:t,sub:`<p>${esc(d)}</p>`,auto:2600}))), onEnd:()=>offerSheet(MC[c.trialMain].id) }); }catch(_){ offerSheet(MC[c.trialMain].id); } }, 2200); });
+
+/* the Story page shows a locked chapter as locked, with the way forward */
+AFTER_RENDER.push(function lockedChapter(){ const st=S.st; if(!st || ownsFull()) return; document.querySelectorAll('[data-act="accept-story"],[data-act="story-go"]').forEach(b=>{ const id=b.dataset.id; if(!storyLocked(id) || b.dataset.locked) return; b.dataset.locked=1; b.dataset.act='store-open'; b.classList.add('primary'); b.innerHTML=`Unlock the full story${storeCfg().checkout?` · ${esc(storeCfg().price)}`:''}`; }); });
+
+document.head.insertAdjacentHTML('beforeend', `<style>
+.offer-lede{font-size:17px;line-height:1.55;margin:0 0 14px}.offer-next{font-family:var(--f-display);letter-spacing:.04em;margin:0 0 8px;color:var(--muted)}
+.offer-acts{list-style:none;margin:0 0 14px;padding:0}.offer-acts li{padding:9px 0;border-top:1px solid var(--line);display:grid;gap:2px}.offer-acts b{font-family:var(--f-display);letter-spacing:.03em;color:var(--amb)}.offer-acts span{color:var(--muted);font-size:14px}
+.offer-key summary{cursor:pointer;color:var(--muted);font-size:14px}
+</style>`);
+
+/* Settings: what you own, and the key */
+AFTER_RENDER.push(function licencePanel(){ const sec=document.querySelector('.ui3-set'); if(!sec || sec.querySelector('.lic-panel') || !storeCfg().paywall) return; const L=licence(); const own=ownsFull();
+  sec.insertAdjacentHTML('afterbegin', `<div class="lic-panel" style="padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--line)"><p class="label">Your copy</p><p style="margin:4px 0 8px">${own?'<b>Full story unlocked.</b> Thank you.':'<b>Free trial:</b> Act 1 and the first Starling chapter.'}</p>${own&&L?`<p class="small muted">Key ending ${esc(L.key.slice(-4))}. <button class="btn sm ghost" data-act="lic-off">Remove from this PC</button></p>`:`<button class="btn sm primary" data-act="store-open">Get the full story</button>`}</div>`); });
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="lic-off"]'); if(!b) return; if(!b.dataset.ok){ b.dataset.ok=1; b.textContent='Click again to remove it'; return; } localStorage.removeItem('tw.licence'); toast('Licence removed from this PC. Your saves are untouched.'); render(); });
+
+/* a quiet counter on the Story page during the trial */
+AFTER_RENDER.push(function trialCount(){ const st=S.st; if(!st || S.view!=='story' || ownsFull() || document.querySelector('.trial-n')) return; const c=storeCfg(); const MC=mainChapters(); const done=MC.slice(0,c.trialMain).filter(m=>st.story.done[m.id]).length; const t=document.querySelector('main .sh-tabs'); if(!t) return;
+  t.insertAdjacentHTML('beforeend', `<span class="trial-n small muted" style="margin-left:auto;align-self:center">Free chapters: ${done} of ${c.trialMain} · <a href="#" data-act="store-open">full story</a></span>`); });
+/* =====================================================================
+   THE MARKET (0.95): the multiplayer side. Jobs > Market.
+   Join with a company name and every flight you finish counts on a shared board: charter work wins market share
+   at airports, network runs win turf. Leading an airport pays: +10% on legit jobs there. Holding turf keeps
+   customs friendlier there; flying into someone else's turf, they tip customs off.
+   Seasons run two weeks with three contracts a week. Prizes are paid in game cash.
+   The server address comes from release.json ("market"). Until there is one, the tab explains what's coming.
+   ===================================================================== */
+VIEWS.push(['market','Market']); VIEW_META.market=['The Market','Other pilots, the same islands, two weeks to win them'];
+(function(){ const g=NAV5.find(x=>x.v==='board'); if(g && !g.tabs.some(t=>t[0]==='market')) g.tabs.push(['market','Market']); })();
+function mktBase(){ return (storeCfg().market||'').replace(/\/$/,''); }
+function mktMe(){ try{ return JSON.parse(localStorage.getItem('tw.market')||'null'); }catch(_){ return null; } }
+function mktSetMe(m){ localStorage.setItem('tw.market', JSON.stringify(m)); }
+function mktCached(){ if(S.mkt) return S.mkt; try{ S.mkt=JSON.parse(localStorage.getItem('tw.mktState')||'null'); }catch(_){} return S.mkt; }
+function mktDevice(){ let d=localStorage.getItem('tw.device'); if(!d){ d='d'+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('tw.device',d); } return d; }
+async function mktCall(path, body){ const base=mktBase(); if(!base) return {error:'no_server'}; const me=mktMe(); const token=me&&me.token;
+  if(window.twNative && window.twNative.market && /^https:/.test(base)) return await window.twNative.market({base, path, body, token});
+  try{ const r=await fetch(base+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined}); return {status:r.status, json:await r.json().catch(()=>null)}; }catch(_){ return {error:'offline'}; } }
+function mktTake(st){ if(!st) return; S.mkt=st; S.mktAt=Date.now(); try{ localStorage.setItem('tw.mktState', JSON.stringify(st)); }catch(_){} mktEvents(st); }
+async function mktRefresh(force){ if(!mktBase()) return; if(!force && S.mktAt && Date.now()-S.mktAt<5*6e4) return; const r=await mktCall('/v1/state'); if(r.json && !r.error) mktTake(r.json); if(S.view==='market') render(); }
+setTimeout(()=>mktRefresh(true), 6000); setInterval(()=>mktRefresh(false), 10*6e4);
+
+/* news that concerns you lands on the phone */
+function mktEvents(st){ const me=mktMe(); if(!me||!st||!st.events) return; const seen=me.lastEvt||0; const mine=st.events.filter(e=>e.t>seen && (e.ids||[]).includes(me.id)).slice(0,3).reverse(); me.lastEvt=Math.max(seen,...st.events.map(e=>e.t)); mktSetMe(me);
+  if(S.st) mine.forEach(e=>{ try{ phonePush({from:'contact', fromName:'The Market', text:e.text}); }catch(_){} }); }
+
+/* your flights count */
+AFTER_RESULT.push(function mktReport(st, job, f, res){ const me=mktMe(); if(!me||!me.token||!mktBase()||!ownsFull()||res.crash) return; const o=st.last&&st.last.out; if(!o) return;
+  const body={from:job.from, to:job.local?job.from:job.to, ac:job.ac, kind:job.network?'net':'legit', pay:Math.round(o.pay||0), grade:res.grade, blockMin:Math.round(res.block||job.est||0), fid:(st.cid||'c')+'-'+st.flights};
+  mktCall('/v1/flight', body).then(r=>{ if(r.json&&r.json.ok&&!r.json.dup){ if(r.json.state) mktTake(r.json.state); toast(`The Market: +${r.json.pts} points`); } else if(r.status===422 && r.json) toast(`The Market didn't count that flight: ${r.json.error}.`); }); });
+
+/* what leading means in your game */
+function mktLead(k){ const s=mktCached(), me=mktMe(); const a=s&&s.airports&&s.airports[k]; if(!a||!me) return {}; return { legit: a.legit&&a.legit.leader===me.id, turf: a.net&&a.net.leader===me.id, rivalTurf: a.net&&a.net.leader&&a.net.leader!==me.id ? (s.who[a.net.leader]||{}).company : null }; }
+GEN_JOB_STEPS.push(function mktPay(st, L){ if(!L||!mktMe()||!ownsFull()) return L; for(const j of L){ if(j.network||j.kind==='story'||j.mktLead) continue; if(mktLead(j.from).legit||mktLead(j.to).legit){ j.mktLead=1; j.pay=Math.round(j.pay*1.1/10)*10; } } return L; });
+(function(){ const o=nightEdge; nightEdge=function(job){ let e=o(job); if(job&&job.network&&mktMe()&&ownsFull()){ const m=mktLead(job.to); if(m.turf) e+=6; else if(m.rivalTurf) e-=6; } return e; }; })();
+
+/* the tab */
+function mktSwatch(c){ return `<i class="mk-sw" style="background:${esc(c||'#888')}"></i>`; }
+function mktDays(t){ const d=Math.max(0,(t-Date.now())/864e5); return d>=1?`${Math.floor(d)} day${Math.floor(d)===1?'':'s'}`:`${Math.max(1,Math.round(d*24))} h`; }
+function marketView(){ const st=S.st, base=mktBase(), me=mktMe(), s=mktCached();
+  const intro=`<p class="mk-lede">Every pilot in The Market flies the same islands. Charter work wins you market share at an airport; night runs win you turf. Lead an airport and its legit jobs pay you 10% more. Hold the turf and customs leaves you alone there. Fly into someone else's turf and they'll make a phone call.</p>`;
+  if(!ownsFull()) return `<main class="wrap stack fade"><section class="panel mk-hero"><p class="label">The Market</p><h2>Play against other pilots</h2>${intro}<p><button class="btn primary" data-act="store-open">Part of the full story</button></p></section></main>`;
+  if(!base) return `<main class="wrap stack fade"><section class="panel mk-hero"><p class="label">The Market</p><h2>Opens at launch</h2>${intro}<p class="small muted">Seasons run two weeks, with three contracts a week and prizes in game cash. Your company name and the airports, aircraft and pay of your flights are shared with other players. Nothing else.</p></section></main>`;
+  if(!me) return `<main class="wrap stack fade"><section class="panel mk-hero"><p class="label">The Market</p><h2>Put your company on the board</h2>${intro}
+    <div class="mk-join"><label class="field"><span>Company name</span><input id="mk-co" maxlength="28" value="${esc((st.company&&st.company.name)||((st.pilot&&st.pilot.name)?st.pilot.name.split(' ')[0]+' Air':'Coral Wing Charters'))}"></label>
+    <label class="row small" style="gap:8px;margin:8px 0"><input type="checkbox" id="mk-ok"> Share my company name and my flights (airports, aircraft, pay, grade) with other players</label>
+    <button class="btn primary" data-act="mk-join">Join this season</button><p class="small muted" id="mk-msg" aria-live="polite"></p></div></section></main>`;
+  if(!s) return `<main class="wrap stack fade"><section class="panel"><p>Loading The Market…</p><button class="btn sm" data-act="mk-refresh">Try again</button></section></main>`;
+  const W=s.who||{}, nm=id=>esc((W[id]||{}).company||'?'), col=id=>(W[id]||{}).color, ai=id=>(W[id]||{}).bot?' <span class="tiny muted">AI</span>':'';
+  const near=Object.keys(s.airports||{}).filter(k=>AP[k]&&AP[st.loc]&&distNm(AP[st.loc],AP[k])<=150).sort((a,b)=>distNm(AP[st.loc],AP[a])-distNm(AP[st.loc],AP[b])).slice(0,8);
+  const prizes=(s.me&&s.me.prizes)||[];
+  return `<main class="wrap stack fade mk">
+    <section class="panel mk-top"><div><p class="label">Season ${s.season} · ends in ${mktDays(s.endsAt)}</p><h2>${mktSwatch(me.color)} ${esc(me.company)}</h2></div><div class="ro-strip"><div><small>Rank</small><b class="mono">${s.me&&s.me.rank?'#'+s.me.rank:'—'}</b></div><div><small>Points</small><b class="mono">${(s.me&&s.me.pts)||0}</b></div><div><small>Pilots this season</small><b class="mono">${s.players}</b></div></div><button class="btn sm ghost" data-act="mk-refresh">Refresh</button></section>
+    ${prizes.length?`<section class="panel mk-prize"><p class="label">You won</p>${prizes.map(p=>`<div class="row between" style="padding:6px 0"><span>${esc(p.title)}</span><button class="btn sm primary" data-act="mk-claim" data-id="${esc(p.id)}">Collect ${money(p.amount)}</button></div>`).join('')}</section>`:''}
+    <div class="mk-grid">
+      <section class="panel"><div class="section-title"><h2>The board</h2></div><ol class="mk-board">${(s.top||[]).slice(0,10).map(r=>`<li class="${s.me&&r.id===s.me.id?'me':''}"><span class="n">${r.rank}</span>${mktSwatch(col(r.id))}<b>${nm(r.id)}</b>${ai(r.id)}<span class="mono">${r.pts}</span></li>`).join('')}</ol></section>
+      <section class="panel"><div class="section-title"><h2>This week's contracts</h2></div>${(s.tenders||[]).map(t=>`<div class="mk-t"><div class="row between"><b>${esc(t.title)}</b><span class="mono">${money(t.prize)}</span></div><p class="small muted">${esc(t.d)} · ends in ${mktDays(t.ends)}</p><div class="mk-bar"><span style="width:${t.top?Math.min(100,Math.round(t.mine/t.top*100)):0}%"></span></div><p class="tiny muted">You: ${t.mine} · ${t.leader?`Leader: ${nm(t.leader)} with ${t.top}`:'Nobody yet'}</p></div>`).join('')}</section>
+    </div>
+    <section class="panel"><div class="section-title"><h2>Near ${esc(st.loc)}</h2><span class="small muted">who leads, within 150 nm</span></div>${near.length?`<table class="mk-near"><thead><tr><th>Airport</th><th>Charter work</th><th>Night runs</th></tr></thead><tbody>${near.map(k=>{ const a=s.airports[k]; return `<tr><td><b class="mono">${k}</b> <span class="small muted">${esc(AP[k].isl)}</span></td><td>${a.legit?`${mktSwatch(col(a.legit.leader))}${nm(a.legit.leader)} ${a.legit.share}%${a.legit.leader!==me.id?` <span class="tiny muted">(you ${a.legit.mine}%)</span>`:''}`:'<span class="muted">open</span>'}</td><td>${a.net?`${mktSwatch(col(a.net.leader))}${nm(a.net.leader)}${a.net.leader!==me.id&&a.net.mine?` <span class="tiny muted">(you ${a.net.mine} runs)</span>`:''}`:'<span class="muted">open</span>'}</td></tr>`; }).join('')}</tbody></table>`:'<p class="muted">Nobody has flown near here this season. First come, first served.</p>'}</section>
+    <section class="panel"><div class="section-title"><h2>On the radio</h2></div><ul class="mk-feed">${(s.events||[]).slice(0,15).map(e=>`<li><span class="tiny muted mono">${new Date(e.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span> ${esc(e.text)}</li>`).join('')||'<li class="muted">Quiet so far.</li>'}</ul></section>
+  </main>`; }
+document.addEventListener('click', async e=>{ const b=e.target.closest('[data-act="mk-join"],[data-act="mk-refresh"],[data-act="mk-claim"]'); if(!b) return; const a=b.dataset.act;
+  if(a==='mk-refresh'){ S.mktAt=0; await mktRefresh(true); return; }
+  if(a==='mk-join'){ const msg=document.getElementById('mk-msg'); if(!(document.getElementById('mk-ok')||{}).checked){ if(msg) msg.textContent='Tick the box to share your flights first.'; return; } const co=(document.getElementById('mk-co')||{}).value||''; b.disabled=true; if(msg) msg.textContent='Joining…';
+    const L=licence(); const r=await mktCall('/v1/join',{company:co, name:(S.st.pilot&&S.st.pilot.name)||'', deviceId:mktDevice(), licence:L&&L.key}); b.disabled=false;
+    if(r.json&&r.json.token){ mktSetMe({token:r.json.token, id:r.json.id, color:r.json.color, company:co.trim(), joined:Date.now(), lastEvt:Date.now()}); toast(`${co.trim()} is on the board.`); await mktRefresh(true); render(); } else if(msg) msg.textContent=(r.json&&r.json.error)||'Couldn\'t reach The Market. Try again in a minute.'; return; }
+  if(a==='mk-claim'){ b.disabled=true; const r=await mktCall('/v1/claim',{id:b.dataset.id}); if(r.json&&r.json.ok){ txn(S.st, r.json.amount, 'Gifts & windfalls', 'The Market prize'); save(); toast(`${money(r.json.amount)} from The Market.`); S.mktAt=0; await mktRefresh(true); } else { b.disabled=false; toast('Couldn\'t collect that prize right now.'); } } });
+AFTER_RENDER.push(function mktOpen(){ if(S.view==='market') mktRefresh(false); });
+
+document.head.insertAdjacentHTML('beforeend', `<style>
+.mk-lede{font-size:16px;line-height:1.6;max-width:68ch}.mk-hero h2{font-size:34px;margin:4px 0 10px}
+.mk-top{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}.mk-top h2{margin:4px 0 0;display:flex;align-items:center;gap:10px}
+.mk-sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.mk-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:820px){.mk-grid{grid-template-columns:1fr}}
+.mk-board{list-style:none;margin:0;padding:0}.mk-board li{display:grid;grid-template-columns:28px auto 1fr auto;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.mk-board li .n{font-family:var(--f-display);font-weight:700;color:var(--muted)}.mk-board li.me b{color:var(--amb)}
+.mk-t{padding:10px 0;border-top:1px solid var(--line)}.mk-t p{margin:2px 0}.mk-bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 2px}.mk-bar span{display:block;height:100%;background:var(--amb)}
+.mk-near{width:100%}.mk-near td{padding:7px 6px;border-top:1px solid var(--line)}
+.mk-feed{list-style:none;margin:0;padding:0}.mk-feed li{padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+</style>`);
 /* ===================== GLASS COCKPIT THEME (0.65) =====================
    One visual system for the whole app, loaded last so it wins over the older layers:
    near-black, square corners, 1px lines, one amber accent for "do this", avionics-style numbers.
@@ -11886,6 +12035,12 @@ svg.map circle{stroke:#1d2a3a!important}
 .r6-tro li span{font-family:var(--f-display);font-weight:700;color:var(--amb);width:1.5em;text-align:center}
 
 /* cutscene cards: a hand note over the dark scene */
+.cut-title > p:first-child{font-family:var(--f-hand)!important;font-size:30px!important;letter-spacing:0!important;text-transform:none!important;color:#f0b49f!important;font-weight:600!important;margin-bottom:2px!important}
+.cut-title h1{font-family:var(--f-display)!important;font-weight:700!important;letter-spacing:.01em!important;text-transform:uppercase}
+.cut-sub,.cut-sub p{font-family:var(--f-body)!important}
+.cut-place{font-family:var(--f-hand)!important;font-size:24px!important;letter-spacing:0!important;text-transform:none!important;color:#f0b49f!important;font-weight:600!important}
+.cut-who b,.cut-who strong{font-family:var(--f-display)!important;font-size:20px!important;letter-spacing:.02em}.cut-role{font-family:var(--f-body)!important}
+.cut .cut-line,.cut .cut-say,.cut-stage blockquote{font-family:var(--f-body)!important}
 .cut-card .k,.cut .cut-kicker{font-family:var(--f-hand)!important;font-size:26px!important;letter-spacing:0!important;text-transform:none!important;color:#f0b49f!important}
 .cut-card h1,.cut-card h2,.cut h1{font-family:var(--f-display)!important;font-weight:700!important;letter-spacing:.005em}
 </style>`);

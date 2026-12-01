@@ -66,6 +66,12 @@ svg.map circle{stroke:#1d2a3a!important}
 .r6-tro li span{font-family:var(--f-display);font-weight:700;color:var(--amb);width:1.5em;text-align:center}
 
 /* cutscene cards: a hand note over the dark scene */
+.cut-title > p:first-child{font-family:var(--f-hand)!important;font-size:30px!important;letter-spacing:0!important;text-transform:none!important;color:#f0b49f!important;font-weight:600!important;margin-bottom:2px!important}
+.cut-title h1{font-family:var(--f-display)!important;font-weight:700!important;letter-spacing:.01em!important;text-transform:uppercase}
+.cut-sub,.cut-sub p{font-family:var(--f-body)!important}
+.cut-place{font-family:var(--f-hand)!important;font-size:24px!important;letter-spacing:0!important;text-transform:none!important;color:#f0b49f!important;font-weight:600!important}
+.cut-who b,.cut-who strong{font-family:var(--f-display)!important;font-size:20px!important;letter-spacing:.02em}.cut-role{font-family:var(--f-body)!important}
+.cut .cut-line,.cut .cut-say,.cut-stage blockquote{font-family:var(--f-body)!important}
 .cut-card .k,.cut .cut-kicker{font-family:var(--f-hand)!important;font-size:26px!important;letter-spacing:0!important;text-transform:none!important;color:#f0b49f!important}
 .cut-card h1,.cut-card h2,.cut h1{font-family:var(--f-display)!important;font-weight:700!important;letter-spacing:.005em}
 </style>`);

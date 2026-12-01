@@ -1,0 +1,16 @@
+# Deploy The Market on Fly.io: fly launch --copy-config --no-deploy && fly volumes create market_data --size 1 && fly deploy
+app = "trade-winds-market"
+primary_region = "mia"
+[build]
+  dockerfile = "Dockerfile"
+[env]
+  PORT = "8787"
+  DATA_DIR = "/data"
+[[mounts]]
+  source = "market_data"
+  destination = "/data"
+[http_service]
+  internal_port = 8787
+  force_https = true
+  auto_stop_machines = "off"
+  min_machines_running = 1

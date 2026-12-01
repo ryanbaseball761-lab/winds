@@ -1,0 +1,21 @@
+/* node server/test.js: starts the server on a spare port and checks the main flows */
+process.env.PORT='18787'; process.env.DATA_DIR=require('fs').mkdtempSync(require('os').tmpdir()+'/tw-');
+const M=require('./market.js'); const assert=require('assert');
+const call=async(path,body,token)=>{ const r=await fetch('http://127.0.0.1:18787'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined}); return {status:r.status, json:await r.json()}; };
+(async()=>{ await new Promise(r=>M.server.listen(18787,r)); let ok=0; const t=(c,m)=>{ assert(c,m); ok++; };
+  const h=await call('/v1/health'); t(h.json.ok,'health');
+  const a=await call('/v1/join',{company:'Coral Wing',name:'Ryan',deviceId:'dev-a'}); t(a.status===200&&a.json.token,'join a');
+  const b=await call('/v1/join',{company:'Blue Lagoon Air',name:'Sam',deviceId:'dev-b'}); t(b.status===200,'join b');
+  const dupe=await call('/v1/join',{company:'coral wing',deviceId:'dev-c'}); t(dupe.status===409,'name taken');
+  const bad=await call('/v1/join',{company:'fuck air',deviceId:'dev-d'}); t(bad.status===400,'bad name');
+  const f1=await call('/v1/flight',{from:'TNCM',to:'TFFJ',ac:'C172',kind:'legit',pay:900,grade:'A',blockMin:20,fid:'x1'},a.json.token); t(f1.status===200&&f1.json.pts>0,'legit flight '+JSON.stringify(f1.json).slice(0,80));
+  const fast=await call('/v1/flight',{from:'TNCM',to:'TJSJ',ac:'C172',kind:'legit',pay:900,grade:'A',blockMin:3,fid:'x2'},b.json.token); t(fast.status===422,'too fast rejected');
+  const rich=await call('/v1/flight',{from:'TNCM',to:'TFFJ',ac:'C172',kind:'legit',pay:99999,grade:'A',blockMin:20,fid:'x3'},b.json.token); t(rich.status===422,'silly pay rejected');
+  const soon=await call('/v1/flight',{from:'TFFJ',to:'TNCM',ac:'C172',kind:'legit',pay:900,grade:'A',blockMin:20,fid:'x4'},a.json.token); t(soon.status===422,'too soon rejected');
+  const net=await call('/v1/flight',{from:'TNCM',to:'TNCE',ac:'C172',kind:'net',pay:1500,grade:'B',blockMin:25,fid:'y1'},b.json.token); t(net.status===200,'net run');
+  const again=await call('/v1/flight',{from:'TNCM',to:'TNCE',ac:'C172',kind:'net',pay:1500,grade:'B',blockMin:25,fid:'y1'},b.json.token); t(again.json.dup,'duplicate ignored');
+  const s=await call('/v1/state',null,a.json.token); t(s.json.me&&s.json.me.pts>0&&s.json.airports.TFFJ&&s.json.tenders.length===3,'state');
+  t(s.json.top.some(x=>x.id.startsWith('bot:')),'bots on the board');
+  const noauth=await call('/v1/flight',{from:'TNCM',to:'TFFJ'}); t(noauth.status===401,'auth needed');
+  const cl=await call('/v1/claim',{id:'nope'},a.json.token); t(cl.status===404,'nothing to claim');
+  console.log('MARKET OK',ok,'checks'); M.stop(); process.exit(0); })().catch(e=>{ console.error('MARKET FAIL',e.message); process.exit(1); });

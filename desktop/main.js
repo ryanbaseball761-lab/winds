@@ -114,6 +114,16 @@ ipcMain.on('companion-state', (_e, json) => { companionState = json; });
    and the checklist never need an alt-tab. Remembers where you put it. */
 let miniWin = null;
 function miniCfg(){ try{ return JSON.parse(fs.readFileSync(path.join(app.getPath('userData'),'mini.json'),'utf8')); }catch(e){ return {}; } }
+/* licence checks for the full story: Lemon Squeezy or Gumroad, from the main process so there's no CORS */
+ipcMain.handle('licence', async (_e, o) => { try{ const { net } = require('electron'); o=o||{};
+  const c = o.provider==='gumroad' ? { url:'https://api.gumroad.com/v2/licenses/verify', body:{ product_id:o.product||'', license_key:o.key||'', increment_uses_count: o.mode==='activate'?'true':'false' } }
+    : { url:`https://api.lemonsqueezy.com/v1/licenses/${o.mode==='activate'?'activate':'validate'}`, body: o.mode==='activate' ? { license_key:o.key||'', instance_name:o.instance||'Trade Winds' } : { license_key:o.key||'', instance_id:o.instanceId||'' } };
+  const r = await net.fetch(c.url, { method:'POST', headers:{ 'Accept':'application/json', 'Content-Type':'application/x-www-form-urlencoded' }, body: new URLSearchParams(c.body).toString() });
+  return await r.json(); }catch(e){ return { error:'offline' }; } });
+/* The Market (multiplayer): JSON calls to the game server named in release.json */
+ipcMain.handle('market', async (_e, o) => { try{ const { net } = require('electron'); o=o||{}; if(!/^https:\/\//.test(o.base||'')) return { error:'no_server' };
+  const r = await net.fetch(o.base.replace(/\/$/,'')+o.path, { method:o.body?'POST':'GET', headers:{ 'Content-Type':'application/json', ...(o.token?{ 'Authorization':'Bearer '+o.token }:{}) }, body:o.body?JSON.stringify(o.body):undefined });
+  return { status:r.status, json: await r.json().catch(()=>null) }; }catch(e){ return { error:'offline' }; } });
 /* photo mode: grab the whole screen (MSFS included) into a 'photos' folder next to the save */
 ipcMain.handle('shot', async (_e, name) => { try{ const { desktopCapturer, screen } = require('electron'); const d=screen.getDisplayMatching(mainWin?mainWin.getBounds():{x:0,y:0,width:1,height:1}); const sz=d.size, sf=d.scaleFactor||1;
   const hide=mainWin && mainWin.isVisible() && !mainWin.isMinimized(); if(hide){ mainWin.minimize(); await new Promise(r=>setTimeout(r,500)); } let srcs; try{ srcs=await desktopCapturer.getSources({types:['screen'], thumbnailSize:{width:Math.round(sz.width*sf), height:Math.round(sz.height*sf)}}); } finally { if(hide) mainWin.restore(); } const s=srcs.find(x=>String(x.display_id)===String(d.id))||srcs[0]; if(!s) return null;

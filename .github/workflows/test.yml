@@ -20,6 +20,8 @@ jobs:
         run: bash tools/build.sh && git diff --exit-code -- index.html
       - name: Regression suite
         run: node tests/run.js
+      - name: The Market server
+        run: node server/test.js
       - name: Screen snapshots
         run: node tests/snapshot.js
       - name: Fake MSFS flight
