@@ -3,141 +3,174 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trade Winds · Free beta for Microsoft Flight Simulator</title>
-<meta name="description" content="A 20-chapter Caribbean crime story you fly yourself in Microsoft Flight Simulator 2024 and 2020. Free public beta for Windows.">
-<meta property="og:title" content="Trade Winds · a crime story you fly yourself">
-<meta property="og:description" content="Twenty chapters, from a borrowed Cessna to a 747 full of contraband, across 110 real Caribbean airports. Free beta for MSFS 2024 and 2020.">
+<title>Trade Winds: a Caribbean crime story for Microsoft Flight Simulator</title>
+<meta name="description" content="Twenty chapters across 110 real Caribbean airports, flown in Microsoft Flight Simulator 2024 or 2020. Free public beta for Windows.">
+<meta property="og:title" content="Trade Winds: a crime story you fly yourself">
+<meta property="og:description" content="Start with a borrowed Cessna hauling bread to Statia. Finish in a 747 over Miami with the DEA on the radio. Free beta for MSFS 2024 and 2020.">
 <meta property="og:image" content="img/cutscene.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0c0d;--panel:#121416;--line:#24282c;--ink:#ece8e1;--muted:#9a958c;--dim:#6f6b64;--amb:#f0a53a;--amb-2:#c8962a}
+@font-face{font-family:Sign;font-weight:600;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Sign;font-weight:700;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Text;font-weight:400;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Text;font-weight:500;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Type;font-weight:400;src:url(fonts/courier-prime-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Hand;font-weight:600;src:url(fonts/caveat-latin-600-normal.woff2) format('woff2');font-display:swap}
+:root{--paper:#f1e8d4;--paper-2:#e8dcc2;--ink:#24211c;--muted:#6d6457;--coral:#d9644a;--coral-d:#b34a33;--lagoon:#1f6f6b;--sun:#f0b44a;--night:#14171c;--night-2:#1c2026;--night-ink:#ece5d6;--night-muted:#a49d90}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:var(--amb)}
-img{display:block;max-width:100%}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
-.label{font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--amb)}
-h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;line-height:1.05;margin:0}
-nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:12px;font:700 15px/1 "Bricolage Grotesque",sans-serif;letter-spacing:.22em;color:var(--ink);text-decoration:none}
-.brand img{width:28px;height:28px}
-nav .links{display:flex;gap:24px;font-size:14px}
-nav .links a{color:var(--muted);text-decoration:none}
-nav .links a:hover{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;font:600 15px/1 "Instrument Sans",sans-serif;text-decoration:none;border:1px solid var(--amb);color:#111;background:var(--amb)}
-.btn:hover{background:#ffb95a}
-.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
-.btn.ghost:hover{border-color:var(--muted)}
-.hero{padding:72px 0 40px}
-.hero h1{font-size:clamp(44px,7vw,88px);font-weight:800;letter-spacing:-.02em;max-width:12ch}
-.hero p.lede{font-size:clamp(18px,2vw,21px);color:var(--muted);max-width:44ch;margin:22px 0 32px}
-.hero .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.hero .meta{margin-top:18px;font-size:13px;color:var(--dim)}
-.beta{display:inline-block;border:1px solid var(--amb);color:var(--amb);padding:3px 8px;margin-bottom:22px}
-.shot{border:1px solid var(--line);background:var(--panel)}
-.hero .shot{margin-top:48px}
-section{padding:72px 0;border-top:1px solid var(--line)}
-section h2{font-size:clamp(30px,4vw,44px);font-weight:700;margin:10px 0 18px;max-width:22ch}
-section p.sub{color:var(--muted);max-width:60ch;margin:0 0 36px}
-.feat{margin-bottom:72px}.feat .txt{display:grid;grid-template-columns:1fr 1.2fr;gap:12px 48px;align-items:end;margin-bottom:24px}.feat .txt .label{grid-column:1/-1}
-.feat:last-child{margin-bottom:0}
-.feat h3{font-size:30px;font-weight:700;margin:0}
-.feat p{color:var(--muted);margin:0}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line)}
-.step{padding:28px;border-right:1px solid var(--line)}
-.step:last-child{border-right:0}
-.step .n{font:500 13px/1 "IBM Plex Mono",monospace;color:var(--amb)}
-.step h3{font-size:20px;font-weight:700;margin:14px 0 10px}
-.step p{margin:0;color:var(--muted);font-size:15px}
-.note{margin-top:20px;padding:16px 20px;border-left:2px solid var(--amb);background:var(--panel);color:var(--muted);font-size:15px}
-.note b{color:var(--ink)}
-.cols{display:grid;grid-template-columns:repeat(2,1fr);gap:40px}
-.cols h3{font-size:20px;font-weight:700;margin:0 0 10px}
-.cols p,.cols li{color:var(--muted);font-size:15px}
-.cols ul{margin:0;padding-left:18px}
-footer{padding:36px 0 56px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
-@media (max-width:820px){
-  nav .links{display:none}
-  .cols{grid-template-columns:1fr;gap:20px}
-  .feat .txt{grid-template-columns:1fr}
-  .steps{grid-template-columns:1fr}
-  .step{border-right:0;border-bottom:1px solid var(--line)}
-  .step:last-child{border-bottom:0}
-  .hero{padding-top:48px}
-  section{padding:56px 0}
-}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Text,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:0;background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
+a{color:var(--coral-d)}
+img{display:block;max-width:100%;height:auto}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+.sign{font-family:Sign,'Arial Narrow',sans-serif;font-weight:700;letter-spacing:.02em;line-height:.95;text-transform:uppercase}
+.hand{font-family:Hand,'Segoe Print',cursive;font-weight:600}
+.type{font-family:Type,'Courier New',monospace}
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:700 20px/1 Sign,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.brand img{width:30px;height:30px}
+nav .links{display:flex;gap:22px;font:600 16px/1 Sign,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+nav .links a{color:var(--muted);text-decoration:none}nav .links a:hover{color:var(--ink)}
+
+/* the poster */
+.poster{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding:28px 0 56px}
+.poster svg{width:100%;height:auto;box-shadow:0 2px 0 rgba(0,0,0,.08),0 22px 40px rgba(60,40,20,.25);transform:rotate(-1.2deg);border:10px solid #fbf6ea}
+.poster h1{font-size:clamp(64px,9vw,120px);margin:0;color:var(--ink)}
+.poster h1 span{display:block;color:var(--coral)}
+.poster .note{font-size:28px;color:var(--lagoon);margin:6px 0 18px;transform:rotate(-1deg);display:inline-block}
+.poster p.lede{font-size:19px;color:#3d372f;max-width:38ch;margin:0 0 26px}
+.ticket{display:inline-flex;align-items:stretch;text-decoration:none;color:var(--ink);background:#fff7e6;border:2px solid var(--ink);filter:drop-shadow(3px 4px 0 rgba(36,33,28,.9));transition:transform .15s}
+.ticket:hover{transform:translate(-1px,-2px)}
+.ticket .main{padding:12px 20px;border-right:2px dashed var(--ink)}
+.ticket .main b{display:block;font:700 26px/1 Sign,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.ticket .main small{font:13px/1.3 Type,monospace;color:var(--muted)}
+.ticket .stub{padding:12px 16px;background:var(--coral);color:#fff;font:700 18px/1.1 Sign,sans-serif;letter-spacing:.08em;text-transform:uppercase;display:grid;place-items:center;text-align:center}
+.poster .alt{display:inline-block;margin-left:18px;font:600 16px/1 Sign,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.facts{margin-top:22px;font:14px/1.6 Type,monospace;color:var(--muted)}
+
+/* night: the other job */
+.night{background:var(--night);color:var(--night-ink);position:relative;z-index:1;padding:80px 0 40px}
+.night a{color:#f0a089}
+.night .kick{font-size:30px;color:#f0a089;transform:rotate(-1.5deg);display:inline-block}
+.night h2{font-size:clamp(42px,6vw,72px);margin:4px 0 18px;max-width:16ch}
+.night p.sub{font-size:19px;color:var(--night-muted);max-width:58ch;margin:0 0 56px}
+.board{display:grid;grid-template-columns:repeat(2,1fr);gap:56px 48px}
+.snap{background:#fbf6ea;padding:12px 12px 16px;box-shadow:0 16px 30px rgba(0,0,0,.45);color:var(--ink);position:relative}
+.snap:nth-child(1){transform:rotate(-1.4deg)}.snap:nth-child(2){transform:rotate(1.1deg);margin-top:30px}.snap:nth-child(3){transform:rotate(.6deg)}.snap:nth-child(4){transform:rotate(-.9deg);margin-top:24px}
+.snap::before{content:"";position:absolute;top:-12px;left:50%;width:96px;height:24px;margin-left:-48px;background:rgba(240,228,190,.8);transform:rotate(-3deg);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.snap figcaption{font:600 23px/1.2 Hand,cursive;margin:12px 4px 0;color:#2a2620}
+.endings{margin:80px 0 0;padding:28px 0;border-top:1px solid #2f343b;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline}
+.endings b{font:700 22px/1 Sign,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#f0a089}
+.endings span{font:15px Type,monospace;color:var(--night-muted)}
+
+/* learn to fly */
+.learn{padding:80px 0;position:relative;z-index:1}
+.learn h2{font-size:clamp(40px,5.4vw,64px);margin:0 0 14px;max-width:18ch}
+.learn p.sub{max-width:60ch;color:#3d372f;margin:0 0 30px}
+.types{display:flex;flex-wrap:wrap;gap:8px}
+.types span{border:1.5px solid var(--ink);padding:6px 12px;font:600 17px/1 Sign,sans-serif;letter-spacing:.05em;text-transform:uppercase;background:#fbf6ea}
+.types span:nth-child(3n){transform:rotate(-1deg)}.types span:nth-child(4n){transform:rotate(1deg)}
+
+/* clipboard */
+.clip{background:#fbf6ea;max-width:760px;margin:0 auto;padding:44px 44px 36px;position:relative;box-shadow:0 18px 40px rgba(60,40,20,.22);transform:rotate(.4deg)}
+.clip::before{content:"";position:absolute;top:-18px;left:50%;width:150px;height:36px;margin-left:-75px;background:#8a8f96;border-radius:6px 6px 2px 2px;box-shadow:inset 0 -6px 0 #6c7178}
+.clip h2{font-size:42px;margin:0 0 6px}
+.clip ol{font:16px/1.8 Type,monospace;padding-left:22px;margin:16px 0}
+.clip .warn{font:600 22px/1.3 Hand,cursive;color:var(--coral-d);margin:18px 0 0}
+section.install{padding:40px 0 90px;position:relative;z-index:1}
+
+/* bottom */
+.small-print{padding:40px 0 60px;border-top:1.5px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);gap:36px;position:relative;z-index:1}
+.small-print h3{font:700 20px/1 Sign,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px}
+.small-print p,.small-print li{font-size:15px;color:#4a4339}
+.small-print ul{padding-left:18px;margin:0}
+footer{padding:0 0 50px;font:13px/1.6 Type,monospace;color:var(--muted);position:relative;z-index:1}
+@media (max-width:860px){.poster{grid-template-columns:1fr}.poster svg{order:2}.board{grid-template-columns:1fr}.snap{margin-top:0!important}.small-print{grid-template-columns:1fr}nav .links{display:none}.clip{padding:36px 22px 28px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <nav>
-    <a class="brand" href="#"><img src="img/icon.png" alt="">TRADE WINDS</a>
-    <div class="links"><a href="#story">The game</a><a href="#install">Install</a><a href="#feedback">Feedback</a></div>
-  </nav>
+  <nav><a class="brand" href="#"><img src="img/icon.png" alt="">Trade Winds</a><div class="links"><a href="#story">The story</a><a href="#learn">Learning to fly</a><a href="#install">Install</a></div></nav>
 
-  <header class="hero">
-    <span class="label beta">Free public beta</span>
-    <h1>A crime story you fly yourself.</h1>
-    <p class="lede">Twenty chapters across 110 real Caribbean airports, from a borrowed Cessna to a 747 full of contraband. You fly every leg in Microsoft Flight Simulator. Trade Winds books it, briefs you, follows you live and grades the landing.</p>
-    <div class="cta">
-      <a class="btn" href="https://github.com/ryanbaseball761-lab/winds/releases/latest">Download the beta</a>
-      <a class="btn ghost" href="#install">How to install</a>
+  <header class="poster">
+    <div>
+      <p class="hand note">Sint Maarten, about 1 a.m.</p>
+      <h1 class="sign">Trade<span>Winds</span></h1>
+      <p class="lede">You start with a borrowed Cessna and a job hauling bread to Statia. Twenty chapters later you're bringing a 747 into Miami with the DEA on the radio. You fly every leg yourself, in Microsoft Flight Simulator.</p>
+      <a class="ticket" href="https://github.com/ryanbaseball761-lab/winds/releases/latest"><span class="main"><b>Download the beta</b><small>Windows 10/11 · MSFS 2024 or 2020</small></span><span class="stub">Free</span></a>
+      <a class="alt" href="#install">How to install ↓</a>
+      <p class="facts">110 real airports · 20 chapters · 5 endings · any aircraft that fits the job</p>
     </div>
-    <p class="meta mono">Free · Windows 10/11 · MSFS 2024 and 2020 · Any aircraft that fits the role</p>
-    <img class="shot" src="img/cutscene.jpg" width="1440" height="900" alt="A cutscene: a jet on a rainy ramp at San Juan as a storm comes in.">
+    <svg viewBox="0 0 600 760" role="img" aria-label="A travel poster: a small plane over a Caribbean island at sunset">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c77d"/><stop offset=".55" stop-color="#ee9a6a"/><stop offset="1" stop-color="#d9644a"/></linearGradient></defs>
+      <rect width="600" height="760" fill="url(#sky)"/>
+      <circle cx="400" cy="330" r="120" fill="#fbe2a6"/>
+      <g fill="#fbe2a6" opacity=".55"><rect x="0" y="300" width="600" height="6"/><rect x="0" y="322" width="600" height="5"/><rect x="0" y="342" width="600" height="4"/></g>
+      <path d="M0 470 C 90 430, 160 380, 250 400 C 320 415, 360 360, 430 380 C 500 400, 560 440, 600 430 L600 760 L0 760Z" fill="#7a4a5c"/>
+      <path d="M0 520 C 120 500, 220 470, 330 495 C 430 518, 520 500, 600 510 L600 760 L0 760Z" fill="#1f6f6b"/>
+      <g fill="#155652"><rect x="0" y="560" width="600" height="3"/><rect x="40" y="590" width="520" height="3"/><rect x="120" y="625" width="360" height="3"/></g>
+      <g fill="#2b2028"><path d="M88 520 C 92 470, 96 430, 108 392" stroke="#2b2028" stroke-width="7" fill="none"/><path d="M108 392 C 80 380 58 392 44 410 C 70 398 90 398 108 396Z"/><path d="M108 392 C 130 372 158 376 176 392 C 150 386 128 390 108 396Z"/><path d="M108 392 C 104 364 116 344 136 332 C 124 354 118 374 112 396Z"/><path d="M108 392 C 88 364 64 360 48 366 C 70 370 90 382 106 398Z"/></g>
+      <g transform="translate(345 150) rotate(7) scale(-1.15 1.15)" fill="#24211c">
+        <path d="M4 40 C 20 33, 60 30, 104 31 L 150 34 C 158 34, 162 37, 160 40 L 150 44 C 120 47, 60 49, 26 48 C 12 47, 4 45, 4 40Z"/>
+        <path d="M128 33 L 146 6 L 158 6 L 156 36Z"/>
+        <path d="M140 38 L 172 36 L 174 41 L 142 43Z"/>
+        <rect x="34" y="22" width="92" height="7" rx="3"/>
+        <path d="M60 29 L 66 22 M 86 29 L 80 22" stroke="#24211c" stroke-width="3"/>
+        <path d="M40 31 L 60 31 L 58 39 L 42 39Z" fill="#fbe2a6" opacity=".85"/>
+        <path d="M58 47 L 52 62 M 70 47 L 72 62" stroke="#24211c" stroke-width="3"/><circle cx="51" cy="64" r="5"/><circle cx="73" cy="64" r="5"/><circle cx="14" cy="58" r="4"/><path d="M16 47 L 14 56" stroke="#24211c" stroke-width="3"/>
+        <ellipse cx="2" cy="40" rx="2.5" ry="11"/>
+      </g>
+      <path d="M30 236 C 70 226 104 214 136 204" stroke="#fbe2a6" stroke-width="2" stroke-dasharray="4 7" fill="none"/>
+      <text x="300" y="690" text-anchor="middle" font-family="Sign,'Arial Narrow',sans-serif" font-weight="700" font-size="62" letter-spacing="6" fill="#fbf1d8">FLY CORAL WING</text>
+      <text x="300" y="728" text-anchor="middle" font-family="Type,monospace" font-size="17" letter-spacing="3" fill="#d8efe9">ST. MAARTEN · ANGUILLA · SABA · STATIA</text>
+    </svg>
   </header>
-
-  <section id="story">
-    <p class="label">The game</p>
-    <h2>Not a job board. A story with choices and endings.</h2>
-    <p class="sub">Career add-ons give you cargo. Trade Winds gives you Castillo, a soft-spoken businessman who needs a pilot who doesn't ask questions, and a DEA agent who has started asking them about you.</p>
-
-    <div class="feat">
-      <div class="txt"><p class="label">Twenty chapters</p><h3>Every chapter is a real flight</h3><p>Each chapter has a route, an aircraft role and a goal. Fly it in the sim, then live with what you chose. Five acts, several endings and a New Game+ where someone else is the leak.</p></div>
-      <img class="shot" src="img/story.jpg" width="1440" height="900" alt="The Story page showing Chapter 8, Into the Storm.">
-    </div>
-    <div class="feat flip">
-      <div class="txt"><p class="label">Live from the sim</p><h3>It knows how you flew</h3><p>The flight starts when your engine runs and ends when you park. Mid-flight orders come in: climb away from a shadowing jet, stay under 1,000 feet, take the Coast Guard's call. The landing is graded.</p></div>
-      <img class="shot" src="img/flight.jpg" width="1440" height="900" alt="The Flight page with a boarding pass from San Juan to Punta Cana.">
-    </div>
-    <div class="feat">
-      <div class="txt"><p class="label">Between chapters</p><h3>Your own corner of the Caribbean</h3><p>Side jobs, checkrides, an airline to run, businesses that wash money, a customs officer who can be paid, and Heat that rises every time you push your luck.</p></div>
-      <img class="shot" src="img/map.jpg" width="1440" height="900" alt="The map of the eastern Caribbean with routes and airports.">
-    </div>
-    <div class="feat flip">
-      <div class="txt"><p class="label">Made for streams</p><h3>Let Twitch chat decide</h3><p>Turn on chat voting and your viewers pick the story choices by typing 1, 2 or 3. Texts from the cast land on an in-game phone between flights.</p></div>
-      <img class="shot" src="img/phone.jpg" width="1440" height="900" alt="The in-game phone with texts from Mari, Dez and an unknown number.">
-    </div>
-  </section>
-
-  <section id="install">
-    <p class="label">Install</p>
-    <h2>Up and running in five minutes.</h2>
-    <div class="steps">
-      <div class="step"><span class="n">01</span><h3>Download</h3><p>Get <span class="mono">TradeWinds-Setup.exe</span> from the <a href="https://github.com/ryanbaseball761-lab/winds/releases/latest">latest release</a> and run it.</p></div>
-      <div class="step"><span class="n">02</span><h3>Start MSFS</h3><p>Load into any airport in Microsoft Flight Simulator 2024 or 2020.</p></div>
-      <div class="step"><span class="n">03</span><h3>Open Trade Winds</h3><p>It connects to the sim by itself. Start chapter 1 on the Story page.</p></div>
-    </div>
-    <p class="note"><b>"Windows protected your PC"?</b> The beta isn't code-signed yet, so Windows warns about it. Click <b>More info</b>, then <b>Run anyway</b>. The game updates itself after that.</p>
-  </section>
-
-  <section id="feedback">
-    <p class="label">Beta</p>
-    <h2>Tell us what broke, and what you loved.</h2>
-    <div class="cols">
-      <div><h3>Report from the game</h3><p>Go to Hangar → Saves &amp; help → Report a problem, describe what happened, then press <b>Open a GitHub issue</b>. Your report is filled in for you. Or <a href="https://github.com/ryanbaseball761-lab/winds/issues/new/choose">open an issue here</a>.</p></div>
-      <div><h3>Most useful to us</h3><ul><li>Anything confusing in the story: who someone is, why you're flying somewhere</li><li>A flight that didn't start, didn't finish, or got graded wrong</li><li>Money or Heat that feels unfair or stuck</li></ul></div>
-      <div><h3>Privacy</h3><p>Your saves stay on your PC. The app contacts GitHub for game updates and art, Google Fonts, and the US National Hurricane Center for real storms. OpenAI only if you add your own key for premium voices.</p></div>
-      <div><h3>Known in this beta</h3><ul><li>The in-sim toolbar panel isn't included yet</li><li>Briefings follow MSFS live weather (add-ons can't set it)</li></ul></div>
-    </div>
-  </section>
 </div>
-<footer><div class="wrap">Trade Winds is a free fan-made add-on. Not affiliated with Microsoft or Asobo Studio. Microsoft Flight Simulator is a trademark of Microsoft Corporation.</div></footer>
+
+<section class="night" id="story">
+  <div class="wrap">
+    <p class="hand kick">The other job</p>
+    <h2 class="sign">Castillo pays well. That's the problem.</h2>
+    <p class="sub">Mateo Castillo owns a charter company, two hotels and most of what moves between the islands after dark. He needs a pilot who doesn't open boxes. Agent Elena Reyes needs one who will. Who you fly for, and who you lie to, decides how it ends.</p>
+    <div class="board">
+      <figure class="snap"><img src="img/story.jpg" width="1440" height="900" alt="The Story page, chapter 8: Into the Storm"><figcaption>Chapter 8. The storm wasn't in the forecast.</figcaption></figure>
+      <figure class="snap"><img src="img/flight.jpg" width="1440" height="900" alt="The Flight page during a live flight"><figcaption>It follows your flight live and grades the landing.</figcaption></figure>
+      <figure class="snap"><img src="img/map.jpg" width="1440" height="900" alt="The map of the eastern Caribbean"><figcaption>110 airports. Some are a strip of grass.</figcaption></figure>
+      <figure class="snap"><img src="img/phone.jpg" width="1440" height="900" alt="The in-game phone with texts from Mari and Dez"><figcaption>Mari texts. Dez texts. So do numbers you don't know.</figcaption></figure>
+    </div>
+    <div class="endings"><b>Kingpin</b><b>Witness</b><b>Ghost</b><b>Walk Away</b><b>Coming Home</b><span>five endings, and a New Game+ where someone else is the leak</span></div>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="learn" id="learn">
+    <p class="hand note" style="font-size:28px;color:var(--lagoon);margin:0">Never flown a jet?</p>
+    <h2 class="sign">Every plane the story hands you comes with a lesson</h2>
+    <p class="sub">The Learn tab has a one-page guide for each aircraft (speeds, flaps, when to drop the gear, what usually goes wrong) and a lesson that watches you fly it in MSFS and ticks itself off. Start in the 172 and work your way up.</p>
+    <div class="types"><span>Cessna 172</span><span>Bonanza G36</span><span>Diamond DA62</span><span>Grand Caravan</span><span>Vision Jet</span><span>Citation CJ4</span><span>737 MAX 8</span><span>A320neo</span><span>A321LR</span><span>747-8</span><span>ICON A5</span></div>
+  </section>
+
+  <section class="install" id="install">
+    <div class="clip">
+      <h2 class="sign">Before your first flight</h2>
+      <ol>
+        <li>Download <b>TradeWinds-Setup.exe</b> from the <a href="https://github.com/ryanbaseball761-lab/winds/releases/latest">latest release</a> and run it.</li>
+        <li>Start Microsoft Flight Simulator 2024 or 2020 and load into any airport.</li>
+        <li>Open Trade Winds. It finds the sim on its own.</li>
+        <li>Story tab, chapter 1. Mari has a box for you.</li>
+      </ol>
+      <p class="warn">Windows says "protected your PC"? The beta isn't code-signed yet. Click More info, then Run anyway. After that it updates itself.</p>
+    </div>
+  </section>
+
+  <div class="small-print">
+    <div><h3>Found a bug?</h3><p>In the game: Hangar, Saves &amp; help, Report a problem. It fills in a GitHub issue for you. Or <a href="https://github.com/ryanbaseball761-lab/winds/issues/new/choose">open one here</a>. Confusing story bits, flights that didn't start or finish, and money that feels wrong are the most useful.</p></div>
+    <div><h3>Your data</h3><p>Saves stay on your PC. The app talks to GitHub for updates and to the US National Hurricane Center for real storms. OpenAI only if you add your own key for premium voices. Fonts are built in.</p></div>
+    <div><h3>Known in this beta</h3><ul><li>No in-sim toolbar panel yet</li><li>Briefings follow MSFS live weather; add-ons can't set it</li></ul></div>
+  </div>
+</div>
+<footer><div class="wrap">Trade Winds is a free fan-made add-on, not affiliated with Microsoft or Asobo Studio. Microsoft Flight Simulator is a trademark of Microsoft Corporation. Fonts: Barlow, Courier Prime and Caveat, under the SIL Open Font License.</div></footer>
 </body>
 </html>
