@@ -127,7 +127,7 @@ const LESSONS = [
 ];
 VIEWS.push(['academy','Academy']); NAV_GROUPS.push(['academy']); NAV_GROUP_NAMES.push('Learn');
 NAV_ICON.academy = `<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6"/>`;
-VIEW_META.academy = ['Flight Academy','Learn to fly in MSFS, one skill at a time'];
+VIEW_META.academy = ['Flight Academy','Lessons flown in MSFS'];
 function acad(st){ st.academy = st.academy || {cur:null, step:0, done:{}, mem:{}}; return st.academy; }
 const ACAD_MEM = {}; // live-only timers
 function academyTick(){
@@ -161,10 +161,10 @@ function academyView(){
       <div class="grid-tips"><div><p class="label">Tips</p><ul class="tight small">${L.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div><div class="ac-real"><p class="label">In a real airplane</p><p class="small">${esc(L.real)}</p></div></div>
     </section>` : '';
   return `<main class="wrap stack fade">
-    <section class="ac-hero"><div><p class="label" style="color:inherit;opacity:.8">Flight Academy</p><h1>Learn to fly, one skill at a time</h1><p>Fourteen short lessons in the sim. $150 each.</p></div>
+    <section class="ac-hero"><div><p class="label" style="color:inherit;opacity:.8">Flight Academy</p><h1>Mari's flight school</h1><p>${LESSONS.length} lessons, flown in MSFS. Each one watches what you do and ticks itself off. $150 a lesson, paid to Mari.</p></div>
       <div class="ac-prog"><b>${done}/${LESSONS.length}</b><span>lessons complete</span><div class="meter"><i style="width:${done/LESSONS.length*100}%"></i></div></div></section>
     ${lessonPanel}
-    <div class="ac-grid">${LESSONS.map((l,i)=>`<article class="ac-card ${A.done[l.id]?'done':''} ${A.cur===l.id?'cur':''}"><div class="ac-ic" aria-hidden="true">${A.done[l.id]?'✓':String(i+1).padStart(2,'0')}</div><div style="min-width:0"><p class="label">Lesson ${i+1} · ${esc(l.lvl)}</p><h3>${esc(l.n)}</h3><p class="small muted">${esc(l.why.split('. ')[0].replace(/\.$/,''))}.</p><div class="row" style="margin-top:8px">${A.done[l.id]?'<span class="chip good">✓ Complete</span>':''}<span class="chip">${l.min} min</span><button class="btn sm ${A.cur===l.id?'':'primary'}" data-act="ac-start" data-id="${l.id}">${A.cur===l.id?'In progress':A.done[l.id]?'Fly again':'Start'}</button></div></div></article>`).join('')}</div>
+    <div class="ac-grid">${LESSONS.map((l,i)=>`<article class="ac-card ${A.done[l.id]?'done':''} ${A.cur===l.id?'cur':''}"><div class="ac-ic" aria-hidden="true">${A.done[l.id]?'✓':String(i+1).padStart(2,'0')}</div><div style="min-width:0"><p class="label">Lesson ${i+1} · ${esc(l.lvl)}</p><h3>${esc(l.n)}</h3><p class="small muted">${esc(l.why.split('. ')[0].replace(/\.$/,''))}.</p><div class="row" style="margin-top:8px">${A.done[l.id]?'<span class="chip good">✓ Complete</span>':''}<span class="chip">${l.min} min</span><button class="btn sm ${A.cur===l.id?'':(LESSONS.findIndex(x=>!A.done[x.id])===i?'primary':'ghost')}" data-act="ac-start" data-id="${l.id}">${A.cur===l.id?'In progress':A.done[l.id]?'Fly again':'Start'}</button></div></div></article>`).join('')}</div>
   </main>`;
 }
 document.addEventListener('click', e=>{

@@ -62,7 +62,7 @@ AFTER_RENDER.push(function mapTraffic(){ if(S.view!=='map') return; const svg=do
 /* ---- 12. island weather on the forecast ---- */
 function islWx(isl, day){ const h=hashStr('wx'+isl+day)%10; return h<5?'sunny':h<8?'scattered showers':'low cloud'; }
 (function(){ const o=forecastHTML; forecastHTML=function(st){ const h=o(st); const here=islOf(st.loc); const isls=[...new Set(Object.keys(AP).filter(k=>!AP[k].water && distNm(AP[st.loc],AP[k])<150).map(k=>islOf(k)))].filter(i=>i!==here).slice(0,window.innerWidth<560?1:3);
-  const line=[here].concat(isls).map(i=>`${esc(i)}: ${stormOn(st.day)?'storms':islWx(i,st.day)}`).join(' · '); return h.replace('Today: trade winds, scattered cloud. ','').replace('</p>', `<br><span class="muted">${line}</span></p>`); }; })();
+  const line=[here].concat(isls).map(i=>`${esc(i)}: ${stormOn(st.day)?'storms':islWx(i,st.day)}`).join(' · '); return stormOn(st.day) ? h : h.replace('Today: trade winds, scattered cloud. ','').replace('</p>', `<br><span class="muted">${line}</span></p>`); }; })();
 
 /* ---- 13. more of the jobs you like ---- */
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="accept"]')) return; setTimeout(()=>{ const a=S.st&&S.st.active; if(!a||a.r7p) return; a.r7p=1; const k=a.job.arch; if(!k||a.job.network||a.job.kind==='story') return; const R=r7(); R.pick[k]=(R.pick[k]||0)+1; },300); });

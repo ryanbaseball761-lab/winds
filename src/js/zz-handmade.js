@@ -85,3 +85,22 @@ AFTER_RENDER.push(function chartLand(){ if(S.view!=='map') return; const svg=doc
     L.forEach((a,j)=>{ const h=hashStr(i+j); g+=`<ellipse cx="${X(a.lon).toFixed(1)}" cy="${Y(a.lat).toFixed(1)}" rx="${(r*(0.9+(h%30)/60)).toFixed(1)}" ry="${(r*(0.6+(h%20)/50)).toFixed(1)}" transform="rotate(${h%60-30} ${X(a.lon).toFixed(1)} ${Y(a.lat).toFixed(1)})"/>`; });
     if(L.length && r>6){ const cx=L.reduce((s,a)=>s+X(a.lon),0)/L.length, cy=L.reduce((s,a)=>s+Y(a.lat),0)/L.length; names+=`<text class="hm-name" x="${cx.toFixed(1)}" y="${(cy+r+12).toFixed(1)}" text-anchor="middle">${esc(i.replace(/\s*\(.*\)/,''))}</text>`; } }
   g+=`</g><g class="hm-names" aria-hidden="true">${names}</g>`; const first=svg.querySelector('g,line,circle,path'); const wrap=document.createElementNS('http://www.w3.org/2000/svg','g'); wrap.innerHTML=g; svg.insertBefore(wrap, svg.firstChild); });
+/* 0.96: headings and the nav in the sign lettering everywhere, the memo label in Mari's hand, small fixes */
+document.head.insertAdjacentHTML('beforeend', `<style id="hm2">
+html body main h1,html body main h2,html body main h3,html body .tw-sheet h2,html body .tw-sheet h3,.sh-title,.ac-hero h1{font-family:var(--f-display)!important;font-weight:700!important;letter-spacing:.005em!important}
+html body main h1{font-size:clamp(34px,4.2vw,54px)}
+header nav a,header nav button,.nav5 a,.nav5 button,[data-nav],.topnav a,.topnav button,.subtabs button,.subtabs a{font-family:var(--f-display)!important;letter-spacing:.07em!important;font-weight:600!important}
+.w-week .label,.w-week p:first-child,.w-week > p.small,.w-week > div > p:first-child{font-family:var(--f-hand)!important;font-size:22px!important;letter-spacing:0!important;text-transform:none!important;color:#7a2f20!important}
+main select[data-act="log-kind"],main select[data-act="log-ac"]{width:auto!important;min-width:200px;flex:0 0 auto}
+.tg header h3{font-size:34px!important;margin:4px 0 8px!important}
+.ac-hero h1{font-size:44px!important}
+</style>`);
+/* testing shortcut and dev mode: Ctrl+Shift+D on the Settings page turns developer mode on or off */
+document.addEventListener('keydown', e=>{ if(!(e.ctrlKey&&e.shiftKey&&(e.key==='D'||e.key==='d'))) return; const on=localStorage.getItem('tw.dev')==='1'; if(on) localStorage.removeItem('tw.dev'); else localStorage.setItem('tw.dev','1'); toast(on?'Developer mode off.':'Developer mode on: testing options are in Settings.'); render(); });
+/* title screen: a note in Mari's hand above the logo, and shade behind the menu */
+document.head.insertAdjacentHTML('beforeend', `<style id="hm3">
+.title-screen .ts-logo{position:relative}
+.title-screen .ts-logo::before{content:"Sint Maarten, about 1 a.m.";position:absolute;left:4px;top:-34px;font-family:var(--f-hand);font-size:26px;color:#f0b49f;transform:rotate(-2deg);white-space:nowrap}
+.title-screen .ts-shade{background:linear-gradient(90deg,rgba(12,14,18,.82) 0%,rgba(12,14,18,.55) 38%,rgba(12,14,18,0) 70%)!important}
+.title-screen .ts-menu button b{font-family:var(--f-display)!important;font-size:24px!important;letter-spacing:.03em}
+</style>`);
