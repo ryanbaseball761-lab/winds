@@ -34,7 +34,7 @@ AFTER_RENDER.push(function leanTag(){ const st=S.st; if(!st || S.view!=='story')
   const sp=best&&best.querySelector('span'); if(sp) sp.insertAdjacentHTML('beforeend', ' <em class="calm-lean">· you\'re leaning this way</em>'); });
 
 /* next achievements: no spoilers */
-AFTER_RENDER.push(function calmAch(){ if(S.view!=='pilot') return; const p=document.querySelector('.r4-ach'); if(!p || p.dataset.calm) return; p.dataset.calm=1; const st=S.st; const L=ACH.filter(a=>!st.ach[a.id] && !a.secret && !/^cx_/.test(a.id) && !/^r8_|^r7_exp/.test(a.id)).slice(0,3); const ul=p.querySelector('ul'); if(ul) ul.innerHTML=L.map(a=>`<li style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(a.n)}</b> <span class="small muted">${esc(a.d)}</span></li>`).join(''); });
+AFTER_RENDER.push(function calmAch(){ if(S.view!=='profile') return; const p=document.querySelector('.r4-ach'); if(!p || p.dataset.calm) return; p.dataset.calm=1; const st=S.st; const L=ACH.filter(a=>!st.ach[a.id] && !a.secret && !/^cx_/.test(a.id) && !/^r8_|^r7_exp/.test(a.id)).slice(0,3); const ul=p.querySelector('ul'); if(ul) ul.innerHTML=L.map(a=>`<li style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(a.n)}</b> <span class="small muted">${esc(a.d)}</span></li>`).join(''); });
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 @media (max-width:560px){.w-week .ls-list li{display:block}.w-week .ls-list li span{display:block;margin-top:2px}}

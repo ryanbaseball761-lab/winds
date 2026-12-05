@@ -5273,7 +5273,7 @@ const CRIME = [
   recap:`You flew Dez's unlabeled box to Anguilla. A man in a white pickup took it without a word, and Dez paid you $200 cash.`,
   brief:[`Coral Wing Air is behind on its bills, and Mari has been sleeping in her office. Your job today is simple: fly Dez to Anguilla in the Skyhawk.`,`At the plane, Dez slides a taped-up box behind the rear seat. "Favor for a friend," he says. "It's not on the manifest. Don't make it weird." He tucks two hundred dollars into your shirt pocket. Your hands are slick on the yoke before you've even started the engine.`],
   teach:[`Anguilla is about 10 nm north of Juliana. Climb to 2,500 ft and you'll see it straight ahead.`],
-  out:{good:`A man in a white pickup is waiting by the fence. He takes the box, nods once and drives off. "See?" Dez grins. "Easy money."`,ok:`The man at the fence checks the box carefully before he takes it. "He's fussy," Dez shrugs. "Easy money."`,bad:`The box took a beating on that landing. The man at the fence opens it, checks inside and gives you a long look before he drives away.`},rep:{dez:4}},
+  out:{good:`A man in a white pickup is waiting by the fence. He takes the box, nods once and drives off. "See?" Dez grins. "Easy money." That night he texts you: "Same friend tomorrow. Bigger favor. Bigger tip."`,ok:`The man at the fence checks the box carefully before he takes it. "He's fussy," Dez shrugs. "Easy money."`,bad:`The box took a beating on that landing. The man at the fence opens it, checks inside and gives you a long look before he drives away.`},rep:{dez:4}},
  {id:'CR2',arc:'Clean Hands',title:`Cash Run`,chars:['dez'],req:{after:'CW1'},from:'TQPF',to:'TKPN',ac:['C172','DA40','C152','G36'],pax:0,cargo:30,cargoLabel:`a padlocked gym bag`,time:'day',dep:600,wx:'trades',
   hook:`Dez needs a bag delivered to Nevis. Don't open it.`,
   recap:`You opened the bag on the way to Nevis: $400,000 in hundreds. You delivered it anyway.`,
@@ -5343,7 +5343,7 @@ const CRIME = [
   recap:`Castillo gave you a Citation CJ4, two loaders of your own and the Jamaica route. You asked for more.`,
   brief:[`Castillo is promoting you. A Citation CJ4, a weekly run to Montego Bay, and two loaders, Tico and his cousin, who call you "boss".`,`Over the Mona Passage you do the math. The CJ4 carries 1,400 pounds. A cargo jet carries forty tons. You land already wanting more.`],
   teach:[`The CJ4 is fast and heavy. Program the FMS before taxi, climb to the high 30s, and plan your descent about 100 miles out.`],
-  out:{good:`The crates are off in twenty minutes. Back at the hotel, you tell Castillo you want bigger airplanes. He just smiles. "Get your airline license. Then we'll talk."`,ok:`Montego Bay takes the crates without a hitch. You tell Castillo you want bigger airplanes. "Get your airline license," he says.`,bad:`A rough arrival, and one crate splits on the ramp. Your loaders cover it before anyone sees. Castillo says you'll get bigger planes when you can fly this one.`},rep:{castillo:6}},
+  out:{good:`The crates are off in twenty minutes. Back at the hotel, you tell Castillo you want bigger airplanes. He just smiles. "Get your airline license. Then we'll talk." He tops up your glass. "Until then, I have a problem in Jamaica. Somebody keeps hitting my routes."`,ok:`Montego Bay takes the crates without a hitch. You tell Castillo you want bigger airplanes. "Get your airline license," he says.`,bad:`A rough arrival, and one crate splits on the ramp. Your loaders cover it before anyone sees. Castillo says you'll get bigger planes when you can fly this one.`},rep:{castillo:6}},
  {id:'CRM',arc:'Bigger Wings',title:`The Medinas`,chars:['medina','tico'],req:{after:'CR10'},from:'MKJS',to:'MKJP',ac:BIZJ,pax:1,cargo:900,cargoLabel:`900 lb for Kingston`,time:'night',dep:1230,wx:'calm',
   hook:`A rival crew wants Castillo's routes, starting with yours.`,
   recap:`The Medina brothers, Castillo's rivals, shadowed your jet into Kingston and made you an offer.`,
@@ -5361,7 +5361,7 @@ const CRIME = [
   out:{good:`A smooth landing at Grand Cayman. At the far end of the ramp, a black car is waiting with its lights off.`,ok:`A firm landing at Grand Cayman. At the far end of the ramp, a black car is waiting with its lights off.`,bad:`A rough landing at Grand Cayman. Tico is shaking. At the far end of the ramp, a black car is waiting with its lights off.`},rep:{castillo:2},
   choice:{q:`Castillo's driver steps off the jet to call the men in the car. Tico grabs your sleeve and whispers: "I talked to them once. Once. I have a daughter. Please."`,opts:[
     {t:`Give Tico a chance to run`,flag:'ticoRan',out:`You park on the far ramp "for fuel". Tico is over the fence before the engines spool down. Castillo will ask questions you'll have to answer.`,heat:8,con:1,power:-6},
-    {t:`Deliver him as ordered`,out:`Tico gets into a car at Grand Cayman, and you never see him again. Castillo sends a case of rum and a note with one word on it: "Loyalty."`,power:10,con:-1}]}},
+    {t:`Deliver him as ordered`,out:`Tico gets into a car at Grand Cayman, and you never see him again. Three days later, customs opens one of Dez's coolers. Castillo sends a case of rum and a note with one word on it: "Loyalty."`,power:10,con:-1}]}},
  {id:'CR12',arc:'Bigger Wings',title:`Dez`,chars:['dez','mari'],req:{after:'CR11'},from:'MWCR',to:'TNCM',ac:BIZJ,pax:1,cargo:20,cargoLabel:`a lawyer and her files`,time:'day',dep:600,wx:'trades',
   hook:`Dez was arrested at Juliana, and he's the one who got you into this.`,
   recap:`Dez was arrested at Juliana with a cooler that wasn't full of fish.`,
@@ -5374,7 +5374,7 @@ const CRIME = [
  {id:'CR13',arc:'Bigger Wings',title:`Mari`,chars:['mari'],req:{after:'CR12'},from:'TNCM',to:'TFFG',ac:BIZJ.concat(GA),pax:1,cargo:0,cargoLabel:`Mari`,time:'dusk',dep:1050,wx:'calm',
   hook:`Mari found the money. She wants to go flying, just the two of you.`,
   recap:`Mari found the money in hangar three, and you took her flying to Grand Case to give her an answer.`,
-  brief:[`Mari found the cash in hangar three. All of it.`,`She doesn't yell. She asks if you'll take her flying, just the two of you, over to Grand Case like when you were new. She doesn't say a word until you're on final.`],
+  brief:[`For two years you've been stacking your cut in old fuel drums at the back of hangar three. Mari found them. All of it.`,`She doesn't yell. She asks if you'll take her flying, just the two of you, over to Grand Case like when you were new. She doesn't say a word until you're on final.`],
   teach:[`Grand Case has a hill right off the end of runway 30. A short hop. Keep it slow and stable.`],
   out:{good:`You land softly at Grand Case. Mari watches the sunset for a long time before she speaks.`,ok:`You land at Grand Case. Mari watches the sunset for a long time before she speaks.`,bad:`You land hard at Grand Case, and Mari doesn't comment. She has bigger things on her mind.`},
   choice:{q:`"I know what you are now," Mari says. "So tell me. Do I get on board, or do I get out?"`,opts:[
@@ -5385,16 +5385,16 @@ const CRIME = [
  {id:'CR14',arc:'Heavy Metal',title:`Hartwell's Secret`,chars:['hartwell','castillo'],req:{after:'CR13',ratings:['ATP']},from:'TNCM',to:'MDSD',ac:LINER,pax:2,cargo:30000,cargoLabel:`15 tons of "machine parts"`,time:'day',dep:660,wx:'trades',
   hook:`Your first airliner, and a billionaire who wants out.`,
   recap:`You flew your first airliner load to Santo Domingo. Lionel Hartwell handed you the ledgers that hold Castillo's money.`,
-  brief:[`Your airline license is still warm. Castillo has leased a tired 737 under a fake name, and you're flying fifteen tons to Santo Domingo. Lionel Hartwell, whose charity owns the Vision Jet on paper, is riding in the jump seat.`,`At cruise he finally speaks. His coral foundation has been washing Castillo's money for years, and he wants out. He puts a locked case on the console. "The ledgers. Every account. Whoever holds these holds Castillo."`],
+  brief:[`Six months later, your airline license is still warm. Castillo has leased a tired 737 under a fake name, and you're flying fifteen tons to Santo Domingo. Lionel Hartwell, whose charity owns the Vision Jet on paper, is riding in the jump seat.`,`At cruise he finally speaks. His coral foundation has been washing Castillo's money for years, and he wants out. He puts a locked case on the console. "The ledgers. Every account. Whoever holds these holds Castillo."`],
   teach:[`Your first airliner: brief the departure, use the autopilot and FMS, and fly a stabilized ILS at Santo Domingo. Autopilot off by 1,000 ft if you're feeling brave.`],
-  out:{good:`You grease the 737 on at Santo Domingo. Hartwell nods slowly. "He was right about you."`,ok:`The 737 is on the ground in Santo Domingo, in one piece. Hartwell unclenches his hands.`,bad:`A heavy landing. Fifteen tons of "machine parts" shift in the hold. Hartwell is very quiet.`},rep:{hartwell:6},
+  out:{good:`You grease the 737 on at Santo Domingo. Hartwell nods slowly. "Castillo was right about you. That's what worries me."`,ok:`The 737 is on the ground in Santo Domingo, in one piece. Hartwell unclenches his hands.`,bad:`A heavy landing. Fifteen tons of "machine parts" shift in the hold. Hartwell is very quiet.`},rep:{hartwell:6},
   choice:{q:`The ledgers are in your hands. With them, every dollar Castillo moves would have to pass through you.`,opts:[
     {t:`Keep the ledgers`,out:`You move the accounts that night. For the first time, Castillo needs you more than you need him. He just doesn't know it yet.`,power:12},
     {t:`Give the ledgers to Reyes`,out:`Reyes holds the ledgers like a winning lottery ticket. "This is it," she says. "A little longer, and we end him."`,heat:-30,flag:'ledgers'}]}},
  {id:'CR15',arc:'Heavy Metal',title:`Caribe Cargo`,chars:['castillo','mari'],req:{after:'CR14'},from:'MDSD',to:'MPTO',ac:LINER,pax:0,cargo:36000,cargoLabel:`18 tons of "fresh flowers"`,time:'night',dep:1230,wx:'trades',
   hook:`Your own cargo airline, eighteen tons a night, and a partner who wants half.`,
   recap:`You launched Caribe Cargo, your own airline, and flew eighteen tons of "flowers" to Panama.`,
-  brief:[`With the money you've made, you buy a struggling freight company and paint a new name on the tails: Caribe Cargo. On paper it flies flowers and fish. In reality it flies eighteen tons a night of whatever pays.`,`Castillo comes to the hangar for the first flight. He walks around the 737 slowly, like he's pricing it. "Nice airline," he says. "I'll take half."`],
+  brief:[`Six months of 737 runs pay better than anything you've ever flown. You stop renting airplanes and buy a struggling freight company and paint a new name on the tails: Caribe Cargo. On paper it flies flowers and fish. In reality it flies eighteen tons a night of whatever pays.`,`Castillo comes to the hangar for the first flight. He walks around the 737 slowly, like he's pricing it. "Nice airline," he says. "I'll take half."`],
   teach:[`A long night leg to Panama City. Plan your fuel with a real reserve, and expect thunderstorms near the coast.`],
   out:{good:`Eighteen tons of "flowers" land at Tocumen right on schedule. Customs waves the pallets through without looking. It's your airline now.`,ok:`The flowers land in Panama. Customs barely looks. It's your airline now.`,bad:`A rough night and a firm landing, but the pallets are in Panama. It's your airline now.`},rep:{castillo:4},
   choice:{q:`Castillo wants half of Caribe Cargo. He's smiling, but his driver isn't.`,opts:[
@@ -5415,7 +5415,7 @@ const CRIME = [
  {id:'CR16',arc:'The Last Run',title:`Heavy`,chars:['mari'],req:{after:'CRB'},from:'MPTO',to:'MKJS',ac:['B748'],pax:0,cargo:160000,cargoLabel:`80 tons of "textiles"`,time:'night',dep:1290,wx:'trades',
   hook:`A Boeing 747 and 80 tons. The biggest load the Caribbean has ever seen.`,
   recap:`You flew a 747 with 80 tons of "textiles" from Panama to Jamaica, the biggest load in the network's history.`,
-  brief:[`A 747-8 freighter sits on the cargo ramp at Panama City with Caribe Cargo painted on the tail. Eighty tons of "textiles". More product in one airplane than the whole network moved last year.`,`Climbing out over the Pacific, with four engines roaring behind you, you realize you aren't scared of anything anymore. That should scare you.`],
+  brief:[`A 747-8 freighter sits on the cargo ramp at Panama City with Caribe Cargo painted on the tail. Eighty tons of "textiles". More product in one airplane than the whole network moved last year.`,`Turning north over the Caribbean, with four engines roaring behind you, you realize you aren't scared of anything anymore. That should scare you.`],
   teach:[`The 747 is enormous and slow to respond. Plan everything early: the climb, the descent, the turn onto final. Fly the ILS at Montego Bay and let it settle.`],
   out:{good:`The 747 kisses the runway at Montego Bay. Mari, in the right seat, just shakes her head and laughs.`,ok:`Eighty tons on the ground at Montego Bay. The trucks are already lining up.`,bad:`A heavy, heavy landing, but eighty tons are on the ground at Montego Bay.`},rep:{castillo:4}},
  {id:'CRT',arc:'The Last Run',title:`The Table`,chars:['medina'],req:{after:'CR16'},from:'MKJS',to:'MMUN',ac:['B748'],pax:0,cargo:150000,cargoLabel:`75 tons for the suppliers`,time:'day',dep:720,wx:'trades',
@@ -5583,7 +5583,7 @@ const DYN = {
   CR16:f=>f.mari?{chars:['mari']}:{chars:[], out:{good:`The 747 kisses the runway at Montego Bay. Your first officer, a kid from Kingston, just shakes his head and laughs.`,ok:`Eighty tons on the ground at Montego Bay. The trucks are already lining up.`,bad:`A heavy, heavy landing, but eighty tons are on the ground at Montego Bay.`}},
   CRT:f=>({chars:['medina'].concat(f.mari?['mari']:[])}),
   CR17:f=>({chars:['castillo','reyes'].concat(f.mari?['mari']:[])}),
-  CR13:f=>f.dezJail?{brief:[`Mari found the cash in hangar three. All of it. With Dez in prison, she went looking for answers herself.`,`She doesn't yell. She asks if you'll take her flying, just the two of you, over to Grand Case like when you were new. She doesn't say a word until you're on final.`]}:{}
+  CR13:f=>f.dezJail?{brief:[`For two years you've been stacking your cut in old fuel drums at the back of hangar three. Mari found them. All of it. With Dez in prison, she went looking for answers herself.`,`She doesn't yell. She asks if you'll take her flying, just the two of you, over to Grand Case like when you were new. She doesn't say a word until you're on final.`]}:{}
 };
 function dynM(st, m){ const d=DYN[m.id]; let r=d ? Object.assign({}, m, d(flagsOf(st))) : m;
   const c=crime(st); if(c.ng && typeof NG_TWIST!=='undefined' && NG_TWIST[m.id] && r && Array.isArray(r.brief)) r=Object.assign({}, r, {brief:[NG_TWIST[m.id]].concat(r.brief)});   // New Game+: someone else is the leak
@@ -6243,7 +6243,8 @@ const NAV5 = [
   {v:'story', n:'Story', ico:'<path d="M4 5h7a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4zM20 5h-6a3 3 0 0 0-3 3"/>'},
   {v:'board', n:'Jobs', ico:'<rect x="4" y="6" width="16" height="13" rx="2"/><path d="M9 6V4h6v2M4 11h16"/>', tabs:[['board','Jobs'],['map','Map']]},
   {v:'flight', n:'Flight', ico:'<path d="M3 13l18-7-7 18-2-8z"/>'},
-  {v:'pilot', n:'Pilot', ico:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', tabs:[['pilot','Licenses'],['profile','Profile'],['log','Logbook'],['money','Money'],['company','Airline']]},
+  {v:'money', n:'Money', ico:'<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/>', tabs:[['money','Money']]},
+  {v:'pilot', n:'Pilot', ico:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', tabs:[['pilot','Licenses'],['profile','Profile'],['log','Logbook'],['company','Airline']]},
   {v:'academy', n:'Learn', ico:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6"/>', tabs:[['academy','Lessons'],['types','Aircraft'],['cup','Butter Cup']]},
   {v:'hangar', n:'Hangar', ico:'<path d="M3 20V9l9-5 9 5v11M7 20v-6h10v6"/>'} ];
 function navGroup(v){ return NAV5.find(g=>g.v===v || (g.tabs||[]).some(t=>t[0]===v)) || NAV5.find(g=>g.v==='pilot' && ['profile','log','cockpit'].includes(v)) || null; }
@@ -6890,6 +6891,7 @@ WHATS_NEW.unshift(['0.93','A calmer game: the Money page is split into four tabs
 WHATS_NEW.unshift(['0.94','New look: Coral Wing colours, real fonts built in (no more Windows defaults), a paper chart with actual islands on the map, memos on paper, and a departures board for jobs. New Learn tab: a guide for every plane the story puts you in, from the 172 to the 747, plus live lessons for the Bonanza, DA62, Caravan, Vision Jet, CJ4, 737, A320 and 747 that check your flaps, gear and speeds in MSFS. Flying a type for the first time? The flight page offers its guide. Tidier: jobs show two tags at most, achievements fold away, and Business and Notifications share one inbox. Fixed: the testing "Skip flight" button no longer turns itself on after your first flight.']);
 WHATS_NEW.unshift(['0.95','The Market is coming: play against other pilots for market share and turf, with two-week seasons, weekly contracts and AI rivals (Jobs, Market). The full story is getting a one-time unlock at launch; during the beta everything stays free. Cutscenes got the new lettering too.']);
 WHATS_NEW.unshift(['0.96','Every heading, tab and button now uses the new lettering, and the title screen got a note from Mari. The Butter Cup scenes each have their own time of day. Lessons and Butter Cup only highlight the next one to try. Storm-day forecasts stop repeating themselves. The testing shortcut is hidden from Settings.']);
+WHATS_NEW.unshift(['0.97','Money has its own tab now, and clicking your cash or location in the top bar takes you there. The jobs board keeps the deadline, checkride and weather on one memo. The Story page shows just the chapter; endings, evidence and home moved to the Case file. Profile shows four numbers instead of ten. Story: smoother links between chapters, a few continuity fixes, and if you made a deal with Reyes, chapter 11 knows it.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -6941,7 +6943,7 @@ function band(){
       <button class="cb-brand" data-act="nav" data-v="story" aria-label="Trade Winds: Story">${LOGO}<b>Trade Winds</b></button>
       <nav class="cb-tabs" aria-label="Main menu">${NAV5.map(tab).join('')}</nav>
       <div class="hud cb-hud">
-        ${ro('Loc',esc(st.loc))}${ro('Day '+st.day,`<span class="cb-date">${dateTxt(st.day)} </span>${hhmm(st.clock)}`,'cb-time')}${ro('Cash',money(st.cash),'cash')}
+        <button class="cb-ro" data-act="nav" data-v="map" title="Open the map"><small>Loc</small><b class="mono">${esc(st.loc)}</b></button>${ro('Day '+st.day,`<span class="cb-date">${dateTxt(st.day)} </span>${hhmm(st.clock)}`,'cb-time')}<button class="cb-ro cash" data-act="nav" data-v="money" title="Open Money"><small>Cash</small><b class="mono">${money(st.cash)}</b></button>
         ${c.on?`<button class="cb-ro heat-chip ${c.heat>=80?'hot':c.heat>=60?'warm':'cool'}" data-act="nav" data-v="story" title="${esc(CX_TIPS.Heat)}"><small>Heat</small><b class="mono">${c.heat}</b></button>`:''}
         ${c.dirty>0?`<button class="cb-ro dirty-chip" data-act="nav" data-v="money" title="Cash from network runs that you can't spend openly yet. Clean it through your businesses on the Money page."><small>Dirty</small><b class="mono">${money(c.dirty)}</b></button>`:''}
         <span class="cb-ro cb-sim ${live?'on':''}" title="${live?'MSFS is connected':'MSFS is not connected'}"><small>Sim</small><b class="mono"><i class="simdot ${live?'on':''}"></i><span id="sim-band">${live?'MSFS live':'Not connected'}</span></b></span>
@@ -8458,8 +8460,8 @@ function storyView(){
   let pane='';
   if(tab==='chapter') pane=`${ngHTML(st)||''}${campaignCard(st)}
     ${epi.length?`<section class="panel"><h3>What became of everyone</h3><ul class="tight">${epi.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`:''}
-    ${endingCardHTML(st)}${endingsTrackerHTML(st)}${sideHTML}`;
-  else if(tab==='case') pane=`${fedsHTML(st)||''}${stats}
+    ${endingCardHTML(st)}${sideHTML}`;
+  else if(tab==='case') pane=`${endingsTrackerHTML(st)}${fedsHTML(st)||''}${stats}
     <section class="panel"><h3>The story so far</h3><ol class="sh-time ${done.length>4?'clip':''}">${time}</ol>${done.length>4?`<button class="btn sm ghost sh-more" data-act="sh-more">Show all ${done.length} chapters</button>`:''}</section>
     <details class="panel sh-acts-d"><summary><h3>The five acts</h3><span class="small muted">${done.length} of ${MC.length} chapters</span></summary><div class="sh-acts">${acts}</div></details>`;
   else pane=`<section class="panel"><h3>The people</h3><div class="sh-people">${people||'<p class="small muted">You\'ll meet them soon.</p>'}</div></section>`;
@@ -9836,9 +9838,8 @@ function caseBoardHTML(){ const st=S.st, c=crime(st); if(!c.on) return ''; const
   const level = c.heat>=80?'They are close.':c.heat>=60?'Reyes has a file with your name on it.':c.heat>=30?'A few photos. Nothing that holds up.':'One blurry photo of a tail number.';
   return `<section class="panel case-board"><div class="section-title"><h2>What they have on you</h2><span class="small muted">Heat ${c.heat}</span></div><p class="small muted">${esc(level)}</p><ul class="cb-pins">${pins.slice(0, Math.max(2, Math.ceil(pins.length*c.heat/70))).join('')}</ul></section>`; }
 
-AFTER_RENDER.push(function storyExtras(){ if(S.view!=='story'||!S.st) return; const main=document.querySelector('main'); if(!main || main.querySelector('.home-strip')) return;
-  const hero=main.querySelector('.story-card'); const d=document.createElement('div'); d.className='stack'; d.innerHTML=homeHTML()+caseBoardHTML();
-  if(hero && hero.nextElementSibling) hero.nextElementSibling.after(d); else main.appendChild(d); ambSync(); });
+AFTER_RENDER.push(function storyExtras(){ if(S.view!=='story'||!S.st||(S.storyTab||'chapter')!=='case') return; const main=document.querySelector('main'); if(!main || main.querySelector('.home-strip')) return;
+  const d=document.createElement('div'); d.className='stack'; d.innerHTML=caseBoardHTML()+homeHTML(); main.appendChild(d); ambSync(); });
 AFTER_RENDER.push(function ambience(){ ambSync(); });
 
 /* =====================================================================
@@ -10641,7 +10642,7 @@ const PH_BIZ=new Set(['bank','contact','unknown','halcon']);
 function phoneBiz(m){ return PH_BIZ.has(m.from) || !!m.biz; }
 
 /* ---- 18. the next achievements, on the Pilot page ---- */
-AFTER_RENDER.push(function nextAch(){ const st=S.st; if(!st || S.view!=='pilot' || document.querySelector('.r4-ach')) return; const main=document.querySelector('main'); if(!main) return; st.ach=st.ach||{};
+AFTER_RENDER.push(function nextAch(){ const st=S.st; if(!st || S.view!=='profile' || document.querySelector('.r4-ach')) return; const main=document.querySelector('main'); if(!main) return; st.ach=st.ach||{};
   const L=ACH.filter(a=>!st.ach[a.id] && !a.secret).slice(0,3); if(!L.length) return; const got=ACH.filter(a=>st.ach[a.id]).length;
   const html=`<section class="panel r4-ach"><div class="section-title"><h2>Next achievements</h2><span class="small muted">${got} of ${ACH.length} earned</span></div><ul class="cs-list" style="list-style:none;padding:0;margin:0">${L.map(a=>`<li style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(a.n)}</b> <span class="small muted">${esc(a.d)}</span></li>`).join('')}</ul></section>`;
   const first=main.querySelector('section.panel'); if(first) first.insertAdjacentHTML('afterend', html); else main.insertAdjacentHTML('beforeend', html); });
@@ -10918,7 +10919,7 @@ function endingsGalleryHTML(){ const L=endsSeen(); return `<h3 style="margin:16p
 
 /* where round 6 shows up */
 AFTER_RENDER.push(function r6Panels(){ const st=S.st; if(!st) return; const main=document.querySelector('main'); if(!main) return;
-  if(S.view==='pilot' && !main.querySelector('.r6-stats')){ const h=rivalHTML(st)+statsHTML(st); if(h){ const a=main.querySelector('.r4-ach')||main.querySelector('section.panel'); if(a) a.insertAdjacentHTML('afterend',h); else main.insertAdjacentHTML('beforeend',h); } }
+  if(S.view==='profile' && !main.querySelector('.r6-stats')){ const h=rivalHTML(st)+statsHTML(st); if(h){ const a=main.querySelector('.r4-ach')||main.querySelector('section.panel'); if(a) a.insertAdjacentHTML('afterend',h); else main.insertAdjacentHTML('beforeend',h); } }
   if(S.view==='hangar' && !main.querySelector('.r6-shelf')) main.insertAdjacentHTML('beforeend', shelfHTML(st));
   if(S.view==='map' && !main.querySelector('.r6-ap')){ const p=main.querySelector('.panel.stack'); const k=S.mapSel&&AP[S.mapSel]?S.mapSel:st.loc; if(p) p.insertAdjacentHTML('beforeend', apInfoHTML(st,k)); }
   if(S.view==='story' && S.storyTab==='people' && !main.querySelector('.r6-mood')){ const m=castilloMood(st); if(m){ const t=main.querySelector('.sh-tabs'); const h=`<section class="panel r6-mood"><p class="label">Castillo's mood</p><h3 style="margin:4px 0">${esc(m[0])}</h3><p class="small muted" style="margin:0">${esc(m[1])}</p></section>`; if(t) t.insertAdjacentHTML('afterend',h); else main.insertAdjacentHTML('afterbegin',h); } } });
@@ -11211,7 +11212,7 @@ AFTER_RENDER.push(function leanTag(){ const st=S.st; if(!st || S.view!=='story')
   const sp=best&&best.querySelector('span'); if(sp) sp.insertAdjacentHTML('beforeend', ' <em class="calm-lean">· you\'re leaning this way</em>'); });
 
 /* next achievements: no spoilers */
-AFTER_RENDER.push(function calmAch(){ if(S.view!=='pilot') return; const p=document.querySelector('.r4-ach'); if(!p || p.dataset.calm) return; p.dataset.calm=1; const st=S.st; const L=ACH.filter(a=>!st.ach[a.id] && !a.secret && !/^cx_/.test(a.id) && !/^r8_|^r7_exp/.test(a.id)).slice(0,3); const ul=p.querySelector('ul'); if(ul) ul.innerHTML=L.map(a=>`<li style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(a.n)}</b> <span class="small muted">${esc(a.d)}</span></li>`).join(''); });
+AFTER_RENDER.push(function calmAch(){ if(S.view!=='profile') return; const p=document.querySelector('.r4-ach'); if(!p || p.dataset.calm) return; p.dataset.calm=1; const st=S.st; const L=ACH.filter(a=>!st.ach[a.id] && !a.secret && !/^cx_/.test(a.id) && !/^r8_|^r7_exp/.test(a.id)).slice(0,3); const ul=p.querySelector('ul'); if(ul) ul.innerHTML=L.map(a=>`<li style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(a.n)}</b> <span class="small muted">${esc(a.d)}</span></li>`).join(''); });
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 @media (max-width:560px){.w-week .ls-list li{display:block}.w-week .ls-list li span{display:block;margin-top:2px}}
@@ -11512,6 +11513,29 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .mk-near{width:100%}.mk-near td{padding:7px 6px;border-top:1px solid var(--line)}
 .mk-feed{list-style:none;margin:0;padding:0}.mk-feed li{padding:6px 0;border-top:1px solid var(--line);font-size:14px}
 </style>`);
+/* =====================================================================
+   0.97: story seams and a calmer, easier, warmer UI
+   ===================================================================== */
+/* story: if you took Reyes's deal, you know exactly who the leak is */
+(function(){ const o=ECHO_LINES.CR11; ECHO_LINES.CR11=f=> f.informant ? `Castillo is sure it's Tico. You know better: the DEA phone is in your flight bag, charged, and Reyes called it on Tuesday. Tico is about to pay for something you did.` : (o?o(f):null); })();
+
+/* jobs board: one memo holds the deadline, the checkride and the weather, and it sits above the list */
+AFTER_RENDER.push(function boardMemo(){ if(S.view!=='board') return; const m=document.querySelector('main'); if(!m || m.dataset.memo) return; m.dataset.memo=1;
+  [...m.querySelectorAll('section, .panel, div')].forEach(el=>{ if(el.closest('.w-week')||el.querySelector('section,.panel')) return; const t=el.textContent||''; if(/^\s*Dirty cash \$[\d,]+/.test(t) && el.querySelector('button') && el.children.length<6) el.remove(); });
+  const memo=m.querySelector('.w-week'); const ul=memo&&memo.querySelector('ul');
+  const ck=[...m.querySelectorAll('section, .panel, div')].find(el=>/^\s*Checkride ready:/.test(el.textContent||'') && el.querySelector('button') && !el.querySelector('section,.panel') && !el.closest('.w-week'));
+  if(ck && ul){ const btn=ck.querySelector('button'); const txt=(ck.textContent||'').replace(/^\s*Checkride ready:\s*/,'').replace(btn.textContent,'').trim(); const li=document.createElement('li'); li.innerHTML=`<b>Checkride</b><span>${esc(txt)} </span>`; li.querySelector('span').appendChild(btn); btn.classList.add('sm'); ul.insertBefore(li, ul.firstChild); ck.remove(); }
+  if(memo){ const head=[...m.querySelectorAll('h2')].find(h=>/^Jobs at /.test(h.textContent)); const blk=head&&head.closest('.b2-head, .section-title, div'); if(blk && blk.parentElement){ blk.parentElement.insertBefore(memo, blk); } } });
+AFTER_RENDER.push(function oneTab(){ document.querySelectorAll('.subtabs').forEach(s=>{ const n=s.querySelectorAll('button,a').length; s.style.display = n<=1 ? 'none' : ''; }); });
+document.head.insertAdjacentHTML('beforeend', `<style id="ux1">
+html body main .w-week button,html body main .w-week .btn{background:var(--paper-ink)!important;color:var(--paper)!important;border-color:var(--paper-ink)!important;font-size:13px!important;padding:4px 10px!important;margin-left:8px}
+</style>`);
+
+/* profile: four numbers that matter instead of ten, and the islands map drawn like the main chart */
+AFTER_RENDER.push(function calmProfile(){ if(S.view!=='profile') return; const m=document.querySelector('main'); if(!m||m.dataset.calmp) return; m.dataset.calmp=1;
+  const keep=/^(Hours|Flights|Airports|Best landing)$/i; m.querySelectorAll('.pf-tiles .pf-tile').forEach(t=>{ const k=(t.querySelector('small,span,p')||t).textContent.trim(); if(!keep.test(k)) t.style.display='none'; });
+  const svg=m.querySelector('svg.pf-map'); if(svg){ svg.style.background='#c9dde2'; svg.querySelectorAll('circle').forEach(c=>{ const f=c.getAttribute('fill')||''; if(!/#e|#f|amb|coral/i.test(f)){ c.setAttribute('fill','#8f7a52'); c.setAttribute('opacity','.55'); } }); } });
+document.head.insertAdjacentHTML('beforeend', `<style id="ux2">.pf-tiles{grid-template-columns:repeat(4,1fr)!important}@media(max-width:700px){.pf-tiles{grid-template-columns:repeat(2,1fr)!important}}svg.pf-map{border-radius:2px}</style>`);
 /* ===================== GLASS COCKPIT THEME (0.65) =====================
    One visual system for the whole app, loaded last so it wins over the older layers:
    near-black, square corners, 1px lines, one amber accent for "do this", avionics-style numbers.

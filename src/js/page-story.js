@@ -94,8 +94,8 @@ function storyView(){
   let pane='';
   if(tab==='chapter') pane=`${ngHTML(st)||''}${campaignCard(st)}
     ${epi.length?`<section class="panel"><h3>What became of everyone</h3><ul class="tight">${epi.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`:''}
-    ${endingCardHTML(st)}${endingsTrackerHTML(st)}${sideHTML}`;
-  else if(tab==='case') pane=`${fedsHTML(st)||''}${stats}
+    ${endingCardHTML(st)}${sideHTML}`;
+  else if(tab==='case') pane=`${endingsTrackerHTML(st)}${fedsHTML(st)||''}${stats}
     <section class="panel"><h3>The story so far</h3><ol class="sh-time ${done.length>4?'clip':''}">${time}</ol>${done.length>4?`<button class="btn sm ghost sh-more" data-act="sh-more">Show all ${done.length} chapters</button>`:''}</section>
     <details class="panel sh-acts-d"><summary><h3>The five acts</h3><span class="small muted">${done.length} of ${MC.length} chapters</span></summary><div class="sh-acts">${acts}</div></details>`;
   else pane=`<section class="panel"><h3>The people</h3><div class="sh-people">${people||'<p class="small muted">You\'ll meet them soon.</p>'}</div></section>`;

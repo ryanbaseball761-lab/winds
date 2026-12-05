@@ -6,7 +6,7 @@ const DYN = {
   CR16:f=>f.mari?{chars:['mari']}:{chars:[], out:{good:`The 747 kisses the runway at Montego Bay. Your first officer, a kid from Kingston, just shakes his head and laughs.`,ok:`Eighty tons on the ground at Montego Bay. The trucks are already lining up.`,bad:`A heavy, heavy landing, but eighty tons are on the ground at Montego Bay.`}},
   CRT:f=>({chars:['medina'].concat(f.mari?['mari']:[])}),
   CR17:f=>({chars:['castillo','reyes'].concat(f.mari?['mari']:[])}),
-  CR13:f=>f.dezJail?{brief:[`Mari found the cash in hangar three. All of it. With Dez in prison, she went looking for answers herself.`,`She doesn't yell. She asks if you'll take her flying, just the two of you, over to Grand Case like when you were new. She doesn't say a word until you're on final.`]}:{}
+  CR13:f=>f.dezJail?{brief:[`For two years you've been stacking your cut in old fuel drums at the back of hangar three. Mari found them. All of it. With Dez in prison, she went looking for answers herself.`,`She doesn't yell. She asks if you'll take her flying, just the two of you, over to Grand Case like when you were new. She doesn't say a word until you're on final.`]}:{}
 };
 function dynM(st, m){ const d=DYN[m.id]; let r=d ? Object.assign({}, m, d(flagsOf(st))) : m;
   const c=crime(st); if(c.ng && typeof NG_TWIST!=='undefined' && NG_TWIST[m.id] && r && Array.isArray(r.brief)) r=Object.assign({}, r, {brief:[NG_TWIST[m.id]].concat(r.brief)});   // New Game+: someone else is the leak

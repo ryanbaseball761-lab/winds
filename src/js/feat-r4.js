@@ -146,7 +146,7 @@ const PH_BIZ=new Set(['bank','contact','unknown','halcon']);
 function phoneBiz(m){ return PH_BIZ.has(m.from) || !!m.biz; }
 
 /* ---- 18. the next achievements, on the Pilot page ---- */
-AFTER_RENDER.push(function nextAch(){ const st=S.st; if(!st || S.view!=='pilot' || document.querySelector('.r4-ach')) return; const main=document.querySelector('main'); if(!main) return; st.ach=st.ach||{};
+AFTER_RENDER.push(function nextAch(){ const st=S.st; if(!st || S.view!=='profile' || document.querySelector('.r4-ach')) return; const main=document.querySelector('main'); if(!main) return; st.ach=st.ach||{};
   const L=ACH.filter(a=>!st.ach[a.id] && !a.secret).slice(0,3); if(!L.length) return; const got=ACH.filter(a=>st.ach[a.id]).length;
   const html=`<section class="panel r4-ach"><div class="section-title"><h2>Next achievements</h2><span class="small muted">${got} of ${ACH.length} earned</span></div><ul class="cs-list" style="list-style:none;padding:0;margin:0">${L.map(a=>`<li style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(a.n)}</b> <span class="small muted">${esc(a.d)}</span></li>`).join('')}</ul></section>`;
   const first=main.querySelector('section.panel'); if(first) first.insertAdjacentHTML('afterend', html); else main.insertAdjacentHTML('beforeend', html); });

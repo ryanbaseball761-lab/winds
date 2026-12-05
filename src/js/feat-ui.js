@@ -104,9 +104,8 @@ function caseBoardHTML(){ const st=S.st, c=crime(st); if(!c.on) return ''; const
   const level = c.heat>=80?'They are close.':c.heat>=60?'Reyes has a file with your name on it.':c.heat>=30?'A few photos. Nothing that holds up.':'One blurry photo of a tail number.';
   return `<section class="panel case-board"><div class="section-title"><h2>What they have on you</h2><span class="small muted">Heat ${c.heat}</span></div><p class="small muted">${esc(level)}</p><ul class="cb-pins">${pins.slice(0, Math.max(2, Math.ceil(pins.length*c.heat/70))).join('')}</ul></section>`; }
 
-AFTER_RENDER.push(function storyExtras(){ if(S.view!=='story'||!S.st) return; const main=document.querySelector('main'); if(!main || main.querySelector('.home-strip')) return;
-  const hero=main.querySelector('.story-card'); const d=document.createElement('div'); d.className='stack'; d.innerHTML=homeHTML()+caseBoardHTML();
-  if(hero && hero.nextElementSibling) hero.nextElementSibling.after(d); else main.appendChild(d); ambSync(); });
+AFTER_RENDER.push(function storyExtras(){ if(S.view!=='story'||!S.st||(S.storyTab||'chapter')!=='case') return; const main=document.querySelector('main'); if(!main || main.querySelector('.home-strip')) return;
+  const d=document.createElement('div'); d.className='stack'; d.innerHTML=caseBoardHTML()+homeHTML(); main.appendChild(d); ambSync(); });
 AFTER_RENDER.push(function ambience(){ ambSync(); });
 
 /* =====================================================================
