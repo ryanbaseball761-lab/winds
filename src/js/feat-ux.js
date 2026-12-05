@@ -53,3 +53,42 @@ document.head.insertAdjacentHTML('beforeend', `<style id="ux4">
   .mk-grid{grid-template-columns:1fr!important}
 }
 </style>`);
+
+/* ---------- skipping means skipping: a scene that starts right after you pressed Skip is skipped too (choices still show) ---------- */
+document.addEventListener('click', e=>{ if(e.target.closest('.cut-skip')) S._skipUntil=Date.now()+6000; }, true);
+(function(){ const o=cutscene; cutscene=function(opts){ try{ const sh=(opts&&opts.shots)||[]; const hasChoice=sh.some(s=>s&&!Array.isArray(s)&&(s.choice||s.opts||typeof s.pick==='function'));
+    if(S._skipUntil && Date.now()<S._skipUntil && !hasChoice){ S._skipUntil=0; setTimeout(()=>{ try{ opts.onEnd&&opts.onEnd(); }catch(_){} toast('Scene skipped. You can replay it from the Story page.'); },50); return; } }catch(_){} return o.apply(this,arguments); }; })();
+
+/* ---------- the story, front and centre ---------- */
+function chapterVoice(id){ const P=(typeof PRO!=='undefined'&&PRO[id])||[]; const s=P.find(x=>Array.isArray(x)&&x[1]&&CAST[x[1]]&&typeof x[2]==='string'); if(s) return {who:s[1], line:s[2]}; const n=P.find(x=>Array.isArray(x)&&typeof x[2]==='string'); return n?{who:null,line:n[2]}:null; }
+function voiceHTML(v, cls){ if(!v) return ''; const nm=v.who?(CAST[v.who].n||'').replace(/^Captain |^Agent /,''):''; return `<figure class="sv ${cls||''}">${v.who?`<div class="sv-av">${avatar(v.who)}</div>`:''}<blockquote><p>${v.who?'“'+esc(v.line)+'”':esc(v.line)}</p>${v.who?`<cite>${esc(nm)}</cite>`:''}</blockquote></figure>`; }
+AFTER_RENDER.push(function storyStage(){ const st=S.st; if(!st) return; const next=mainChapters().find(m=>!st.story.done[m.id]); if(!next) return; const v=chapterVoice(next.id);
+  if(S.view==='story'){ const card=document.querySelector('main .story-card'); if(card && !card.querySelector('.sv')){ card.classList.add('stage'); const hook=card.querySelector('.sc-hook'); if(hook) hook.insertAdjacentHTML('afterend', voiceHTML(v,'big')); } }
+  if(S.view==='board'){ const s=document.querySelector('main .b2-story'); if(s && !s.querySelector('.sv') && v && v.who){ s.classList.add('with-voice'); s.insertAdjacentHTML('afterbegin', voiceHTML(v,'small')); } } });
+
+/* in-flight story lines read like subtitles, with the speaker's face */
+const _beatObs=new MutationObserver(ms=>{ ms.forEach(m=>m.addedNodes.forEach(n=>{ if(!(n instanceof HTMLElement)||!n.classList.contains('beat')||n.querySelector('.bt-av')) return; const who=[...n.classList].map(c=>c.replace(/^beat-/,'')).find(k=>CAST[k]); const inn=n.querySelector('.bt-in'); if(who&&inn) inn.insertAdjacentHTML('afterbegin', `<div class="bt-av">${avatar(who)}</div>`); })); });
+try{ _beatObs.observe(document.body,{childList:true}); }catch(_){ document.addEventListener('DOMContentLoaded',()=>_beatObs.observe(document.body,{childList:true})); }
+
+document.head.insertAdjacentHTML('beforeend', `<style id="ux5">
+/* the chapter card becomes a stage: taller, art behind everything, the title and a character's line up front */
+main .story-card.stage{min-height:560px;padding:34px 40px!important;display:flex;flex-direction:column;justify-content:flex-end}
+main .story-card.stage .sc-art{opacity:1!important}
+main .story-card.stage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,14,18,.92) 0%,rgba(12,14,18,.7) 45%,rgba(12,14,18,.15) 100%),linear-gradient(0deg,rgba(12,14,18,.85),transparent 55%);pointer-events:none;z-index:0}
+main .story-card.stage > *{position:relative;z-index:1}main .story-card.stage .sc-art{z-index:0!important}
+main .story-card.stage h2{font-size:clamp(46px,6vw,78px)!important;line-height:.95!important;margin:2px 0 10px!important;text-transform:uppercase}
+main .story-card.stage .sc-hook{font-size:19px;max-width:46ch}
+main .story-card.stage .sc-meta{opacity:.75;transform:scale(.92);transform-origin:left}
+main .story-card.stage .sc-go .btn,main .story-card.stage .sc-go button{font-size:18px!important;padding:12px 22px!important}
+.sv{display:flex;gap:16px;align-items:center;margin:16px 0 20px;max-width:640px}
+.sv-av{flex:0 0 auto;width:84px;height:84px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--amb),0 8px 24px rgba(0,0,0,.5)}.sv-av img,.sv-av svg,.sv-av > *{width:100%!important;height:100%!important;object-fit:cover}
+.sv blockquote{margin:0}.sv blockquote p{margin:0;font-size:21px;line-height:1.4;font-style:italic;color:#f3ead9}.sv cite{display:block;margin-top:6px;font-style:normal;font-family:var(--f-hand);font-size:22px;color:#f0b49f}
+.sv.small{margin:0 0 12px}.sv.small .sv-av{width:56px;height:56px}.sv.small blockquote p{font-size:17px}.sv.small cite{font-size:19px}
+main .b2-story.with-voice{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:16px}main .b2-story.with-voice .sv{grid-column:1/-1}
+/* subtitles */
+.beat{left:50%!important;right:auto!important;top:auto!important;bottom:36px!important;transform:translateX(-50%)!important;max-width:min(760px,92vw)!important;width:max-content}
+.beat .bt-in{display:grid!important;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;background:rgba(10,12,16,.9)!important;border:1px solid rgba(255,255,255,.08)!important;padding:14px 20px!important;border-radius:4px!important}
+.beat .bt-in > *:not(.bt-av){grid-column:2}.beat .bt-av{grid-row:1/span 3;width:60px;height:60px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--amb)}.beat .bt-av > *{width:100%!important;height:100%!important}
+.beat .bt-t{font-size:20px!important;line-height:1.4!important}.beat .bt-k{font-family:var(--f-hand)!important;font-size:21px!important;color:#f0b49f!important;text-transform:none!important;letter-spacing:0!important}
+@media (max-width:560px){main .story-card.stage{min-height:460px;padding:22px 18px!important}.sv-av{width:60px;height:60px}.sv blockquote p{font-size:17px}}
+</style>`);
