@@ -41,7 +41,7 @@ const PRO = {
  CR12:[[`Grand Cayman · 8:30 AM`,null,`The news is on every TV in the terminal: "Coral Wing mechanic arrested at Juliana."`],
       [`Phone call`,'castillo',`Dez knew what this was. My lawyer rides with you. And please, no tears in my airplane.`],
       [`The ramp`,null,`The lawyer is already on board, reading Dez's file. She doesn't look up.`]],
- CR13:[[`Coral Wing hangar · 5:10 PM`,null,`Hangar three. A toolbox on the floor, lid open. Inside, under the trays, the money.`],
+ CR13:[[`Coral Wing hangar · 5:10 PM`,null,`Hangar three. Two old fuel drums with their lids off. Inside, wrapped in plastic, two years of your cut.`],
       [`The hangar`,'mari',`Don't. I don't want the speech. Take me up. Grand Case, the way you used to fly it when you were scared of everything.`]],
  CR14:[[`Juliana · 10:30 AM`,null,`Your airline license is three days old. The 737 on the cargo ramp is twenty-two years older.`],
       [`The jet bridge`,'hartwell',`I'll take the jump seat, if that's all right. I have something for you, and I've rather gone off telephones.`],

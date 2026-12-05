@@ -5385,7 +5385,7 @@ const CRIME = [
  {id:'CR14',arc:'Heavy Metal',title:`Hartwell's Secret`,chars:['hartwell','castillo'],req:{after:'CR13',ratings:['ATP']},from:'TNCM',to:'MDSD',ac:LINER,pax:2,cargo:30000,cargoLabel:`15 tons of "machine parts"`,time:'day',dep:660,wx:'trades',
   hook:`Your first airliner, and a billionaire who wants out.`,
   recap:`You flew your first airliner load to Santo Domingo. Lionel Hartwell handed you the ledgers that hold Castillo's money.`,
-  brief:[`Six months later, your airline license is still warm. Castillo has leased a tired 737 under a fake name, and you're flying fifteen tons to Santo Domingo. Lionel Hartwell, whose charity owns the Vision Jet on paper, is riding in the jump seat.`,`At cruise he finally speaks. His coral foundation has been washing Castillo's money for years, and he wants out. He puts a locked case on the console. "The ledgers. Every account. Whoever holds these holds Castillo."`],
+  brief:[`Six months of night classes and checkrides later, your airline license is three days old. Castillo has leased a tired 737 under a fake name, and you're flying fifteen tons to Santo Domingo. Lionel Hartwell, whose charity owns the Vision Jet on paper, is riding in the jump seat.`,`At cruise he finally speaks. His coral foundation has been washing Castillo's money for years, and he wants out. He puts a locked case on the console. "The ledgers. Every account. Whoever holds these holds Castillo."`],
   teach:[`Your first airliner: brief the departure, use the autopilot and FMS, and fly a stabilized ILS at Santo Domingo. Autopilot off by 1,000 ft if you're feeling brave.`],
   out:{good:`You grease the 737 on at Santo Domingo. Hartwell nods slowly. "Castillo was right about you. That's what worries me."`,ok:`The 737 is on the ground in Santo Domingo, in one piece. Hartwell unclenches his hands.`,bad:`A heavy landing. Fifteen tons of "machine parts" shift in the hold. Hartwell is very quiet.`},rep:{hartwell:6},
   choice:{q:`The ledgers are in your hands. With them, every dollar Castillo moves would have to pass through you.`,opts:[
@@ -5625,7 +5625,7 @@ const BEATS = {
   CR7:[['cruise','self',`Arnaud won't stop talking about his daughter. You turn the volume up.`],['descent','castillo',`Is my lawyer comfortable? Good. See that he arrives.`]],
   CR8:[['climb','radio',`Coast Guard six five zero four, San Juan, returning to base due to weather.|The only other aircraft out here just turned around.`],['cruise','castillo',`Look around. Nobody else up there. That's why I pay you.`],['descent','self',`Rain hammering the windscreen and you're grinning like an idiot.`]],
   CR9:[['descent','self',`Easy run. You're already spending the money in your head.`]],
-  CR10:[['cruise','self',`Fourteen hundred pounds a trip. A 737 freighter takes forty thousand. You run the numbers again. And again.`],['descent',f=>f.informant?'reyes':'self',f=>f.informant?`Nice jet. Text me every tail number on that ramp. Every one.`:`A text from an unknown number: "We know who you are." You delete it, and then you check your mirrors all the way down.`]],
+  CR10:[['cruise','self',`Fourteen hundred pounds a trip. A cargo jet takes forty tons. You run the numbers again. And again.`],['descent',f=>f.informant?'reyes':'self',f=>f.informant?`Nice jet. Text me every tail number on that ramp. Every one.`:`A text from an unknown number: "We know who you are." You delete it, and then you check your mirrors all the way down.`]],
   CRM:[{at:'cruise',who:'radio',text:`Traffic, two o'clock, same altitude, no transponder.|A dark jet is sliding in next to your wing.`,opts:[{t:'Climb and outrun them',reply:`You push the power up and climb. The other jet stays with you for a minute, then peels off toward the coast.`,power:2},{t:'Call Castillo',reply:`"Medinas," Castillo says. "Ignore them. Land and do your job."`}]}],
   CR11:[['cruise','self',`Tico won't look at you. He flew the storm with you. He wanted to be a pilot.`]],
   CR12:[['climb','self',`Castillo's lawyer finally looks up from Dez's file. "How much is Dez worth to you?"`], f=>f.informant?{at:'climb',who:'reyes',text:`Dez won't talk. He's covering for someone. If it's you, this is your window.`}:null, ['cruise','castillo',`Thinking about Dez? Don't. Sentiment is expensive.`]],
@@ -5743,7 +5743,7 @@ const PRO = {
  CR12:[[`Grand Cayman · 8:30 AM`,null,`The news is on every TV in the terminal: "Coral Wing mechanic arrested at Juliana."`],
       [`Phone call`,'castillo',`Dez knew what this was. My lawyer rides with you. And please, no tears in my airplane.`],
       [`The ramp`,null,`The lawyer is already on board, reading Dez's file. She doesn't look up.`]],
- CR13:[[`Coral Wing hangar · 5:10 PM`,null,`Hangar three. A toolbox on the floor, lid open. Inside, under the trays, the money.`],
+ CR13:[[`Coral Wing hangar · 5:10 PM`,null,`Hangar three. Two old fuel drums with their lids off. Inside, wrapped in plastic, two years of your cut.`],
       [`The hangar`,'mari',`Don't. I don't want the speech. Take me up. Grand Case, the way you used to fly it when you were scared of everything.`]],
  CR14:[[`Juliana · 10:30 AM`,null,`Your airline license is three days old. The 737 on the cargo ramp is twenty-two years older.`],
       [`The jet bridge`,'hartwell',`I'll take the jump seat, if that's all right. I have something for you, and I've rather gone off telephones.`],
@@ -6892,6 +6892,7 @@ WHATS_NEW.unshift(['0.94','New look: Coral Wing colours, real fonts built in (no
 WHATS_NEW.unshift(['0.95','The Market is coming: play against other pilots for market share and turf, with two-week seasons, weekly contracts and AI rivals (Jobs, Market). The full story is getting a one-time unlock at launch; during the beta everything stays free. Cutscenes got the new lettering too.']);
 WHATS_NEW.unshift(['0.96','Every heading, tab and button now uses the new lettering, and the title screen got a note from Mari. The Butter Cup scenes each have their own time of day. Lessons and Butter Cup only highlight the next one to try. Storm-day forecasts stop repeating themselves. The testing shortcut is hidden from Settings.']);
 WHATS_NEW.unshift(['0.97','Money has its own tab now, and clicking your cash or location in the top bar takes you there. The jobs board keeps the deadline, checkride and weather on one memo. The Story page shows just the chapter; endings, evidence and home moved to the Case file. Profile shows four numbers instead of ten. Story: smoother links between chapters, a few continuity fixes, and if you made a deal with Reyes, chapter 11 knows it.']);
+WHATS_NEW.unshift(['0.98','The flight page reads top to bottom while you fly, with no repeated numbers. Settings fold into groups. The phone-size layout fits all the tabs and the money tiles. A few story lines now agree with each other.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -10920,7 +10921,7 @@ function endingsGalleryHTML(){ const L=endsSeen(); return `<h3 style="margin:16p
 /* where round 6 shows up */
 AFTER_RENDER.push(function r6Panels(){ const st=S.st; if(!st) return; const main=document.querySelector('main'); if(!main) return;
   if(S.view==='profile' && !main.querySelector('.r6-stats')){ const h=rivalHTML(st)+statsHTML(st); if(h){ const a=main.querySelector('.r4-ach')||main.querySelector('section.panel'); if(a) a.insertAdjacentHTML('afterend',h); else main.insertAdjacentHTML('beforeend',h); } }
-  if(S.view==='hangar' && !main.querySelector('.r6-shelf')) main.insertAdjacentHTML('beforeend', shelfHTML(st));
+  if(S.view==='hangar' && (!S.hangarTab||S.hangarTab==='fleet') && !main.querySelector('.r6-shelf')) main.insertAdjacentHTML('beforeend', shelfHTML(st));
   if(S.view==='map' && !main.querySelector('.r6-ap')){ const p=main.querySelector('.panel.stack'); const k=S.mapSel&&AP[S.mapSel]?S.mapSel:st.loc; if(p) p.insertAdjacentHTML('beforeend', apInfoHTML(st,k)); }
   if(S.view==='story' && S.storyTab==='people' && !main.querySelector('.r6-mood')){ const m=castilloMood(st); if(m){ const t=main.querySelector('.sh-tabs'); const h=`<section class="panel r6-mood"><p class="label">Castillo's mood</p><h3 style="margin:4px 0">${esc(m[0])}</h3><p class="small muted" style="margin:0">${esc(m[1])}</p></section>`; if(t) t.insertAdjacentHTML('afterend',h); else main.insertAdjacentHTML('afterbegin',h); } } });
 
@@ -11164,7 +11165,7 @@ AFTER_RENDER.push(function r8Panels(){ const st=S.st; if(!st) return; const m=do
   if(S.showResult && st.last && st.last.path && !m.querySelector('.r8-path')){ const c=m.querySelector('.ld-coach'); const h=pathHTML(st.last.path); if(h){ if(c) c.insertAdjacentHTML('beforeend',h); else m.insertAdjacentHTML('beforeend',`<section class="panel">${h}</section>`); } }
   if(S.view==='money' && !S.showResult && !m.querySelector('.r8-credit')){ const f=m.querySelector('section.panel'); if(f) f.insertAdjacentHTML('beforeend', creditStripHTML(st)); }
   if(S.view==='story' && !S.showResult && !m.querySelector('.r8-lean')){ const e=m.querySelector('.sh-endings'); if(e) e.insertAdjacentHTML('afterbegin', leaningHTML(st)); }
-  if(S.view==='hangar' && !S.showResult && !m.querySelector('.r8-album')){ const h=albumHTML(st); if(h) m.insertAdjacentHTML('beforeend',h); } });
+  if(S.view==='hangar' && (!S.hangarTab||S.hangarTab==='fleet') && !S.showResult && !m.querySelector('.r8-album')){ const h=albumHTML(st); if(h) m.insertAdjacentHTML('beforeend',h); } });
 
 /* the new scenes in use: Mari's calls from the office, Halcón at the beach bar, and Miami for the credits */
 (function(){ const oc=cutscene; cutscene=function(opts){ try{ const s=opts&&opts.shots; if(s && !opts.art){ const first=s.find(x=>Array.isArray(x)); const pl=first&&String(first[0]); if(pl==='Phone call') opts.art=officeArt(); } if(s && s[0] && s[0].card && s[0].kicker==='Trade Winds') opts.art=miamiArt(); if(s && s[0] && s[0].card && s[0].title==='Halcón') opts.art=barArt(); }catch(_){} return oc.apply(this,arguments); }; })();
@@ -11536,6 +11537,38 @@ AFTER_RENDER.push(function calmProfile(){ if(S.view!=='profile') return; const m
   const keep=/^(Hours|Flights|Airports|Best landing)$/i; m.querySelectorAll('.pf-tiles .pf-tile').forEach(t=>{ const k=(t.querySelector('small,span,p')||t).textContent.trim(); if(!keep.test(k)) t.style.display='none'; });
   const svg=m.querySelector('svg.pf-map'); if(svg){ svg.style.background='#c9dde2'; svg.querySelectorAll('circle').forEach(c=>{ const f=c.getAttribute('fill')||''; if(!/#e|#f|amb|coral/i.test(f)){ c.setAttribute('fill','#8f7a52'); c.setAttribute('opacity','.55'); } }); } });
 document.head.insertAdjacentHTML('beforeend', `<style id="ux2">.pf-tiles{grid-template-columns:repeat(4,1fr)!important}@media(max-width:700px){.pf-tiles{grid-template-columns:repeat(2,1fr)!important}}svg.pf-map{border-radius:2px}</style>`);
+
+/* flight page, in the air: one column that reads top to bottom on a second screen.
+   title and timer, the numbers, what to do now, map and checklist, then scoring. Duplicates go. */
+AFTER_RENDER.push(function flightOrder(){ const st=S.st, a=st&&st.active; if(S.view!=='flight'||!a||!a.started||S.showResult) return; const m=document.querySelector('main'); if(!m) return;
+  const q=s=>m.querySelector(':scope > '+s); const head=q('section.if-head'), hud=q('section.fhud'), live=q('section.if-live'), grid=q('div.if-grid'), score=q('section.live-score'), tg=q('div.tg-btn'), rs=q('div.rs-host');
+  if(tg) tg.remove(); if(live){ const t=live.querySelector('.if-tiles'); if(t) t.style.display='none'; }
+  if(rs && /No weather data/.test(rs.textContent)) rs.style.display='none'; else if(rs){ const r=rs.querySelector('.rs'); if(r) r.style.display='none'; }
+  const bar=q('div.fm-bar'); const order=[head,hud,live,grid,score].filter(Boolean); let ref=bar||null;
+  order.forEach(el=>{ if(ref) ref.after(el); else m.prepend(el); ref=el; }); });
+
+/* settings: the first panel stays open, every other group folds behind its heading */
+AFTER_RENDER.push(function foldSettings(){ if(S.view!=='hangar'||S.hangarTab!=='settings') return; const m=document.querySelector('main'); if(!m) return; S.setOpen=S.setOpen||{};
+  const P=[...m.querySelectorAll('section.panel')].filter(p=>!p.closest('details.set-fold')); P.slice(1).forEach(p=>{ if(p.classList.contains('r6-shelf')){ p.remove(); return; } const h=p.querySelector('h2,h3,.label'); const name=(h&&h.textContent.trim())||'More settings'; const d=document.createElement('details'); d.className='panel set-fold'; d.dataset.k=name; if(S.setOpen[name]) d.open=true;
+    d.innerHTML=`<summary><b>${esc(name)}</b></summary>`; if(h&&!h.classList.contains('label')) h.remove(); else if(h) h.remove(); while(p.firstChild) d.appendChild(p.firstChild); p.replaceWith(d); d.addEventListener('toggle',()=>{ S.setOpen[name]=d.open; }); }); });
+document.head.insertAdjacentHTML('beforeend', `<style id="ux3">
+details.set-fold{padding:0!important}details.set-fold>summary{cursor:pointer;padding:14px 18px;list-style:none;display:flex;justify-content:space-between;align-items:center}details.set-fold>summary::after{content:"+";font-family:var(--f-display);font-size:20px;color:var(--muted)}details.set-fold[open]>summary::after{content:"–"}
+details.set-fold>summary b{font-family:var(--f-display);font-size:18px;letter-spacing:.02em}details.set-fold>*:not(summary){margin-left:18px;margin-right:18px}details.set-fold[open]{padding-bottom:14px!important}
+main select[data-act="r7-liv"]{width:auto!important;min-width:220px}
+</style>`);
+AFTER_RENDER.push(function kbLine(){ if(S.view!=='hangar'||S.hangarTab!=='settings') return; const el=[...document.querySelectorAll('main *')].find(e=>e.children.length&&/^Keyboard/.test((e.textContent||'').trim())&&/all shortcuts/.test(e.textContent)&&e.textContent.length<400); if(!el||el.dataset.kb) return; el.dataset.kb=1; el.innerHTML=`<p class="label" style="margin:0 0 4px">Keyboard</p><p class="small" style="margin:0">Press <kbd>?</kbd> anywhere for every shortcut. <button class="btn sm ghost" data-act="help">Show them</button></p>`; });
+document.head.insertAdjacentHTML('beforeend', `<style id="ux4">
+@media (max-width:560px){
+  .cb-tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;justify-content:flex-start!important}
+  .cb-tabs::-webkit-scrollbar{display:none}
+  .cb-tabs button,.cb-tabs a{letter-spacing:.03em!important;padding-left:8px!important;padding-right:8px!important;flex:0 0 auto}
+  main .tiles{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+  main .tiles > *{min-width:0}
+  .calm-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.calm-tabs button{flex:0 0 auto}
+  .fhud-cells{grid-template-columns:repeat(3,1fr)!important}
+  .mk-grid{grid-template-columns:1fr!important}
+}
+</style>`);
 /* ===================== GLASS COCKPIT THEME (0.65) =====================
    One visual system for the whole app, loaded last so it wins over the older layers:
    near-black, square corners, 1px lines, one amber accent for "do this", avionics-style numbers.

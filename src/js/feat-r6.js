@@ -99,7 +99,7 @@ function endingsGalleryHTML(){ const L=endsSeen(); return `<h3 style="margin:16p
 /* where round 6 shows up */
 AFTER_RENDER.push(function r6Panels(){ const st=S.st; if(!st) return; const main=document.querySelector('main'); if(!main) return;
   if(S.view==='profile' && !main.querySelector('.r6-stats')){ const h=rivalHTML(st)+statsHTML(st); if(h){ const a=main.querySelector('.r4-ach')||main.querySelector('section.panel'); if(a) a.insertAdjacentHTML('afterend',h); else main.insertAdjacentHTML('beforeend',h); } }
-  if(S.view==='hangar' && !main.querySelector('.r6-shelf')) main.insertAdjacentHTML('beforeend', shelfHTML(st));
+  if(S.view==='hangar' && (!S.hangarTab||S.hangarTab==='fleet') && !main.querySelector('.r6-shelf')) main.insertAdjacentHTML('beforeend', shelfHTML(st));
   if(S.view==='map' && !main.querySelector('.r6-ap')){ const p=main.querySelector('.panel.stack'); const k=S.mapSel&&AP[S.mapSel]?S.mapSel:st.loc; if(p) p.insertAdjacentHTML('beforeend', apInfoHTML(st,k)); }
   if(S.view==='story' && S.storyTab==='people' && !main.querySelector('.r6-mood')){ const m=castilloMood(st); if(m){ const t=main.querySelector('.sh-tabs'); const h=`<section class="panel r6-mood"><p class="label">Castillo's mood</p><h3 style="margin:4px 0">${esc(m[0])}</h3><p class="small muted" style="margin:0">${esc(m[1])}</p></section>`; if(t) t.insertAdjacentHTML('afterend',h); else main.insertAdjacentHTML('afterbegin',h); } } });
 

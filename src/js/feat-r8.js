@@ -110,7 +110,7 @@ AFTER_RENDER.push(function r8Panels(){ const st=S.st; if(!st) return; const m=do
   if(S.showResult && st.last && st.last.path && !m.querySelector('.r8-path')){ const c=m.querySelector('.ld-coach'); const h=pathHTML(st.last.path); if(h){ if(c) c.insertAdjacentHTML('beforeend',h); else m.insertAdjacentHTML('beforeend',`<section class="panel">${h}</section>`); } }
   if(S.view==='money' && !S.showResult && !m.querySelector('.r8-credit')){ const f=m.querySelector('section.panel'); if(f) f.insertAdjacentHTML('beforeend', creditStripHTML(st)); }
   if(S.view==='story' && !S.showResult && !m.querySelector('.r8-lean')){ const e=m.querySelector('.sh-endings'); if(e) e.insertAdjacentHTML('afterbegin', leaningHTML(st)); }
-  if(S.view==='hangar' && !S.showResult && !m.querySelector('.r8-album')){ const h=albumHTML(st); if(h) m.insertAdjacentHTML('beforeend',h); } });
+  if(S.view==='hangar' && (!S.hangarTab||S.hangarTab==='fleet') && !S.showResult && !m.querySelector('.r8-album')){ const h=albumHTML(st); if(h) m.insertAdjacentHTML('beforeend',h); } });
 
 /* the new scenes in use: Mari's calls from the office, Halcón at the beach bar, and Miami for the credits */
 (function(){ const oc=cutscene; cutscene=function(opts){ try{ const s=opts&&opts.shots; if(s && !opts.art){ const first=s.find(x=>Array.isArray(x)); const pl=first&&String(first[0]); if(pl==='Phone call') opts.art=officeArt(); } if(s && s[0] && s[0].card && s[0].kicker==='Trade Winds') opts.art=miamiArt(); if(s && s[0] && s[0].card && s[0].title==='Halcón') opts.art=barArt(); }catch(_){} return oc.apply(this,arguments); }; })();
