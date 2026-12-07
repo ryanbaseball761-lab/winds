@@ -26,6 +26,7 @@ contextBridge.exposeInMainWorld('twNative', {
   mini: (on) => ipcRenderer.invoke('mini', !!on),
   shot: (name) => ipcRenderer.invoke('shot', name),
   licence: (o) => ipcRenderer.invoke('licence', o),
+  steamAch: (name) => ipcRenderer.invoke('steamAch', name),
   market: (o) => ipcRenderer.invoke('market', o),
   onMiniClosed: (fn) => ipcRenderer.on('mini-closed', () => fn()),
   standalone: true

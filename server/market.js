@@ -87,7 +87,7 @@ function stateFor(p){ const S = season(); const ranks = Object.entries(S.pts).so
   ranks.slice(0, 15).forEach(([id]) => add(id)); for(const k in aps){ add(aps[k].legit && aps[k].legit.leader); add(aps[k].net && aps[k].net.leader); }
   const T = tenders().map(x => { const m = S.tender[x.id] || {}; const l = leader(m); add(l); return { id:x.id, title:x.title, d:x.d, prize:x.prize, ends:x.ends, leader:l, top:l ? m[l] : 0, mine: p ? (m[p.id]||0) : 0 }; });
   if(p) add(p.id);
-  return { season:S.id, endsAt:seasonEnds(S.id), players:Object.values(D.players).filter(x => !x.bot && x.lastFlight > now() - SEASON_MS).length, who,
+  return { season:S.id, endsAt:seasonEnds(S.id), players:Object.values(D.players).filter(x => !x.bot && !x.hidden && x.lastFlight > now() - SEASON_MS).length, who,
     top: ranks.slice(0, 15).map(([id, pts], i) => ({ id, pts, rank:i+1 })), me: p ? { id:p.id, company:p.company, color:p.color, rank: myRank + 1, pts: S.pts[p.id] || 0, prizes: prizesFor(p.id) } : null,
     airports: aps, tenders: T, events: D.events.slice(0, 40) }; }
 
@@ -95,8 +95,8 @@ function stateFor(p){ const S = season(); const ranks = Object.entries(S.pts).so
 const hits = new Map();
 function limited(ip){ const t = Math.floor(now() / 6e4), k = ip + '|' + t; const n = (hits.get(k) || 0) + 1; hits.set(k, n); if(hits.size > 5000) hits.clear(); return n > 90; }
 function send(res, code, obj){ res.writeHead(code, { 'Content-Type':'application/json', 'Access-Control-Allow-Origin':ORIGIN, 'Access-Control-Allow-Headers':'Content-Type, Authorization', 'Access-Control-Allow-Methods':'GET, POST, OPTIONS' }); res.end(JSON.stringify(obj)); }
-function body(req){ return new Promise((ok, no) => { let b = ''; req.on('data', c => { b += c; if(b.length > 16384){ no(new Error('too big')); req.destroy(); } }); req.on('end', () => { try{ ok(b ? JSON.parse(b) : {}); }catch(e){ no(e); } }); }); }
-function auth(req){ const h = req.headers.authorization || ''; const t = h.startsWith('Bearer ') ? h.slice(7) : ''; if(!t) return null; const hash = sha(t); return Object.values(D.players).find(p => p.tokenHash === hash) || null; }
+function body(req, max){ max = max || 16384; return new Promise((ok, no) => { let b = ''; req.on('data', c => { b += c; if(b.length > max){ no(new Error('too big')); req.destroy(); } }); req.on('end', () => { try{ ok(b ? JSON.parse(b) : {}); }catch(e){ no(e); } }); }); }
+function auth(req){ const h = req.headers.authorization || ''; const t = h.startsWith('Bearer ') ? h.slice(7) : ''; if(!t) return null; const hash = sha(t); return Object.values(D.players).find(p => p.tokenHash === hash || (p.tokens || []).includes(hash)) || null; }
 const clean = (s, n) => String(s || '').replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 const BAD = /\b(fuck|shit|cunt|nigg|fag|rape|nazi|hitler)\w*/i;
 
@@ -108,10 +108,18 @@ const server = http.createServer(async (req, res) => {
     if(P === '/v1/health') return send(res, 200, { ok:true, season:seasonOf(now()) });
     if(P === '/v1/join' && req.method === 'POST'){ const b = await body(req); const company = clean(b.company, 28), name = clean(b.name, 24), dev = clean(b.deviceId, 64);
       if(company.length < 2 || !dev) return send(res, 400, { error:'Pick a company name of at least 2 letters.' }); if(BAD.test(company + ' ' + name)) return send(res, 400, { error:'Pick another name.' });
-      if(Object.values(D.players).some(p => p.company.toLowerCase() === company.toLowerCase() && p.device !== sha(dev))) return send(res, 409, { error:'Another company already has that name.' });
+      if(!b.hidden && Object.values(D.players).some(p => !p.hidden && p.company.toLowerCase() === company.toLowerCase() && p.device !== sha(dev))) return send(res, 409, { error:'Another company already has that name.' });
       let p = D.byDevice[sha(dev)] && D.players[D.byDevice[sha(dev)]]; const token = crypto.randomBytes(24).toString('hex');
       if(!p){ const id = 'p' + crypto.randomBytes(5).toString('hex'); p = D.players[id] = { id, device:sha(dev), created:now(), color:COLORS[Object.keys(D.players).length % COLORS.length] }; D.byDevice[sha(dev)] = id; event(`${company} joined The Market.`, [id]); }
-      Object.assign(p, { company, name, tokenHash:sha(token), licence: b.licence ? sha(b.licence) : p.licence || null }); dirty = true; return send(res, 200, { token, id:p.id, color:p.color }); }
+      Object.assign(p, { company, name, tokenHash:sha(token), licence: b.licence ? sha(b.licence) : p.licence || null, hidden: !!b.hidden && !(p.flights > 0) }); dirty = true; return send(res, 200, { token, id:p.id, color:p.color }); }
+    /* cloud saves: one save per player, plus short codes to link another PC to the same player */
+    if(P === '/v1/save' && req.method === 'POST'){ const p = auth(req); if(!p) return send(res, 401, { error:'join first' }); const b = await body(req, 4e6); if(typeof b.data !== 'string' || b.data.length < 20) return send(res, 400, { error:'empty save' });
+      fs.mkdirSync(path.join(DATA_DIR, 'saves'), { recursive:true }); fs.writeFileSync(path.join(DATA_DIR, 'saves', p.id + '.json'), JSON.stringify({ at:now(), v:clean(b.v, 16), label:clean(b.label, 80), data:b.data })); p.savedAt = now(); dirty = true; return send(res, 200, { ok:true, at:p.savedAt }); }
+    if(P === '/v1/save' && req.method === 'GET'){ const p = auth(req); if(!p) return send(res, 401, { error:'join first' }); try{ return send(res, 200, JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'saves', p.id + '.json'), 'utf8'))); }catch(e){ return send(res, 404, { error:'no cloud save yet' }); } }
+    if(P === '/v1/link/new' && req.method === 'POST'){ const p = auth(req); if(!p) return send(res, 401, { error:'join first' }); const code = crypto.randomBytes(4).toString('hex').toUpperCase().replace(/(....)/, '$1-'); D.links = D.links || {}; D.links[code] = { id:p.id, until:now() + 15 * 6e4 }; dirty = true; return send(res, 200, { code, until:D.links[code].until }); }
+    if(P === '/v1/link' && req.method === 'POST'){ const b = await body(req); const code = clean(b.code, 12).toUpperCase(); const L = (D.links || {})[code]; const dev = clean(b.deviceId, 64); if(!L || L.until < now() || !dev) return send(res, 404, { error:'That code has expired or is wrong.' });
+      const p = D.players[L.id]; const token = crypto.randomBytes(24).toString('hex'); p.tokens = (p.tokens || []).concat(sha(token)).slice(-5); D.byDevice[sha(dev)] = p.id; delete D.links[code]; dirty = true; return send(res, 200, { token, id:p.id, color:p.color, company:p.company }); }
+
     if(P === '/v1/state' && req.method === 'GET') return send(res, 200, stateFor(auth(req)));
     if(P === '/v1/flight' && req.method === 'POST'){ const p = auth(req); if(!p) return send(res, 401, { error:'join first' }); const b = await body(req);
       const f = { from:clean(b.from, 4).toUpperCase(), to:clean(b.to, 4).toUpperCase(), ac:clean(b.ac, 10), kind:b.kind === 'net' ? 'net' : 'legit', pay:+b.pay || 0, grade:clean(b.grade, 1).toUpperCase(), blockMin:+b.blockMin || 0, fid:clean(b.fid, 40) };

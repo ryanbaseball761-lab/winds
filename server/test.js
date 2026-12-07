@@ -18,4 +18,11 @@ const call=async(path,body,token)=>{ const r=await fetch('http://127.0.0.1:18787
   t(s.json.top.some(x=>x.id.startsWith('bot:')),'bots on the board');
   const noauth=await call('/v1/flight',{from:'TNCM',to:'TFFJ'}); t(noauth.status===401,'auth needed');
   const cl=await call('/v1/claim',{id:'nope'},a.json.token); t(cl.status===404,'nothing to claim');
+  const sv=await call('/v1/save',{data:JSON.stringify({hello:'world',pad:'x'.repeat(50000)}),v:'0.99',label:'Test save'},a.json.token); t(sv.status===200,'cloud save up');
+  const g=await call('/v1/save',null,a.json.token); t(g.status===200&&JSON.parse(g.json.data).hello==='world','cloud save down');
+  const ln=await call('/v1/link/new',{},a.json.token); t(ln.json.code&&ln.json.code.length===9,'link code');
+  const lk=await call('/v1/link',{code:ln.json.code,deviceId:'dev-z'}); t(lk.status===200&&lk.json.id===a.json.id,'linked PC');
+  const g2=await call('/v1/save',null,lk.json.token); t(g2.status===200,'save on the linked PC');
+  const again2=await call('/v1/link',{code:ln.json.code,deviceId:'dev-y'}); t(again2.status===404,'code works once');
+  const hid=await call('/v1/join',{company:'save-abc',deviceId:'dev-h',hidden:true}); t(hid.status===200,'hidden join');
   console.log('MARKET OK',ok,'checks'); M.stop(); process.exit(0); })().catch(e=>{ console.error('MARKET FAIL',e.message); process.exit(1); });

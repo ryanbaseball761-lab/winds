@@ -114,6 +114,9 @@ ipcMain.on('companion-state', (_e, json) => { companionState = json; });
    and the checklist never need an alt-tab. Remembers where you put it. */
 let miniWin = null;
 function miniCfg(){ try{ return JSON.parse(fs.readFileSync(path.join(app.getPath('userData'),'mini.json'),'utf8')); }catch(e){ return {}; } }
+/* Steam: only when the build ships with steamworks.js and steam_appid.txt; otherwise this does nothing */
+let steam=null; try{ const appid=parseInt(require('fs').readFileSync(require('path').join(__dirname,'steam_appid.txt'),'utf8'),10); if(appid){ steam=require('steamworks.js').init(appid); } }catch(e){ steam=null; }
+ipcMain.handle('steamAch', (_e, name) => { try{ if(steam && name && !steam.achievement.isActivated(name)) steam.achievement.activate(name); return !!steam; }catch(e){ return false; } });
 /* licence checks for the full story: Lemon Squeezy or Gumroad, from the main process so there's no CORS */
 ipcMain.handle('licence', async (_e, o) => { try{ const { net } = require('electron'); o=o||{};
   const c = o.provider==='gumroad' ? { url:'https://api.gumroad.com/v2/licenses/verify', body:{ product_id:o.product||'', license_key:o.key||'', increment_uses_count: o.mode==='activate'?'true':'false' } }
