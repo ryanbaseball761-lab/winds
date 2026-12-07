@@ -3721,7 +3721,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.3';
+const TW_VERSION = '0.99.4';
 
 /* ---------- live map ---------- */
 
@@ -6897,6 +6897,7 @@ WHATS_NEW.unshift(['0.99','Skipping a scene now skips the one that follows strai
 WHATS_NEW.unshift(['0.99.1','After a side job, the result screen shows who is waiting for you in the story. Round portraits in story quotes.']);
 WHATS_NEW.unshift(['0.99.2','New first lesson: how Trade Winds follows your flight. Controller support (D-pad, A, B, LB/RB). If MSFS crashes mid-air, your flight goes on hold instead of failing; a crash in a story chapter costs no fine and has a one-click retry. Six new jobs for jets and airliners: air ambulance, team charters, cruise crew changes, racehorses, relief cargo and offshore crew changes. Cloud saves are ready for launch.']);
 WHATS_NEW.unshift(['0.99.3','Tidier: your Profile shows a passport stamp for every island you have landed on, empty charts stay hidden until there is something to show, and the raw save text is tucked under Advanced.']);
+WHATS_NEW.unshift(['0.99.4','A cleaner look: one header row, no boxes around every panel, quieter labels and tags, simpler tables and a comfortable reading width. Pop-ups now keep keyboard focus inside them.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -12285,6 +12286,66 @@ document.head.insertAdjacentHTML('beforeend', `<style id="hm3">
 .title-screen .ts-shade{background:linear-gradient(90deg,rgba(12,14,18,.82) 0%,rgba(12,14,18,.55) 38%,rgba(12,14,18,0) 70%)!important}
 .title-screen .ts-menu button b{font-family:var(--f-display)!important;font-size:24px!important;letter-spacing:.03em}
 </style>`);
+
+/* =====================================================================
+   CLEAN PASS (0.99.4): less chrome, more air.
+   No box borders (space and a slightly lighter surface separate things), quieter labels (colour only where
+   it means something), one header row, simpler tables and tags, and a comfortable reading width.
+   ===================================================================== */
+document.head.insertAdjacentHTML('beforeend', `<style id="clean">
+/* header: one row, no cell dividers, the second strip goes (Story already shows what's next) */
+html body .topbar .cb-sub{display:none!important}
+html body .topbar .cb-row > *,html body .topbar .cb-ro,html body .topbar [class*="cb-"]{border-left:0!important;border-right:0!important}
+html body .topbar{border-bottom:1px solid rgba(255,255,255,.05)!important;background:rgba(19,22,26,.96)!important}
+html body .topbar .cb-ro small,html body .topbar small{font-family:var(--f-display)!important;letter-spacing:.06em!important;font-size:10.5px!important;color:#8c867b!important}
+
+/* panels: no outlines, soft surface, generous padding, even gaps */
+html body main section.panel,html body main .panel,html body main details.panel,html body main .op-panel,html body main .tile,html body main .pf-tile{border:0!important;box-shadow:none!important;background:#1a1d21!important;border-radius:6px!important}
+html body main section.panel,html body main .panel{padding:24px 26px!important}
+html body main.stack > * + *,html body main .stack > * + *{margin-top:18px}
+html body main .section-title{border:0!important;margin-bottom:10px!important}
+
+
+/* labels: quiet by default; coral is kept for the story, the memo and real warnings */
+html body main .label,html body main p.label{color:#9a9488!important;font-size:11.5px!important;letter-spacing:.1em!important}
+html body main .story-card .label,html body main .w-week .label{color:inherit!important}
+
+/* tables: plain headers, faint rules */
+html body main table thead th,html body main .jl-head,html body main .jl-head *{color:#8c867b!important;font-size:11px!important;letter-spacing:.1em!important;border-bottom:1px solid rgba(255,255,255,.06)!important;background:transparent!important}
+html body main table td{border-color:rgba(255,255,255,.05)!important}
+html body main .jrow{border-color:rgba(255,255,255,.05)!important}
+
+/* tags: no outline, tinted fill, smaller */
+html body main .chip{border:0!important;background:rgba(255,255,255,.06)!important;color:#c9c2b4!important;font-size:11.5px!important;padding:3px 8px!important}
+html body main .chip.warn{background:rgba(231,177,76,.12)!important;color:#e7b14c!important}
+html body main .chip.sea{background:rgba(87,182,171,.12)!important;color:#7fd0c4!important}
+
+/* buttons: secondary ones lose their box until hovered; the main action keeps the coral */
+html body main .btn:not(.primary),html body main button.btn.ghost{border-color:rgba(255,255,255,.12)!important;background:transparent!important}
+html body main .btn:not(.primary):hover{background:rgba(255,255,255,.05)!important}
+
+/* reading width */
+html body main.wrap,html body main.stack{max-width:1180px;margin-left:auto;margin-right:auto}
+html body main p{max-width:76ch}
+
+/* sub-tabs: underline only */
+html body .subtabs,html body .calm-tabs{border:0!important}
+html body .calm-tabs button{border:0!important;background:transparent!important;border-radius:0!important;padding:8px 2px!important;margin-right:18px;border-bottom:2px solid transparent!important}
+html body .calm-tabs button.on{border-bottom-color:var(--amb)!important;color:var(--ink)!important}
+</style>`);
+document.head.insertAdjacentHTML('beforeend', `<style id="clean2">
+html:root body main section.panel,html:root body main .panel,html:root body main .op-panel,html:root body main details.calm-more,html:root body main .ac-hero,html:root body main .ac-card,html:root body main .cup-hero,html:root body main .cup-card,html:root body main .jlist,html:root body main .ro-strip,html:root body main .fc-row,html:root body main .b2-story,html:root body main .ach,html:root body main .rec,html:root body main .rung,html:root body main .mk-t{border-color:transparent!important;box-shadow:none!important}
+html:root body main .ac-card,html:root body main .cup-card,html:root body main .ach,html:root body main .rec{background:#1a1d21!important;border-radius:6px!important}
+html:root body main .jlist{background:transparent!important}
+html:root body main .jrow{border-left:0!important;border-right:0!important;border-top:0!important;border-bottom:1px solid rgba(255,255,255,.05)!important;background:transparent!important}
+html:root body main .jrow:hover{background:rgba(255,255,255,.025)!important}
+html:root body main .b2-story{border-left:3px solid var(--amb)!important}
+html:root body kbd{background:rgba(255,255,255,.08)!important;color:var(--ink)!important;border:1px solid rgba(255,255,255,.18)!important}
+</style>`);
+/* while a sheet is open, the page behind it is inert (keyboard and screen readers stay in the sheet) */
+(function(){ const sync=()=>{ const open=!!document.querySelector('.tw-sheet-bg'); document.querySelectorAll('body > main, body .topbar, body > div > main').forEach(e=>{ if(open){e.setAttribute('inert','');e.setAttribute('aria-hidden','true');} else {e.removeAttribute('inert');e.removeAttribute('aria-hidden');} }); };
+  try{ new MutationObserver(()=>sync()).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  AFTER_RENDER.push(sync); })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
