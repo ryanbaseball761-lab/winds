@@ -22,3 +22,7 @@ Most flight-sim players buy on Steam, and Steam handles payments, tax, refunds, 
 - Mark it as a companion app for Microsoft Flight Simulator in the description: players need MSFS to play.
 
 Steam requires a "Coming soon" page for at least two weeks before release. Wishlists gathered during that time decide how much Steam shows the game at launch, so start the page early.
+
+## Store art
+
+Every capsule size is ready in `site/press/` (also on the press kit page): header 920×430, small 462×174, main 1232×706, vertical 748×896, library 600×900, library hero 3840×1240, logo 1280×720 (transparent) and page background 1438×810. The trailer is `site/media/trade-winds-trailer.mp4`.

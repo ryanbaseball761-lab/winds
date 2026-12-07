@@ -127,6 +127,17 @@ const server = http.createServer(async (req, res) => {
       const why = checkFlight(p, f); if(why) return send(res, 422, { error:why }); const pts = recordFlight(p, f); return send(res, 200, { ok:true, pts, state:stateFor(p) }); }
     if(P === '/v1/claim' && req.method === 'POST'){ const p = auth(req); if(!p) return send(res, 401, { error:'join first' }); const b = await body(req); const x = prizesFor(p.id).find(z => z.id === b.id); if(!x) return send(res, 404, { error:'nothing to claim' });
       D.claims[p.id + '|' + x.id] = now(); dirty = true; return send(res, 200, { ok:true, amount:x.amount }); }
+    /* opt-in anonymous play stats: a random install id, event names and a few numbers. No names, no saves, no IPs kept. */
+    if(P === '/v1/stats' && req.method === 'POST'){ const b = await body(req, 64000); const sid = clean(b.sid, 24); if(!/^[a-z0-9]{8,24}$/.test(sid) || !Array.isArray(b.ev)) return send(res, 400, { error:'bad stats' });
+      const T = D.stats = D.stats || { inst:{}, ev:{}, ch:{}, ac:{}, buy:{} }; const me = T.inst[sid] = T.inst[sid] || { first:now(), days:[], last:null, ch:null, v:'' }; me.v = clean(b.v, 12); const day = Math.floor(now() / 864e5); if(!me.days.includes(day)){ me.days.push(day); if(me.days.length > 60) me.days.shift(); }
+      for(const e of b.ev.slice(0, 200)){ if(!Array.isArray(e)) continue; const n = clean(e[0], 24), x = (e[1] && typeof e[1] === 'object') ? e[1] : {}; if(!n) continue; T.ev[n] = (T.ev[n] || 0) + 1; me.last = now();
+        if(n === 'chapter'){ const id = clean(x.id, 6); const c = T.ch[id] = T.ch[id] || { done:0, crash:0, grades:{} }; if(x.crash) c.crash++; else { c.done++; const g = clean(x.grade, 1); c.grades[g] = (c.grades[g] || 0) + 1; me.ch = id; } }
+        if(n === 'flight'){ const a = clean(x.ac, 8); const c = T.ac[a] = T.ac[a] || { n:0, crash:0 }; c.n++; if(x.crash) c.crash++; }
+        if(n === 'offer' || n === 'unlock') T.buy[n] = (T.buy[n] || 0) + 1; }
+      dirty = true; return send(res, 200, { ok:true }); }
+    if(P === '/v1/stats-summary' && process.env.ADMIN_KEY && req.headers['x-admin'] === process.env.ADMIN_KEY){ const T = D.stats || { inst:{}, ev:{}, ch:{}, ac:{}, buy:{} }; const I = Object.values(T.inst); const wk = now() - 7 * 864e5;
+      const stopped = {}; I.filter(i => (i.last || 0) < wk).forEach(i => { const k = i.ch || 'none'; stopped[k] = (stopped[k] || 0) + 1; });
+      return send(res, 200, { installs:I.length, active7d:I.filter(i => (i.last || 0) >= wk).length, came_back_day2:I.filter(i => i.days.length >= 2).length, events:T.ev, chapters:T.ch, aircraft:T.ac, store:T.buy, stopped_at:stopped }); }
     if(P === '/v1/admin' && process.env.ADMIN_KEY && req.headers['x-admin'] === process.env.ADMIN_KEY) return send(res, 200, { players:Object.keys(D.players).length, seasons:Object.keys(D.seasons).length, current:season().flights });
     send(res, 404, { error:'not found' });
   }catch(e){ send(res, 400, { error:'bad request' }); }

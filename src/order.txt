@@ -131,6 +131,7 @@ feat-store.js
 feat-market.js
 feat-ux.js
 feat-launch.js
+feat-next.js
 zz-cockpit.js
 zz-polish.js
 zz-handmade.js

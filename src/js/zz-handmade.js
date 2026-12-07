@@ -158,6 +158,9 @@ html:root body main .jlist{background:transparent!important}
 html:root body main .jrow{border-left:0!important;border-right:0!important;border-top:0!important;border-bottom:1px solid rgba(255,255,255,.05)!important;background:transparent!important}
 html:root body main .jrow:hover{background:rgba(255,255,255,.025)!important}
 html:root body main .b2-story{border-left:3px solid var(--amb)!important}
+html:root body main .if-head,html:root body main .fhud{border-color:transparent!important;border-top:2px solid var(--amb)!important}
+html:root body main .hud-c{border:0!important;background:rgba(255,255,255,.035)!important;border-radius:6px!important}
+html:root body main .su-grid{border-color:rgba(255,255,255,.06)!important}
 html:root body kbd{background:rgba(255,255,255,.08)!important;color:var(--ink)!important;border:1px solid rgba(255,255,255,.18)!important}
 </style>`);
 /* while a sheet is open, the page behind it is inert (keyboard and screen readers stay in the sheet) */

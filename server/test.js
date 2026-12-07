@@ -25,4 +25,6 @@ const call=async(path,body,token)=>{ const r=await fetch('http://127.0.0.1:18787
   const g2=await call('/v1/save',null,lk.json.token); t(g2.status===200,'save on the linked PC');
   const again2=await call('/v1/link',{code:ln.json.code,deviceId:'dev-y'}); t(again2.status===404,'code works once');
   const hid=await call('/v1/join',{company:'save-abc',deviceId:'dev-h',hidden:true}); t(hid.status===200,'hidden join');
+  const stt=await call('/v1/stats',{sid:'abc12345xyz',v:'0.99.5',ev:[['open',{}],['chapter',{id:'CW1',grade:'A'}],['flight',{ac:'C172',crash:false}]]}); t(stt.status===200,'stats accepted');
+  const stb=await call('/v1/stats',{sid:'x',ev:[]}); t(stb.status===400,'bad stats id rejected');
   console.log('MARKET OK',ok,'checks'); M.stop(); process.exit(0); })().catch(e=>{ console.error('MARKET FAIL',e.message); process.exit(1); });
