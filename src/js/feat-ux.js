@@ -95,3 +95,21 @@ main .b2-story.with-voice{display:grid;grid-template-columns:1fr auto;align-item
 /* the story nudge after a side job: who is waiting for you, in their words */
 AFTER_RENDER.push(function resultVoice(){ const st=S.st; if(!st||!S.showResult||!st.last||!st.last.job||st.last.job.kind==='story') return; const m=document.querySelector('main'); if(!m||m.querySelector('.sv')) return; const next=mainChapters().find(c=>!st.story.done[c.id]); if(!next) return; const btn=m.querySelector(`[data-id="${next.id}"]`); const v=chapterVoice(next.id); if(!btn||!v||!v.who) return; const box=btn.closest('section,.panel,div'); if(box) box.insertAdjacentHTML('afterbegin', voiceHTML(v,'small')); });
 document.head.insertAdjacentHTML('beforeend', `<style id="ux6">.sv-av > *{border-radius:50%!important;overflow:hidden}.sv-av .av,.sv-av img{width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover}</style>`);
+
+/* ---------- clean-up pass ---------- */
+/* profile: islands you've landed on, as passport stamps instead of a dot plot */
+AFTER_RENDER.push(function passport(){ if(S.view!=='profile') return; const svg=document.querySelector('main svg.pf-map'); if(!svg||svg.dataset.pp) return; svg.dataset.pp=1; const st=S.st; const vis=Object.keys(st.visited||{}).filter(k=>AP[k]);
+  const byIsl={}; vis.forEach(k=>{ const raw=(AP[k].isl||'').replace(/\s*\(.*\)/,''); const i=(raw.includes(',')?raw.split(',').pop():raw).trim(); if(!byIsl[i]) byIsl[i]=k; });
+  const firstDay=k=>{ const l=(st.log||[]).filter(x=>x.to===k).map(x=>x.day); return l.length?Math.min(...l):null; };
+  const cols=['#ef8a72','#5fc4b6','#8fb0e6','#d99ab4','#e2c167']; const html=`<div class="pp">${Object.keys(byIsl).map((i,n)=>{ const k=byIsl[i], d=firstDay(k), h=hashStr(i); return `<div class="pp-st" style="--c:${cols[h%cols.length]};transform:rotate(${(h%17)-8}deg);border-radius:${h%2?"50%":"4px"} !important"><b>${esc(i)}</b><span>${esc(k)}</span>${d?`<small>DAY ${d}</small>`:''}</div>`; }).join('')||'<p class="muted">No stamps yet. Land somewhere new.</p>'}</div>`;
+  svg.insertAdjacentHTML('afterend', html); svg.remove(); });
+/* money: no empty chart frames before there is anything to draw */
+AFTER_RENDER.push(function emptyCharts(){ if(S.view!=='money') return; const m=document.querySelector('main'); if(!m) return; const F=fin(S.st); const hist=(F.hist||F.daily||[]).length; [...m.querySelectorAll('section,div.panel')].forEach(el=>{ const t=el.textContent||''; if((/^\s*Net worth/.test(t)&&t.length<200) || (/Daily income vs expenses/.test(t)&&t.length<700)) { if(((S.st.log||[]).length)<6) el.style.display='none'; } }); });
+/* saves: the raw save text folds away under "Advanced" */
+AFTER_RENDER.push(function rawSave(){ if(S.view!=='hangar'||S.hangarTab!=='save') return; const ta=document.querySelector('main textarea'); if(!ta||ta.closest('details')||!/^\s*\{/.test(ta.value||'')) return; const d=document.createElement('details'); d.className='raw-save'; d.innerHTML='<summary class="small muted">Advanced: your save as text (copy it to back up, or paste one to restore)</summary>'; ta.parentNode.insertBefore(d, ta); d.appendChild(ta); const restore=[...ta.closest('section,.panel').querySelectorAll('button')].find(b=>/Restore from the text|Copy$/.test(b.textContent.trim())); [...ta.closest('section,.panel').querySelectorAll('button')].filter(b=>/Restore from the text above|^Copy$/.test(b.textContent.trim())).forEach(b=>d.appendChild(b)); });
+document.head.insertAdjacentHTML('beforeend', `<style id="ux7">
+.pp{display:flex;flex-wrap:wrap;gap:22px 18px;padding:14px 6px}
+.pp-st{width:112px;height:112px;border-radius:50%!important;border:3px double var(--c);color:var(--c);display:grid;place-content:center;text-align:center;font-family:var(--f-display);background:rgba(242,234,216,.04)}
+.pp-st b{font-size:15px;line-height:1.05;letter-spacing:.04em;text-transform:uppercase;max-width:92px;}.pp-st span{font-family:var(--f-mono);font-size:12px;margin-top:4px;}.pp-st small{font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;}
+details.raw-save{margin:8px 0}details.raw-save summary{cursor:pointer;margin-bottom:8px}
+</style>`);
