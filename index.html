@@ -6894,6 +6894,7 @@ WHATS_NEW.unshift(['0.96','Every heading, tab and button now uses the new letter
 WHATS_NEW.unshift(['0.97','Money has its own tab now, and clicking your cash or location in the top bar takes you there. The jobs board keeps the deadline, checkride and weather on one memo. The Story page shows just the chapter; endings, evidence and home moved to the Case file. Profile shows four numbers instead of ten. Story: smoother links between chapters, a few continuity fixes, and if you made a deal with Reyes, chapter 11 knows it.']);
 WHATS_NEW.unshift(['0.98','The flight page reads top to bottom while you fly, with no repeated numbers. Settings fold into groups. The phone-size layout fits all the tabs and the money tiles. A few story lines now agree with each other.']);
 WHATS_NEW.unshift(['0.99','Skipping a scene now skips the one that follows straight after, too. The story takes the stage: each chapter opens with its title up front and a line from the person who needs you, the jobs board leads with them too, and in-flight story lines show as subtitles with faces.']);
+WHATS_NEW.unshift(['0.99.1','After a side job, the result screen shows who is waiting for you in the story. Round portraits in story quotes.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -11609,6 +11610,9 @@ main .b2-story.with-voice{display:grid;grid-template-columns:1fr auto;align-item
 .beat .bt-t{font-size:20px!important;line-height:1.4!important}.beat .bt-k{font-family:var(--f-hand)!important;font-size:21px!important;color:#f0b49f!important;text-transform:none!important;letter-spacing:0!important}
 @media (max-width:560px){main .story-card.stage{min-height:460px;padding:22px 18px!important}.sv-av{width:60px;height:60px}.sv blockquote p{font-size:17px}}
 </style>`);
+/* the story nudge after a side job: who is waiting for you, in their words */
+AFTER_RENDER.push(function resultVoice(){ const st=S.st; if(!st||!S.showResult||!st.last||!st.last.job||st.last.job.kind==='story') return; const m=document.querySelector('main'); if(!m||m.querySelector('.sv')) return; const next=mainChapters().find(c=>!st.story.done[c.id]); if(!next) return; const btn=m.querySelector(`[data-id="${next.id}"]`); const v=chapterVoice(next.id); if(!btn||!v||!v.who) return; const box=btn.closest('section,.panel,div'); if(box) box.insertAdjacentHTML('afterbegin', voiceHTML(v,'small')); });
+document.head.insertAdjacentHTML('beforeend', `<style id="ux6">.sv-av > *{border-radius:50%!important;overflow:hidden}.sv-av .av,.sv-av img{width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover}</style>`);
 /* ===================== GLASS COCKPIT THEME (0.65) =====================
    One visual system for the whole app, loaded last so it wins over the older layers:
    near-black, square corners, 1px lines, one amber accent for "do this", avionics-style numbers.

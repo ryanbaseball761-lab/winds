@@ -92,3 +92,6 @@ main .b2-story.with-voice{display:grid;grid-template-columns:1fr auto;align-item
 .beat .bt-t{font-size:20px!important;line-height:1.4!important}.beat .bt-k{font-family:var(--f-hand)!important;font-size:21px!important;color:#f0b49f!important;text-transform:none!important;letter-spacing:0!important}
 @media (max-width:560px){main .story-card.stage{min-height:460px;padding:22px 18px!important}.sv-av{width:60px;height:60px}.sv blockquote p{font-size:17px}}
 </style>`);
+/* the story nudge after a side job: who is waiting for you, in their words */
+AFTER_RENDER.push(function resultVoice(){ const st=S.st; if(!st||!S.showResult||!st.last||!st.last.job||st.last.job.kind==='story') return; const m=document.querySelector('main'); if(!m||m.querySelector('.sv')) return; const next=mainChapters().find(c=>!st.story.done[c.id]); if(!next) return; const btn=m.querySelector(`[data-id="${next.id}"]`); const v=chapterVoice(next.id); if(!btn||!v||!v.who) return; const box=btn.closest('section,.panel,div'); if(box) box.insertAdjacentHTML('afterbegin', voiceHTML(v,'small')); });
+document.head.insertAdjacentHTML('beforeend', `<style id="ux6">.sv-av > *{border-radius:50%!important;overflow:hidden}.sv-av .av,.sv-av img{width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover}</style>`);
