@@ -27,4 +27,17 @@ const call=async(path,body,token)=>{ const r=await fetch('http://127.0.0.1:18787
   const hid=await call('/v1/join',{company:'save-abc',deviceId:'dev-h',hidden:true}); t(hid.status===200,'hidden join');
   const stt=await call('/v1/stats',{sid:'abc12345xyz',v:'0.99.5',ev:[['open',{}],['chapter',{id:'CW1',grade:'A'}],['flight',{ac:'C172',crash:false}]]}); t(stt.status===200,'stats accepted');
   const stb=await call('/v1/stats',{sid:'x',ev:[]}); t(stb.status===400,'bad stats id rejected');
+  // endgame
+  const sd=await call('/v1/side',{side:'legit'},a.json.token); t(sd.status===400,'side needs an ending');
+  const sd2=await call('/v1/side',{side:'legit',ending:'witness'},a.json.token); t(sd2.status===200&&sd2.json.state.my.side==='legit','pick a side');
+  const sd3=await call('/v1/side',{side:'network',ending:'kingpin'},a.json.token); t(sd3.status===409,'one side change a season');
+  const ln2=await call('/v1/flight',{from:'TNCM',to:'TNCE',ac:'C172',kind:'net',pay:1500,grade:'B',blockMin:25,fid:'z9'},a.json.token); t(ln2.status===422,'legit side cannot fly night runs');
+  const st2=await call('/v1/state',null,a.json.token); t(st2.json.auctions.length===2&&st2.json.my.wallet>=0,'auctions listed');
+  const au=st2.json.auctions[0]; const low=await call('/v1/bid',{id:au.id,amount:5},a.json.token); t(low.status===400,'bid too low');
+  const big=await call('/v1/bid',{id:au.id,amount:999999},a.json.token); t(big.status===400,'bid over wallet');
+  const al=await call('/v1/alliance',{op:'create',name:'Leeward Pact',tag:'LWP'},a.json.token); t(al.status===200&&al.json.state.my.alliance.tag==='LWP','alliance created');
+  const code=al.json.state.my.alliance.code; const jn=await call('/v1/alliance',{op:'join',code},b.json.token); t(jn.status===200&&jn.json.state.my.alliance.members.length===2,'alliance joined');
+  const dup2=await call('/v1/alliance',{op:'create',name:'Other',tag:'LWP'},b.json.token); t(dup2.status===409,'one alliance at a time');
+  const st3=await call('/v1/state',null,b.json.token); t(st3.json.alliances[0]&&st3.json.alliances[0].members===2,'alliance standings');
+  const lv=await call('/v1/alliance',{op:'leave'},b.json.token); t(lv.status===200&&!lv.json.state.my.alliance,'alliance left');
   console.log('MARKET OK',ok,'checks'); M.stop(); process.exit(0); })().catch(e=>{ console.error('MARKET FAIL',e.message); process.exit(1); });

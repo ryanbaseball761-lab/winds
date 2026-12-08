@@ -91,3 +91,41 @@ addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers
   CR10:[['dez','Mari cried in the office today. Happy crying. I think.'],['castillo','Curaçao is lovely this time of year. I hear.'],['castillo','Now you\'re family.']],
   CR16:[['castillo','Exact to the kilo. This is why I trust you.'],['dez','Ten tons, rookie? Somebody\'s going to count eventually.'],['reyes','Thank you. Delete this number.']]
 }); })();
+
+/* =====================================================================
+   The free part, built to sell the rest
+   ===================================================================== */
+/* Mari: one warm scene, so you know what you're risking */
+proDyn('CR4', (f,P)=>{ P.unshift(['Coral Wing Air · 7:10 AM','mari','Sit. I made you eggs. Don\'t tell anyone, I have a reputation.'], ['Mari\'s office',null,'On the wall behind her desk there\'s a photo: Mari at nineteen, grinning on the wing of the same Cessna you fly. "My father\'s airplane," she says. "I\'m not losing it to a bank."']); return P; });
+/* Castillo: polite, and you find out what polite costs */
+proDyn('CR5', (f,P)=>{ const i=P.findIndex(s=>s[1]==='castillo'); P.splice(i<0?P.length:i+1, 0, ['Phone call','castillo','Before you, I had a pilot called Ruben. Good hands, like yours. He counted the bags once. Just once.'], ['Phone call',null,'He lets the silence sit there. Then he asks whether you\'ve had breakfast.']); return P; });
+/* the cliffhanger closes on the cold open: you've already seen where this ends */
+(function(){ if(typeof CLIFF_SHOTS==='undefined' || CLIFF_SHOTS._ff) return; CLIFF_SHOTS.push(
+  {card:true, kicker:'Two years later', title:'Miami', sub:'<p>2:14 AM. Rain on the windshield of a Boeing 747.</p>', auto:2200},
+  ['Miami cargo ramp · 2:14 AM',null,'Blue lights circling the ramp. A woman in a rain jacket stands by the nose gear with a badge in her hand.'],
+  ['Miami cargo ramp','reyes','Two years, pilot. I told you I\'d see you soon.']); CLIFF_SHOTS._ff=1; })();
+
+/* the offer speaks to the player's own story: what they did, and what it's going to cost them */
+function yourStoryLines(st){ const f=flagsOf(st), ch=crime(st).choice||{}; const L=[];
+  if(ch.CW1===0) L.push(['You kept Dez\'s two hundred dollars.','Dez never forgets a favor. Or a debt.']);
+  else if(f.cleanStart) L.push(['You handed Dez his money back.','He\'ll need you to be that honest one day. It won\'t be easy.']);
+  else if(f.askedBox) L.push(['You asked what was in the box.','Rum, mostly. You\'ll find out about the rest.']);
+  if(f.skim) L.push(['You kept a bundle from the Nevis bag.','Somebody counted. Castillo always counts.']);
+  else if(f.askedDez) L.push(['You called Dez before you handed over the bag.','Careful people last longer with Castillo. Not forever.']);
+  if(f.lieMari) L.push(['You lied to Mari at the bottom of the stairs.','She\'ll find the money. And she\'ll remember the stairs.']);
+  else if(f.toldMari) L.push(['You told Mari part of the truth.','She asked you to stop. You didn\'t.']);
+  else if(f.silentMari) L.push(['You walked past Mari without a word.','She\'s still waiting for you to say something.']);
+  if(f.politeNo) L.push(['You turned down Castillo\'s envelope.','He liked that. That\'s worse than if he hadn\'t.']);
+  else if(ch.CR4!=null) L.push(['You took Castillo\'s money.','He doesn\'t forget who says yes.']);
+  L.push(['Somebody photographed you in San Juan.','She\'s sitting in your chair right now.']);
+  return L.slice(0,4); }
+(function(){ const base=offerSheet; offerSheet=function(){ const r=base.apply(this,arguments); setTimeout(()=>{ const lede=document.querySelector('.tw-sheet .offer-lede'); if(!lede||!S.st||lede.parentElement.querySelector('.offer-you')) return; const L=yourStoryLines(S.st); if(!L.length) return;
+  lede.insertAdjacentHTML('afterend', `<div class="offer-you"><p class="label">Your story so far</p><ul>${L.map(([a,b])=>`<li><b>${esc(a)}</b> <span>${esc(b)}</span></li>`).join('')}</ul></div>`); }, 30); return r; }; })();
+document.head.insertAdjacentHTML('beforeend', `<style id="offer-you">
+.tw-sheet .offer-you{margin:14px 0 6px;padding:14px 16px;background:rgba(255,255,255,.04);border-radius:6px}
+.tw-sheet .offer-you .label{margin:0 0 6px}
+.tw-sheet .offer-you ul{list-style:none;margin:0;padding:0}
+.tw-sheet .offer-you li{padding:5px 0}
+.tw-sheet .offer-you li b{display:block;font-weight:600}
+.tw-sheet .offer-you li span{color:var(--amb);font-family:var(--f-hand,'TW Hand');font-size:1.12em}
+</style>`);

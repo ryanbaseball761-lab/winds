@@ -17,10 +17,10 @@ const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 const now = () => Date.now();
 
 /* ---------- state ---------- */
-let D = { players: {}, byDevice: {}, seasons: {}, events: [], claims: {} };
+let D = { players: {}, byDevice: {}, seasons: {}, events: [], claims: {}, alliances: {} };
 function load(){ try{ D = Object.assign(D, JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'market.json'), 'utf8'))); }catch(e){} }
 let dirty = false; function save(){ if(!dirty) return; dirty = false; fs.mkdirSync(DATA_DIR, { recursive:true }); const f = path.join(DATA_DIR, 'market.json'); fs.writeFileSync(f + '.tmp', JSON.stringify(D)); fs.renameSync(f + '.tmp', f); }
-function season(s){ s = s == null ? seasonOf(now()) : s; if(!D.seasons[s]) D.seasons[s] = { id:s, ap:{}, pts:{}, tender:{}, flights:0 }; return D.seasons[s]; }
+function season(s){ s = s == null ? seasonOf(now()) : s; if(!D.seasons[s]) D.seasons[s] = { id:s, ap:{}, pts:{}, tender:{}, flights:0 }; const S = D.seasons[s]; S.bids = S.bids || {}; S.routes = S.routes || {}; S.spent = S.spent || {}; S.done = S.done || {}; return S; }
 function apRec(S, k){ return S.ap[k] || (S.ap[k] = { legit:{}, net:{} }); }
 function leader(m){ let best = null, bv = 0; for(const id in m) if(m[id] > bv){ bv = m[id]; best = id; } return best; }
 function nameOf(id){ const p = D.players[id]; return p ? p.company : id; }
@@ -68,20 +68,55 @@ function checkFlight(p, f){ if(!AP[f.from] || !AP[f.to]) return 'unknown airport
   const minBlock = Math.max(8, d / (SPEED[cls] || 150) * 60 * 0.7); if(!(f.blockMin >= minBlock)) return 'too fast for that route';
   const capPay = 600 + d * ({ airliner:90, widebody:140, regional:60, jet:45 }[cls] || 22); if(!(f.pay >= 0) || f.pay > capPay * 3) return 'pay out of range';
   const since = (now() - (p.lastFlight || 0)) / 6e4; if(since < Math.min(f.blockMin, 45) * 0.35) return 'too soon after your last flight';
-  if(!['legit', 'net'].includes(f.kind)) return 'bad kind'; return null; }
-function recordFlight(p, f){ const S = season(); const pts = Math.max(1, Math.round(Math.min(f.pay, 40000) / 120)) + ({ A:6, B:3 }[f.grade] || 0);
+  if(!['legit', 'net'].includes(f.kind)) return 'bad kind'; if(f.kind === 'net' && p.side === 'legit') return 'legit airlines don\'t fly night runs'; return null; }
+function recordFlight(p, f){ const S = season(); let pts = Math.max(1, Math.round(Math.min(f.pay, 40000) / 120)) + ({ A:6, B:3 }[f.grade] || 0);
+  const M = SIDE_MULT[p.side]; if(M) pts = Math.round(pts * (f.kind === 'net' ? M.net : M.legit) || 0);
+  const R = f.from !== f.to && S.routes[rkey(f.from, f.to)]; if(R) pts = Math.max(1, Math.round(pts * (R.owner === p.id ? 1.5 : 0.75)));
   if(f.kind === 'legit'){ addLegit(S, p.id, f.to, Math.round(pts * 0.7)); if(f.from !== f.to) addLegit(S, p.id, f.from, Math.round(pts * 0.3)); }
-  else addNet(S, p.id, f.to, f.grade === 'A' ? 2 : 1);
+  else addNet(S, p.id, f.to, Math.max(1, Math.round((f.grade === 'A' ? 2 : 1) * (M ? M.net : 1))));
   for(const x of tenders()){ if(tenderHit(x, f)){ const T = S.tender[x.id] || (S.tender[x.id] = {}); const before = leader(T); T[p.id] = (T[p.id]||0) + 1; const after = leader(T); if(after !== before && before) event(`${nameOf(after)} leads the ${x.title} contract.`, [after, before]); } }
   S.flights++; p.lastFlight = now(); p.flights = (p.flights||0) + 1; dirty = true; return pts; }
 
 /* season and tender prizes, claimable once in the game */
-function prizesFor(id){ const out = []; const w = weekOf(now()); for(let k = w - 3; k < w; k++){ const S = season(seasonOf(EPOCH + k * 7 * 864e5 + 1)); for(const x of tenders(EPOCH + k * 7 * 864e5 + 1)){ const T = S.tender[x.id]; if(T && leader(T) === id && !(D.claims[id+'|'+x.id])) out.push({ id:x.id, title:x.title, amount:x.prize }); } }
+function prizesFor(id){ const out = []; { const ls0 = seasonOf(now()) - 1, L0 = D.seasons[ls0]; const A0 = L0 && allyStandings(L0)[0]; const me0 = D.players[id]; if(A0 && A0.pts > 0 && me0 && me0.alliance === A0.id && !D.claims[id + '|a' + ls0]) out.push({ id:'a' + ls0, title:`Your alliance won season ${ls0}`, amount:20000 }); } const w = weekOf(now()); for(let k = w - 3; k < w; k++){ const S = season(seasonOf(EPOCH + k * 7 * 864e5 + 1)); for(const x of tenders(EPOCH + k * 7 * 864e5 + 1)){ const T = S.tender[x.id]; if(T && leader(T) === id && !(D.claims[id+'|'+x.id])) out.push({ id:x.id, title:x.title, amount:x.prize }); } }
   const ls = seasonOf(now()) - 1, L = D.seasons[ls]; if(L){ const rank = Object.entries(L.pts).filter(([pid]) => !D.players[pid]?.bot).sort((a,b) => b[1]-a[1]).findIndex(([pid]) => pid === id); if(rank >= 0 && rank < 10 && !D.claims[id+'|s'+ls]) out.push({ id:'s'+ls, title:`Season ${ls} finish: #${rank+1}`, amount:[50000,30000,20000,10000,10000,5000,5000,5000,5000,5000][rank] }); }
   return out; }
 
+/* ---------- endgame: sides, route auctions, alliances ---------- */
+/* Sides: a player who has finished the story picks one, from their ending. Legit airlines win market share faster and don't fly night runs;
+   the network wins turf faster and gets less from charter work. Everyone else plays both, at the normal rate. */
+const SIDE_MULT = { legit:{ legit:1.25, net:0 }, network:{ legit:0.85, net:1.5 } };
+/* Route auctions: every two days, two routes go up for auction. Bids are paid in this season's points; only the winner pays.
+   The owner earns 1.5x points on that route for the rest of the season, everyone else 0.75x, and the owner's game pays 20% more there. */
+const ROUTE_POOL = [['TNCM','TFFJ'],['TNCM','TJSJ'],['TNCM','TQPF'],['TAPA','TKPK'],['TBPB','TLPL'],['TFFR','TFFF'],['TJSJ','TUPJ'],['TJSJ','TIST'],['MKJS','MWCR'],['MDSD','MDPC'],['TBPB','TGPY'],['TNCA','TNCC'],['TVSA','TLPL'],['TAPA','TNCM'],['MKJP','MKJS'],['TISX','TJSJ']];
+const AUCTION_MS = 2 * 864e5;
+const windowOf = t => Math.floor((t - EPOCH) / AUCTION_MS);
+const rkey = (a, b) => [a, b].sort().join('-');
+function auctions(t){ const w = windowOf(t == null ? now() : t); const r = parseInt(sha('auction' + w).slice(0, 8), 16); const L = []; for(let i = 0; L.length < 2 && i < 30; i++){ const x = ROUTE_POOL[(r + i * 5) % ROUTE_POOL.length]; if(!AP[x[0]] || !AP[x[1]]) continue; if(!L.some(y => y.key === rkey(x[0], x[1]))) L.push({ key:rkey(x[0], x[1]), a:x[0], b:x[1] }); }
+  return L.map(x => Object.assign({ id:`a${w}-${x.key}`, win:w, ends:EPOCH + (w + 1) * AUCTION_MS }, x)); }
+function wallet(S, id){ return Math.max(0, Math.round((S.pts[id] || 0) - (S.spent[id] || 0))); }
+function topBid(S, aid){ const B = S.bids[aid] || {}; let best = null, bv = 0; for(const id in B) if(B[id] > bv){ bv = B[id]; best = id; } return { id:best, amount:bv }; }
+/* settle auctions whose window has closed (lazily, whenever anyone looks) */
+function settle(){ const S = season(); const w = windowOf(now());
+  for(let k = w - 6; k < w; k++){ const t = EPOCH + k * AUCTION_MS + 1; if(seasonOf(t) !== S.id) continue; for(const a of auctions(t)){ if(S.done[a.id]) continue; S.done[a.id] = 1; const top = topBid(S, a.id);
+    if(top.id && wallet(S, top.id) >= top.amount){ S.spent[top.id] = (S.spent[top.id] || 0) + top.amount; const prev = S.routes[a.key]; S.routes[a.key] = { owner:top.id, price:top.amount, at:now() };
+      event(`${nameOf(top.id)} won the ${a.a}–${a.b} route for ${top.amount} points${prev && prev.owner !== top.id ? `, taking it from ${nameOf(prev.owner)}` : ''}.`, [top.id, prev && prev.owner]); }
+    dirty = true; } } }
+function botBids(){ const S = season(); for(const a of auctions()){ const top = topBid(S, a.id); for(const b of BOTS){ if(top.id === b.id) continue; const r = parseInt(sha(b.id + a.id + Math.floor(now() / 36e5)).slice(0, 4), 16);
+  if(r % 5) continue; const amt = Math.round(Math.max(top.amount * 1.1, 40) + r % 20); if(amt <= wallet(S, b.id) * 0.4){ S.bids[a.id] = S.bids[a.id] || {}; S.bids[a.id][b.id] = amt; dirty = true; break; } } } }
+/* alliances: up to five companies, one shared score */
+const ALLY_MAX = 5;
+function allyOf(id){ const p = D.players[id]; return p && p.alliance && D.alliances[p.alliance] ? D.alliances[p.alliance] : null; }
+function allyStandings(S){ return Object.values(D.alliances).map(a => ({ id:a.id, name:a.name, tag:a.tag, color:a.color, members:a.members.length, pts:a.members.reduce((s, m) => s + (S.pts[m] || 0), 0) })).sort((x, y) => y.pts - x.pts); }
+/* season titles, handed out once the season is over */
+function titlesFor(p){ const ls = seasonOf(now()) - 1, L = D.seasons[ls]; if(!L || p.titleSeason === ls) return p.titles || []; p.titleSeason = ls; p.titles = p.titles || [];
+  const rank = Object.entries(L.pts).filter(([pid]) => !D.players[pid]?.bot).sort((a, b) => b[1] - a[1]).findIndex(([pid]) => pid === p.id);
+  if(rank >= 0 && rank < 3) p.titles.push(`Season ${ls} ${['champion', 'runner-up', 'third place'][rank]}`);
+  const A = allyStandings(L)[0]; if(A && A.pts > 0 && p.alliance === A.id) p.titles.push(`Season ${ls} alliance winner (${A.name})`);
+  p.titles = p.titles.slice(-12); dirty = true; return p.titles; }
+
 /* ---------- views ---------- */
-function stateFor(p){ const S = season(); const ranks = Object.entries(S.pts).sort((a,b) => b[1]-a[1]); const myRank = p ? ranks.findIndex(([id]) => id === p.id) : -1;
+function stateFor(p){ settle(); const S = season(); const ranks = Object.entries(S.pts).sort((a,b) => b[1]-a[1]); const myRank = p ? ranks.findIndex(([id]) => id === p.id) : -1;
   const aps = {}; for(const k in S.ap){ const A = S.ap[k]; const lt = Object.values(A.legit).reduce((s,v) => s+v, 0); const ll = leader(A.legit), nl = leader(A.net); aps[k] = { legit: ll ? { leader:ll, share: Math.round(A.legit[ll] / lt * 100), mine: p ? Math.round((A.legit[p.id]||0) / (lt||1) * 100) : 0 } : null, net: nl ? { leader:nl, runs:A.net[nl], mine: p ? (A.net[p.id]||0) : 0 } : null }; }
   const who = {}; const add = id => { if(id && D.players[id]) who[id] = { company:D.players[id].company, color:D.players[id].color, bot:!!D.players[id].bot }; };
   ranks.slice(0, 15).forEach(([id]) => add(id)); for(const k in aps){ add(aps[k].legit && aps[k].legit.leader); add(aps[k].net && aps[k].net.leader); }
@@ -89,7 +124,11 @@ function stateFor(p){ const S = season(); const ranks = Object.entries(S.pts).so
   if(p) add(p.id);
   return { season:S.id, endsAt:seasonEnds(S.id), players:Object.values(D.players).filter(x => !x.bot && !x.hidden && x.lastFlight > now() - SEASON_MS).length, who,
     top: ranks.slice(0, 15).map(([id, pts], i) => ({ id, pts, rank:i+1 })), me: p ? { id:p.id, company:p.company, color:p.color, rank: myRank + 1, pts: S.pts[p.id] || 0, prizes: prizesFor(p.id) } : null,
-    airports: aps, tenders: T, events: D.events.slice(0, 40) }; }
+    airports: aps, tenders: T, events: D.events.slice(0, 40),
+    auctions: auctions().map(a => { const t = topBid(S, a.id); add(t.id); const own = S.routes[a.key]; if(own) add(own.owner); return { id:a.id, a:a.a, b:a.b, key:a.key, ends:a.ends, top:t.amount, leader:t.id, mine:p ? ((S.bids[a.id] || {})[p.id] || 0) : 0, owner:own ? own.owner : null }; }),
+    routes: Object.entries(S.routes).map(([k, r]) => { add(r.owner); return { key:k, owner:r.owner, price:r.price }; }),
+    alliances: allyStandings(S).slice(0, 10),
+    my: p ? { wallet:wallet(S, p.id), side:p.side || null, ending:p.ending || null, titles:titlesFor(p), alliance: (a => a ? { id:a.id, name:a.name, tag:a.tag, color:a.color, owner:a.owner === p.id, code:a.id, members:a.members.map(m => ({ id:m, company:nameOf(m), pts:S.pts[m] || 0 })) } : null)(allyOf(p.id)) } : null }; }
 
 /* ---------- http ---------- */
 const hits = new Map();
@@ -125,6 +164,24 @@ const server = http.createServer(async (req, res) => {
       const f = { from:clean(b.from, 4).toUpperCase(), to:clean(b.to, 4).toUpperCase(), ac:clean(b.ac, 10), kind:b.kind === 'net' ? 'net' : 'legit', pay:+b.pay || 0, grade:clean(b.grade, 1).toUpperCase(), blockMin:+b.blockMin || 0, fid:clean(b.fid, 40) };
       if(f.fid){ p.seen = p.seen || []; if(p.seen.includes(f.fid)) return send(res, 200, { ok:true, dup:true }); p.seen.push(f.fid); if(p.seen.length > 50) p.seen.shift(); }
       const why = checkFlight(p, f); if(why) return send(res, 422, { error:why }); const pts = recordFlight(p, f); return send(res, 200, { ok:true, pts, state:stateFor(p) }); }
+    if(P === '/v1/side' && req.method === 'POST'){ const p = auth(req); if(!p) return send(res, 401, { error:'join first' }); const b = await body(req); const side = b.side === 'legit' || b.side === 'network' ? b.side : null; const ending = clean(b.ending, 12);
+      if(!side || !ending) return send(res, 400, { error:'Finish the story to pick a side.' }); const S = season(); if(p.sideSeason === S.id && p.side && p.side !== side) return send(res, 409, { error:'You can change sides once a season. Next season.' });
+      p.side = side; p.ending = ending; p.sideSeason = S.id; event(`${p.company} ${side === 'legit' ? 'is flying straight now' : 'is running with the network'}.`, [p.id]); dirty = true; return send(res, 200, { ok:true, state:stateFor(p) }); }
+    if(P === '/v1/bid' && req.method === 'POST'){ const p = auth(req); if(!p) return send(res, 401, { error:'join first' }); const b = await body(req); settle(); const S = season(); const a = auctions().find(x => x.id === b.id); if(!a) return send(res, 404, { error:'That auction has closed.' });
+      const amt = Math.round(+b.amount || 0); const top = topBid(S, a.id); const min = Math.max(20, Math.ceil(top.amount * 1.05));
+      if(top.id === p.id) return send(res, 409, { error:'You already have the top bid.' }); if(amt < min) return send(res, 400, { error:`Bid at least ${min} points.` }); if(amt > wallet(S, p.id)) return send(res, 400, { error:`You have ${wallet(S, p.id)} points to spend.` });
+      S.bids[a.id] = S.bids[a.id] || {}; S.bids[a.id][p.id] = amt; if(top.id && top.id !== p.id) event(`${p.company} outbid ${nameOf(top.id)} for the ${a.a}–${a.b} route.`, [p.id, top.id]); dirty = true; return send(res, 200, { ok:true, state:stateFor(p) }); }
+    if(P === '/v1/alliance' && req.method === 'POST'){ const p = auth(req); if(!p) return send(res, 401, { error:'join first' }); const b = await body(req); const op = b.op;
+      if(op === 'create'){ if(allyOf(p.id)) return send(res, 409, { error:'Leave your alliance first.' }); const name = clean(b.name, 24), tag = clean(b.tag, 4).toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if(name.length < 3 || tag.length < 2) return send(res, 400, { error:'Name needs 3+ letters, tag 2–4.' }); if(BAD.test(name + ' ' + tag)) return send(res, 400, { error:'Pick another name.' });
+        if(Object.values(D.alliances).some(a => a.name.toLowerCase() === name.toLowerCase() || a.tag === tag)) return send(res, 409, { error:'That name or tag is taken.' });
+        const id = crypto.randomBytes(3).toString('hex').toUpperCase(); D.alliances[id] = { id, name, tag, color:p.color, owner:p.id, members:[p.id], created:now() }; p.alliance = id; event(`${p.company} founded the ${name} alliance [${tag}].`, [p.id]); dirty = true; return send(res, 200, { ok:true, state:stateFor(p) }); }
+      if(op === 'join'){ if(allyOf(p.id)) return send(res, 409, { error:'Leave your alliance first.' }); const a = D.alliances[clean(b.code, 8).toUpperCase()]; if(!a) return send(res, 404, { error:'No alliance with that code.' }); if(a.members.length >= ALLY_MAX) return send(res, 409, { error:'That alliance is full.' });
+        a.members.push(p.id); p.alliance = a.id; event(`${p.company} joined ${a.name} [${a.tag}].`, [p.id].concat(a.members)); dirty = true; return send(res, 200, { ok:true, state:stateFor(p) }); }
+      if(op === 'leave'){ const a = allyOf(p.id); if(!a) return send(res, 404, { error:'You are not in an alliance.' }); a.members = a.members.filter(m => m !== p.id); delete p.alliance; if(!a.members.length) delete D.alliances[a.id]; else if(a.owner === p.id) a.owner = a.members[0];
+        event(`${p.company} left ${a.name}.`, [p.id]); dirty = true; return send(res, 200, { ok:true, state:stateFor(p) }); }
+      if(op === 'kick'){ const a = allyOf(p.id); if(!a || a.owner !== p.id) return send(res, 403, { error:'Only the founder can do that.' }); const t = clean(b.id, 20); if(t === p.id || !a.members.includes(t)) return send(res, 400, { error:'Not a member.' }); a.members = a.members.filter(m => m !== t); if(D.players[t]) delete D.players[t].alliance; dirty = true; return send(res, 200, { ok:true, state:stateFor(p) }); }
+      return send(res, 400, { error:'bad op' }); }
     if(P === '/v1/claim' && req.method === 'POST'){ const p = auth(req); if(!p) return send(res, 401, { error:'join first' }); const b = await body(req); const x = prizesFor(p.id).find(z => z.id === b.id); if(!x) return send(res, 404, { error:'nothing to claim' });
       D.claims[p.id + '|' + x.id] = now(); dirty = true; return send(res, 200, { ok:true, amount:x.amount }); }
     /* opt-in anonymous play stats: a random install id, event names and a few numbers. No names, no saves, no IPs kept. */
@@ -144,7 +201,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 load(); botTick();
-const timers = [ setInterval(save, 30000), setInterval(botTick, 36e5) ];
+const timers = [ setInterval(save, 30000), setInterval(botTick, 36e5), setInterval(botBids, 18e5) ];
 function stop(){ timers.forEach(clearInterval); save(); server.close(); }
 process.on('SIGTERM', () => { stop(); process.exit(0); }); process.on('SIGINT', () => { stop(); process.exit(0); });
 if(require.main === module) server.listen(PORT, () => console.log(`The Market on :${PORT}`));

@@ -72,8 +72,47 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .mk-top{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}.mk-top h2{margin:4px 0 0;display:flex;align-items:center;gap:10px}
 .mk-sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .mk-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:820px){.mk-grid{grid-template-columns:1fr}}
-.mk-board{list-style:none;margin:0;padding:0}.mk-board li{display:grid;grid-template-columns:28px auto 1fr auto;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.mk-board li .n{font-family:var(--f-display);font-weight:700;color:var(--muted)}.mk-board li.me b{color:var(--amb)}
+.mk-board{list-style:none;margin:0;padding:0}.mk-board li{display:grid;grid-template-columns:28px auto 1fr auto auto;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.mk-board li .n{font-family:var(--f-display);font-weight:700;color:var(--muted)}.mk-board li.me b{color:var(--amb)}
 .mk-t{padding:10px 0;border-top:1px solid var(--line)}.mk-t p{margin:2px 0}.mk-bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 2px}.mk-bar span{display:block;height:100%;background:var(--amb)}
 .mk-near{width:100%}.mk-near td{padding:7px 6px;border-top:1px solid var(--line)}
 .mk-feed{list-style:none;margin:0;padding:0}.mk-feed li{padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+</style>`);
+
+/* =====================================================================
+   THE MARKET, ENDGAME (1.0): after the story, your ending picks your side; route auctions every two days;
+   alliances of up to five companies; titles for the top of each season.
+   ===================================================================== */
+const ENDING_SIDE={kingpin:'network', ghost:'network', witness:'legit', walk:'legit', home:'legit'};
+const SIDE_TXT={legit:['Flying straight','Charter work counts 25% more. No night runs.'], network:['Running with the network','Night runs count 50% more. Charter work counts a little less.']};
+function mktRouteOwner(a,b){ const s=mktCached(); const k=[a,b].sort().join('-'); const r=s&&(s.routes||[]).find(x=>x.key===k); return r?r.owner:null; }
+GEN_JOB_STEPS.push(function mktRoutePay(st,L){ const me=mktMe(); if(!L||!me||!ownsFull()) return L; for(const j of L){ if(j.network||j.kind==='story'||j.mktRoute||j.from===j.to) continue; if(mktRouteOwner(j.from,j.to)===me.id){ j.mktRoute=1; j.pay=Math.round(j.pay*1.2/10)*10; } } return L; });
+function mktEndgameHTML(){ const st=S.st, s=mktCached(), me=mktMe(); if(!s||!s.my||!me) return ''; const W=s.who||{}, nm=id=>esc((W[id]||{}).company||'?'), col=id=>(W[id]||{}).color; const my=s.my; const end=crime(st).ending;
+  // side
+  let side=''; if(my.side){ const t=SIDE_TXT[my.side]; side=`<section class="panel mk-side"><p class="label">Your side</p><h3>${esc(t[0])}</h3><p class="small muted">${esc(t[1])}${my.titles&&my.titles.length?` · ${my.titles.map(esc).join(' · ')}`:''}</p></section>`; }
+  else if(end){ const rec=ENDING_SIDE[end]||'legit'; side=`<section class="panel mk-side"><p class="label">The story is over. The islands aren't.</p><h3>Pick your side</h3><p class="small muted">Your ending points one way. You can change once a season.</p><div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px">${['legit','network'].map(k=>`<button class="btn ${k===rec?'primary':''}" data-act="mk-side" data-v="${k}" style="text-align:left;flex-direction:column;align-items:flex-start;padding:10px 14px"><b>${SIDE_TXT[k][0]}</b><span class="small">${SIDE_TXT[k][1]}</span></button>`).join('')}</div></section>`; }
+  else side=`<section class="panel mk-side"><p class="label">After the story</p><p class="small muted">Finish the story and your ending picks a side here: a straight airline or the network. Until then you play both.</p></section>`;
+  // auctions
+  const au=(s.auctions||[]).map(a=>{ const mineTop=a.leader===me.id; const min=Math.max(20,Math.ceil((a.top||0)*1.05)); return `<div class="mk-au"><div class="row between"><b>${esc(a.a)} – ${esc(a.b)}</b><span class="small muted">closes in ${mktDays(a.ends)}</span></div>
+    <p class="small muted" style="margin:2px 0 6px">${a.owner?`Owned by ${mktSwatch(col(a.owner))}${nm(a.owner)}. `:''}${a.top?`Top bid ${a.top} by ${mineTop?'<b>you</b>':nm(a.leader)}.`:'No bids yet.'}</p>
+    ${mineTop?'<p class="small" style="color:var(--sea,#57b6ab)">You lead this auction.</p>':`<div class="row" style="gap:6px"><input type="number" class="mk-bid-in" data-id="${esc(a.id)}" min="${min}" value="${min}" style="width:110px"><button class="btn sm" data-act="mk-bid" data-id="${esc(a.id)}">Bid</button></div>`}</div>`; }).join('');
+  const mine=(s.routes||[]).filter(r=>r.owner===me.id);
+  const auctions=`<section class="panel"><div class="section-title"><h2>Route auctions</h2><span class="small muted">You have <b>${my.wallet}</b> points to spend</span></div><p class="small muted">Win a route for the rest of the season: your flights on it earn 1.5× points and its jobs pay you 20% more. Everyone else earns less there. Only the winner pays.</p>${au||'<p class="small muted">No auctions right now.</p>'}${mine.length?`<p class="small" style="margin-top:10px">Your routes: ${mine.map(r=>`<b class="mono">${esc(r.key.replace('-',' – '))}</b>`).join(', ')}</p>`:''}</section>`;
+  // alliance
+  const A=my.alliance; const ally=A?`<section class="panel"><div class="section-title"><h2>${mktSwatch(A.color)}${esc(A.name)} <span class="mono small muted">[${esc(A.tag)}]</span></h2><span class="small muted">invite code <b class="mono">${esc(A.code)}</b></span></div>
+    <ol class="mk-board">${A.members.sort((x,y)=>y.pts-x.pts).map((m,i)=>`<li class="${m.id===me.id?'me':''}"><span class="n">${i+1}</span>${mktSwatch(col(m.id))}<b>${esc(m.company)}</b><span class="mono">${m.pts}</span></li>`).join('')}</ol>
+    <p class="small muted">Up to five companies. Your points add up; the top alliance each season wins ${money(20000)} each.</p><button class="btn sm" data-act="mk-ally" data-op="leave">Leave alliance</button></section>`
+   : `<section class="panel"><div class="section-title"><h2>Alliances</h2></div><p class="small muted">Team up with up to four other companies. Your points add up; the top alliance each season wins ${money(20000)} each.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><input id="mk-al-name" maxlength="24" placeholder="Alliance name" style="flex:1;min-width:160px"><input id="mk-al-tag" maxlength="4" placeholder="TAG" style="width:80px;text-transform:uppercase"><button class="btn sm" data-act="mk-ally" data-op="create">Start one</button></div>
+    <div class="row" style="gap:8px;margin-top:8px"><input id="mk-al-code" maxlength="8" placeholder="Invite code" style="width:140px;text-transform:uppercase"><button class="btn sm" data-act="mk-ally" data-op="join">Join</button></div><p class="small muted" id="mk-al-msg" aria-live="polite"></p></section>`;
+  const top=(s.alliances||[]).length?`<section class="panel"><div class="section-title"><h2>Top alliances</h2></div><ol class="mk-board">${s.alliances.slice(0,5).map((a,i)=>`<li class="${A&&a.id===A.id?'me':''}"><span class="n">${i+1}</span>${mktSwatch(a.color)}<b>${esc(a.name)} <span class="mono small muted">[${esc(a.tag)}]</span></b><span class="mono">${a.pts}</span></li>`).join('')}</ol></section>`:'';
+  return side+`<div class="mk-grid">${auctions}${ally}</div>`+top; }
+(function(){ const base=marketView; marketView=function(){ const h=base(); if(h.indexOf('mk-top')<0) return h; const x=mktEndgameHTML(); if(!x) return h; const i=h.indexOf('<div class="mk-grid">'); return i<0 ? h.replace('</main>', x+'</main>') : h.slice(0,i)+x+h.slice(i); }; })();
+document.addEventListener('click', async e=>{ const b=e.target.closest('[data-act="mk-side"],[data-act="mk-bid"],[data-act="mk-ally"]'); if(!b||!S.st) return; const a=b.dataset.act; b.disabled=true; let r;
+  if(a==='mk-side') r=await mktCall('/v1/side',{side:b.dataset.v, ending:crime(S.st).ending||''});
+  if(a==='mk-bid'){ const inp=document.querySelector(`.mk-bid-in[data-id="${b.dataset.id}"]`); r=await mktCall('/v1/bid',{id:b.dataset.id, amount:+(inp&&inp.value)||0}); }
+  if(a==='mk-ally'){ const op=b.dataset.op; const v=id=>((document.getElementById(id)||{}).value||'').trim(); r=await mktCall('/v1/alliance', op==='create'?{op,name:v('mk-al-name'),tag:v('mk-al-tag')}:op==='join'?{op,code:v('mk-al-code')}:{op}); }
+  b.disabled=false; if(r&&r.json&&r.json.ok){ if(r.json.state) mktTake(r.json.state); toast(a==='mk-bid'?'Bid placed.':a==='mk-side'?'Side picked.':'Done.'); S.keepScroll=true; render(); }
+  else { const m=(r&&r.json&&r.json.error)||(r&&r.error==='no_server'?'The Market is offline.':'Something went wrong.'); const el=document.getElementById('mk-al-msg'); if(a==='mk-ally'&&el) el.textContent=m; else toast(m); } });
+document.head.insertAdjacentHTML('beforeend', `<style>
+.mk-side h3{margin:2px 0 4px;font-size:22px}.mk-au{padding:10px 0;border-top:1px solid var(--line)}.mk-au:first-of-type{border-top:0}
 </style>`);
