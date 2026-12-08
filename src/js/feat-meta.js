@@ -129,8 +129,8 @@ AFTER_RESULT.push(function tourOff(st){ if(!st.tourDone){ st.tourDone=true; } })
 /* ---- one-click share to Discord: copy the picture (or the text) and open Discord, ready to paste ---- */
 const DISCORD_URL='https://discord.com/channels/@me';
 async function shareDiscord(what, b){ let text='', cv=null;
-  if(what==='chapter'){ const m=S.st.last&&S.st.last.job&&S.st.last.job.mission; const ch=m&&mainChapters().find(x=>x.id===m); text=`Trade Winds: just finished ${ch&&ch.title?'"'+ch.title+'"':'a chapter'}, grade ${S.st.last.res.grade}.`; try{ cv=drawChapterCard(S.st); }catch(_){} }
-  else if(what==='cup'){ text=`Butter Cup, ${b.dataset.n}: ${b.dataset.fpm} fpm. Beat it in Trade Winds with my code ${b.dataset.c}`; }
+  if(what==='chapter'){ const m=S.st.last&&S.st.last.job&&S.st.last.job.mission; const ch=m&&mainChapters().find(x=>x.id===m); text=`Calm Hands: just finished ${ch&&ch.title?'"'+ch.title+'"':'a chapter'}, grade ${S.st.last.res.grade}.`; try{ cv=drawChapterCard(S.st); }catch(_){} }
+  else if(what==='cup'){ text=`Butter Cup, ${b.dataset.n}: ${b.dataset.fpm} fpm. Beat it in Calm Hands with my code ${b.dataset.c}`; }
   let how='text';
   try{ if(cv && window.ClipboardItem && navigator.clipboard.write){ const blob=await new Promise(r=>cv.toBlob(r,'image/png')); await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]); how='image'; } else { await navigator.clipboard.writeText(text); } }
   catch(_){ try{ await navigator.clipboard.writeText(text); }catch(__){ how='none'; } }

@@ -1,6 +1,6 @@
 # Launch checklist
 
-What has to be true before strangers can install and play Trade Winds. ✅ done, ⬜ open.
+What has to be true before strangers can install and play Calm Hands. ✅ done, ⬜ open.
 
 ## Needs Ryan's PC (can't be done from the repo)
 - ✅ **Electron app source in GitHub** (`desktop/`, recovered from the 0.19.1 installer) with an installer build on GitHub Actions (tag `desktop-v*`).

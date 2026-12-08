@@ -48,7 +48,7 @@ AFTER_RENDER.push(function nightResult(){ const st=S.st; const m=document.queryS
 /* ---- 7. musical stings for big moments ---- */
 function sting(kind){ if(typeof sfxOn==='function' && !sfxOn()) return; const c=typeof actx==='function'?actx():null; if(!c) return; const t=c.currentTime; const notes= kind==='dark'?[146.8,174.6,207.7]:kind==='win'?[261.6,329.6,392,523.3]:[220,277.2,329.6];
   notes.forEach((f,i)=>{ const o=c.createOscillator(), g=c.createGain(); o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(0,t+i*0.09); g.gain.linearRampToValueAtTime(0.06,t+i*0.09+0.04); g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.09+1.6); o.connect(g).connect(c.destination); o.start(t+i*0.09); o.stop(t+i*0.09+1.7); }); }
-(function(){ const o=cutscene; cutscene=function(opts){ try{ const s=opts&&opts.shots&&opts.shots[0]; if(s&&s.card){ const k=String(s.kicker||''); sting(/Seized|Busted|Arrest/i.test(k)?'dark':/Milestone|Ending|Trade Winds|Promot/i.test(k)?'win':'act'); } }catch(_){} return o.apply(this,arguments); }; })();
+(function(){ const o=cutscene; cutscene=function(opts){ try{ const s=opts&&opts.shots&&opts.shots[0]; if(s&&s.card){ const k=String(s.kicker||''); sting(/Seized|Busted|Arrest/i.test(k)?'dark':/Milestone|Ending|Calm Hands|Promot/i.test(k)?'win':'act'); } }catch(_){} return o.apply(this,arguments); }; })();
 
 /* ---- 8. a cover story for network runs ---- */
 const COVERS={none:['No cover story',0],fish:['Fishing gear for a charter',3],med:['Medical supplies',5],film:['Camera kit for a film crew',2]};
@@ -97,7 +97,7 @@ AFTER_RESULT.push(function streak(st, job, f, res){ if(res.crash) return; const 
 
 /* ---- 19. share an achievement ---- */
 AFTER_RENDER.push(function achShare(){ const st=S.st; if(!st) return; document.querySelectorAll('[data-ach-id]').forEach(el=>{ const id=el.dataset.achId; if(!st.ach||!st.ach[id]||el.querySelector('[data-act="r8-ash"]')) return; const a=ACH.find(x=>x.id===id); if(a) el.insertAdjacentHTML('beforeend', ` <button class="btn sm ghost" data-act="r8-ash" data-id="${id}" aria-label="Share ${esc(a.n)} to Discord">Share</button>`); }); });
-document.addEventListener('click', async e=>{ const b=e.target.closest('[data-act="r8-ash"]'); if(!b) return; const a=ACH.find(x=>x.id===b.dataset.id); if(!a) return; const t=`Trade Winds achievement: ${a.n}. ${a.d}`; try{ await navigator.clipboard.writeText(t); }catch(_){} window.open(DISCORD_URL,'_blank','noopener'); toast('Copied. Paste it into Discord with Ctrl+V.'); });
+document.addEventListener('click', async e=>{ const b=e.target.closest('[data-act="r8-ash"]'); if(!b) return; const a=ACH.find(x=>x.id===b.dataset.id); if(!a) return; const t=`Calm Hands achievement: ${a.n}. ${a.d}`; try{ await navigator.clipboard.writeText(t); }catch(_){} window.open(DISCORD_URL,'_blank','noopener'); toast('Copied. Paste it into Discord with Ctrl+V.'); });
 
 /* ---- 20. an album of chapter cards and photos ---- */
 function albumAdd(kind, title, cv){ try{ const R=r8(); const c=document.createElement('canvas'); const w=320, h=Math.round(cv.height*320/cv.width); c.width=w; c.height=h; c.getContext('2d').drawImage(cv,0,0,w,h); R.album.unshift({k:kind, t:title, d:S.st.day, img:c.toDataURL('image/jpeg',0.7)}); if(R.album.length>18) R.album.length=18; save(); }catch(_){} }
@@ -113,7 +113,7 @@ AFTER_RENDER.push(function r8Panels(){ const st=S.st; if(!st) return; const m=do
   if(S.view==='hangar' && (!S.hangarTab||S.hangarTab==='fleet') && !S.showResult && !m.querySelector('.r8-album')){ const h=albumHTML(st); if(h) m.insertAdjacentHTML('beforeend',h); } });
 
 /* the new scenes in use: Mari's calls from the office, Halcón at the beach bar, and Miami for the credits */
-(function(){ const oc=cutscene; cutscene=function(opts){ try{ const s=opts&&opts.shots; if(s && !opts.art){ const first=s.find(x=>Array.isArray(x)); const pl=first&&String(first[0]); if(pl==='Phone call') opts.art=officeArt(); } if(s && s[0] && s[0].card && s[0].kicker==='Trade Winds') opts.art=miamiArt(); if(s && s[0] && s[0].card && s[0].title==='Halcón') opts.art=barArt(); }catch(_){} return oc.apply(this,arguments); }; })();
+(function(){ const oc=cutscene; cutscene=function(opts){ try{ const s=opts&&opts.shots; if(s && !opts.art){ const first=s.find(x=>Array.isArray(x)); const pl=first&&String(first[0]); if(pl==='Phone call') opts.art=officeArt(); } if(s && s[0] && s[0].card && s[0].kicker==='Calm Hands') opts.art=miamiArt(); if(s && s[0] && s[0].card && s[0].title==='Halcón') opts.art=barArt(); }catch(_){} return oc.apply(this,arguments); }; })();
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 main.r8-night{background:linear-gradient(180deg,rgba(14,20,36,.55),transparent 420px)}main.r8-night .res-head h1,main.r8-night .res-head h2{text-shadow:0 0 18px rgba(120,150,255,.35)}

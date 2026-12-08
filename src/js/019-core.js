@@ -11,12 +11,12 @@ document.addEventListener('click', e=>{
 });
 async function exportCareer(){
   if(!S.st) return; const text = JSON.stringify(S.st);
-  try{ const dl = window.claude && await claude.use('downloads'); if(dl){ await dl.save({filename:'TradeWinds-save.json', data:text}); toast('Career file saved. Open it in the Trade Winds app to continue there.'); return; } }catch(err){ if(err && err.code==='declined') return; }
+  try{ const dl = window.claude && await claude.use('downloads'); if(dl){ await dl.save({filename:'TradeWinds-save.json', data:text}); toast('Career file saved. Open it in the Calm Hands app to continue there.'); return; } }catch(err){ if(err && err.code==='declined') return; }
   try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download='TradeWinds-save.json'; document.body.appendChild(a); a.click(); a.remove(); }catch(_){ toast('Saving isn\'t available here. Use Copy instead.'); }
 }
 function loadCareerText(text, how){
   try{ const obj=JSON.parse(text); if(!obj || !obj.pilot || !obj.ratings) throw 0; S.st=migrate(obj); S.st.tourDone=true; save(); toast(`Career restored${how?' '+how:''}: ${S.st.pilot.name}, ${fmtH(S.st.minutes)} logged.`); go('board'); return true; }
-  catch(_){ toast('That file isn\'t a Trade Winds career.'); return false; }
+  catch(_){ toast('That file isn\'t a Calm Hands career.'); return false; }
 }
 async function importCareer(){
   if(window.twNative && twNative.openSave){ const t = await twNative.openSave(); if(t) loadCareerText(t); return; }

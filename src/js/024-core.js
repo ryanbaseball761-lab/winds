@@ -46,7 +46,7 @@ const LESSONS = [
    {t:`Fly a full 360° turn while holding altitude within 150 ft.`, check:(s,x,m)=>{ if(!x) return false; const h=s.position.hdg, a=s.position.altFt; if(m.h==null){ m.h=h; m.a0=a; m.turn=0; return false; } let d=h-m.h; if(d>180) d-=360; if(d<-180) d+=360; m.h=h; if(Math.abs(a-m.a0)>150){ m.turn=0; m.a0=a; } if(Math.abs(x.attitude.bank)>10) m.turn+=Math.abs(d); return m.turn>=330; }, live:`360° complete`},
    {t:`Roll out on your original heading.`}],
   tips:[`Look outside at the horizon, not just the instruments. The nose should stay at the same spot on the horizon.`],
-  real:`Steep turns (45° of bank) are part of the private pilot checkride. Trade Winds' Commercial checkride asks for them too.`},
+  real:`Steep turns (45° of bank) are part of the private pilot checkride. Calm Hands' Commercial checkride asks for them too.`},
  {id:'L6', n:`Mixture: what the co-pilot keeps telling you`, lvl:'Beginner', min:8, icon:'⛽', setup:`Airborne in the 172 at 3,000 ft or higher, cruise power.`,
   why:`Air gets thinner as you climb. The mixture knob (the red one) sets how much fuel goes in with that air. Too rich at altitude and the engine loses power, which is exactly what that "Incorrect fuel mixture" warning means.`,
   steps:[

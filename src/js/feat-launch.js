@@ -13,10 +13,10 @@
   {id:'rig', label:'Offshore crew change', kind:'pax', w:3, cls:['regional','turbo','twin'], need:'COMM', pax:[8,40], cargo:[500,2000], mult:1.2, story:c=>({title:`Offshore crew change to ${c.to.isl}`, client:`Atlantic Basin Energy`, paras:[`${c.pax} rig workers coming off a three-week rotation. They smell like diesel and want to be home.`,`They fly this route every month and they know a bad landing when they feel one.`]})},
 ].forEach(a=>{ if(!ARCH.some(x=>x.id===a.id)) ARCH.push(a); });
 
-/* ---- lesson zero: how Trade Winds watches MSFS ---- */
-if(!LESSONS.some(l=>l.id==='L0')) LESSONS.unshift({ id:'L0', n:'How Trade Winds follows your flight', lvl:LESSONS[0].lvl, min:8, icon:'', setup:`Any aircraft, any airport. Start MSFS, load in parked, then come back here.`,
+/* ---- lesson zero: how Calm Hands watches MSFS ---- */
+if(!LESSONS.some(l=>l.id==='L0')) LESSONS.unshift({ id:'L0', n:'How Calm Hands follows your flight', lvl:LESSONS[0].lvl, min:8, icon:'', setup:`Any aircraft, any airport. Start MSFS, load in parked, then come back here.`,
   why:`Five minutes that explain every flight in the game: when it starts counting, what it watches, and when it finishes.`,
-  steps:[ {t:`Load into MSFS, parked. The dot in the top corner turns green when Trade Winds can see the sim.`, check:s=>s.motion.onGround && s.motion.gs<3, live:`Trade Winds can see your aircraft`},
+  steps:[ {t:`Load into MSFS, parked. The dot in the top corner turns green when Calm Hands can see the sim.`, check:s=>s.motion.onGround && s.motion.gs<3, live:`Calm Hands can see your aircraft`},
     {t:`Start up and taxi. The game notices you moving, but nothing is scored yet.`, check:s=>s.motion.onGround && s.motion.gs>5, live:`Taxiing`},
     {t:`Take off. Leaving the ground is when the flight clock starts and your passengers start judging.`, check:s=>!s.motion.onGround && s.position.aglFt>150, live:`Airborne: the flight is counting`},
     {t:`Fly a short circuit and land. The game reads your touchdown rate straight from MSFS: under 200 fpm is lovely.`, check:(s,x,m)=>{ if(!s.motion.onGround) m.air=1; return !!m.air && s.motion.onGround && s.motion.gs<40; }, live:`Down`},

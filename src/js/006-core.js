@@ -158,7 +158,7 @@ async function aiSurprise(){
   let base=null; for(let i=0;i<20 && !base;i++){ const a = wpickArr(ARCH.filter(x=>archOk(st,x) && !x.airline && x.id!=='festival' && x.id!=='celebrity' && x.w>0)); base = makeJob(st, a, false); }
   if(!base){ S.busy.surprise=false; S.busy.surpriseErr=`No aircraft or destination fits a surprise job right now. Try another airport.`; render(); return; }
   const a=AC[base.ac];
-  const prompt = `You invent surprise charter flights for "Trade Winds", a Caribbean flight-sim career game. The player flies each job for real in Microsoft Flight Simulator 2024, so the route, aircraft and load below are fixed: build the story around them.
+  const prompt = `You invent surprise charter flights for "Calm Hands", a Caribbean flight-sim career game. The player flies each job for real in Microsoft Flight Simulator 2024, so the route, aircraft and load below are fixed: build the story around them.
 
 Make it surprising, funny or strange, but plausible enough to fly: a mystery passenger, an odd cargo, a secret, a misunderstanding. Use ONLY fictional people. Never name or describe any real celebrity, politician or public figure, and don't make anyone resemble a specific real person; you may invent famous fictional ones (a fictional rock star, a fictional royal, a fictional chef). Nothing dangerous or illegal for the pilot to take part in.
 

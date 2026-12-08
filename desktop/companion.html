@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Trade Winds Cockpit</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Calm Hands Cockpit</title>
 <style>
 :root{--bg:#071417;--s:#0f2327;--s2:#0b1d20;--ink:#e2eeed;--mut:#93aaa9;--line:#22393c;--sea:#43b8ad;--coral:#ff7a55;--good:#52c585}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -13,13 +13,13 @@ h1{font-size:20px;margin:0}.mut{color:var(--mut);font-size:13px}
 .feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.feed li{background:var(--s2);border-radius:10px;padding:8px 10px;font-size:14px}.feed b{color:var(--sea);font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-right:6px}
 .meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.meter i{display:block;height:100%;background:var(--sea)}
 .off{text-align:center;padding:40px 10px}
-</style></head><body><div class="wrap" id="app"><p class="off mut">Connecting to Trade Winds…</p></div>
+</style></head><body><div class="wrap" id="app"><p class="off mut">Connecting to Calm Hands…</p></div>
 <script>
 const app=document.getElementById('app'); let S=null, ph=null;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-async function tick(){ try{ const r=await fetch('/state',{cache:'no-store'}); S=await r.json(); draw(); }catch(e){ app.innerHTML='<p class="off mut">Lost connection to the PC. Is Trade Winds open?</p>'; } }
+async function tick(){ try{ const r=await fetch('/state',{cache:'no-store'}); S=await r.json(); draw(); }catch(e){ app.innerHTML='<p class="off mut">Lost connection to the PC. Is Calm Hands open?</p>'; } }
 function draw(){
-  if(!S || !S.job){ app.innerHTML=`<h1>Trade Winds</h1><p class="off mut">No flight booked. Accept a job on the PC and your cockpit appears here.</p>`; return; }
+  if(!S || !S.job){ app.innerHTML=`<h1>Calm Hands</h1><p class="off mut">No flight booked. Accept a job on the PC and your cockpit appears here.</p>`; return; }
   const P=S.phases||[]; const cur = ph==null ? S.cur : ph; const p=P[cur]||{items:[]};
   app.innerHTML=`<div><h1>${esc(S.job.from)} → ${esc(S.job.to)}</h1><p class="mut">${esc(S.job.title)} · ${esc(S.job.ac)}</p></div>
   ${S.callout?`<div class="callout">${esc(S.callout.who)}: ${esc(S.callout.text)}</div>`:''}

@@ -7,7 +7,7 @@ S._title = !navigator.webdriver;
 function titleLastPlayed(){ try{ const t=Number(localStorage.getItem('tw.lastSeen')||0); if(!t || !S.st) return ''; const m=Math.round((Date.now()-t)/60000); return ' · last played '+(m<2?'just now' : m<60?`${m} min ago` : m<1440?`${Math.round(m/60)} h ago` : `${Math.round(m/1440)} day${m>=2880?'s':''} ago`); }catch(_){ return ''; } }
 function titleHTML(){ const st=S.st; const a=st&&st.active; let cont=''; if(st){ const MC=mainChapters(); const next=MC.find(m=>!st.story.done[m.id]); const n=next?MC.indexOf(next)+1:MC.length; cont = next ? `Chapter ${n} · ${next.title}` : 'Story complete'; }
   return `<div class="ts-bg">${typeof SCENES!=='undefined'?SCENES.ramp():''}</div><div class="ts-rain"></div><div class="ts-shade"></div>
-  <div class="ts-in"><div class="ts-logo"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#c8962a" stroke-width="2"/><path d="M32 6 L36 28 L58 32 L36 36 L32 58 L28 36 L6 32 L28 28Z" fill="#c8962a"/></svg><div><h1>TRADE WINDS</h1></div></div>
+  <div class="ts-in"><div class="ts-logo"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#c8962a" stroke-width="2"/><path d="M32 6 L36 28 L58 32 L36 36 L32 58 L28 36 L6 32 L28 28Z" fill="#c8962a"/></svg><div><h1>CALM HANDS</h1></div></div>
   <nav class="ts-menu" aria-label="Title menu">${st?`<button data-ts="continue" class="on"><b>${a?(a.started?'Resume flight':'Continue to your flight'):'Continue'}</b><span>${esc(st.pilot&&st.pilot.name||'')}${titleWhere(st)}${a?` · ${esc(a.job.from)} → ${esc(a.job.local?a.job.from:a.job.to)} · ${esc(a.job.title)}`:cont?` · ${esc(cont)}`:''}${titleLastPlayed()}</span></button>`:''}
     <button data-ts="new"><b>New game</b><span>${st?'Start a new career (your current one is kept under Careers)':'Start your career'}</span></button>
     ${st && typeof ownsFull==='function' && !ownsFull() ? `<button data-ts="buy"><b>Get the full story</b><span>${esc(priceNow().now)} once: chapters 6 to 20, every ending, The Market</span></button>`:''}
@@ -36,7 +36,7 @@ function markSeen(){ try{ localStorage.setItem('tw.lastSeen', String(Date.now())
 setInterval(markSeen, 60000); window.addEventListener('beforeunload', markSeen);
 function playRecapNow(){ try{ const st=S.st; if(!st || uiP().noRecap || uiP().skipCuts || !uiP().walk3) return; let last=0; try{ last=Number(localStorage.getItem('tw.lastSeen')||0); }catch(_){} if(Date.now()-last < 3*3600000) return; const MC=mainChapters(); const dn=MC.filter(m=>st.story.done[m.id]); if(!dn.length || (st.active&&st.active.started)) return;
   const next=MC.find(m=>!st.story.done[m.id]); const act=next?CRIME_ACTS.find(a=>a.arc===next.arc):CRIME_ACTS[CRIME_ACTS.length-1];
-  const shots=[{card:true,kicker:'Previously on',title:'Trade Winds',auto:1600}].concat(dn.slice(-3).map(m=>[`Chapter ${MC.indexOf(m)+1} · ${m.title}`, null, recapOf(st,m)])); if(next) shots.push({card:true,kicker:`Up next · Chapter ${MC.indexOf(next)+1}`,title:next.title,sub:`<p>${esc(next.hook||'')}</p>`});
+  const shots=[{card:true,kicker:'Previously on',title:'Calm Hands',auto:1600}].concat(dn.slice(-3).map(m=>[`Chapter ${MC.indexOf(m)+1} · ${m.title}`, null, recapOf(st,m)])); if(next) shots.push({card:true,kicker:`Up next · Chapter ${MC.indexOf(next)+1}`,title:next.title,sub:`<p>${esc(next.hook||'')}</p>`});
   cutscene({shots, col:act.col, art:SCENES.office(), onEnd:()=>{}}); }catch(_){} }
 
 /* ---- cold open for a brand-new career: a flash-forward, then "two years earlier" ---- */

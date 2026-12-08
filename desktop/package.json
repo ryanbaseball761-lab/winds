@@ -1,12 +1,14 @@
 {
   "name": "trade-winds",
-  "productName": "Trade Winds",
+  "productName": "Calm Hands",
   "version": "0.99.2",
   "description": "A story-driven Caribbean career for Microsoft Flight Simulator",
   "main": "main.js",
-  "author": "Trade Winds",
+  "author": "Calm Hands",
   "license": "UNLICENSED",
-  "tradeWinds": { "feed": "https://raw.githubusercontent.com/ryanbaseball761-lab/winds/main/" },
+  "tradeWinds": {
+    "feed": "https://raw.githubusercontent.com/ryanbaseball761-lab/winds/main/"
+  },
   "private": true,
   "scripts": {
     "game": "node -e \"require('fs').mkdirSync('game',{recursive:true});require('fs').copyFileSync('../index.html','game/index.html')\"",
@@ -23,12 +25,42 @@
   },
   "build": {
     "appId": "com.tradewinds.app",
-    "productName": "Trade Winds",
-    "artifactName": "TradeWinds-Setup-${version}.${ext}",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "sim-core.js", "companion.html", "panel.html", "game/index.html", "build/icon.png", "package.json"],
-    "extraResources": [{ "from": "msfs-panel", "to": "msfs-panel", "filter": ["**/*", "!**/Build/Packages/**", "!**/Build/_PackageInt/**"] }],
-    "win": { "target": "nsis", "icon": "build/icon.png" },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "Trade Winds" }
+    "productName": "Calm Hands",
+    "artifactName": "CalmHands-Setup-${version}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "sim-core.js",
+      "companion.html",
+      "panel.html",
+      "game/index.html",
+      "build/icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "msfs-panel",
+        "to": "msfs-panel",
+        "filter": [
+          "**/*",
+          "!**/Build/Packages/**",
+          "!**/Build/_PackageInt/**"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Trade Winds"
+    }
   }
 }

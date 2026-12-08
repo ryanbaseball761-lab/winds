@@ -21,9 +21,9 @@ function band(){
   const ro = (k,v,cls='') => `<span class="cb-ro ${cls}"><small>${k}</small><b class="mono">${v}</b></span>`;
   const a=st.active;
   const meta = VIEW_META[S.view] || [Object.fromEntries(VIEWS)[S.view]||'',''];
-  return `<header class="topbar cbar"><h1 class="cb-h1">${esc(meta[0]||'Trade Winds')}</h1>
+  return `<header class="topbar cbar"><h1 class="cb-h1">${esc(meta[0]||'Calm Hands')}</h1>
     <div class="cb-row">
-      <button class="cb-brand" data-act="nav" data-v="story" aria-label="Trade Winds: Story">${LOGO}<b>Trade Winds</b></button>
+      <button class="cb-brand" data-act="nav" data-v="story" aria-label="Calm Hands: Story">${LOGO}<b>Calm Hands</b></button>
       <nav class="cb-tabs" aria-label="Main menu">${NAV5.map(tab).join('')}</nav>
       <div class="hud cb-hud">
         <button class="cb-ro" data-act="nav" data-v="map" title="Open the map"><small>Loc</small><b class="mono">${esc(st.loc)}</b></button>${ro('Day '+st.day,`<span class="cb-date">${dateTxt(st.day)} </span>${hhmm(st.clock)}`,'cb-time')}<button class="cb-ro cash" data-act="nav" data-v="money" title="Open Money"><small>Cash</small><b class="mono">${money(st.cash)}</b></button>

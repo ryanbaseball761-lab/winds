@@ -1,4 +1,4 @@
-# Putting Trade Winds on Steam
+# Putting Calm Hands on Steam
 
 Most flight-sim players buy on Steam, and Steam handles payments, tax, refunds, updates and cloud saves. Cost: a one-time $100 Steam Direct fee per game (paid back after $1,000 in sales). Steam takes 30% of each sale.
 
@@ -25,4 +25,4 @@ Steam requires a "Coming soon" page for at least two weeks before release. Wishl
 
 ## Store art
 
-Every capsule size is ready in `site/press/` (also on the press kit page): header 920×430, small 462×174, main 1232×706, vertical 748×896, library 600×900, library hero 3840×1240, logo 1280×720 (transparent) and page background 1438×810. The trailer is `site/media/trade-winds-trailer.mp4`.
+Every capsule size is ready in `site/press/` (also on the press kit page): header 920×430, small 462×174, main 1232×706, vertical 748×896, library 600×900, library hero 3840×1240, logo 1280×720 (transparent) and page background 1438×810. The trailer is `site/media/calm-hands-trailer.mp4`.

@@ -1,5 +1,5 @@
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.9';
+const TW_VERSION = '0.99.10';
 
 /* ---------- live map ---------- */
 
@@ -47,7 +47,7 @@ window.addEventListener('error', e=>logErr(`${e.message} @ ${(e.filename||'').sp
 window.addEventListener('unhandledrejection', e=>logErr(`Promise: ${e.reason && (e.reason.message||e.reason.code||e.reason)}`));
 /* a short trail of what happened before a crash: toasts, page changes, errors */
 const TW_TRAIL=[]; function trail(k,v){ TW_TRAIL.push([new Date().toISOString().slice(11,19), k, String(v).slice(0,160)]); if(TW_TRAIL.length>50) TW_TRAIL.shift(); }
-function buildReport(note){ const st=S.st||{}; return JSON.stringify({ app:'Trade Winds', version:TW_VERSION, standalone:!!window.TW_STANDALONE, at:new Date().toISOString(), note,
+function buildReport(note){ const st=S.st||{}; return JSON.stringify({ app:'Calm Hands', version:TW_VERSION, standalone:!!window.TW_STANDALONE, at:new Date().toISOString(), note,
   sim:{state:S.simState, bridge:S.sim&&S.sim.version, connected:S.sim&&S.sim.connected, aircraft:S.sim&&S.sim.aircraft&&S.sim.aircraft.title},
   feedback:(st.feedback||[]).slice(-30),
   career:{day:st.day, loc:st.loc, flights:st.flights, minutes:st.minutes, difficulty:st.difficulty, active:st.active?{title:st.active.job.title, ac:st.active.job.ac, from:st.active.job.from, to:st.active.job.to}:null},
@@ -64,8 +64,8 @@ document.addEventListener('click', async e=>{ const b=e.target.closest('[data-ac
 document.addEventListener('click', async e=>{
   const b=e.target.closest('[data-act="bug-save"],[data-act="bug-copy"]'); if(!b) return; const note=(document.getElementById('bug-note')||{}).value||''; const rep=buildReport(note);
   if(b.dataset.act==='bug-copy'){ try{ await navigator.clipboard.writeText(rep); toast('Report copied.'); }catch(_){ toast('Copy not allowed here. Use Save.'); } return; }
-  try{ const dl=window.claude && await claude.use('downloads'); if(dl){ await dl.save({filename:`TradeWinds-report-${Date.now()}.json`, data:rep}); toast('Report saved. Thanks!'); return; } }catch(err){ if(err&&err.code==='declined') return; }
-  try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([rep],{type:'application/json'})); a.download='TradeWinds-report.json'; a.click(); }catch(_){}
+  try{ const dl=window.claude && await claude.use('downloads'); if(dl){ await dl.save({filename:`CalmHands-report-${Date.now()}.json`, data:rep}); toast('Report saved. Thanks!'); return; } }catch(err){ if(err&&err.code==='declined') return; }
+  try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([rep],{type:'application/json'})); a.download='CalmHands-report.json'; a.click(); }catch(_){}
 });
 
 /* ---------- better voices: prefer natural voices, let the player pick ---------- */

@@ -6,7 +6,7 @@ function cruiseAltFor(job){ const a=AC[job.ac], d=plan(job).dist; const c=a.cls;
   if(job.local) return 2500; return d<30?2500:d<90?4500:d<200?6500:8500; }
 function preflightBase(job){
   const s=S.sim, live=S.simState==='live' && s && s.position; const p=plan(job); const out=[];
-  out.push({k:'sim', ok:!!live, t:live?'MSFS connected':'MSFS not connected', d:live?'':'Start MSFS and load into a flight. Trade Winds will see it in a few seconds.'});
+  out.push({k:'sim', ok:!!live, t:live?'MSFS connected':'MSFS not connected', d:live?'':'Start MSFS and load into a flight. Calm Hands will see it in a few seconds.'});
   if(!live) return out;
   const dep=AP[job.from]; const d=distNm({lat:s.position.lat,lon:s.position.lon}, dep);
   out.push({k:'pos', ok:d<3, t:d<3?`At ${job.from}`:`You're ${d<100?Math.round(d)+' nm':'far'} from ${job.from}`, d:d<3?'':`Start your MSFS flight at ${dep.n} (${job.from}).`});
@@ -42,7 +42,7 @@ function buildPLN(job){
         <DepartureLLA>${plnLLA(A.lat,A.lon,A.el)}</DepartureLLA>
         <DestinationID>${x(to)}</DestinationID>
         <DestinationLLA>${plnLLA(B.lat,B.lon,B.el)}</DestinationLLA>
-        <Descr>Trade Winds: ${x(job.title)}</Descr>
+        <Descr>Calm Hands: ${x(job.title)}</Descr>
         <DepartureName>${x(A.n)}</DepartureName>
         <DestinationName>${x(B.n)}</DestinationName>
         <AppVersion><AppVersionMajor>11</AppVersionMajor><AppVersionBuild>282174</AppVersionBuild></AppVersion>
@@ -52,7 +52,7 @@ function buildPLN(job){
 </SimBase.Document>
 `; }
 async function savePLN(job){
-  const name=`TradeWinds_${job.from}_${job.local?job.from:job.to}.pln`; const text=buildPLN(job);
+  const name=`CalmHands_${job.from}_${job.local?job.from:job.to}.pln`; const text=buildPLN(job);
   if(window.twNative && twNative.saveFile){ try{ const ok=await twNative.saveFile(name, new TextEncoder().encode(text)); if(ok) toast('Flight plan saved. In MSFS open the World Map, choose Load, and pick the file.'); }catch(_){} return; }
   try{ const dl=window.claude && await claude.use('downloads'); if(dl){ await dl.save({filename:name+'.txt', data:text}); toast('Saved as .pln.txt (the browser only allows text files). Rename it to .pln, then in MSFS: World Map → Load.'); return; } }catch(err){ if(err && err.code==='declined') return; }
   try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/xml'})); a.download=name; a.click(); }catch(_){ toast('Saving isn\'t available here.'); }

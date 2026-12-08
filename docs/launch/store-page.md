@@ -1,4 +1,4 @@
-# Trade Winds: store page copy
+# Calm Hands: store page copy
 
 ## One line
 A crime story you fly yourself: from a borrowed Cessna to a 747 full of contraband, across 110 real Caribbean airports in MSFS 2024.
@@ -11,7 +11,7 @@ You're a fresh pilot in St. Martin with a cheap job and a cracked seat. Then the
 
 **It ends with a 747.** Twenty chapters later you're flying eighty tons through the night with the Coast Guard on the radio, the DEA waiting in Miami and the man who made you riding in your jump seat.
 
-Trade Winds is a story career that runs alongside MSFS. Every chapter is a real flight you fly yourself, with cinematic cutscenes before and after, phone calls and radio calls in flight, and a decision at the end that the story remembers.
+Calm Hands is a story career that runs alongside MSFS. Every chapter is a real flight you fly yourself, with cinematic cutscenes before and after, phone calls and radio calls in flight, and a decision at the end that the story remembers.
 
 ### Features
 - **A 20-chapter crime story in five acts**: Clean Hands, Fast Money, Bigger Wings, Heavy Metal and The Last Run. Cessna to Vision Jet, Citation CJ4, 737 and 747.
@@ -19,7 +19,7 @@ Trade Winds is a story career that runs alongside MSFS. Every chapter is a real 
 - **Three endings**: Kingpin, Witness or Ghost. You only get the ones you earned.
 - **Power and Heat.** Every run makes you stronger and more wanted. At Heat 60 customs starts searching your plane; at 80 the feds are watching and you have to lie low.
 - **Run your own operation**: dirty cash to launder, crew to hire, safehouses to buy, your own cargo airline, and a fleet that costs money every day.
-- **Graded by MSFS.** Trade Winds reads your flight live: it starts the flight when the engine runs, finishes it when you park, and grades your touchdown point, centerline, sink rate, fuel and airmanship.
+- **Graded by MSFS.** Calm Hands reads your flight live: it starts the flight when the engine runs, finishes it when you park, and grades your touchdown point, centerline, sink rate, fuel and airmanship.
 - **An instructor and a copilot** who call out what matters: unstable approaches, overspeeds, gear, sink rate, fuel.
 - **Earn your licences**: 11 ratings with real checkrides, from Private Pilot to Airline Transport Pilot, including the St. Barth and Saba qualifications.
 - **Side work between chapters**: a job board across 110 airports, an eight-chapter legit side story flying private jets, sealed-order emergencies, the Butter Cup landing challenge, 14 academy lessons, weekly challenges and 50 achievements.
@@ -27,7 +27,7 @@ Trade Winds is a story career that runs alongside MSFS. Every chapter is a real 
 
 ## Requirements
 - Microsoft Flight Simulator 2024 (MSFS 2020 also works) on Windows.
-- The Trade Winds desktop app and its MSFS bridge (included).
+- The Calm Hands desktop app and its MSFS bridge (included).
 - Aircraft: the story uses the default Cessna 172, Cirrus Vision Jet, Citation CJ4, Boeing 737 MAX and Boeing 747-8F. Side jobs use any of 26 supported aircraft you own.
 - Optional: an OpenAI key for premium character voices (Windows voices work without it).
 

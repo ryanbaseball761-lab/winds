@@ -11,7 +11,7 @@
   window.TW_STANDALONE = true; document.documentElement.classList.add('tw-app');
 })();
 </script>
-<title>Trade Winds Career</title>
+<title>Calm Hands Career</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: a charter dispatch desk. Sticky status band, tab rail, and job cards drawn as ATC flight strips. */
@@ -1671,7 +1671,7 @@ function simPanelHTML(){
 }
 function simHangarHTML(){
   if(window.TW_STANDALONE) return `<div class="row between"><h3>Live MSFS connection</h3>${simStatusLine()}</div>
-  <p class="small">The Trade Winds app reads MSFS 2020 or 2024 through SimConnect: your position, fuel and an automatic flight recording (block out, takeoff, touchdown rate, landing spot, block in). The debrief fills itself in from it.</p>
+  <p class="small">The Calm Hands app reads MSFS 2020 or 2024 through SimConnect: your position, fuel and an automatic flight recording (block out, takeoff, touchdown rate, landing spot, block in). The debrief fills itself in from it.</p>
   <ol class="tight small"><li>Start MSFS and load into a flight (on the runway or at a gate, not the main menu).</li><li>This page turns <b>live</b> within a few seconds. The status dot in the sidebar turns green.</li><li>Still off? Make sure MSFS has finished loading, then press Check connection.</li></ol>
   ${S.mcp?`<button class="btn sm" data-act="sim-retry">Check connection</button>`:''}`;
   return `<div class="row between"><h3>Live MSFS connection</h3>${simStatusLine()}</div>
@@ -2069,7 +2069,7 @@ async function aiSurprise(){
   let base=null; for(let i=0;i<20 && !base;i++){ const a = wpickArr(ARCH.filter(x=>archOk(st,x) && !x.airline && x.id!=='festival' && x.id!=='celebrity' && x.w>0)); base = makeJob(st, a, false); }
   if(!base){ S.busy.surprise=false; S.busy.surpriseErr=`No aircraft or destination fits a surprise job right now. Try another airport.`; render(); return; }
   const a=AC[base.ac];
-  const prompt = `You invent surprise charter flights for "Trade Winds", a Caribbean flight-sim career game. The player flies each job for real in Microsoft Flight Simulator 2024, so the route, aircraft and load below are fixed: build the story around them.
+  const prompt = `You invent surprise charter flights for "Calm Hands", a Caribbean flight-sim career game. The player flies each job for real in Microsoft Flight Simulator 2024, so the route, aircraft and load below are fixed: build the story around them.
 
 Make it surprising, funny or strange, but plausible enough to fly: a mystery passenger, an odd cargo, a secret, a misunderstanding. Use ONLY fictional people. Never name or describe any real celebrity, politician or public figure, and don't make anyone resemble a specific real person; you may invent famous fictional ones (a fictional rock star, a fictional royal, a fictional chef). Nothing dangerous or illegal for the pilot to take part in.
 
@@ -2279,7 +2279,7 @@ async function aiBrief(){
   const st=S.st; const job=st.active?.job; if(!job||!S.sample) return;
   S.busy.brief=true; S.busy.briefErr=''; S.keepScroll=true; render();
   const a=AC[job.ac]; const recent = st.journal.slice(0,4).map(j=>j.title).join('; ');
-  const prompt = `You write the pre-flight story briefings for "Trade Winds", a flight-simulator career game set in the Caribbean. The player flies each job for real in Microsoft Flight Simulator 2024.
+  const prompt = `You write the pre-flight story briefings for "Calm Hands", a flight-simulator career game set in the Caribbean. The player flies each job for real in Microsoft Flight Simulator 2024.
 
 Write the briefing for the flight below. Keep every fact exactly as given (airports, aircraft, passenger count, cargo, time of day, weather). Second person, present tense. Warm, vivid and specific to the place, like a good travel writer who is also a pilot. Three short paragraphs, about 200 words in total. Include one line of dialogue from the client or a recurring character. Don't invent emergencies or twists, and don't mention sealed orders.
 
@@ -2708,14 +2708,14 @@ function setupView(){
   const feats=[['A story you fly','Twenty chapters in five acts. Every chapter is a real flight in MSFS, with scenes before and after, phone calls in the air, and a choice at the end that the story remembers.'],
     ['Power and Heat','Every run makes you stronger and more wanted. Push too hard and customs starts searching your plane.'],
     ['Cessna to 747','Earn your licenses with real checkrides as the story moves you from a borrowed Cessna to the Vision Jet, the CJ4, the 737 and the 747.'],
-    ['Graded by the sim','Trade Winds follows your flight live and grades the touchdown, the centerline, the fuel and the airmanship by itself.']];
+    ['Graded by the sim','Calm Hands follows your flight live and grades the touchdown, the centerline, the fuel and the airmanship by itself.']];
   /* one screen: the scene behind, the pitch on the left, the name form on the right (stacked on phones) */
   return `<main class="setup-wrap setup2">
     <section class="setup-hero noir">
       <div class="sh-art" aria-hidden="true">${typeof SCENES!=='undefined'?SCENES.ramp():''}</div><div class="sh-shade" aria-hidden="true"></div>
       <div class="wrap s2-grid">
         <div class="setup-copy">
-                    <h1>Trade Winds</h1>
+                    <h1>Calm Hands</h1>
           <p class="lede">A fresh license and a cheap job flying a Cessna in St. Martin. Then the mechanic asks you for a small favor. Five acts later you're flying a 747 full of contraband, and either running the Caribbean or running from it.</p>
           
         </div>
@@ -2728,7 +2728,7 @@ function setupView(){
             <button class="btn action big" type="submit">Start the story</button>
             
           </form>
-          <div class="import-row"><span class="small muted">Already flying Trade Winds somewhere else?</span><button class="btn sm" type="button" data-act="import-file">Import career file</button></div>
+          <div class="import-row"><span class="small muted">Already flying Calm Hands somewhere else?</span><button class="btn sm" type="button" data-act="import-file">Import career file</button></div>
         </div>
       </div>
     </section></main>`;
@@ -3072,7 +3072,7 @@ function flightCardBase(st){
   g.strokeStyle='rgba(255,255,255,.18)'; g.lineWidth=2; for(let i=0;i<7;i++){ g.beginPath(); const y=420+i*28; g.moveTo(600+i*20,y); g.lineTo(1150-i*30,y); g.stroke(); }
   // dark panel
   g.fillStyle='rgba(4,20,24,.72)'; roundRect(g,40,40,660,550,28); g.fill();
-  g.fillStyle='#fff'; g.font=`800 30px ${disp}`; g.fillText('TRADE WINDS',76,98);
+  g.fillStyle='#fff'; g.font=`800 30px ${disp}`; g.fillText('CALM HANDS',76,98);
   g.fillStyle='rgba(255,255,255,.65)'; g.font=`500 16px ${body}`; g.fillText('Caribbean career for MSFS',76,124);
   // route
   const to = st.log[0]?.to || job.to;
@@ -3328,12 +3328,12 @@ document.addEventListener('click', e=>{
 });
 async function exportCareer(){
   if(!S.st) return; const text = JSON.stringify(S.st);
-  try{ const dl = window.claude && await claude.use('downloads'); if(dl){ await dl.save({filename:'TradeWinds-save.json', data:text}); toast('Career file saved. Open it in the Trade Winds app to continue there.'); return; } }catch(err){ if(err && err.code==='declined') return; }
+  try{ const dl = window.claude && await claude.use('downloads'); if(dl){ await dl.save({filename:'TradeWinds-save.json', data:text}); toast('Career file saved. Open it in the Calm Hands app to continue there.'); return; } }catch(err){ if(err && err.code==='declined') return; }
   try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download='TradeWinds-save.json'; document.body.appendChild(a); a.click(); a.remove(); }catch(_){ toast('Saving isn\'t available here. Use Copy instead.'); }
 }
 function loadCareerText(text, how){
   try{ const obj=JSON.parse(text); if(!obj || !obj.pilot || !obj.ratings) throw 0; S.st=migrate(obj); S.st.tourDone=true; save(); toast(`Career restored${how?' '+how:''}: ${S.st.pilot.name}, ${fmtH(S.st.minutes)} logged.`); go('board'); return true; }
-  catch(_){ toast('That file isn\'t a Trade Winds career.'); return false; }
+  catch(_){ toast('That file isn\'t a Calm Hands career.'); return false; }
 }
 async function importCareer(){
   if(window.twNative && twNative.openSave){ const t = await twNative.openSave(); if(t) loadCareerText(t); return; }
@@ -3435,7 +3435,7 @@ const URG_REASONS = [
 function notifyUrgent(job){
   const body = `${job.from} → ${job.to} · ${money(job.pay)} (2× pay) · accept in ${URG_ACCEPT_MIN} min, wheels up within ${URG_TAKEOFF_MIN}`;
   toast(`URGENT: ${job.title}`);
-  try{ if('Notification' in window){ const go2=()=>{ try{ const n=new Notification('Trade Winds: urgent flight', {body, silent:false}); n.onclick=()=>{ try{ window.focus(); }catch(_){} }; }catch(_){} };
+  try{ if('Notification' in window){ const go2=()=>{ try{ const n=new Notification('Calm Hands: urgent flight', {body, silent:false}); n.onclick=()=>{ try{ window.focus(); }catch(_){} }; }catch(_){} };
     if(Notification.permission==='granted') go2(); else if(Notification.permission!=='denied') Notification.requestPermission().then(p=>{ if(p==='granted') go2(); }); } }catch(_){}
   try{ if(window.speechSynthesis && typeof voiceOn==='function' && voiceOn()){ const u=new SpeechSynthesisUtterance(`Urgent flight. ${job.title}. Double pay.`); u.volume=voiceVol(); speechSynthesis.speak(u); } }catch(_){}
 }
@@ -3512,7 +3512,7 @@ const LESSONS = [
    {t:`Fly a full 360° turn while holding altitude within 150 ft.`, check:(s,x,m)=>{ if(!x) return false; const h=s.position.hdg, a=s.position.altFt; if(m.h==null){ m.h=h; m.a0=a; m.turn=0; return false; } let d=h-m.h; if(d>180) d-=360; if(d<-180) d+=360; m.h=h; if(Math.abs(a-m.a0)>150){ m.turn=0; m.a0=a; } if(Math.abs(x.attitude.bank)>10) m.turn+=Math.abs(d); return m.turn>=330; }, live:`360° complete`},
    {t:`Roll out on your original heading.`}],
   tips:[`Look outside at the horizon, not just the instruments. The nose should stay at the same spot on the horizon.`],
-  real:`Steep turns (45° of bank) are part of the private pilot checkride. Trade Winds' Commercial checkride asks for them too.`},
+  real:`Steep turns (45° of bank) are part of the private pilot checkride. Calm Hands' Commercial checkride asks for them too.`},
  {id:'L6', n:`Mixture: what the co-pilot keeps telling you`, lvl:'Beginner', min:8, icon:'⛽', setup:`Airborne in the 172 at 3,000 ft or higher, cruise power.`,
   why:`Air gets thinner as you climb. The mixture knob (the red one) sets how much fuel goes in with that air. Too rich at altitude and the engine loses power, which is exactly what that "Incorrect fuel mixture" warning means.`,
   steps:[
@@ -3721,7 +3721,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.9';
+const TW_VERSION = '0.99.10';
 
 /* ---------- live map ---------- */
 
@@ -3769,7 +3769,7 @@ window.addEventListener('error', e=>logErr(`${e.message} @ ${(e.filename||'').sp
 window.addEventListener('unhandledrejection', e=>logErr(`Promise: ${e.reason && (e.reason.message||e.reason.code||e.reason)}`));
 /* a short trail of what happened before a crash: toasts, page changes, errors */
 const TW_TRAIL=[]; function trail(k,v){ TW_TRAIL.push([new Date().toISOString().slice(11,19), k, String(v).slice(0,160)]); if(TW_TRAIL.length>50) TW_TRAIL.shift(); }
-function buildReport(note){ const st=S.st||{}; return JSON.stringify({ app:'Trade Winds', version:TW_VERSION, standalone:!!window.TW_STANDALONE, at:new Date().toISOString(), note,
+function buildReport(note){ const st=S.st||{}; return JSON.stringify({ app:'Calm Hands', version:TW_VERSION, standalone:!!window.TW_STANDALONE, at:new Date().toISOString(), note,
   sim:{state:S.simState, bridge:S.sim&&S.sim.version, connected:S.sim&&S.sim.connected, aircraft:S.sim&&S.sim.aircraft&&S.sim.aircraft.title},
   feedback:(st.feedback||[]).slice(-30),
   career:{day:st.day, loc:st.loc, flights:st.flights, minutes:st.minutes, difficulty:st.difficulty, active:st.active?{title:st.active.job.title, ac:st.active.job.ac, from:st.active.job.from, to:st.active.job.to}:null},
@@ -3786,8 +3786,8 @@ document.addEventListener('click', async e=>{ const b=e.target.closest('[data-ac
 document.addEventListener('click', async e=>{
   const b=e.target.closest('[data-act="bug-save"],[data-act="bug-copy"]'); if(!b) return; const note=(document.getElementById('bug-note')||{}).value||''; const rep=buildReport(note);
   if(b.dataset.act==='bug-copy'){ try{ await navigator.clipboard.writeText(rep); toast('Report copied.'); }catch(_){ toast('Copy not allowed here. Use Save.'); } return; }
-  try{ const dl=window.claude && await claude.use('downloads'); if(dl){ await dl.save({filename:`TradeWinds-report-${Date.now()}.json`, data:rep}); toast('Report saved. Thanks!'); return; } }catch(err){ if(err&&err.code==='declined') return; }
-  try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([rep],{type:'application/json'})); a.download='TradeWinds-report.json'; a.click(); }catch(_){}
+  try{ const dl=window.claude && await claude.use('downloads'); if(dl){ await dl.save({filename:`CalmHands-report-${Date.now()}.json`, data:rep}); toast('Report saved. Thanks!'); return; } }catch(err){ if(err&&err.code==='declined') return; }
+  try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([rep],{type:'application/json'})); a.download='CalmHands-report.json'; a.click(); }catch(_){}
 });
 
 /* ---------- better voices: prefer natural voices, let the player pick ---------- */
@@ -3955,7 +3955,7 @@ function cruiseAltFor(job){ const a=AC[job.ac], d=plan(job).dist; const c=a.cls;
   if(job.local) return 2500; return d<30?2500:d<90?4500:d<200?6500:8500; }
 function preflightBase(job){
   const s=S.sim, live=S.simState==='live' && s && s.position; const p=plan(job); const out=[];
-  out.push({k:'sim', ok:!!live, t:live?'MSFS connected':'MSFS not connected', d:live?'':'Start MSFS and load into a flight. Trade Winds will see it in a few seconds.'});
+  out.push({k:'sim', ok:!!live, t:live?'MSFS connected':'MSFS not connected', d:live?'':'Start MSFS and load into a flight. Calm Hands will see it in a few seconds.'});
   if(!live) return out;
   const dep=AP[job.from]; const d=distNm({lat:s.position.lat,lon:s.position.lon}, dep);
   out.push({k:'pos', ok:d<3, t:d<3?`At ${job.from}`:`You're ${d<100?Math.round(d)+' nm':'far'} from ${job.from}`, d:d<3?'':`Start your MSFS flight at ${dep.n} (${job.from}).`});
@@ -3991,7 +3991,7 @@ function buildPLN(job){
         <DepartureLLA>${plnLLA(A.lat,A.lon,A.el)}</DepartureLLA>
         <DestinationID>${x(to)}</DestinationID>
         <DestinationLLA>${plnLLA(B.lat,B.lon,B.el)}</DestinationLLA>
-        <Descr>Trade Winds: ${x(job.title)}</Descr>
+        <Descr>Calm Hands: ${x(job.title)}</Descr>
         <DepartureName>${x(A.n)}</DepartureName>
         <DestinationName>${x(B.n)}</DestinationName>
         <AppVersion><AppVersionMajor>11</AppVersionMajor><AppVersionBuild>282174</AppVersionBuild></AppVersion>
@@ -4001,7 +4001,7 @@ function buildPLN(job){
 </SimBase.Document>
 `; }
 async function savePLN(job){
-  const name=`TradeWinds_${job.from}_${job.local?job.from:job.to}.pln`; const text=buildPLN(job);
+  const name=`CalmHands_${job.from}_${job.local?job.from:job.to}.pln`; const text=buildPLN(job);
   if(window.twNative && twNative.saveFile){ try{ const ok=await twNative.saveFile(name, new TextEncoder().encode(text)); if(ok) toast('Flight plan saved. In MSFS open the World Map, choose Load, and pick the file.'); }catch(_){} return; }
   try{ const dl=window.claude && await claude.use('downloads'); if(dl){ await dl.save({filename:name+'.txt', data:text}); toast('Saved as .pln.txt (the browser only allows text files). Rename it to .pln, then in MSFS: World Map → Load.'); return; } }catch(err){ if(err && err.code==='declined') return; }
   try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/xml'})); a.download=name; a.click(); }catch(_){ toast('Saving isn\'t available here.'); }
@@ -4030,7 +4030,7 @@ function wizardHTML(st){ const live=S.simState==='live';
   return `<div class="overlay" role="dialog" aria-modal="true" aria-label="Before your first flight"><div class="tour panel wiz wiz-one">
     <p class="label">Before your first flight</p><h2>Three quick choices</h2>
     <div class="wiz-sec"><b>Difficulty</b><div class="diff">${Object.keys(DIFF).map(d=>`<button class="${diff()===d?'on':''}" data-act="diff" data-v="${d}" title="${esc(DIFF[d].d)}">${DIFF[d].n}</button>`).join('')}</div><p class="tiny muted">${esc(DIFF[diff()].d)}</p></div>
-    <div class="wiz-sec"><b>Microsoft Flight Simulator</b><div class="wiz-status ${live?'ok':''}"><span class="simdot ${live?'on':''}"></span><span>${conn}</span><button class="btn sm ghost" data-act="wiz-recheck">Check again</button></div><p class="tiny muted">Start MSFS and load into any flight; Trade Winds connects by itself. No sim right now? You can still look around.</p></div>
+    <div class="wiz-sec"><b>Microsoft Flight Simulator</b><div class="wiz-status ${live?'ok':''}"><span class="simdot ${live?'on':''}"></span><span>${conn}</span><button class="btn sm ghost" data-act="wiz-recheck">Check again</button></div><p class="tiny muted">Start MSFS and load into any flight; Calm Hands connects by itself. No sim right now? You can still look around.</p></div>
     <div class="wiz-sec"><b>Voices</b><div class="row"><button class="btn sm" data-act="voice">${typeof voiceOn==='function'&&voiceOn()?'Voices on':'Voices off'}</button><button class="btn sm ghost" data-act="voice-test">▶ Test</button></div></div>
     <div class="row between wiz-go"><button class="btn ghost" data-act="wiz-academy">New to flight sims? Learn the basics first</button>${st.story.done.CW1?`<button class="btn primary" data-act="tour-skip">Done</button>`:`<button class="btn action" data-act="wiz-fly">▶ Play chapter 1</button>`}</div>
   </div></div>`;
@@ -4117,7 +4117,7 @@ function drawProfileCard(st){
   const disp='"Bricolage Grotesque","Segoe UI",sans-serif', body='"Instrument Sans","Segoe UI",sans-serif', mono='"IBM Plex Mono",Consolas,monospace';
   let gr=g.createLinearGradient(0,0,W,H); gr.addColorStop(0,'#08171c'); gr.addColorStop(.6,'#0e3a40'); gr.addColorStop(1,'#d9732f'); g.fillStyle=gr; g.fillRect(0,0,W,H);
   g.fillStyle='rgba(255,255,255,.08)'; roundRect(g,40,40,W-80,H-80,28); g.fill();
-  g.fillStyle='#fff'; g.font=`800 28px ${disp}`; g.fillText('TRADE WINDS · PILOT PROFILE',80,100);
+  g.fillStyle='#fff'; g.font=`800 28px ${disp}`; g.fillText('CALM HANDS · PILOT PROFILE',80,100);
   g.font=`800 72px ${disp}`; g.fillText(st.pilot.name.slice(0,22),80,190); g.fillStyle='rgba(255,255,255,.75)'; g.font=`500 24px ${body}`; g.fillText(`${rankOf(st).name} · ${topRating(st).n}`,82,232);
   const tiles=[['HOURS',P.hours.toFixed(1)],['FLIGHTS',String(P.flights)],['AIRPORTS',`${P.visited.length}/${P.apTotal}`],['BEST LANDING',P.best!=null?P.best+' fpm':'—'],['AVG TOUCHDOWN',P.avgFpm!=null?P.avgFpm+' fpm':'—'],['GRADE A',P.aPct+'%']];
   tiles.forEach((t,i)=>{ const x=80+(i%3)*350, y=290+Math.floor(i/3)*130; g.fillStyle='rgba(255,255,255,.1)'; roundRect(g,x,y,320,110,16); g.fill(); g.fillStyle='rgba(255,255,255,.65)'; g.font=`700 15px ${body}`; g.fillText(t[0],x+22,y+36); g.fillStyle='#fff'; g.font=`600 40px ${mono}`; g.fillText(t[1],x+22,y+86); });
@@ -4535,7 +4535,7 @@ function calmMotion(){ return document.documentElement.classList.contains('rm') 
 
 /* 3. splash on launch */
 (function splash(){ try{ const d=document.createElement('div'); d.id='tw-splash'; d.setAttribute('aria-hidden','true');
-  d.innerHTML=`<div class="sp-in">${typeof LOGO!=='undefined'?LOGO:''}<b>Trade Winds</b><span>Caribbean career for MSFS</span><div class="sp-route"><i></i><em>✈</em></div></div>`;
+  d.innerHTML=`<div class="sp-in">${typeof LOGO!=='undefined'?LOGO:''}<b>Calm Hands</b><span>Caribbean career for MSFS</span><div class="sp-route"><i></i><em>✈</em></div></div>`;
   document.body.appendChild(d); const t = calmMotion()?250:1300; setTimeout(()=>{ d.classList.add('out'); setTimeout(()=>d.remove(), 600); }, t); }catch(_){} })();
 
 /* 4. view transitions */
@@ -4648,10 +4648,10 @@ function proPrefs(){ const st=S.st||{}; st.pro = st.pro || {copilot:true}; retur
 /* ---- 1. in-sim toolbar panel ---- */
 /* the in-sim panel: one click when the app ships it prebuilt; otherwise the SDK route */
 let PANEL_ST=null; if(window.twNative && twNative.panelStatus) twNative.panelStatus().then(x=>{ PANEL_ST=x; }).catch(()=>{});
-document.addEventListener('click', async e=>{ if(!e.target.closest('[data-act="panel-install"]')) return; const r=await twNative.panelInstall(); if(r&&r.ok){ toast('Installed. Start (or restart) MSFS and click the Trade Winds icon in the toolbar.'); PANEL_ST=Object.assign({},PANEL_ST,{installed:true}); } else toast(r&&r.why==='no-community'?"Couldn't find your MSFS Community folder. Is MSFS installed on this PC?":"Couldn't install the panel."); S.keepScroll=true; render(); });
+document.addEventListener('click', async e=>{ if(!e.target.closest('[data-act="panel-install"]')) return; const r=await twNative.panelInstall(); if(r&&r.ok){ toast('Installed. Start (or restart) MSFS and click the Calm Hands icon in the toolbar.'); PANEL_ST=Object.assign({},PANEL_ST,{installed:true}); } else toast(r&&r.why==='no-community'?"Couldn't find your MSFS Community folder. Is MSFS installed on this PC?":"Couldn't install the panel."); S.keepScroll=true; render(); });
 function panelSetupHTML(){ if(!(window.twNative && twNative.panelSetup)) return '';
-  if(PANEL_ST && PANEL_ST.prebuilt) return `<section class="panel stack"><div class="row between"><div><p class="label">MSFS toolbar</p><h3>Trade Winds inside the sim</h3></div><button class="btn sm ${PANEL_ST.installed?'':'primary'}" data-act="panel-install">${PANEL_ST.installed?'Reinstall':'Install the in-sim panel'}</button></div><p class="small muted">Adds a Trade Winds button to the MSFS toolbar: your job, checklist, live numbers, story moments you can answer, flight orders and chat votes, without alt-tabbing. ${PANEL_ST.installed?'Installed: click the Trade Winds icon in the MSFS toolbar.':'One click, no SDK needed. Restart MSFS afterwards.'}</p></section>`;
-  return `<section class="panel stack"><div class="row between"><div><p class="label">MSFS toolbar</p><h3>Trade Winds inside the sim</h3></div><span class="chip">Coming soon</span></div><p class="small muted">A Trade Winds button in the MSFS toolbar (your job, checklist, live numbers and story moments without alt-tabbing) isn't in this beta yet. Until then, use the mini window: on the Flight page, open a small window that stays on top of MSFS. Or use the phone companion.</p><p class="tiny muted">Have the MSFS SDK? <button class="btn ghost sm" data-act="panel-setup">Build the panel yourself</button></p></section>`; }
+  if(PANEL_ST && PANEL_ST.prebuilt) return `<section class="panel stack"><div class="row between"><div><p class="label">MSFS toolbar</p><h3>Calm Hands inside the sim</h3></div><button class="btn sm ${PANEL_ST.installed?'':'primary'}" data-act="panel-install">${PANEL_ST.installed?'Reinstall':'Install the in-sim panel'}</button></div><p class="small muted">Adds a Calm Hands button to the MSFS toolbar: your job, checklist, live numbers, story moments you can answer, flight orders and chat votes, without alt-tabbing. ${PANEL_ST.installed?'Installed: click the Calm Hands icon in the MSFS toolbar.':'One click, no SDK needed. Restart MSFS afterwards.'}</p></section>`;
+  return `<section class="panel stack"><div class="row between"><div><p class="label">MSFS toolbar</p><h3>Calm Hands inside the sim</h3></div><span class="chip">Coming soon</span></div><p class="small muted">A Calm Hands button in the MSFS toolbar (your job, checklist, live numbers and story moments without alt-tabbing) isn't in this beta yet. Until then, use the mini window: on the Flight page, open a small window that stays on top of MSFS. Or use the phone companion.</p><p class="tiny muted">Have the MSFS SDK? <button class="btn ghost sm" data-act="panel-setup">Build the panel yourself</button></p></section>`; }
 document.addEventListener('click', async e=>{ if(!e.target.closest('[data-act="panel-setup"]')) return; const d=await twNative.panelSetup(); toast(d?'Opened the panel folder. Double-click build-and-install.bat.':'Couldn\'t prepare the panel files.'); });
 
 /* ---- 2. premium voices: OpenAI TTS through the app, with Windows voices as the fallback ---- */
@@ -4672,7 +4672,7 @@ function pvInstr(text){ const k=PV._char; PV._char=null; if(k && CHAR_VOICE[k]) 
   SS.speak = function(u){ if(!PV.on) return origSpeak(u); PV.q.push(u); if(PV.q.length>4) PV.q.splice(0, PV.q.length-4); next(); };
   SS.cancel = function(){ PV.q.length=0; if(PV.cur){ try{ PV.cur.pause(); }catch(_){} PV.cur=null; PV.busy=false; } origCancel(); };
   try{ Object.defineProperty(SS,'speaking',{configurable:true, get(){ return PV.busy || PV.q.length>0 || Object.getPrototypeOf(SS).__lookupGetter__('speaking').call(SS); }}); }catch(_){} })();
-function premiumVoiceHTML(){ if(!(window.twNative && twNative.tts)) return `<p class="small muted">Premium voices are available in the Trade Winds app for Windows.</p>`;
+function premiumVoiceHTML(){ if(!(window.twNative && twNative.tts)) return `<p class="small muted">Premium voices are available in the Calm Hands app for Windows.</p>`;
   return `<div class="stack" style="gap:8px"><p class="label">Premium voices</p><p class="small muted">Natural AI voices for every character, the copilot and ATC, using your own OpenAI API key (create one at platform.openai.com). Lines are cached on your PC, so repeats are free; a typical flight costs about a cent. Your key stays on this PC, encrypted.</p>
     <div class="row"><input id="pv-key" type="password" placeholder="${PV.on?'Key saved. Paste a new one to replace it':'sk-...'}" style="max-width:320px"><button class="btn sm primary" data-act="pv-save">Save key</button>${PV.on?'<button class="btn sm" data-act="pv-test">▶ Test</button><button class="btn sm ghost" data-act="pv-clear">Remove key</button>':''}</div></div>`; }
 document.addEventListener('click', async e=>{ const b=e.target.closest('[data-act="pv-save"],[data-act="pv-test"],[data-act="pv-clear"]'); if(!b || !window.twNative) return;
@@ -4708,7 +4708,7 @@ const GUIDE = [
   {k:'takeoff', t:'Take off', d:'Full power, keep it straight with the rudder, and gently lift off at the rotate speed.', ok:(a,s)=>s && s.motion && !s.motion.onGround},
   {k:'climb', t:'Climb and head for the destination', d:'Climb to about 2,500 ft and point the nose at the destination on your map.', ok:(a,s)=>s && s.position && s.position.altFt>1800},
   {k:'land', t:'Approach and land', d:'Slow down early, flaps out, aim at the runway numbers, and flare just above the runway.', ok:(a,s)=>s && s.recorder && s.recorder.touchdown},
-  {k:'park', t:'Park and shut down', d:'Taxi clear, set the parking brake, engine off. Trade Winds logs the flight for you.', ok:(a,s)=>s && s.recorder && s.recorder.blockIn}
+  {k:'park', t:'Park and shut down', d:'Taxi clear, set the parking brake, engine off. Calm Hands logs the flight for you.', ok:(a,s)=>s && s.recorder && s.recorder.blockIn}
 ];
 function guideHTML(a){ const s=S.simState==='live'?S.sim:null; const G=a.guide=a.guide||{done:{}}; let cur=-1;
   GUIDE.forEach((g,i)=>{ if(!G.done[g.k] && s && g.ok(a,s)) G.done[g.k]=1; if(cur<0 && !G.done[g.k]) cur=i; });
@@ -4828,7 +4828,7 @@ async function autoClock(){ const a=S.st&&S.st.active; if(!a || a.started || a._
 /* Sets the MSFS clock, then reads back what MSFS actually shows and corrects it once if it's off
    (MSFS can apply the time-zone shift differently from what the bridge expects). */
 /* an error from the bridge, in words a player can act on: an older bridge simply doesn't have the newer tools */
-function bridgeErr(e){ const m=String(e&&(e.message||e.error||e)||''); return /unknown tool|not found|no such tool|method not found|-32601/i.test(m) ? 'your MSFS Bridge is older than this feature (update to 1.5, or use the Trade Winds app)' : m; }
+function bridgeErr(e){ const m=String(e&&(e.message||e.error||e)||''); return /unknown tool|not found|no such tool|method not found|-32601/i.test(m) ? 'your MSFS Bridge is older than this feature (update to 1.5, or use the Calm Hands app)' : m; }
 async function setSimClock(target){
   const send=async m=>{ const r=await S.mcp.callTool(SIM_SERVER,'set_time',{localMin:((Math.round(m)%1440)+1440)%1440},{cache:false}); let o=r.payload; if(typeof o==='string'){ try{o=JSON.parse(o);}catch(_){} } return o||{}; };
   const readBack=async()=>{ await new Promise(r=>setTimeout(r,2500)); try{ await simPoll(true); }catch(_){} return simMinutes(); };
@@ -4839,7 +4839,7 @@ async function setSimClock(target){
     o=await send(target-off); const again=await readBack(); return Object.assign({}, o, {ok: !!o.ok && (again==null || Math.abs(diffMin(again,target))<=3)});
   }catch(e){ return {ok:false, error:e.message}; } }
 document.addEventListener('click', async e=>{ if(!e.target.closest('[data-act="park-move"]') || !S.st || !S.st.active) return; const s=suggestParking(S.st.active.job); if(!s.spot) return;
-  try{ const r=await S.mcp.callTool(SIM_SERVER,'move_to',{lat:s.spot.lat, lon:s.spot.lon, hdg:s.spot.hdg},{cache:false}); let o=r.payload; if(typeof o==='string'){ try{o=JSON.parse(o);}catch(_){} } toast(o&&o.ok?`Moved to ${s.spot.name}.`:`Couldn't move: ${o&&o.error?bridgeErr(o.error):'update the MSFS Bridge'}`); }catch(err){ toast('Moving the aircraft needs the Trade Winds app (or MSFS Bridge 1.5).'); } });
+  try{ const r=await S.mcp.callTool(SIM_SERVER,'move_to',{lat:s.spot.lat, lon:s.spot.lon, hdg:s.spot.hdg},{cache:false}); let o=r.payload; if(typeof o==='string'){ try{o=JSON.parse(o);}catch(_){} } toast(o&&o.ok?`Moved to ${s.spot.name}.`:`Couldn't move: ${o&&o.error?bridgeErr(o.error):'update the MSFS Bridge'}`); }catch(err){ toast('Moving the aircraft needs the Calm Hands app (or MSFS Bridge 1.5).'); } });
 /* after "Start flight": keep the loading tools until you take off */
 
 
@@ -6039,7 +6039,7 @@ setTimeout(()=>{ try{ if(typeof CHAR_VOICE!=='undefined' && CHAR_VOICE.castillo)
 })();
 /* ===================== STREAMER MODE =====================
    Let Twitch chat vote on story choices. Turn it on in Hangar → Settings and type your channel name.
-   Trade Winds reads chat anonymously (no login, it never posts). When a story choice comes up, after a chapter
+   Calm Hands reads chat anonymously (no login, it never posts). When a story choice comes up, after a chapter
    or mid-flight, chat types 1, 2 or 3; when the timer runs out the most-voted option is picked for you.
    You can still click an option yourself at any time; that cancels the vote. */
 
@@ -6092,7 +6092,7 @@ function streamStatusHTML(){ const P=streamP(); if(!P.on) return ''; if(!P.chann
   return TWITCH.state==='live'?`<span class="chip good">Reading #${esc(P.channel)}</span>`:TWITCH.state==='connecting'?'<span class="chip">Connecting…</span>':'<span class="chip bad">Not connected</span>'; }
 function streamerSettingsHTML(){ const u=uiP();
   return `<section class="panel stack"><div class="row between"><div><p class="label">Streaming</p><h3>Let Twitch chat vote</h3></div><span id="tw-status">${streamStatusHTML()}</span></div>
-    <p class="small">When a story choice comes up (after a chapter, or in flight), your chat votes by typing 1, 2 or 3. The winner is picked when the timer runs out; click an option yourself to overrule. Trade Winds only reads chat and never posts.</p>
+    <p class="small">When a story choice comes up (after a chapter, or in flight), your chat votes by typing 1, 2 or 3. The winner is picked when the timer runs out; click an option yourself to overrule. Calm Hands only reads chat and never posts.</p>
     <label class="row"><input type="checkbox" data-act="ui-tog2" data-k="streamer" ${u.streamer?'checked':''}> Streamer mode</label>
     <div class="row" style="gap:8px;flex-wrap:wrap"><label class="field" style="flex:1 1 200px"><span>Twitch channel</span><input data-tw-chan value="${esc(u.twitchChannel||'')}" placeholder="yourchannel" maxlength="25" autocomplete="off"></label>
     <label class="field" style="flex:0 1 160px"><span>Vote time</span><select data-tw-sec>${[30,45,60,90].map(s=>`<option value="${s}" ${(Number(u.voteSec)||45)===s?'selected':''}>${s} seconds</option>`).join('')}</select></label></div></section>`; }
@@ -6111,7 +6111,7 @@ const ENDING_TITLE={kingpin:'Kingpin',witness:'Witness',ghost:'Ghost'};
 function drawEndingCard(st){ const c=crime(st), f=flagsOf(st); const cv=document.createElement('canvas'); cv.width=1200; cv.height=630; const g=cv.getContext('2d');
   const grd=g.createLinearGradient(0,0,1200,630); grd.addColorStop(0,'#1c1410'); grd.addColorStop(1,'#08080a'); g.fillStyle=grd; g.fillRect(0,0,1200,630);
   g.fillStyle='rgba(224,178,74,.08)'; for(let i=0;i<14;i++){ g.fillRect(0,40+i*44,1200,1); }
-  g.fillStyle='#e0b24a'; g.font='600 20px "IBM Plex Mono",Consolas,monospace'; g.fillText('TRADE WINDS · THE END', 64, 86);
+  g.fillStyle='#e0b24a'; g.font='600 20px "IBM Plex Mono",Consolas,monospace'; g.fillText('CALM HANDS · THE END', 64, 86);
   g.fillStyle='#f1e9d8'; g.font='800 112px "Instrument Sans","Segoe UI",sans-serif'; g.fillText(ENDING_TITLE[c.ending]||'The end', 60, 210);
   g.font='500 26px "Instrument Sans","Segoe UI",sans-serif'; g.fillStyle='rgba(241,233,216,.85)';
   const lines=(epilogue(st)||[]).slice(0,3); let y=272; const wrap=(t,max)=>{ const w=t.split(' '), out=[]; let l=''; w.forEach(x=>{ if(g.measureText(l+x).width>max){ out.push(l.trim()); l=''; } l+=x+' '; }); out.push(l.trim()); return out; };
@@ -6444,7 +6444,7 @@ S._title = !navigator.webdriver;
 function titleLastPlayed(){ try{ const t=Number(localStorage.getItem('tw.lastSeen')||0); if(!t || !S.st) return ''; const m=Math.round((Date.now()-t)/60000); return ' · last played '+(m<2?'just now' : m<60?`${m} min ago` : m<1440?`${Math.round(m/60)} h ago` : `${Math.round(m/1440)} day${m>=2880?'s':''} ago`); }catch(_){ return ''; } }
 function titleHTML(){ const st=S.st; const a=st&&st.active; let cont=''; if(st){ const MC=mainChapters(); const next=MC.find(m=>!st.story.done[m.id]); const n=next?MC.indexOf(next)+1:MC.length; cont = next ? `Chapter ${n} · ${next.title}` : 'Story complete'; }
   return `<div class="ts-bg">${typeof SCENES!=='undefined'?SCENES.ramp():''}</div><div class="ts-rain"></div><div class="ts-shade"></div>
-  <div class="ts-in"><div class="ts-logo"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#c8962a" stroke-width="2"/><path d="M32 6 L36 28 L58 32 L36 36 L32 58 L28 36 L6 32 L28 28Z" fill="#c8962a"/></svg><div><h1>TRADE WINDS</h1></div></div>
+  <div class="ts-in"><div class="ts-logo"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#c8962a" stroke-width="2"/><path d="M32 6 L36 28 L58 32 L36 36 L32 58 L28 36 L6 32 L28 28Z" fill="#c8962a"/></svg><div><h1>CALM HANDS</h1></div></div>
   <nav class="ts-menu" aria-label="Title menu">${st?`<button data-ts="continue" class="on"><b>${a?(a.started?'Resume flight':'Continue to your flight'):'Continue'}</b><span>${esc(st.pilot&&st.pilot.name||'')}${titleWhere(st)}${a?` · ${esc(a.job.from)} → ${esc(a.job.local?a.job.from:a.job.to)} · ${esc(a.job.title)}`:cont?` · ${esc(cont)}`:''}${titleLastPlayed()}</span></button>`:''}
     <button data-ts="new"><b>New game</b><span>${st?'Start a new career (your current one is kept under Careers)':'Start your career'}</span></button>
     ${st && typeof ownsFull==='function' && !ownsFull() ? `<button data-ts="buy"><b>Get the full story</b><span>${esc(priceNow().now)} once: chapters 6 to 20, every ending, The Market</span></button>`:''}
@@ -6473,7 +6473,7 @@ function markSeen(){ try{ localStorage.setItem('tw.lastSeen', String(Date.now())
 setInterval(markSeen, 60000); window.addEventListener('beforeunload', markSeen);
 function playRecapNow(){ try{ const st=S.st; if(!st || uiP().noRecap || uiP().skipCuts || !uiP().walk3) return; let last=0; try{ last=Number(localStorage.getItem('tw.lastSeen')||0); }catch(_){} if(Date.now()-last < 3*3600000) return; const MC=mainChapters(); const dn=MC.filter(m=>st.story.done[m.id]); if(!dn.length || (st.active&&st.active.started)) return;
   const next=MC.find(m=>!st.story.done[m.id]); const act=next?CRIME_ACTS.find(a=>a.arc===next.arc):CRIME_ACTS[CRIME_ACTS.length-1];
-  const shots=[{card:true,kicker:'Previously on',title:'Trade Winds',auto:1600}].concat(dn.slice(-3).map(m=>[`Chapter ${MC.indexOf(m)+1} · ${m.title}`, null, recapOf(st,m)])); if(next) shots.push({card:true,kicker:`Up next · Chapter ${MC.indexOf(next)+1}`,title:next.title,sub:`<p>${esc(next.hook||'')}</p>`});
+  const shots=[{card:true,kicker:'Previously on',title:'Calm Hands',auto:1600}].concat(dn.slice(-3).map(m=>[`Chapter ${MC.indexOf(m)+1} · ${m.title}`, null, recapOf(st,m)])); if(next) shots.push({card:true,kicker:`Up next · Chapter ${MC.indexOf(next)+1}`,title:next.title,sub:`<p>${esc(next.hook||'')}</p>`});
   cutscene({shots, col:act.col, art:SCENES.office(), onEnd:()=>{}}); }catch(_){} }
 
 /* ---- cold open for a brand-new career: a flash-forward, then "two years earlier" ---- */
@@ -6661,7 +6661,7 @@ document.addEventListener('click', e=>{ const s=e.target.closest('.cut-skip'); i
 
 
 /* 12. the sidebar says where your career is really saved */
-function syncText(){ if(window.twNative) return 'Saved to Documents\\Trade Winds'; return syncTextBase(); }
+function syncText(){ if(window.twNative) return 'Saved to Documents\\Calm Hands'; return syncTextBase(); }
 
 
 
@@ -6853,7 +6853,7 @@ WHATS_NEW.unshift(['0.56','Airline balance: every route has a limited number of 
 WHATS_NEW.unshift(['0.57','Airline: "Find the best route" picks the most profitable destination and fare for a hired aircraft (or tells you the charter pool pays more). Fixed a crash when bringing on crew while you own an airline.']);
 WHATS_NEW.unshift(['0.58','Flight mode: the "course to" arrow now points where you need to turn (it was stuck pointing up), the checklist follows your flight phase on its own, duplicate numbers are gone from the phase panel, and the live weather line no longer shows "undefined".']);
 WHATS_NEW.unshift(['0.59','The flight timer no longer flickers between real time and sim time (it uses MSFS block time when the sim is recording), and the checklist tabs wrap on phones.']);
-WHATS_NEW.unshift(['0.60','Hangar → MSFS connection explains how the Trade Winds app connects (no Claude setup steps), and touchdown grading ignores the sign of the reading.']);
+WHATS_NEW.unshift(['0.60','Hangar → MSFS connection explains how the Calm Hands app connects (no Claude setup steps), and touchdown grading ignores the sign of the reading.']);
 WHATS_NEW.unshift(['0.61','Airline: each route shows how many travelers it has and how many of your aircraft share them, and the DC-3 costs more to keep flying. Older MSFS Bridges now say "update to 1.5" instead of "Unknown tool". Audio code cleaned up.']);
 WHATS_NEW.unshift(['0.62','Release prep: a damaged save repairs itself (or the newest backup loads), a full disk no longer loses your progress silently, better contrast and keyboard access, and consistent US spelling (Licenses tab).']);
 WHATS_NEW.unshift(['0.63','Fly the story: some story moments now give you an order to fly (climb away, stay low, slow down, a steep turn for Castillo, a low pass), judged live from MSFS. Any aircraft in your hangar that fits the role can fly a chapter, Twitch chat can vote on your choices, you can share your ending, and the in-sim panel lets you answer story moments without alt-tabbing.']);
@@ -6895,7 +6895,7 @@ WHATS_NEW.unshift(['0.97','Money has its own tab now, and clicking your cash or 
 WHATS_NEW.unshift(['0.98','The flight page reads top to bottom while you fly, with no repeated numbers. Settings fold into groups. The phone-size layout fits all the tabs and the money tiles. A few story lines now agree with each other.']);
 WHATS_NEW.unshift(['0.99','Skipping a scene now skips the one that follows straight after, too. The story takes the stage: each chapter opens with its title up front and a line from the person who needs you, the jobs board leads with them too, and in-flight story lines show as subtitles with faces.']);
 WHATS_NEW.unshift(['0.99.1','After a side job, the result screen shows who is waiting for you in the story. Round portraits in story quotes.']);
-WHATS_NEW.unshift(['0.99.2','New first lesson: how Trade Winds follows your flight. Controller support (D-pad, A, B, LB/RB). If MSFS crashes mid-air, your flight goes on hold instead of failing; a crash in a story chapter costs no fine and has a one-click retry. Six new jobs for jets and airliners: air ambulance, team charters, cruise crew changes, racehorses, relief cargo and offshore crew changes. Cloud saves are ready for launch.']);
+WHATS_NEW.unshift(['0.99.2','New first lesson: how Calm Hands follows your flight. Controller support (D-pad, A, B, LB/RB). If MSFS crashes mid-air, your flight goes on hold instead of failing; a crash in a story chapter costs no fine and has a one-click retry. Six new jobs for jets and airliners: air ambulance, team charters, cruise crew changes, racehorses, relief cargo and offshore crew changes. Cloud saves are ready for launch.']);
 WHATS_NEW.unshift(['0.99.3','Tidier: your Profile shows a passport stamp for every island you have landed on, empty charts stay hidden until there is something to show, and the raw save text is tucked under Advanced.']);
 WHATS_NEW.unshift(['0.99.4','A cleaner look: one header row, no boxes around every panel, quieter labels and tags, simpler tables and a comfortable reading width. Pop-ups now keep keyboard focus inside them.']);
 WHATS_NEW.unshift(['0.99.5','More story in the air: radio calls, texts and passengers on ordinary flights, and new moments in nine chapters. "Your path" in the Case file shows every decision and the roads you didn\'t take. Getting raid-level Heat now brings a raid scene with three ways out; crashing or going broke gets a scene and a way back. Steel pan and guitar in the music, a real phone buzz, radio squelch. Optional anonymous play stats. Español (beta) for menus and buttons. Cleaner first flight page.']);
@@ -6903,6 +6903,7 @@ WHATS_NEW.unshift(['0.99.6','The free story is now five chapters, and chapter 5 
 WHATS_NEW.unshift(['0.99.7','Story: Mari confronts you after the ramp check, and she remembers what you said much later. Chapter 1\'s money now comes after the flight. A clue in the San Juan hangar, and a woman who smells like floor cleaner. Chapters you haven\'t unlocked no longer have Castillo\'s deadline on them. Launch price shown in the store.']);
 WHATS_NEW.unshift(['0.99.8','Story: Reyes keeps closing in after chapter 9, with texts, a ramp inspection and a warning you should have listened to. Mari is there through the middle of the story. New decisions in chapters 7, 8, 10 and 18, and endings now depend on what you did along the way. Tico gets to be your friend before he becomes "the rat".']);
 WHATS_NEW.unshift(['0.99.9','Story: a warm morning with Mari, a reason to fear Castillo, and the free story now ends two years later on the Miami ramp. The offer shows your own choices and what they\'ll cost you. The Market grows up: after the story your ending picks a side, routes go up for auction every two days, and up to five companies can form an alliance.']);
+WHATS_NEW.unshift(['0.99.10','Trade Winds is now called Calm Hands. Your career, licence and settings carry over. Jobs spread across far more of the Caribbean, with new airports paying 15% more on your first visit. And once a day you can pick your own destination from the Jobs board.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -6949,9 +6950,9 @@ function band(){
   const ro = (k,v,cls='') => `<span class="cb-ro ${cls}"><small>${k}</small><b class="mono">${v}</b></span>`;
   const a=st.active;
   const meta = VIEW_META[S.view] || [Object.fromEntries(VIEWS)[S.view]||'',''];
-  return `<header class="topbar cbar"><h1 class="cb-h1">${esc(meta[0]||'Trade Winds')}</h1>
+  return `<header class="topbar cbar"><h1 class="cb-h1">${esc(meta[0]||'Calm Hands')}</h1>
     <div class="cb-row">
-      <button class="cb-brand" data-act="nav" data-v="story" aria-label="Trade Winds: Story">${LOGO}<b>Trade Winds</b></button>
+      <button class="cb-brand" data-act="nav" data-v="story" aria-label="Calm Hands: Story">${LOGO}<b>Calm Hands</b></button>
       <nav class="cb-tabs" aria-label="Main menu">${NAV5.map(tab).join('')}</nav>
       <div class="hud cb-hud">
         <button class="cb-ro" data-act="nav" data-v="map" title="Open the map"><small>Loc</small><b class="mono">${esc(st.loc)}</b></button>${ro('Day '+st.day,`<span class="cb-date">${dateTxt(st.day)} </span>${hhmm(st.clock)}`,'cb-time')}<button class="cb-ro cash" data-act="nav" data-v="money" title="Open Money"><small>Cash</small><b class="mono">${money(st.cash)}</b></button>
@@ -7797,7 +7798,7 @@ function openOrders(a, how){
   if(a.opened) return; a.opened=true; a.scenAt=Date.now(); a.scenPlan=scenarioPlan(a); save();
   S.ordersPop=true; toast(`Sealed orders: ${a.scenPlan.title}`);
   try{ if(typeof crackle==='function') crackle(0.25,0.3); if(window.speechSynthesis && voiceOn()){ const u=new SpeechSynthesisUtterance(`Sealed orders. ${a.scenPlan.text} ${a.scenPlan.sim}`); u.volume=voiceVol(); const v=pickVoice(false,1); if(v) u.voice=v; speechSynthesis.cancel(); speechSynthesis.speak(u); } }catch(_){}
-  try{ if('Notification' in window && Notification.permission==='granted') new Notification('Trade Winds: sealed orders', {body:a.scenPlan.text}); }catch(_){}
+  try{ if('Notification' in window && Notification.permission==='granted') new Notification('Calm Hands: sealed orders', {body:a.scenPlan.text}); }catch(_){}
   S.keepScroll=true; render();
   try{ if(a.scenPlan){ const sc=SCEN[a.job.scen]||{}; const wx=/squall|shower|storm|wave|weather|rain/i.test((a.job.scen||'')+' '+(sc.n||'')+' '+a.scenPlan.title);
     takeover({kind:wx?'weather':'orders', kicker:'Sealed orders', title:a.scenPlan.title, text:a.scenPlan.text, sub:a.scenPlan.sim, ms:11000}); } }catch(_){}
@@ -9034,7 +9035,7 @@ function drawPageGuarded(){
   catch(e){ renderFails++; try{ logErr(`render(${S.view}): ${e && e.message}`); }catch(_){}
     const app=document.getElementById('app'); if(!app) return;
     if(renderFails<2 && S.view!=='board'){ S.view='board'; S.debrief=false; S.showResult=false; S.confirm=null; try{ drawPage(); toast('Something went wrong on that screen, so you\'re back on the job board. A report was saved.'); return; }catch(_){ } }
-    app.innerHTML = `<main class="wrap"><div class="panel stack" style="max-width:640px;margin:60px auto;text-align:center"><h2>Turbulence in the code</h2><p>Trade Winds hit an error drawing this screen. Your career is saved.</p><p class="tiny muted mono">${esc(String(e&&e.message||e).slice(0,200))}</p><div class="row" style="justify-content:center"><button class="btn primary" data-act="st-home">Back to the job board</button><button class="btn" data-act="st-restore">Restore last backup</button></div></div></main>`;
+    app.innerHTML = `<main class="wrap"><div class="panel stack" style="max-width:640px;margin:60px auto;text-align:center"><h2>Turbulence in the code</h2><p>Calm Hands hit an error drawing this screen. Your career is saved.</p><p class="tiny muted mono">${esc(String(e&&e.message||e).slice(0,200))}</p><div class="row" style="justify-content:center"><button class="btn primary" data-act="st-home">Back to the job board</button><button class="btn" data-act="st-restore">Restore last backup</button></div></div></main>`;
   }
 }
 
@@ -9052,7 +9053,7 @@ const AFTER_RENDER = [
   /* the after-flight scene plays once, as soon as the result screen for a main-story chapter appears */
   function playAftermathOnce(){ const st=S.st, L=st&&st.last; if(S.showResult && L && L.job && L.job.kind==='story' && CRIME_IDS.has(L.job.story) && !document.querySelector('.cut')){ const c=crime(st); c.afterSeen=c.afterSeen||{}; const key=L.job.id+':'+(L.job.accepted||'')+':'+(L.res&&L.res.score);
     if(!c.afterSeen[key]){ c.afterSeen[key]=1; const ks=Object.keys(c.afterSeen); if(ks.length>40) delete c.afterSeen[ks[0]]; save(); setTimeout(playAftermath, 350); } } },
-  /* "Previously on Trade Winds" when you open the app mid-story without the title screen (same rules as Continue:
+  /* "Previously on Calm Hands" when you open the app mid-story without the title screen (same rules as Continue:
      only after 3+ hours away, never twice) */
   function previouslyOn(){ if(RENDER_ONCE.recap || !S.st) return; RENDER_ONCE.recap=true; if(S._walk || S._title || S.showResult) return; setTimeout(()=>{ if(!S._title) playRecapNow(); }, 900); },
   /* the test-session banner */
@@ -9076,7 +9077,7 @@ const AFTER_RENDER = [
   /* the job list remembers your tab and sort (write them back) */
   function storeJobListPrefs(){ if(S.st){ const u=S.st.ui=S.st.ui||{}; if(u.jobTab!==S.jobTab||u.jobSort!==S.jobSort){ u.jobTab=S.jobTab; u.jobSort=S.jobSort; } } },
   /* the window title says where you are in the story */
-  function windowTitle(){ const st=S.st; if(!st){ document.title='Trade Winds'; return; } const a=st.active; if(a){ document.title=`${a.job.from} → ${a.job.local?a.job.from:a.job.to} · Trade Winds`; } else { const MC=mainChapters(); const n=MC.find(m=>!st.story.done[m.id]); document.title = n ? `Chapter ${MC.indexOf(n)+1}: ${n.title} · Trade Winds` : 'Trade Winds'; } },
+  function windowTitle(){ const st=S.st; if(!st){ document.title='Calm Hands'; return; } const a=st.active; if(a){ document.title=`${a.job.from} → ${a.job.local?a.job.from:a.job.to} · Calm Hands`; } else { const MC=mainChapters(); const n=MC.find(m=>!st.story.done[m.id]); document.title = n ? `Chapter ${MC.indexOf(n)+1}: ${n.title} · Calm Hands` : 'Calm Hands'; } },
   /* the new-career screen has no sub-tabs */
   function noSubTabsOnSetup(){ if(!S.st) document.querySelectorAll('.subtabs').forEach(e=>e.remove()); },
   /* the browser tab warns you when the feds are on you */
@@ -9665,7 +9666,7 @@ function guideStep(a){ const s=S.sim; if(!s || S.simState!=='live' || !s.motion)
   const job=a.job, m=s.motion, pos=s.position||{}, sys=s.systems||{}, rec=simRecFor(a)||{};
   const vapp=vappOf(job.ac)||65, vr=Math.max(50, Math.round(vapp*0.85)), alt=(typeof cruiseAltFor==='function'?cruiseAltFor(job):2500);
   const dist=(!job.local && AP[job.to] && pos.lat!=null) ? distNm({lat:pos.lat,lon:pos.lon},AP[job.to]) : null, agl=pos.aglFt||0;
-  if(rec.touchdown && m.onGround) return m.gs>3 ? {k:'landed', t:`You're down. Brakes, slow to a walking pace, and leave the runway at the next taxiway.`} : {k:'park', t:`Park, set the parking brake and shut the engine down. Trade Winds finishes the flight by itself.`};
+  if(rec.touchdown && m.onGround) return m.gs>3 ? {k:'landed', t:`You're down. Brakes, slow to a walking pace, and leave the runway at the next taxiway.`} : {k:'park', t:`Park, set the parking brake and shut the engine down. Calm Hands finishes the flight by itself.`};
   if(m.onGround && !rec.takeoff){
     if(!sys.engineRunning) return {k:'start', t:`Start the engine. In MSFS, Ctrl+E starts it for you.`};
     if(m.gs<1 && sys.parkingBrake) return {k:'brake', t:`Release the parking brake, then taxi to the runway. Follow the yellow line and keep it under 15 knots.`};
@@ -10001,7 +10002,7 @@ function drawChapterCard(st){ const L=st.last, j=L.job, o=L.out; const cv=docume
   g.fillStyle='#0a0c0e'; g.fillRect(0,0,1200,630); g.strokeStyle='#f0a53a'; g.lineWidth=4; g.beginPath(); g.moveTo(0,2); g.lineTo(1200,2); g.stroke();
   for(let i=0;i<9000;i++){ g.fillStyle=`rgba(255,255,255,${Math.random()*0.03})`; g.fillRect(Math.random()*1200,Math.random()*630,1,1); }
   const m=STORY.find(x=>x.id===j.story)||{}; const n=mainChapters().findIndex(x=>x.id===j.story)+1;
-  g.fillStyle='#8f989f'; g.font='500 26px "IBM Plex Sans",sans-serif'; g.fillText(`Trade Winds · Chapter ${n||''}`, 60, 90);
+  g.fillStyle='#8f989f'; g.font='500 26px "IBM Plex Sans",sans-serif'; g.fillText(`Calm Hands · Chapter ${n||''}`, 60, 90);
   g.fillStyle='#e8eaec'; g.font='600 84px "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif'; g.fillText(m.title||j.title, 60, 190);
   g.fillStyle='#f0a53a'; g.font='500 40px "IBM Plex Mono",monospace'; g.fillText(`${j.from} → ${j.local?j.from:j.to}`, 60, 260);
   g.fillStyle='#e8eaec'; g.font='600 150px "IBM Plex Sans Condensed",sans-serif'; g.fillText(o.grade||L.res.grade||'', 1000, 220);
@@ -10299,8 +10300,8 @@ AFTER_RESULT.push(function tourOff(st){ if(!st.tourDone){ st.tourDone=true; } })
 /* ---- one-click share to Discord: copy the picture (or the text) and open Discord, ready to paste ---- */
 const DISCORD_URL='https://discord.com/channels/@me';
 async function shareDiscord(what, b){ let text='', cv=null;
-  if(what==='chapter'){ const m=S.st.last&&S.st.last.job&&S.st.last.job.mission; const ch=m&&mainChapters().find(x=>x.id===m); text=`Trade Winds: just finished ${ch&&ch.title?'"'+ch.title+'"':'a chapter'}, grade ${S.st.last.res.grade}.`; try{ cv=drawChapterCard(S.st); }catch(_){} }
-  else if(what==='cup'){ text=`Butter Cup, ${b.dataset.n}: ${b.dataset.fpm} fpm. Beat it in Trade Winds with my code ${b.dataset.c}`; }
+  if(what==='chapter'){ const m=S.st.last&&S.st.last.job&&S.st.last.job.mission; const ch=m&&mainChapters().find(x=>x.id===m); text=`Calm Hands: just finished ${ch&&ch.title?'"'+ch.title+'"':'a chapter'}, grade ${S.st.last.res.grade}.`; try{ cv=drawChapterCard(S.st); }catch(_){} }
+  else if(what==='cup'){ text=`Butter Cup, ${b.dataset.n}: ${b.dataset.fpm} fpm. Beat it in Calm Hands with my code ${b.dataset.c}`; }
   let how='text';
   try{ if(cv && window.ClipboardItem && navigator.clipboard.write){ const blob=await new Promise(r=>cv.toBlob(r,'image/png')); await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]); how='image'; } else { await navigator.clipboard.writeText(text); } }
   catch(_){ try{ await navigator.clipboard.writeText(text); }catch(__){ how='none'; } }
@@ -10442,7 +10443,7 @@ AFTER_RENDER.push(function moreStats(){ if(S.view!=='profile'||!S.st) return; co
 
 /* 29. a short credits screen from the title menu */
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-ts-credits]')) return; e.stopPropagation(); const el=document.createElement('div'); el.className='tw-sheet-bg'; el.style.zIndex=13000;
-  el.innerHTML=`<div class="tw-sheet" role="dialog" aria-modal="true" aria-label="Credits"><header><h2>Credits</h2><button class="btn sm ghost" data-act="w-close">Close</button></header><div class="tw-sheet-body"><p><b>Trade Winds</b><br>Designed and produced by Ryan.</p><p class="small muted">Story, code and art made with Claude (Anthropic).</p><p class="small muted">Fonts: IBM Plex, under the SIL Open Font License. Weather: U.S. National Hurricane Center. Flight planning links: SimBrief, SkyVector.</p><p class="small muted">Not affiliated with Microsoft, Asobo or any airline, airport or person. Every character and company in this story is made up.</p></div></div>`;
+  el.innerHTML=`<div class="tw-sheet" role="dialog" aria-modal="true" aria-label="Credits"><header><h2>Credits</h2><button class="btn sm ghost" data-act="w-close">Close</button></header><div class="tw-sheet-body"><p><b>Calm Hands</b><br>Designed and produced by Ryan.</p><p class="small muted">Story, code and art made with Claude (Anthropic).</p><p class="small muted">Fonts: IBM Plex, under the SIL Open Font License. Weather: U.S. National Hurricane Center. Flight planning links: SimBrief, SkyVector.</p><p class="small muted">Not affiliated with Microsoft, Asobo or any airline, airport or person. Every character and company in this story is made up.</p></div></div>`;
   document.body.appendChild(el); }, true);
 
 /* 30. Settings: reduce motion, and a switch to show every system right away for players who want it all */
@@ -10794,7 +10795,7 @@ function groupHTML(){ const R=r5(); R.gUnread=0; if(!R.group.length) return `<p 
   return `<ol class="ph-list r5-group">${R.group.map(m=>`<li><small class="mono muted">Day ${m.day}</small>${m.L.map(([w,t])=>`<p style="margin:4px 0"><b>${esc(GROUP_WHO[w]||w)}:</b> ${esc(t.replace('@you',(S.st.pilot&&S.st.pilot.name)||'you'))}</p>`).join('')}</li>`).join('')}</ol>`; }
 
 /* ---- 17. photo mode (desktop app): a picture of your screen, MSFS and all ---- */
-async function photoShot(){ const n=window.twNative; if(!n||!n.shot){ toast('Photo mode works in the desktop app.'); return; } const a=S.st&&S.st.active; const f=await n.shot(a?`${a.job.from}-${a.job.local?a.job.from:a.job.to}`:'trade-winds'); toast(f?'Photo saved in your Trade Winds photos folder.':'Couldn\'t take the photo.'); if(f) try{ twSfx&&twSfx('stamp'); }catch(_){} }
+async function photoShot(){ const n=window.twNative; if(!n||!n.shot){ toast('Photo mode works in the desktop app.'); return; } const a=S.st&&S.st.active; const f=await n.shot(a?`${a.job.from}-${a.job.local?a.job.from:a.job.to}`:'trade-winds'); toast(f?'Photo saved in your Calm Hands photos folder.':'Couldn\'t take the photo.'); if(f) try{ twSfx&&twSfx('stamp'); }catch(_){} }
 AFTER_RENDER.push(function photoBtn(){ if(S.view!=='flight' || !window.twNative || !window.twNative.shot) return; const m=document.querySelector('main'); if(!m || m.querySelector('[data-act="photo"]')) return; m.insertAdjacentHTML('beforeend', `<div class="row" style="justify-content:flex-end;margin-top:10px;gap:6px"><button class="btn sm ghost" data-act="photo">Take a photo</button><button class="btn sm ghost" data-act="photo-dir">Photos folder</button></div>`); });
 document.addEventListener('click', e=>{ if(e.target.closest('[data-act="photo"]')) photoShot(); if(e.target.closest('[data-act="photo-dir"]') && window.twNative && window.twNative.openFolder) window.twNative.openFolder('photos'); });
 
@@ -10981,7 +10982,7 @@ DAY_HOOKS.push(function dirtyHeat(st){ const c=crime(st); if(!c.on) return; cons
 /* ---- 9. rolling credits after an ending ---- */
 function rollCredits(){ const st=S.st; if(!st) return; const c=crime(st); const earned=st.log.reduce((s,l)=>s+(l.pay||0),0), A=st.log.filter(l=>l.grade==='A').length;
   const card=(k,t,s)=>({card:true,kicker:k,title:t,sub:s?`<p>${s}</p>`:'',auto:2600});
-  cutscene({col:'#c8962a', shots:[ card('Trade Winds', END_N[c.ending]||'The end', `${esc((st.pilot&&st.pilot.name)||'Pilot')}, day ${st.day}`),
+  cutscene({col:'#c8962a', shots:[ card('Calm Hands', END_N[c.ending]||'The end', `${esc((st.pilot&&st.pilot.name)||'Pilot')}, day ${st.day}`),
     card('Flown', `${st.flights} flights`, `${fmtH(st.minutes)} in the logbook · ${A} A grades`), card('Earned', money(earned), `${Object.keys(st.visited||{}).length} airports visited`),
     card('Starring', 'Mari · Dez · Tico', 'Mateo Castillo · Agent Elena Reyes · Medina · Halcón'), card('Made with', 'Ryan', 'and a lot of Caribbean weather'), card('Thank you for flying', 'Coral Wing', 'The trade winds are still blowing. Keep flying.') ], onEnd:()=>{ r7().credits=1; save(); } }); }
 AFTER_RENDER.push(function creditsBtn(){ const st=S.st; if(!st || S.view!=='story' || !crime(st).ending) return; const m=document.querySelector('main'); if(!m || m.querySelector('[data-act="r7-credits"]')) return; const h=`<p style="margin:10px 0"><button class="btn sm" data-act="r7-credits">▶ Roll the credits</button></p>`; const t=m.querySelector('.sh-tabs'); if(t) t.insertAdjacentHTML('afterend',h); else m.insertAdjacentHTML('afterbegin',h);
@@ -11113,7 +11114,7 @@ AFTER_RENDER.push(function nightResult(){ const st=S.st; const m=document.queryS
 /* ---- 7. musical stings for big moments ---- */
 function sting(kind){ if(typeof sfxOn==='function' && !sfxOn()) return; const c=typeof actx==='function'?actx():null; if(!c) return; const t=c.currentTime; const notes= kind==='dark'?[146.8,174.6,207.7]:kind==='win'?[261.6,329.6,392,523.3]:[220,277.2,329.6];
   notes.forEach((f,i)=>{ const o=c.createOscillator(), g=c.createGain(); o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(0,t+i*0.09); g.gain.linearRampToValueAtTime(0.06,t+i*0.09+0.04); g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.09+1.6); o.connect(g).connect(c.destination); o.start(t+i*0.09); o.stop(t+i*0.09+1.7); }); }
-(function(){ const o=cutscene; cutscene=function(opts){ try{ const s=opts&&opts.shots&&opts.shots[0]; if(s&&s.card){ const k=String(s.kicker||''); sting(/Seized|Busted|Arrest/i.test(k)?'dark':/Milestone|Ending|Trade Winds|Promot/i.test(k)?'win':'act'); } }catch(_){} return o.apply(this,arguments); }; })();
+(function(){ const o=cutscene; cutscene=function(opts){ try{ const s=opts&&opts.shots&&opts.shots[0]; if(s&&s.card){ const k=String(s.kicker||''); sting(/Seized|Busted|Arrest/i.test(k)?'dark':/Milestone|Ending|Calm Hands|Promot/i.test(k)?'win':'act'); } }catch(_){} return o.apply(this,arguments); }; })();
 
 /* ---- 8. a cover story for network runs ---- */
 const COVERS={none:['No cover story',0],fish:['Fishing gear for a charter',3],med:['Medical supplies',5],film:['Camera kit for a film crew',2]};
@@ -11162,7 +11163,7 @@ AFTER_RESULT.push(function streak(st, job, f, res){ if(res.crash) return; const 
 
 /* ---- 19. share an achievement ---- */
 AFTER_RENDER.push(function achShare(){ const st=S.st; if(!st) return; document.querySelectorAll('[data-ach-id]').forEach(el=>{ const id=el.dataset.achId; if(!st.ach||!st.ach[id]||el.querySelector('[data-act="r8-ash"]')) return; const a=ACH.find(x=>x.id===id); if(a) el.insertAdjacentHTML('beforeend', ` <button class="btn sm ghost" data-act="r8-ash" data-id="${id}" aria-label="Share ${esc(a.n)} to Discord">Share</button>`); }); });
-document.addEventListener('click', async e=>{ const b=e.target.closest('[data-act="r8-ash"]'); if(!b) return; const a=ACH.find(x=>x.id===b.dataset.id); if(!a) return; const t=`Trade Winds achievement: ${a.n}. ${a.d}`; try{ await navigator.clipboard.writeText(t); }catch(_){} window.open(DISCORD_URL,'_blank','noopener'); toast('Copied. Paste it into Discord with Ctrl+V.'); });
+document.addEventListener('click', async e=>{ const b=e.target.closest('[data-act="r8-ash"]'); if(!b) return; const a=ACH.find(x=>x.id===b.dataset.id); if(!a) return; const t=`Calm Hands achievement: ${a.n}. ${a.d}`; try{ await navigator.clipboard.writeText(t); }catch(_){} window.open(DISCORD_URL,'_blank','noopener'); toast('Copied. Paste it into Discord with Ctrl+V.'); });
 
 /* ---- 20. an album of chapter cards and photos ---- */
 function albumAdd(kind, title, cv){ try{ const R=r8(); const c=document.createElement('canvas'); const w=320, h=Math.round(cv.height*320/cv.width); c.width=w; c.height=h; c.getContext('2d').drawImage(cv,0,0,w,h); R.album.unshift({k:kind, t:title, d:S.st.day, img:c.toDataURL('image/jpeg',0.7)}); if(R.album.length>18) R.album.length=18; save(); }catch(_){} }
@@ -11178,7 +11179,7 @@ AFTER_RENDER.push(function r8Panels(){ const st=S.st; if(!st) return; const m=do
   if(S.view==='hangar' && (!S.hangarTab||S.hangarTab==='fleet') && !S.showResult && !m.querySelector('.r8-album')){ const h=albumHTML(st); if(h) m.insertAdjacentHTML('beforeend',h); } });
 
 /* the new scenes in use: Mari's calls from the office, Halcón at the beach bar, and Miami for the credits */
-(function(){ const oc=cutscene; cutscene=function(opts){ try{ const s=opts&&opts.shots; if(s && !opts.art){ const first=s.find(x=>Array.isArray(x)); const pl=first&&String(first[0]); if(pl==='Phone call') opts.art=officeArt(); } if(s && s[0] && s[0].card && s[0].kicker==='Trade Winds') opts.art=miamiArt(); if(s && s[0] && s[0].card && s[0].title==='Halcón') opts.art=barArt(); }catch(_){} return oc.apply(this,arguments); }; })();
+(function(){ const oc=cutscene; cutscene=function(opts){ try{ const s=opts&&opts.shots; if(s && !opts.art){ const first=s.find(x=>Array.isArray(x)); const pl=first&&String(first[0]); if(pl==='Phone call') opts.art=officeArt(); } if(s && s[0] && s[0].card && s[0].kicker==='Calm Hands') opts.art=miamiArt(); if(s && s[0] && s[0].card && s[0].title==='Halcón') opts.art=barArt(); }catch(_){} return oc.apply(this,arguments); }; })();
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 main.r8-night{background:linear-gradient(180deg,rgba(14,20,36,.55),transparent 420px)}main.r8-night .res-head h1,main.r8-night .res-head h2{text-shadow:0 0 18px rgba(120,150,255,.35)}
@@ -11707,10 +11708,10 @@ details.raw-save{margin:8px 0}details.raw-save summary{cursor:pointer;margin-bot
   {id:'rig', label:'Offshore crew change', kind:'pax', w:3, cls:['regional','turbo','twin'], need:'COMM', pax:[8,40], cargo:[500,2000], mult:1.2, story:c=>({title:`Offshore crew change to ${c.to.isl}`, client:`Atlantic Basin Energy`, paras:[`${c.pax} rig workers coming off a three-week rotation. They smell like diesel and want to be home.`,`They fly this route every month and they know a bad landing when they feel one.`]})},
 ].forEach(a=>{ if(!ARCH.some(x=>x.id===a.id)) ARCH.push(a); });
 
-/* ---- lesson zero: how Trade Winds watches MSFS ---- */
-if(!LESSONS.some(l=>l.id==='L0')) LESSONS.unshift({ id:'L0', n:'How Trade Winds follows your flight', lvl:LESSONS[0].lvl, min:8, icon:'', setup:`Any aircraft, any airport. Start MSFS, load in parked, then come back here.`,
+/* ---- lesson zero: how Calm Hands watches MSFS ---- */
+if(!LESSONS.some(l=>l.id==='L0')) LESSONS.unshift({ id:'L0', n:'How Calm Hands follows your flight', lvl:LESSONS[0].lvl, min:8, icon:'', setup:`Any aircraft, any airport. Start MSFS, load in parked, then come back here.`,
   why:`Five minutes that explain every flight in the game: when it starts counting, what it watches, and when it finishes.`,
-  steps:[ {t:`Load into MSFS, parked. The dot in the top corner turns green when Trade Winds can see the sim.`, check:s=>s.motion.onGround && s.motion.gs<3, live:`Trade Winds can see your aircraft`},
+  steps:[ {t:`Load into MSFS, parked. The dot in the top corner turns green when Calm Hands can see the sim.`, check:s=>s.motion.onGround && s.motion.gs<3, live:`Calm Hands can see your aircraft`},
     {t:`Start up and taxi. The game notices you moving, but nothing is scored yet.`, check:s=>s.motion.onGround && s.motion.gs>5, live:`Taxiing`},
     {t:`Take off. Leaving the ground is when the flight clock starts and your passengers start judging.`, check:s=>!s.motion.onGround && s.position.aglFt>150, live:`Airborne: the flight is counting`},
     {t:`Fly a short circuit and land. The game reads your touchdown rate straight from MSFS: under 200 fpm is lovely.`, check:(s,x,m)=>{ if(!s.motion.onGround) m.air=1; return !!m.air && s.motion.onGround && s.motion.gs<40; }, live:`Down`},
@@ -11957,7 +11958,7 @@ AFTER_RESULT.push(function statsResult(st, job, f, res){ if(job.practice) return
   const o=TWS.get(); if(o.on==null && !o.asked && ((st.log||[]).length)>=2){ o.asked=1; TWS.set(o); setTimeout(statsAsk, 4000); } });
 (function(){ if(typeof offerSheet==='function'){ const b=offerSheet; offerSheet=function(){ track('offer',{}); return b.apply(this,arguments); }; }
   if(typeof activateLicence==='function'){ const b=activateLicence; activateLicence=async function(){ const r=await b.apply(this,arguments); if(r&&r.ok) track('unlock',{}); return r; }; } })();
-function statsAsk(){ twSheet('Help make Trade Winds better?', `<p>Share anonymous play stats: which chapter you reach, crashes, which planes you fly. It tells us where the game is too hard or too slow.</p><p class="small muted">No name, no save file, no flight paths. You can turn it off any time in Settings.</p><div class="row" style="gap:8px;margin-top:14px"><button class="btn primary" data-act="stats-set" data-v="1">Yes, share stats</button><button class="btn" data-act="stats-set" data-v="0">No thanks</button></div>`); }
+function statsAsk(){ twSheet('Help make Calm Hands better?', `<p>Share anonymous play stats: which chapter you reach, crashes, which planes you fly. It tells us where the game is too hard or too slow.</p><p class="small muted">No name, no save file, no flight paths. You can turn it off any time in Settings.</p><div class="row" style="gap:8px;margin-top:14px"><button class="btn primary" data-act="stats-set" data-v="1">Yes, share stats</button><button class="btn" data-act="stats-set" data-v="0">No thanks</button></div>`); }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="stats-set"]'); if(!b) return; const o=TWS.get(); o.on=b.dataset.v==='1'; o.asked=1; if(!o.on) o.q=[]; TWS.set(o); if(o.on) track('open',{}); if(b.closest('.tw-sheet')) twSheetClose(); toast(o.on?'Thanks. Stats sharing is on.':'Stats sharing is off.'); if(S.view==='hangar'){ S.keepScroll=true; render(); } });
 AFTER_RENDER.push(function statsSetting(){ if(S.view!=='hangar'||S.hangarTab!=='settings') return; const m=document.querySelector('main'); if(!m||m.querySelector('.stats-row')) return; const p=m.querySelector('section.panel'); if(!p) return;
   const on=statsOn(); p.insertAdjacentHTML('beforeend', `<div class="row between stats-row" style="margin-top:16px;gap:12px;flex-wrap:wrap"><div><b>Anonymous play stats</b><p class="small muted" style="margin:2px 0 0">Which chapter you reach, crashes and planes flown. No name or save.</p></div><button class="btn sm ${on?'':'primary'}" data-act="stats-set" data-v="${on?0:1}">${on?'Turn off':'Turn on'}</button></div>`); });
@@ -11968,7 +11969,7 @@ const I18N_ES = {
   'Story':'Historia','Jobs':'Trabajos','Flight':'Vuelo','Money':'Dinero','Pilot':'Piloto','Learn':'Aprender','Hangar':'Hangar','Loc':'Lugar','Cash':'Efectivo','Heat':'Calor','Dirty':'Sucio','Sim':'Sim','Not connected':'Sin conexión','MSFS not connected':'MSFS sin conexión',
   'Map':'Mapa','Market':'Mercado','Side jobs':'Trabajos extra','Chapter':'Capítulo','Case file':'Expediente','People':'Personajes','Main story':'Historia principal','Overview':'Resumen','Your planes':'Tus aviones','Property':'Propiedades','Network':'La red','Licenses':'Licencias','Profile':'Perfil','Logbook':'Bitácora','Airline':'Aerolínea','Lessons':'Lecciones','Aircraft':'Aviones','Butter Cup':'Copa Mantequilla','Your fleet':'Tu flota','Settings':'Ajustes','MSFS connection':'Conexión con MSFS','Saves & help':'Partidas y ayuda',
   // title and setup
-  'Continue':'Continuar','New game':'Nueva partida','Careers':'Carreras','Credits':'Créditos','Who made this':'Quién lo hizo','Keep up to four careers':'Guarda hasta cuatro carreras','Sound, units, cutscenes':'Sonido, unidades, escenas',"Who's flying?":'¿Quién vuela?','Your name':'Tu nombre','(optional)':'(opcional)','Difficulty':'Dificultad','Start the story':'Empezar la historia','Import career file':'Importar carrera','Already flying Trade Winds somewhere else?':'¿Ya juegas Trade Winds en otro equipo?','You can change it any time in Settings.':'Puedes cambiarlo cuando quieras en Ajustes.','Casual':'Relajado','Standard':'Estándar','Expert':'Experto',
+  'Continue':'Continuar','New game':'Nueva partida','Careers':'Carreras','Credits':'Créditos','Who made this':'Quién lo hizo','Keep up to four careers':'Guarda hasta cuatro carreras','Sound, units, cutscenes':'Sonido, unidades, escenas',"Who's flying?":'¿Quién vuela?','Your name':'Tu nombre','(optional)':'(opcional)','Difficulty':'Dificultad','Start the story':'Empezar la historia','Import career file':'Importar carrera','Already flying Calm Hands somewhere else?':'¿Ya juegas Calm Hands en otro equipo?','You can change it any time in Settings.':'Puedes cambiarlo cuando quieras en Ajustes.','Casual':'Relajado','Standard':'Estándar','Expert':'Experto',
   // board
   'Sleep until tomorrow':'Dormir hasta mañana','Checkride':'Examen de vuelo','Book checkride':'Reservar examen','Weather':'Tiempo','All':'Todos','Network runs':'Vuelos de la red','Legit':'Legales','Charters':'Chárter','Best pay':'Mejor paga','Shortest':'Más corto','Soonest':'Más pronto','Compact view':'Vista compacta','Departs':'Sale','To':'Destino','Job':'Trabajo','Time':'Tiempo','Pay':'Paga','Accept':'Aceptar','Take the run':'Aceptar el vuelo','Night drop':'Entrega nocturna','Network run':'Vuelo de la red','Travel as a passenger':'Viajar como pasajero','Destination':'Destino','Book the seat':'Reservar asiento','Practice and testing':'Práctica y pruebas','Start a test session':'Empezar una prueba','All jobs':'Todos los trabajos','Bonus':'Extra','This week':'Esta semana',
   // story
@@ -11984,7 +11985,7 @@ const I18N_ES = {
   // settings
   'Volume':'Volumen','Voices':'Voces','Music':'Música','Effects':'Efectos','Units':'Unidades','Imperial (lb, gal)':'Imperial (lb, gal)','Metric (kg, L)':'Métrico (kg, L)','Cutscenes':'Escenas','Cutscene text size':'Tamaño del texto de las escenas','Small':'Pequeño','Normal':'Normal','Large':'Grande','Larger':'Más grande','Text size':'Tamaño del texto','Keyboard':'Teclado','Show them':'Verlos','Replay the opening scene':'Repetir la escena inicial','Show the welcome walkthrough':'Ver la bienvenida','Reduce motion and animations':'Reducir movimiento y animaciones','High contrast text and outlines':'Texto de alto contraste','Quiet mode: no urgent-job pop-ups':'Modo tranquilo: sin avisos urgentes','Atmosphere and screens':'Ambiente y pantallas','Easier to read':'Lectura fácil','Flight setup':'Preparación del vuelo','Streaming':'Streaming','Anonymous play stats':'Estadísticas anónimas','Turn on':'Activar','Turn off':'Desactivar','Language':'Idioma','Saved with your career':'Se guarda con tu carrera',
   // sheets and common
-  'Close':'Cerrar','Got it':'Entendido','Back to work':'Volver al trabajo','Cancel':'Cancelar','Save':'Guardar','Share':'Compartir','Yes, share stats':'Sí, compartir','No thanks':'No, gracias','Help make Trade Winds better?':'¿Nos ayudas a mejorar Trade Winds?','Click or press Space':'Haz clic o pulsa Espacio','Skip scene':'Saltar escena','Auto off':'Auto no','Auto on':'Auto sí'
+  'Close':'Cerrar','Got it':'Entendido','Back to work':'Volver al trabajo','Cancel':'Cancelar','Save':'Guardar','Share':'Compartir','Yes, share stats':'Sí, compartir','No thanks':'No, gracias','Help make Calm Hands better?':'¿Nos ayudas a mejorar Calm Hands?','Click or press Space':'Haz clic o pulsa Espacio','Skip scene':'Saltar escena','Auto off':'Auto no','Auto on':'Auto sí'
 };
 const I18N_ES_RX=[[/^▶ Play chapter (\d+)$/,'▶ Jugar capítulo $1'],[/^Play chapter (\d+)$/,'Jugar capítulo $1'],[/^Jobs at (\w+)$/,'Trabajos en $1'],[/^Day (\d+)$/,'Día $1'],[/^Main story · Chapter (\d+) of (\d+)$/,'Historia principal · Capítulo $1 de $2'],[/^Chapter (\d+) of (\d+)$/,'Capítulo $1 de $2'],[/^Chapter (\d+)$/,'Capítulo $1'],[/^Act (\d+) of (\d+)$/,'Acto $1 de $2'],[/^([–−-]?\$[\d,]+) rent and upkeep$/,'$1 de alquiler y mantenimiento'],[/^(\d+) of (\d+) earned$/,'$1 de $2 conseguidos'],[/^(\d+) min$/,'$1 min'],[/^Lesson (\d+) · (.+)$/,'Lección $1 · $2']];
 function langES(){ try{ return localStorage.getItem('tw.lang')==='es'; }catch(_){ return false; } }
@@ -12149,6 +12150,66 @@ document.head.insertAdjacentHTML('beforeend', `<style id="offer-you">
 .tw-sheet .offer-you li{padding:5px 0}
 .tw-sheet .offer-you li b{display:block;font-weight:600}
 .tw-sheet .offer-you li span{color:var(--amb);font-family:var(--f-hand,'TW Hand');font-size:1.12em}
+</style>`);
+/* =====================================================================
+   feat-routes.js: more of the Caribbean, and you choose where to go
+   1. Destinations spread out: places you haven't been, or haven't been lately, come up more.
+      The same airport rarely shows twice on one board.
+   2. First visit to an airport pays 15% more.
+   3. Your own charter: once a day, pick any airport your plane can reach and the game finds you work there.
+   ===================================================================== */
+const _destUsed={key:'', n:{}};
+(function(){ const base=pickDest; pickDest=function(st, from, acId, arch, targetNm){ try{
+  if(S._forceDest && AP[S._forceDest]) return S._forceDest;
+  const regions=allowedRegions(st), a=AC[acId], out=[];
+  for(const code in AP){ if(code===from) continue; const ap=AP[code]; if(!regions.includes(ap.r)) continue;
+    if(ap.water && !(arch.id==='dive'||arch.id==='honeymoon'||arch.id==='realestate'||arch.id==='film')) continue;
+    if(!apOk(st, code, acId)) continue; if(arch.airline && longestRwy(ap) < 6500) continue;
+    const d=distNm(AP[from], ap); if(d < 8 || d > a.range*0.8) continue; out.push({code, d}); }
+  if(!out.length) return null;
+  const tol=Math.max(30, targetNm*0.45); let C=out.filter(x=>Math.abs(x.d-targetNm)<=tol); if(C.length<5) C=out.slice().sort((x,y)=>Math.abs(x.d-targetNm)-Math.abs(y.d-targetNm)).slice(0,6);
+  const key=st.loc+'|'+st.day; if(_destUsed.key!==key){ _destUsed.key=key; _destUsed.n={}; }
+  const recent={}; (st.log||[]).slice(-12).forEach(f=>{ if(f&&f.to) recent[f.to]=(recent[f.to]||0)+1; });
+  const w=C.map(x=>{ let v=1-Math.abs(x.d-targetNm)/(tol*2.2); v=Math.max(0.15,v);
+    v*= (st.visited&&st.visited[x.code]) ? 1 : 2.4; v*= recent[x.code] ? 1/(1+recent[x.code]*1.2) : 1.4; v*= _destUsed.n[x.code] ? 0.25 : 1; return v; });
+  let t=Math.random()*w.reduce((s,v)=>s+v,0); let pickC=C[C.length-1].code; for(let i=0;i<C.length;i++){ t-=w[i]; if(t<=0){ pickC=C[i].code; break; } }
+  _destUsed.n[pickC]=(_destUsed.n[pickC]||0)+1; return pickC;
+}catch(e){ return base(st, from, acId, arch, targetNm); } }; })();
+
+/* first visit pays 15% more */
+GEN_JOB_STEPS.push(function firstVisitPay(st, L){ if(!L) return L; for(const j of L){ if(j.firstVisit||j.local||j.kind==='story'||j.network||!AP[j.to]||(st.visited&&st.visited[j.to])) continue; j.firstVisit=1; j.pay=Math.round(j.pay*1.15/10)*10; } return L; });
+AFTER_RENDER.push(function firstVisitChip(){ if(S.view!=='board') return; document.querySelectorAll('main .chip.new').forEach(c=>{ if(c.textContent==='New airport') c.textContent='New airport +15%'; }); });
+
+/* your own charter: pick the destination */
+function ownCharterLeft(st){ const w=twW(); return w.ownDay===st.day ? 0 : 1; }
+function ownCharterSheet(){ const st=S.st; if(!st) return; if(st.active){ toast('Finish or cancel your current flight first.'); return; }
+  const acs=eligibleAircraft(st); if(!acs.length){ toast('No aircraft available.'); return; }
+  const ac=S._ownAc && acs.includes(S._ownAc) ? S._ownAc : (loadedAircraft().id && acs.includes(loadedAircraft().id) ? loadedAircraft().id : acs[0]);
+  const regions=allowedRegions(st), A=AC[ac], q=(S._ownQ||'').toLowerCase();
+  const L=Object.keys(AP).filter(k=>k!==st.loc && regions.includes(AP[k].r) && !AP[k].water && apOk(st,k,ac)).map(k=>({k, d:distNm(AP[st.loc],AP[k])})).filter(x=>x.d>=8 && x.d<=A.range*0.8)
+    .filter(x=>!q || x.k.toLowerCase().includes(q) || String(AP[x.k].n||'').toLowerCase().includes(q) || String(islOf(x.k)||'').toLowerCase().includes(q))
+    .sort((x,y)=>((st.visited[x.k]?1:0)-(st.visited[y.k]?1:0)) || x.d-y.d).slice(0,40);
+  const left=ownCharterLeft(st);
+  twSheet('Pick your destination', `<p class="small muted">Once a day you can choose where you fly. Pick an airport ${esc(A.n||ac)} can reach from ${esc(st.loc)} and Mari finds a client going there. It pays a little less than the board.</p>
+    ${left?'':'<p class="small" style="color:var(--amb)">You\'ve used today\'s charter. Sleep, and you can pick again tomorrow.</p>'}
+    <div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap"><select id="own-ac" style="min-width:200px">${acs.map(k=>`<option value="${esc(k)}" ${k===ac?'selected':''}>${esc(AC[k].n||k)}</option>`).join('')}</select><input id="own-q" placeholder="Search airport or island" value="${esc(S._ownQ||'')}" style="flex:1;min-width:180px"></div>
+    <div class="own-list">${L.map(x=>`<button class="own-ap" data-act="own-go" data-to="${esc(x.k)}" ${left?'':'disabled'}><b class="mono">${esc(x.k)}</b><span>${esc(AP[x.k].n||'')}<small>${esc(islOf(x.k)||'')}</small></span><span class="mono small">${Math.round(x.d)} nm</span>${st.visited[x.k]?'':'<span class="chip new">New +15%</span>'}</button>`).join('')||'<p class="small muted">Nothing in range.</p>'}</div>`); }
+function ownCharterMake(to){ const st=S.st; const ac=S._ownAc||(document.getElementById('own-ac')||{}).value; const arches=ARCH.filter(a=>!a.network && !a.local && !a.airline && a.id!=='festival' && a.id!=='starling' && (!a.cls||a.cls.includes(AC[ac].cls)) && (typeof archOk!=='function'||archOk(st,a)));
+  const order=arches.sort(()=>Math.random()-0.5); let job=null; const keep=S._forceDest; const ea=eligibleAircraft; S._forceDest=to; eligibleAircraft=()=>[ac];
+  try{ for(const a of order){ for(let i=0;i<3 && !job;i++){ const j=makeJob(st, a, false); if(j && j.to===to) job=j; } if(job) break; } }catch(_){} finally{ S._forceDest=keep; eligibleAircraft=ea; }
+  if(!job){ toast('Nobody is flying there today. Try another airport.'); return; }
+  job.pay=Math.round(job.pay*0.9/10)*10; job.own=1; if(!st.visited[to] && !job.firstVisit){ job.firstVisit=1; job.pay=Math.round(job.pay*1.15/10)*10; }
+  st.jobs=(st.jobs||[]).filter(j=>!j.own); st.jobs.unshift(job); twW().ownDay=st.day; save(); twSheetClose(); S.view='board'; render(); toast(`Mari found you a client to ${to}. It's at the top of the board.`); }
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="own-open"],[data-act="own-go"]'); if(!b||!S.st) return; if(b.dataset.act==='own-open') ownCharterSheet(); else ownCharterMake(b.dataset.to); });
+document.addEventListener('input', e=>{ if(e.target&&e.target.id==='own-q'){ S._ownQ=e.target.value; const pos=e.target.selectionStart; twSheetClose(); ownCharterSheet(); const n=document.getElementById('own-q'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } } });
+document.addEventListener('change', e=>{ if(e.target&&e.target.id==='own-ac'){ S._ownAc=e.target.value; twSheetClose(); ownCharterSheet(); } });
+AFTER_RENDER.push(function ownCharterBtn(){ if(S.view!=='board'||!S.st||S.st.active) return; const m=document.querySelector('main'); if(!m||m.querySelector('.own-btn')) return; const h=m.querySelector('.jl-head, .jlist'); if(!h) return;
+  h.insertAdjacentHTML('beforebegin', `<div class="row between own-btn" style="margin:0 0 10px;gap:10px;flex-wrap:wrap"><span class="small muted">Want to go somewhere else?</span><button class="btn sm" data-act="own-open">Pick your destination${ownCharterLeft(S.st)?'':' (tomorrow)'}</button></div>`); });
+document.head.insertAdjacentHTML('beforeend', `<style id="own">
+.own-list{display:flex;flex-direction:column;max-height:52vh;overflow:auto;margin-top:4px}
+.own-ap{display:grid;grid-template-columns:56px 1fr auto auto;gap:10px;align-items:center;text-align:left;padding:9px 6px;background:transparent;border:0;border-top:1px solid rgba(255,255,255,.06);color:inherit;cursor:pointer;font:inherit}
+.own-ap:hover:not([disabled]){background:rgba(255,255,255,.04)}.own-ap[disabled]{opacity:.5;cursor:default}
+.own-ap small{display:block;color:#9a9488;font-size:12px}
 </style>`);
 /* ===================== GLASS COCKPIT THEME (0.65) =====================
    One visual system for the whole app, loaded last so it wins over the older layers:
@@ -12793,15 +12854,15 @@ boot();
 (function(){
   if(!window.TW_STANDALONE) return;
   simHangarHTML = function(){ const live = S.simState==='live';
-    return `<div class="stack"><div class="row between"><h3>MSFS connection</h3><span class="chip ${live?'sea':''}">${live?'● Connected':'Waiting for MSFS'}</span></div><p class="small muted">Built in. Start Microsoft Flight Simulator 2024 and load into a flight; Trade Winds connects automatically. Nothing to install or configure.</p></div>`; };
+    return `<div class="stack"><div class="row between"><h3>MSFS connection</h3><span class="chip ${live?'sea':''}">${live?'● Connected':'Waiting for MSFS'}</span></div><p class="small muted">Built in. Start Microsoft Flight Simulator 2024 and load into a flight; Calm Hands connects automatically. Nothing to install or configure.</p></div>`; };
   try{ render(); }catch(e){}
 })();
 (function(){ if(!window.TW_STANDALONE) return;
   const _ci = cabinInner; cabinInner = function(){ return (_ci()||'').replace('Connect the MSFS Bridge and the cabin comes alive','Start MSFS and the cabin comes alive'); };
-  const _sp = simPanelHTML; simPanelHTML = function(){ return (_sp()||'').replace(/Connect the MSFS Bridge[^<]*/,'Start MSFS 2024 and load into a flight. Trade Winds connects automatically and records your takeoff, touchdown rate, fuel and block time.'); };
+  const _sp = simPanelHTML; simPanelHTML = function(){ return (_sp()||'').replace(/Connect the MSFS Bridge[^<]*/,'Start MSFS 2024 and load into a flight. Calm Hands connects automatically and records your takeoff, touchdown rate, fuel and block time.'); };
   try{ render(); }catch(e){}
 })();
-/* Career file in Documents\Trade Winds\career.json: survives app updates, reinstalls and new folders */
+/* Career file in Documents\Calm Hands\career.json: survives app updates, reinstalls and new folders */
 (function(){ if(!window.TW_STANDALONE || !window.twNative || !twNative.writeSave) return;
   let t=null; const _save = save;
   save = function(){ const r=_save.apply(this, arguments); clearTimeout(t); t=setTimeout(()=>{ try{ if(S.st) twNative.writeSave(JSON.stringify(S.st)); }catch(e){} }, 800); return r; };
@@ -12830,9 +12891,9 @@ boot();
   setInterval(()=>{ try{ twNative.pushState(JSON.stringify(snap())); }catch(e){} }, 1500);
   twNative.onCompanionCk(k=>{ const a=S.st&&S.st.active; if(!a) return; a.ck=a.ck||{p:0,done:{}}; a.ck.done[k]=!a.ck.done[k]; if(k.startsWith('4-') && !a.started){ a.started=Date.now(); simArm(); } save(); S.keepScroll=true; render(); });
   let info=null; twNative.companionInfo().then(i=>{ info=i; });
-  const _ck = cockpitView; cockpitView = function(){ const h=_ck(); if(!info) return h; return h.replace(/<\/main>\s*$/, `<section class="panel row companion"><img src="${info.qr||''}" alt="QR code for the phone cockpit" width="120" height="120"><div><h3>Cockpit on your phone</h3><p class="small muted">Scan with your phone on the same Wi-Fi, or open <b class="mono">${esc(info.url)}</b>. Checklist, live instruments and the cabin feed, beside your sim. If Windows asks about network access, allow it on private networks.</p><details class="tiny"><summary>Phone can't connect?</summary><ol class="tight"><li>Phone and PC must be on the same Wi-Fi (not guest Wi-Fi, not mobile data).</li><li>Windows Settings → Network &amp; internet → your Wi-Fi → set the network profile to <b>Private</b>.</li><li>Windows Security → Firewall &amp; network protection → Allow an app through firewall → tick <b>Trade Winds</b> for Private.</li><li>Some routers block devices from talking to each other (AP or client isolation). Turn that off, or use your phone's hotspot for the PC.</li></ol></details></div></section></main>`); };
+  const _ck = cockpitView; cockpitView = function(){ const h=_ck(); if(!info) return h; return h.replace(/<\/main>\s*$/, `<section class="panel row companion"><img src="${info.qr||''}" alt="QR code for the phone cockpit" width="120" height="120"><div><h3>Cockpit on your phone</h3><p class="small muted">Scan with your phone on the same Wi-Fi, or open <b class="mono">${esc(info.url)}</b>. Checklist, live instruments and the cabin feed, beside your sim. If Windows asks about network access, allow it on private networks.</p><details class="tiny"><summary>Phone can't connect?</summary><ol class="tight"><li>Phone and PC must be on the same Wi-Fi (not guest Wi-Fi, not mobile data).</li><li>Windows Settings → Network &amp; internet → your Wi-Fi → set the network profile to <b>Private</b>.</li><li>Windows Security → Firewall &amp; network protection → Allow an app through firewall → tick <b>Calm Hands</b> for Private.</li><li>Some routers block devices from talking to each other (AP or client isolation). Turn that off, or use your phone's hotspot for the PC.</li></ol></details></div></section></main>`); };
 })();
 
 /* game update downloaded in the background: offer a quick reload */
-(function(){ if(!window.twNative || !twNative.onGameUpdated) return; twNative.onGameUpdated(v=>{ try{ save(); }catch(_){} const d=document.createElement('div'); d.className='upd-bar'; d.innerHTML=`<b>Trade Winds ${v} is ready.</b> <span>Your career is saved.</span><button class="btn sm primary">Reload now</button>`; d.querySelector('button').onclick=()=>{ try{ save(); }catch(_){} twNative.restartGame(); }; document.body.appendChild(d); }); })();
+(function(){ if(!window.twNative || !twNative.onGameUpdated) return; twNative.onGameUpdated(v=>{ try{ save(); }catch(_){} const d=document.createElement('div'); d.className='upd-bar'; d.innerHTML=`<b>Calm Hands ${v} is ready.</b> <span>Your career is saved.</span><button class="btn sm primary">Reload now</button>`; d.querySelector('button').onclick=()=>{ try{ save(); }catch(_){} twNative.restartGame(); }; document.body.appendChild(d); }); })();
 </script></body></html>

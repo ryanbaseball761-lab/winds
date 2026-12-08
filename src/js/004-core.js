@@ -69,7 +69,7 @@ function simPanelHTML(){
 }
 function simHangarHTML(){
   if(window.TW_STANDALONE) return `<div class="row between"><h3>Live MSFS connection</h3>${simStatusLine()}</div>
-  <p class="small">The Trade Winds app reads MSFS 2020 or 2024 through SimConnect: your position, fuel and an automatic flight recording (block out, takeoff, touchdown rate, landing spot, block in). The debrief fills itself in from it.</p>
+  <p class="small">The Calm Hands app reads MSFS 2020 or 2024 through SimConnect: your position, fuel and an automatic flight recording (block out, takeoff, touchdown rate, landing spot, block in). The debrief fills itself in from it.</p>
   <ol class="tight small"><li>Start MSFS and load into a flight (on the runway or at a gate, not the main menu).</li><li>This page turns <b>live</b> within a few seconds. The status dot in the sidebar turns green.</li><li>Still off? Make sure MSFS has finished loading, then press Check connection.</li></ol>
   ${S.mcp?`<button class="btn sm" data-act="sim-retry">Check connection</button>`:''}`;
   return `<div class="row between"><h3>Live MSFS connection</h3>${simStatusLine()}</div>

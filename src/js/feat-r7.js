@@ -36,7 +36,7 @@ DAY_HOOKS.push(function dirtyHeat(st){ const c=crime(st); if(!c.on) return; cons
 /* ---- 9. rolling credits after an ending ---- */
 function rollCredits(){ const st=S.st; if(!st) return; const c=crime(st); const earned=st.log.reduce((s,l)=>s+(l.pay||0),0), A=st.log.filter(l=>l.grade==='A').length;
   const card=(k,t,s)=>({card:true,kicker:k,title:t,sub:s?`<p>${s}</p>`:'',auto:2600});
-  cutscene({col:'#c8962a', shots:[ card('Trade Winds', END_N[c.ending]||'The end', `${esc((st.pilot&&st.pilot.name)||'Pilot')}, day ${st.day}`),
+  cutscene({col:'#c8962a', shots:[ card('Calm Hands', END_N[c.ending]||'The end', `${esc((st.pilot&&st.pilot.name)||'Pilot')}, day ${st.day}`),
     card('Flown', `${st.flights} flights`, `${fmtH(st.minutes)} in the logbook · ${A} A grades`), card('Earned', money(earned), `${Object.keys(st.visited||{}).length} airports visited`),
     card('Starring', 'Mari · Dez · Tico', 'Mateo Castillo · Agent Elena Reyes · Medina · Halcón'), card('Made with', 'Ryan', 'and a lot of Caribbean weather'), card('Thank you for flying', 'Coral Wing', 'The trade winds are still blowing. Keep flying.') ], onEnd:()=>{ r7().credits=1; save(); } }); }
 AFTER_RENDER.push(function creditsBtn(){ const st=S.st; if(!st || S.view!=='story' || !crime(st).ending) return; const m=document.querySelector('main'); if(!m || m.querySelector('[data-act="r7-credits"]')) return; const h=`<p style="margin:10px 0"><button class="btn sm" data-act="r7-credits">▶ Roll the credits</button></p>`; const t=m.querySelector('.sh-tabs'); if(t) t.insertAdjacentHTML('afterend',h); else m.insertAdjacentHTML('afterbegin',h);

@@ -11,7 +11,7 @@ const URG_REASONS = [
 function notifyUrgent(job){
   const body = `${job.from} → ${job.to} · ${money(job.pay)} (2× pay) · accept in ${URG_ACCEPT_MIN} min, wheels up within ${URG_TAKEOFF_MIN}`;
   toast(`URGENT: ${job.title}`);
-  try{ if('Notification' in window){ const go2=()=>{ try{ const n=new Notification('Trade Winds: urgent flight', {body, silent:false}); n.onclick=()=>{ try{ window.focus(); }catch(_){} }; }catch(_){} };
+  try{ if('Notification' in window){ const go2=()=>{ try{ const n=new Notification('Calm Hands: urgent flight', {body, silent:false}); n.onclick=()=>{ try{ window.focus(); }catch(_){} }; }catch(_){} };
     if(Notification.permission==='granted') go2(); else if(Notification.permission!=='denied') Notification.requestPermission().then(p=>{ if(p==='granted') go2(); }); } }catch(_){}
   try{ if(window.speechSynthesis && typeof voiceOn==='function' && voiceOn()){ const u=new SpeechSynthesisUtterance(`Urgent flight. ${job.title}. Double pay.`); u.volume=voiceVol(); speechSynthesis.speak(u); } }catch(_){}
 }

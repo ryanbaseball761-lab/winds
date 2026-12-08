@@ -1,6 +1,6 @@
 /* ===================== STREAMER MODE =====================
    Let Twitch chat vote on story choices. Turn it on in Hangar → Settings and type your channel name.
-   Trade Winds reads chat anonymously (no login, it never posts). When a story choice comes up, after a chapter
+   Calm Hands reads chat anonymously (no login, it never posts). When a story choice comes up, after a chapter
    or mid-flight, chat types 1, 2 or 3; when the timer runs out the most-voted option is picked for you.
    You can still click an option yourself at any time; that cancels the vote. */
 
@@ -53,7 +53,7 @@ function streamStatusHTML(){ const P=streamP(); if(!P.on) return ''; if(!P.chann
   return TWITCH.state==='live'?`<span class="chip good">Reading #${esc(P.channel)}</span>`:TWITCH.state==='connecting'?'<span class="chip">Connecting…</span>':'<span class="chip bad">Not connected</span>'; }
 function streamerSettingsHTML(){ const u=uiP();
   return `<section class="panel stack"><div class="row between"><div><p class="label">Streaming</p><h3>Let Twitch chat vote</h3></div><span id="tw-status">${streamStatusHTML()}</span></div>
-    <p class="small">When a story choice comes up (after a chapter, or in flight), your chat votes by typing 1, 2 or 3. The winner is picked when the timer runs out; click an option yourself to overrule. Trade Winds only reads chat and never posts.</p>
+    <p class="small">When a story choice comes up (after a chapter, or in flight), your chat votes by typing 1, 2 or 3. The winner is picked when the timer runs out; click an option yourself to overrule. Calm Hands only reads chat and never posts.</p>
     <label class="row"><input type="checkbox" data-act="ui-tog2" data-k="streamer" ${u.streamer?'checked':''}> Streamer mode</label>
     <div class="row" style="gap:8px;flex-wrap:wrap"><label class="field" style="flex:1 1 200px"><span>Twitch channel</span><input data-tw-chan value="${esc(u.twitchChannel||'')}" placeholder="yourchannel" maxlength="25" autocomplete="off"></label>
     <label class="field" style="flex:0 1 160px"><span>Vote time</span><select data-tw-sec>${[30,45,60,90].map(s=>`<option value="${s}" ${(Number(u.voteSec)||45)===s?'selected':''}>${s} seconds</option>`).join('')}</select></label></div></section>`; }
@@ -72,7 +72,7 @@ const ENDING_TITLE={kingpin:'Kingpin',witness:'Witness',ghost:'Ghost'};
 function drawEndingCard(st){ const c=crime(st), f=flagsOf(st); const cv=document.createElement('canvas'); cv.width=1200; cv.height=630; const g=cv.getContext('2d');
   const grd=g.createLinearGradient(0,0,1200,630); grd.addColorStop(0,'#1c1410'); grd.addColorStop(1,'#08080a'); g.fillStyle=grd; g.fillRect(0,0,1200,630);
   g.fillStyle='rgba(224,178,74,.08)'; for(let i=0;i<14;i++){ g.fillRect(0,40+i*44,1200,1); }
-  g.fillStyle='#e0b24a'; g.font='600 20px "IBM Plex Mono",Consolas,monospace'; g.fillText('TRADE WINDS · THE END', 64, 86);
+  g.fillStyle='#e0b24a'; g.font='600 20px "IBM Plex Mono",Consolas,monospace'; g.fillText('CALM HANDS · THE END', 64, 86);
   g.fillStyle='#f1e9d8'; g.font='800 112px "Instrument Sans","Segoe UI",sans-serif'; g.fillText(ENDING_TITLE[c.ending]||'The end', 60, 210);
   g.font='500 26px "Instrument Sans","Segoe UI",sans-serif'; g.fillStyle='rgba(241,233,216,.85)';
   const lines=(epilogue(st)||[]).slice(0,3); let y=272; const wrap=(t,max)=>{ const w=t.split(' '), out=[]; let l=''; w.forEach(x=>{ if(g.measureText(l+x).width>max){ out.push(l.trim()); l=''; } l+=x+' '; }); out.push(l.trim()); return out; };

@@ -78,7 +78,7 @@ function drawPageGuarded(){
   catch(e){ renderFails++; try{ logErr(`render(${S.view}): ${e && e.message}`); }catch(_){}
     const app=document.getElementById('app'); if(!app) return;
     if(renderFails<2 && S.view!=='board'){ S.view='board'; S.debrief=false; S.showResult=false; S.confirm=null; try{ drawPage(); toast('Something went wrong on that screen, so you\'re back on the job board. A report was saved.'); return; }catch(_){ } }
-    app.innerHTML = `<main class="wrap"><div class="panel stack" style="max-width:640px;margin:60px auto;text-align:center"><h2>Turbulence in the code</h2><p>Trade Winds hit an error drawing this screen. Your career is saved.</p><p class="tiny muted mono">${esc(String(e&&e.message||e).slice(0,200))}</p><div class="row" style="justify-content:center"><button class="btn primary" data-act="st-home">Back to the job board</button><button class="btn" data-act="st-restore">Restore last backup</button></div></div></main>`;
+    app.innerHTML = `<main class="wrap"><div class="panel stack" style="max-width:640px;margin:60px auto;text-align:center"><h2>Turbulence in the code</h2><p>Calm Hands hit an error drawing this screen. Your career is saved.</p><p class="tiny muted mono">${esc(String(e&&e.message||e).slice(0,200))}</p><div class="row" style="justify-content:center"><button class="btn primary" data-act="st-home">Back to the job board</button><button class="btn" data-act="st-restore">Restore last backup</button></div></div></main>`;
   }
 }
 
@@ -96,7 +96,7 @@ const AFTER_RENDER = [
   /* the after-flight scene plays once, as soon as the result screen for a main-story chapter appears */
   function playAftermathOnce(){ const st=S.st, L=st&&st.last; if(S.showResult && L && L.job && L.job.kind==='story' && CRIME_IDS.has(L.job.story) && !document.querySelector('.cut')){ const c=crime(st); c.afterSeen=c.afterSeen||{}; const key=L.job.id+':'+(L.job.accepted||'')+':'+(L.res&&L.res.score);
     if(!c.afterSeen[key]){ c.afterSeen[key]=1; const ks=Object.keys(c.afterSeen); if(ks.length>40) delete c.afterSeen[ks[0]]; save(); setTimeout(playAftermath, 350); } } },
-  /* "Previously on Trade Winds" when you open the app mid-story without the title screen (same rules as Continue:
+  /* "Previously on Calm Hands" when you open the app mid-story without the title screen (same rules as Continue:
      only after 3+ hours away, never twice) */
   function previouslyOn(){ if(RENDER_ONCE.recap || !S.st) return; RENDER_ONCE.recap=true; if(S._walk || S._title || S.showResult) return; setTimeout(()=>{ if(!S._title) playRecapNow(); }, 900); },
   /* the test-session banner */
@@ -120,7 +120,7 @@ const AFTER_RENDER = [
   /* the job list remembers your tab and sort (write them back) */
   function storeJobListPrefs(){ if(S.st){ const u=S.st.ui=S.st.ui||{}; if(u.jobTab!==S.jobTab||u.jobSort!==S.jobSort){ u.jobTab=S.jobTab; u.jobSort=S.jobSort; } } },
   /* the window title says where you are in the story */
-  function windowTitle(){ const st=S.st; if(!st){ document.title='Trade Winds'; return; } const a=st.active; if(a){ document.title=`${a.job.from} → ${a.job.local?a.job.from:a.job.to} · Trade Winds`; } else { const MC=mainChapters(); const n=MC.find(m=>!st.story.done[m.id]); document.title = n ? `Chapter ${MC.indexOf(n)+1}: ${n.title} · Trade Winds` : 'Trade Winds'; } },
+  function windowTitle(){ const st=S.st; if(!st){ document.title='Calm Hands'; return; } const a=st.active; if(a){ document.title=`${a.job.from} → ${a.job.local?a.job.from:a.job.to} · Calm Hands`; } else { const MC=mainChapters(); const n=MC.find(m=>!st.story.done[m.id]); document.title = n ? `Chapter ${MC.indexOf(n)+1}: ${n.title} · Calm Hands` : 'Calm Hands'; } },
   /* the new-career screen has no sub-tabs */
   function noSubTabsOnSetup(){ if(!S.st) document.querySelectorAll('.subtabs').forEach(e=>e.remove()); },
   /* the browser tab warns you when the feds are on you */

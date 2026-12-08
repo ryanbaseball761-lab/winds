@@ -1,7 +1,7 @@
-# Trade Winds desktop app
+# Calm Hands desktop app
 
 The Windows app players install. It wraps the game (`../index.html`), reads MSFS itself through SimConnect
-(`sim-core.js`, no separate bridge needed), keeps saves and flight logs in `Documents\Trade Winds`, and updates the
+(`sim-core.js`, no separate bridge needed), keeps saves and flight logs in `Documents\Calm Hands`, and updates the
 game from GitHub between installer releases.
 
 | File | What it does |
@@ -17,7 +17,7 @@ game from GitHub between installer releases.
 ```bash
 cd desktop
 npm install
-npm run dist        # copies ../index.html into game/, then builds dist/TradeWinds-Setup-<version>.exe
+npm run dist        # copies ../index.html into game/, then builds dist/CalmHands-Setup-<version>.exe
 ```
 GitHub Actions builds it too: push a tag like `desktop-v0.20.0` (see `.github/workflows/desktop.yml`).
 The installer is unsigned until a code-signing certificate is added (Windows SmartScreen warns on unsigned apps).

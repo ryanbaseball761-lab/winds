@@ -2,15 +2,15 @@
 (function(){
   if(!window.TW_STANDALONE) return;
   simHangarHTML = function(){ const live = S.simState==='live';
-    return `<div class="stack"><div class="row between"><h3>MSFS connection</h3><span class="chip ${live?'sea':''}">${live?'● Connected':'Waiting for MSFS'}</span></div><p class="small muted">Built in. Start Microsoft Flight Simulator 2024 and load into a flight; Trade Winds connects automatically. Nothing to install or configure.</p></div>`; };
+    return `<div class="stack"><div class="row between"><h3>MSFS connection</h3><span class="chip ${live?'sea':''}">${live?'● Connected':'Waiting for MSFS'}</span></div><p class="small muted">Built in. Start Microsoft Flight Simulator 2024 and load into a flight; Calm Hands connects automatically. Nothing to install or configure.</p></div>`; };
   try{ render(); }catch(e){}
 })();
 (function(){ if(!window.TW_STANDALONE) return;
   const _ci = cabinInner; cabinInner = function(){ return (_ci()||'').replace('Connect the MSFS Bridge and the cabin comes alive','Start MSFS and the cabin comes alive'); };
-  const _sp = simPanelHTML; simPanelHTML = function(){ return (_sp()||'').replace(/Connect the MSFS Bridge[^<]*/,'Start MSFS 2024 and load into a flight. Trade Winds connects automatically and records your takeoff, touchdown rate, fuel and block time.'); };
+  const _sp = simPanelHTML; simPanelHTML = function(){ return (_sp()||'').replace(/Connect the MSFS Bridge[^<]*/,'Start MSFS 2024 and load into a flight. Calm Hands connects automatically and records your takeoff, touchdown rate, fuel and block time.'); };
   try{ render(); }catch(e){}
 })();
-/* Career file in Documents\Trade Winds\career.json: survives app updates, reinstalls and new folders */
+/* Career file in Documents\Calm Hands\career.json: survives app updates, reinstalls and new folders */
 (function(){ if(!window.TW_STANDALONE || !window.twNative || !twNative.writeSave) return;
   let t=null; const _save = save;
   save = function(){ const r=_save.apply(this, arguments); clearTimeout(t); t=setTimeout(()=>{ try{ if(S.st) twNative.writeSave(JSON.stringify(S.st)); }catch(e){} }, 800); return r; };
@@ -39,8 +39,8 @@
   setInterval(()=>{ try{ twNative.pushState(JSON.stringify(snap())); }catch(e){} }, 1500);
   twNative.onCompanionCk(k=>{ const a=S.st&&S.st.active; if(!a) return; a.ck=a.ck||{p:0,done:{}}; a.ck.done[k]=!a.ck.done[k]; if(k.startsWith('4-') && !a.started){ a.started=Date.now(); simArm(); } save(); S.keepScroll=true; render(); });
   let info=null; twNative.companionInfo().then(i=>{ info=i; });
-  const _ck = cockpitView; cockpitView = function(){ const h=_ck(); if(!info) return h; return h.replace(/<\/main>\s*$/, `<section class="panel row companion"><img src="${info.qr||''}" alt="QR code for the phone cockpit" width="120" height="120"><div><h3>Cockpit on your phone</h3><p class="small muted">Scan with your phone on the same Wi-Fi, or open <b class="mono">${esc(info.url)}</b>. Checklist, live instruments and the cabin feed, beside your sim. If Windows asks about network access, allow it on private networks.</p><details class="tiny"><summary>Phone can't connect?</summary><ol class="tight"><li>Phone and PC must be on the same Wi-Fi (not guest Wi-Fi, not mobile data).</li><li>Windows Settings → Network &amp; internet → your Wi-Fi → set the network profile to <b>Private</b>.</li><li>Windows Security → Firewall &amp; network protection → Allow an app through firewall → tick <b>Trade Winds</b> for Private.</li><li>Some routers block devices from talking to each other (AP or client isolation). Turn that off, or use your phone's hotspot for the PC.</li></ol></details></div></section></main>`); };
+  const _ck = cockpitView; cockpitView = function(){ const h=_ck(); if(!info) return h; return h.replace(/<\/main>\s*$/, `<section class="panel row companion"><img src="${info.qr||''}" alt="QR code for the phone cockpit" width="120" height="120"><div><h3>Cockpit on your phone</h3><p class="small muted">Scan with your phone on the same Wi-Fi, or open <b class="mono">${esc(info.url)}</b>. Checklist, live instruments and the cabin feed, beside your sim. If Windows asks about network access, allow it on private networks.</p><details class="tiny"><summary>Phone can't connect?</summary><ol class="tight"><li>Phone and PC must be on the same Wi-Fi (not guest Wi-Fi, not mobile data).</li><li>Windows Settings → Network &amp; internet → your Wi-Fi → set the network profile to <b>Private</b>.</li><li>Windows Security → Firewall &amp; network protection → Allow an app through firewall → tick <b>Calm Hands</b> for Private.</li><li>Some routers block devices from talking to each other (AP or client isolation). Turn that off, or use your phone's hotspot for the PC.</li></ol></details></div></section></main>`); };
 })();
 
 /* game update downloaded in the background: offer a quick reload */
-(function(){ if(!window.twNative || !twNative.onGameUpdated) return; twNative.onGameUpdated(v=>{ try{ save(); }catch(_){} const d=document.createElement('div'); d.className='upd-bar'; d.innerHTML=`<b>Trade Winds ${v} is ready.</b> <span>Your career is saved.</span><button class="btn sm primary">Reload now</button>`; d.querySelector('button').onclick=()=>{ try{ save(); }catch(_){} twNative.restartGame(); }; document.body.appendChild(d); }); })();
+(function(){ if(!window.twNative || !twNative.onGameUpdated) return; twNative.onGameUpdated(v=>{ try{ save(); }catch(_){} const d=document.createElement('div'); d.className='upd-bar'; d.innerHTML=`<b>Calm Hands ${v} is ready.</b> <span>Your career is saved.</span><button class="btn sm primary">Reload now</button>`; d.querySelector('button').onclick=()=>{ try{ save(); }catch(_){} twNative.restartGame(); }; document.body.appendChild(d); }); })();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>Trade Winds</title>
+<html><head><meta charset="utf-8"><title>Calm Hands</title>
 <style>
 html,body{margin:0;padding:0;background:#0b0c0d;color:#ece8e1;font-family:"Segoe UI",system-ui,sans-serif;font-size:14px}
 #app{padding:10px 12px 16px}
@@ -32,7 +32,7 @@ h1{font-size:17px;margin:2px 0 2px}
 .order{border-radius:0;padding:9px 10px;margin-top:8px;border:1px solid #6b4e1a;background:#20180b}.order.ok{border-color:#2f5a2a;background:#0f1d0e}.order.fail{border-color:#6b2a20;background:#1f0d0b}
 .vote{color:#bf94ff;font-size:12px;margin-top:4px}
 </style></head>
-<body><div id="app"><div class="idle">Connecting to the Trade Winds app…</div></div>
+<body><div id="app"><div class="idle">Connecting to the Calm Hands app…</div></div>
 <script>
 var view = null, lastJson = '', beatKey = '';
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
@@ -40,8 +40,8 @@ function get(url, cb){ var x=new XMLHttpRequest(); x.onreadystatechange=function
 function post(url, body){ var x=new XMLHttpRequest(); x.open('POST', url, true); x.setRequestHeader('Content-Type','text/plain'); x.send(JSON.stringify(body)); }
 function render(s){
   var el=document.getElementById('app');
-  if(!s){ el.innerHTML='<div class="idle">Trade Winds isn\'t running.<br>Start the app on this PC.</div>'; return; }
-  if(!s.job){ el.innerHTML='<div class="idle"><div class="lbl">Trade Winds</div><h1>No flight booked</h1>'+(s.next?'<p>Next up: '+esc(s.next)+'</p>':'')+'<p>Pick a job in the app, then come back here.</p></div>'; return; }
+  if(!s){ el.innerHTML='<div class="idle">Calm Hands isn\'t running.<br>Start the app on this PC.</div>'; return; }
+  if(!s.job){ el.innerHTML='<div class="idle"><div class="lbl">Calm Hands</div><h1>No flight booked</h1>'+(s.next?'<p>Next up: '+esc(s.next)+'</p>':'')+'<p>Pick a job in the app, then come back here.</p></div>'; return; }
   var h='';
   h+='<div class="lbl">'+esc(s.job.ac)+'</div><h1>'+esc(s.job.title)+'</h1><div class="route">'+esc(s.job.from)+'<b>&#8594;</b>'+esc(s.job.to)+'</div>';
   if(s.phase) h+='<span class="phase">'+esc(s.phase)+'</span>';

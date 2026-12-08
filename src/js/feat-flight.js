@@ -124,7 +124,7 @@ function guideStep(a){ const s=S.sim; if(!s || S.simState!=='live' || !s.motion)
   const job=a.job, m=s.motion, pos=s.position||{}, sys=s.systems||{}, rec=simRecFor(a)||{};
   const vapp=vappOf(job.ac)||65, vr=Math.max(50, Math.round(vapp*0.85)), alt=(typeof cruiseAltFor==='function'?cruiseAltFor(job):2500);
   const dist=(!job.local && AP[job.to] && pos.lat!=null) ? distNm({lat:pos.lat,lon:pos.lon},AP[job.to]) : null, agl=pos.aglFt||0;
-  if(rec.touchdown && m.onGround) return m.gs>3 ? {k:'landed', t:`You're down. Brakes, slow to a walking pace, and leave the runway at the next taxiway.`} : {k:'park', t:`Park, set the parking brake and shut the engine down. Trade Winds finishes the flight by itself.`};
+  if(rec.touchdown && m.onGround) return m.gs>3 ? {k:'landed', t:`You're down. Brakes, slow to a walking pace, and leave the runway at the next taxiway.`} : {k:'park', t:`Park, set the parking brake and shut the engine down. Calm Hands finishes the flight by itself.`};
   if(m.onGround && !rec.takeoff){
     if(!sys.engineRunning) return {k:'start', t:`Start the engine. In MSFS, Ctrl+E starts it for you.`};
     if(m.gs<1 && sys.parkingBrake) return {k:'brake', t:`Release the parking brake, then taxi to the runway. Follow the yellow line and keep it under 15 knots.`};

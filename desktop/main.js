@@ -1,4 +1,6 @@
 const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+/* the game was called Trade Winds before; keep its data folder so nobody loses a save or a licence */
+try{ app.setPath('userData', require('path').join(app.getPath('appData'), 'Trade Winds')); }catch(e){}
 const path = require('path'); const fs = require('fs');
 /* startup log: %APPDATA%\\Trade Winds\\main.log */
 let LOGF=null; function L(...a){ try{ if(!LOGF) LOGF=path.join(app.getPath('userData'),'main.log'); fs.appendFileSync(LOGF, new Date().toISOString()+' '+a.map(x=>x&&x.stack?x.stack:String(x)).join(' ')+'\n'); }catch(e){} }
@@ -11,7 +13,7 @@ if(!gotLock){ L('another instance is running; handing over'); app.quit(); }
 app.on('second-instance', ()=>{ L('second-instance: focusing'); if(mainWin){ if(mainWin.isMinimized()) mainWin.restore(); mainWin.show(); mainWin.center(); mainWin.focus(); } else createWindow(); });
 function createWindow(){
   L('creating window');
-  const win = new BrowserWindow({ show: false, width: 1440, height: 920, minWidth: 380, minHeight: 600, title: 'Trade Winds', backgroundColor: '#08171c', icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true, titleBarStyle: 'hidden', titleBarOverlay: { color: '#08171c', symbolColor: '#e6f0ef', height: 38 },
+  const win = new BrowserWindow({ show: false, width: 1440, height: 920, minWidth: 380, minHeight: 600, title: 'Calm Hands', backgroundColor: '#08171c', icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true, titleBarStyle: 'hidden', titleBarOverlay: { color: '#08171c', symbolColor: '#e6f0ef', height: 38 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, autoplayPolicy: 'no-user-gesture-required', backgroundThrottling: false } });
   win.setMenuBarVisibility(false);
   win.once('ready-to-show', ()=>{ L('ready-to-show'); win.show(); });
@@ -63,14 +65,14 @@ ipcMain.handle('save', async (e, name, bytes) => {
 });
 ipcMain.handle('open-save', async (e) => {
   const win = BrowserWindow.fromWebContents(e.sender);
-  const r = await dialog.showOpenDialog(win, { title:'Import a Trade Winds career', defaultPath: app.getPath('downloads'), filters:[{name:'Trade Winds career', extensions:['json']}], properties:['openFile'] });
+  const r = await dialog.showOpenDialog(win, { title:'Import a Calm Hands career', defaultPath: app.getPath('downloads'), filters:[{name:'Calm Hands career', extensions:['json']}], properties:['openFile'] });
   if(r.canceled || !r.filePaths[0]) return null; return fs.readFileSync(r.filePaths[0], 'utf8');
 });
 ipcMain.handle('auto-save', () => { const dirs=[]; try{ dirs.push(app.getPath('downloads')); }catch(e){} dirs.push(path.join(require('os').homedir(),'Downloads'), path.join(require('os').homedir(),'Desktop')); for(const d of dirs){ try{ const f=path.join(d,'TradeWinds-save.json'); if(fs.existsSync(f)) return fs.readFileSync(f,'utf8'); }catch(e){} } return null; });
 const syncCfgPath = () => path.join(app.getPath('userData'), 'save-folder.json');
 const saveDir = () => { try{ const j=JSON.parse(fs.readFileSync(syncCfgPath(),'utf8')); if(j && j.dir && fs.existsSync(j.dir)) return j.dir; }catch(e){} return path.join(app.getPath('documents'), 'Trade Winds'); };
 /* move the career to a folder of the player's choice (a OneDrive/Dropbox/iCloud folder follows them to another PC) */
-ipcMain.handle('choose-sync-dir', async () => { const r = await dialog.showOpenDialog(mainWin, { title:'Choose where Trade Winds keeps your career', properties:['openDirectory','createDirectory'] }); if(r.canceled || !r.filePaths[0]) return null;
+ipcMain.handle('choose-sync-dir', async () => { const r = await dialog.showOpenDialog(mainWin, { title:'Choose where Calm Hands keeps your career', properties:['openDirectory','createDirectory'] }); if(r.canceled || !r.filePaths[0]) return null;
   const dir = path.join(r.filePaths[0], 'Trade Winds'); try{ fs.mkdirSync(dir, {recursive:true}); const old=path.join(saveDir(),'career.json'), now=path.join(dir,'career.json'); if(fs.existsSync(old) && !fs.existsSync(now)) fs.copyFileSync(old, now); fs.writeFileSync(syncCfgPath(), JSON.stringify({dir})); return dir; }catch(e){ return null; } });
 ipcMain.handle('write-save', (_e, text) => { try{ const d=saveDir(); fs.mkdirSync(d,{recursive:true}); const f=path.join(d,'career.json'); if(fs.existsSync(f)){ try{ fs.copyFileSync(f, path.join(d,'career.backup.json')); }catch(e){} } fs.writeFileSync(f+'.tmp', text); fs.renameSync(f+'.tmp', f); return true; }catch(e){ return false; } });
 ipcMain.handle('read-save', () => { try{ const f=path.join(saveDir(),'career.json'); return fs.existsSync(f) ? fs.readFileSync(f,'utf8') : null; }catch(e){ return null; } });
@@ -120,7 +122,7 @@ ipcMain.handle('steamAch', (_e, name) => { try{ if(steam && name && !steam.achie
 /* licence checks for the full story: Lemon Squeezy or Gumroad, from the main process so there's no CORS */
 ipcMain.handle('licence', async (_e, o) => { try{ const { net } = require('electron'); o=o||{};
   const c = o.provider==='gumroad' ? { url:'https://api.gumroad.com/v2/licenses/verify', body:{ product_id:o.product||'', license_key:o.key||'', increment_uses_count: o.mode==='activate'?'true':'false' } }
-    : { url:`https://api.lemonsqueezy.com/v1/licenses/${o.mode==='activate'?'activate':'validate'}`, body: o.mode==='activate' ? { license_key:o.key||'', instance_name:o.instance||'Trade Winds' } : { license_key:o.key||'', instance_id:o.instanceId||'' } };
+    : { url:`https://api.lemonsqueezy.com/v1/licenses/${o.mode==='activate'?'activate':'validate'}`, body: o.mode==='activate' ? { license_key:o.key||'', instance_name:o.instance||'Calm Hands' } : { license_key:o.key||'', instance_id:o.instanceId||'' } };
   const r = await net.fetch(c.url, { method:'POST', headers:{ 'Accept':'application/json', 'Content-Type':'application/x-www-form-urlencoded' }, body: new URLSearchParams(c.body).toString() });
   return await r.json(); }catch(e){ return { error:'offline' }; } });
 /* The Market (multiplayer): JSON calls to the game server named in release.json */
@@ -135,7 +137,7 @@ ipcMain.handle('mini', (_e, on) => {
   if(!on){ if(miniWin && !miniWin.isDestroyed()) miniWin.close(); return false; }
   if(miniWin && !miniWin.isDestroyed()){ miniWin.show(); miniWin.focus(); return true; }
   const c = miniCfg();
-  miniWin = new BrowserWindow({ width:c.w||380, height:c.h||620, x:c.x, y:c.y, minWidth:300, minHeight:360, alwaysOnTop:true, title:'Trade Winds', backgroundColor:'#08171c', autoHideMenuBar:true, icon:path.join(__dirname,'build','icon.png'), webPreferences:{ contextIsolation:true, nodeIntegration:false } });
+  miniWin = new BrowserWindow({ width:c.w||380, height:c.h||620, x:c.x, y:c.y, minWidth:300, minHeight:360, alwaysOnTop:true, title:'Calm Hands', backgroundColor:'#08171c', autoHideMenuBar:true, icon:path.join(__dirname,'build','icon.png'), webPreferences:{ contextIsolation:true, nodeIntegration:false } });
   miniWin.setAlwaysOnTop(true, 'screen-saver'); miniWin.setVisibleOnAllWorkspaces(true);
   miniWin.loadURL('http://127.0.0.1:4747/panel');
   const keep = () => { try{ const b=miniWin.getBounds(); fs.writeFileSync(path.join(app.getPath('userData'),'mini.json'), JSON.stringify({x:b.x,y:b.y,w:b.width,h:b.height})); }catch(e){} };

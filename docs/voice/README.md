@@ -1,6 +1,6 @@
-# Voice recording brief: Trade Winds
+# Voice recording brief: Calm Hands
 
-Trade Winds is a crime story about a young charter pilot in the Caribbean who ends up flying for a smuggler. Players hear these lines over the radio, on the phone and from the right-hand seat while they fly in Microsoft Flight Simulator. Until recordings exist, the game uses the computer's built-in voice.
+Calm Hands is a crime story about a young charter pilot in the Caribbean who ends up flying for a smuggler. Players hear these lines over the radio, on the phone and from the right-hand seat while they fly in Microsoft Flight Simulator. Until recordings exist, the game uses the computer's built-in voice.
 
 ## What we need
 

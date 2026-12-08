@@ -40,7 +40,7 @@ function drawProfileCard(st){
   const disp='"Bricolage Grotesque","Segoe UI",sans-serif', body='"Instrument Sans","Segoe UI",sans-serif', mono='"IBM Plex Mono",Consolas,monospace';
   let gr=g.createLinearGradient(0,0,W,H); gr.addColorStop(0,'#08171c'); gr.addColorStop(.6,'#0e3a40'); gr.addColorStop(1,'#d9732f'); g.fillStyle=gr; g.fillRect(0,0,W,H);
   g.fillStyle='rgba(255,255,255,.08)'; roundRect(g,40,40,W-80,H-80,28); g.fill();
-  g.fillStyle='#fff'; g.font=`800 28px ${disp}`; g.fillText('TRADE WINDS · PILOT PROFILE',80,100);
+  g.fillStyle='#fff'; g.font=`800 28px ${disp}`; g.fillText('CALM HANDS · PILOT PROFILE',80,100);
   g.font=`800 72px ${disp}`; g.fillText(st.pilot.name.slice(0,22),80,190); g.fillStyle='rgba(255,255,255,.75)'; g.font=`500 24px ${body}`; g.fillText(`${rankOf(st).name} · ${topRating(st).n}`,82,232);
   const tiles=[['HOURS',P.hours.toFixed(1)],['FLIGHTS',String(P.flights)],['AIRPORTS',`${P.visited.length}/${P.apTotal}`],['BEST LANDING',P.best!=null?P.best+' fpm':'—'],['AVG TOUCHDOWN',P.avgFpm!=null?P.avgFpm+' fpm':'—'],['GRADE A',P.aPct+'%']];
   tiles.forEach((t,i)=>{ const x=80+(i%3)*350, y=290+Math.floor(i/3)*130; g.fillStyle='rgba(255,255,255,.1)'; roundRect(g,x,y,320,110,16); g.fill(); g.fillStyle='rgba(255,255,255,.65)'; g.font=`700 15px ${body}`; g.fillText(t[0],x+22,y+36); g.fillStyle='#fff'; g.font=`600 40px ${mono}`; g.fillText(t[1],x+22,y+86); });

@@ -69,7 +69,7 @@ function drawChapterCard(st){ const L=st.last, j=L.job, o=L.out; const cv=docume
   g.fillStyle='#0a0c0e'; g.fillRect(0,0,1200,630); g.strokeStyle='#f0a53a'; g.lineWidth=4; g.beginPath(); g.moveTo(0,2); g.lineTo(1200,2); g.stroke();
   for(let i=0;i<9000;i++){ g.fillStyle=`rgba(255,255,255,${Math.random()*0.03})`; g.fillRect(Math.random()*1200,Math.random()*630,1,1); }
   const m=STORY.find(x=>x.id===j.story)||{}; const n=mainChapters().findIndex(x=>x.id===j.story)+1;
-  g.fillStyle='#8f989f'; g.font='500 26px "IBM Plex Sans",sans-serif'; g.fillText(`Trade Winds · Chapter ${n||''}`, 60, 90);
+  g.fillStyle='#8f989f'; g.font='500 26px "IBM Plex Sans",sans-serif'; g.fillText(`Calm Hands · Chapter ${n||''}`, 60, 90);
   g.fillStyle='#e8eaec'; g.font='600 84px "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif'; g.fillText(m.title||j.title, 60, 190);
   g.fillStyle='#f0a53a'; g.font='500 40px "IBM Plex Mono",monospace'; g.fillText(`${j.from} → ${j.local?j.from:j.to}`, 60, 260);
   g.fillStyle='#e8eaec'; g.font='600 150px "IBM Plex Sans Condensed",sans-serif'; g.fillText(o.grade||L.res.grade||'', 1000, 220);

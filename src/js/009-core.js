@@ -10,14 +10,14 @@ function setupView(){
   const feats=[['A story you fly','Twenty chapters in five acts. Every chapter is a real flight in MSFS, with scenes before and after, phone calls in the air, and a choice at the end that the story remembers.'],
     ['Power and Heat','Every run makes you stronger and more wanted. Push too hard and customs starts searching your plane.'],
     ['Cessna to 747','Earn your licenses with real checkrides as the story moves you from a borrowed Cessna to the Vision Jet, the CJ4, the 737 and the 747.'],
-    ['Graded by the sim','Trade Winds follows your flight live and grades the touchdown, the centerline, the fuel and the airmanship by itself.']];
+    ['Graded by the sim','Calm Hands follows your flight live and grades the touchdown, the centerline, the fuel and the airmanship by itself.']];
   /* one screen: the scene behind, the pitch on the left, the name form on the right (stacked on phones) */
   return `<main class="setup-wrap setup2">
     <section class="setup-hero noir">
       <div class="sh-art" aria-hidden="true">${typeof SCENES!=='undefined'?SCENES.ramp():''}</div><div class="sh-shade" aria-hidden="true"></div>
       <div class="wrap s2-grid">
         <div class="setup-copy">
-                    <h1>Trade Winds</h1>
+                    <h1>Calm Hands</h1>
           <p class="lede">A fresh license and a cheap job flying a Cessna in St. Martin. Then the mechanic asks you for a small favor. Five acts later you're flying a 747 full of contraband, and either running the Caribbean or running from it.</p>
           
         </div>
@@ -30,7 +30,7 @@ function setupView(){
             <button class="btn action big" type="submit">Start the story</button>
             
           </form>
-          <div class="import-row"><span class="small muted">Already flying Trade Winds somewhere else?</span><button class="btn sm" type="button" data-act="import-file">Import career file</button></div>
+          <div class="import-row"><span class="small muted">Already flying Calm Hands somewhere else?</span><button class="btn sm" type="button" data-act="import-file">Import career file</button></div>
         </div>
       </div>
     </section></main>`;

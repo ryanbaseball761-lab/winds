@@ -159,7 +159,7 @@ async function aiBrief(){
   const st=S.st; const job=st.active?.job; if(!job||!S.sample) return;
   S.busy.brief=true; S.busy.briefErr=''; S.keepScroll=true; render();
   const a=AC[job.ac]; const recent = st.journal.slice(0,4).map(j=>j.title).join('; ');
-  const prompt = `You write the pre-flight story briefings for "Trade Winds", a flight-simulator career game set in the Caribbean. The player flies each job for real in Microsoft Flight Simulator 2024.
+  const prompt = `You write the pre-flight story briefings for "Calm Hands", a flight-simulator career game set in the Caribbean. The player flies each job for real in Microsoft Flight Simulator 2024.
 
 Write the briefing for the flight below. Keep every fact exactly as given (airports, aircraft, passenger count, cargo, time of day, weather). Second person, present tense. Warm, vivid and specific to the place, like a good travel writer who is also a pilot. Three short paragraphs, about 200 words in total. Include one line of dialogue from the client or a recurring character. Don't invent emergencies or twists, and don't mention sealed orders.
 

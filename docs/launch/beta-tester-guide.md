@@ -1,4 +1,4 @@
-# Trade Winds beta: tester guide
+# Calm Hands beta: tester guide
 
 Thanks for testing. This guide takes about five minutes to read.
 

@@ -1,10 +1,10 @@
-# Trade Winds: brief for the big pre-release pass
+# Calm Hands: brief for the big pre-release pass
 
 Read this whole file first. Then read `docs/CODEMAP.md` and `docs/STORY.md`.
 
 ## Who you're working for
 
-Ryan builds Trade Winds, a story career for MSFS 2024 that runs in an Electron desktop app on his PC. The app downloads `index.html` from this repo (`ryanbaseball761-lab/winds`, branch `main`) whenever `version.json` has a newer version, within about 5 minutes of a push.
+Ryan builds Calm Hands, a story career for MSFS 2024 that runs in an Electron desktop app on his PC. The app downloads `index.html` from this repo (`ryanbaseball761-lab/winds`, branch `main`) whenever `version.json` has a newer version, within about 5 minutes of a push.
 
 How he likes to work:
 - **Short, direct replies.** Lists are fine. No long recaps.

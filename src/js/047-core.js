@@ -8,7 +8,7 @@ function calmMotion(){ return document.documentElement.classList.contains('rm') 
 
 /* 3. splash on launch */
 (function splash(){ try{ const d=document.createElement('div'); d.id='tw-splash'; d.setAttribute('aria-hidden','true');
-  d.innerHTML=`<div class="sp-in">${typeof LOGO!=='undefined'?LOGO:''}<b>Trade Winds</b><span>Caribbean career for MSFS</span><div class="sp-route"><i></i><em>✈</em></div></div>`;
+  d.innerHTML=`<div class="sp-in">${typeof LOGO!=='undefined'?LOGO:''}<b>Calm Hands</b><span>Caribbean career for MSFS</span><div class="sp-route"><i></i><em>✈</em></div></div>`;
   document.body.appendChild(d); const t = calmMotion()?250:1300; setTimeout(()=>{ d.classList.add('out'); setTimeout(()=>d.remove(), 600); }, t); }catch(_){} })();
 
 /* 4. view transitions */

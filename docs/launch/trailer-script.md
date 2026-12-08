@@ -1,7 +1,7 @@
 # Trailer script (75 seconds)
 
 Tone: noir, slow build, then fast. Music: the in-game tension score, building to a hit on the 747 reveal.
-All footage is in-game: MSFS flying plus Trade Winds cutscene cards. No voice-over, only in-game lines.
+All footage is in-game: MSFS flying plus Calm Hands cutscene cards. No voice-over, only in-game lines.
 
 | Time | Picture | Sound / text |
 |---|---|---|
@@ -20,6 +20,6 @@ All footage is in-game: MSFS flying plus Trade Winds cutscene cards. No voice-ov
 | 0:54 | Hit. Wide shot of the 747-8F at night, four engines spooling. | Music peaks. Card: **Eighty tons.** |
 | 1:00 | 747 cockpit on the ILS into Miami. Fast cuts: the ending cards. | Cards: **Kingpin. Witness. Ghost.** |
 | 1:08 | The final decision card on the Miami ramp. | *"Three things can happen next, and only you decide."* |
-| 1:12 | Logo. | **Trade Winds.** A story career for Microsoft Flight Simulator. |
+| 1:12 | Logo. | **Calm Hands.** A story career for Microsoft Flight Simulator. |
 
 Notes for capture: record cutscenes at 1920x1080 with "Large" cutscene text; fly the MSFS shots with the drone camera at dusk or night; keep each MSFS shot under four seconds.

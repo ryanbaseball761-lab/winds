@@ -1,4 +1,4 @@
-# Trade Winds 0.81: fifty fixes and upgrades
+# Calm Hands 0.81: fifty fixes and upgrades
 
 1. The title screen is a still picture (no rain, pan or flashing).
 2. "Reduce motion" also calms the newer animations.

@@ -10,7 +10,7 @@ function flightCardBase(st){
   g.strokeStyle='rgba(255,255,255,.18)'; g.lineWidth=2; for(let i=0;i<7;i++){ g.beginPath(); const y=420+i*28; g.moveTo(600+i*20,y); g.lineTo(1150-i*30,y); g.stroke(); }
   // dark panel
   g.fillStyle='rgba(4,20,24,.72)'; roundRect(g,40,40,660,550,28); g.fill();
-  g.fillStyle='#fff'; g.font=`800 30px ${disp}`; g.fillText('TRADE WINDS',76,98);
+  g.fillStyle='#fff'; g.font=`800 30px ${disp}`; g.fillText('CALM HANDS',76,98);
   g.fillStyle='rgba(255,255,255,.65)'; g.font=`500 16px ${body}`; g.fillText('Caribbean career for MSFS',76,124);
   // route
   const to = st.log[0]?.to || job.to;

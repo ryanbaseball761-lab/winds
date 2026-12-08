@@ -1,10 +1,10 @@
-# Trade Winds 1.0: patch notes (draft)
+# Calm Hands 1.0: patch notes (draft)
 
 ## Fly the story
 - **Flight orders.** Some story moments ask you to fly something, and MSFS decides whether you did: climb 3,000 ft away from a shadowing jet, stay under 1,000 ft to dodge a patrol, slow down so customs changes shift, a 40° steep turn all the way around for Castillo, a low pass under 300 ft for the Medinas, holding 15 minutes out of a storm, going dark under the Coast Guard's radar. The order shows on the flight display with a countdown; doing it (or not) changes Power, Heat and the story.
 - Act 1 now has three of these (chapters 2, 3 and 4), so new players meet them in the first hour.
 - **Bring your own aircraft to the story.** Chapters accept any aircraft in your hangar that fills the role: a business jet for the jet chapters, an airliner for the airline ones, a widebody for the 747 finale. Add payware and mods under Hangar → Bring your own aircraft.
-- **Streamer mode.** Hangar → Settings → Let Twitch chat vote. When a story choice comes up, chat types 1, 2 or 3; the winner is picked when the timer runs out, and you can overrule by clicking. Trade Winds only reads chat.
+- **Streamer mode.** Hangar → Settings → Let Twitch chat vote. When a story choice comes up, chat types 1, 2 or 3; the winner is picked when the timer runs out, and you can overrule by clicking. Calm Hands only reads chat.
 - **Share your ending.** When the story ends, save or copy an ending card: your ending, what became of everyone, and your numbers.
 - **In the sim.** The MSFS toolbar panel and the phone companion show story moments you can answer, your current flight order and the chat vote.
 - **Recorded voices ready.** The game plays recorded lines when they exist (`docs/voice/`), falling back to speech.
@@ -61,7 +61,7 @@
 - Better contrast on story buttons, the license card header and filter counts; tables that scroll sideways can be scrolled with the keyboard; menus are labelled for screen readers.
 - US spelling throughout: "Licenses", "travelers", "gray".
 - With an MSFS Bridge older than 1.5, the clock, fuel and move-to-gate buttons say the bridge needs updating instead of showing "Unknown tool".
-- Hangar → MSFS connection: in the Trade Winds app it now says how the app connects to MSFS, instead of the Claude-desktop setup steps meant for the web version.
+- Hangar → MSFS connection: in the Calm Hands app it now says how the app connects to MSFS, instead of the Claude-desktop setup steps meant for the web version.
 - Flight mode: the flight timer shows MSFS block time when the sim is recording (so sim rate counts) instead of switching between that and real time every few seconds.
 - Phones: the checklist tabs wrap so the current one is always visible.
 - Flight mode: the "Course to" arrow on the flight display now turns with your heading (it always pointed straight up).
@@ -100,7 +100,7 @@
 - Security check: names, company names, registrations and journal text can't inject code anywhere they're shown.
 - Developer setup: `package.json`, GitHub Actions running every test on each push, an accessibility test (`tests/a11y.js`), a rewritten README, and a safer `tools/ship.sh` (refuses older versions, saves the screen baseline).
 - The last patched-over audio functions (sound volume, character voices, the "Previously on" timer) are single definitions now.
-- The MSFS Bridge README says Trade Winds app players need no setup, lists every bridge tool, and describes auto-start and auto-finish.
+- The MSFS Bridge README says Calm Hands app players need no setup, lists every bridge tool, and describes auto-start and auto-finish.
 - `docs/launch/launch-checklist.md` lists what's left before strangers can install the game.
 - New click-everything test (`tests/fuzz.js`) presses every button on every page in an early and a mid-game career and reports script errors.
 - Code cleanup, round 2: 71 patched-over functions down to 9, each screen drawn by one function. Dead code from retired features (passenger chatter, the end-of-day recap) is gone.

@@ -16,7 +16,7 @@ document.addEventListener('click', e=>{ const s=e.target.closest('.cut-skip'); i
 
 
 /* 12. the sidebar says where your career is really saved */
-function syncText(){ if(window.twNative) return 'Saved to Documents\\Trade Winds'; return syncTextBase(); }
+function syncText(){ if(window.twNative) return 'Saved to Documents\\Calm Hands'; return syncTextBase(); }
 
 
 

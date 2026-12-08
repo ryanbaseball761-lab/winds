@@ -1,7 +1,7 @@
-# Trade Winds
+# Calm Hands
 
 A story career for Microsoft Flight Simulator (2024, and 2020 through the bridge). You fly every chapter of a
-20-chapter Caribbean crime story in the sim; Trade Winds books the flights, briefs you, follows the flight live
+20-chapter Caribbean crime story in the sim; Calm Hands books the flights, briefs you, follows the flight live
 through SimConnect and grades the landing. Between chapters there are side jobs, checkrides, an airline to run,
 the Butter Cup landing contest and the Academy.
 

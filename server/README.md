@@ -1,4 +1,4 @@
-# The Market (Trade Winds multiplayer server)
+# The Market (Calm Hands multiplayer server)
 
 One small Node server, no dependencies. Players' flights earn market share (legit work) and turf (network runs) at airports. Seasons are 14 days, three contracts run each week, and four AI rival companies keep the board busy.
 
