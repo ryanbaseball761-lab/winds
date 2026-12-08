@@ -14,7 +14,7 @@ node tests/run.js || { echo "Tests failed: not shipping."; git checkout -q -- sr
 node tests/snapshot.js save
 printf '{"version":"%s","file":"index.html"}\n' "$V" > version.json
 git add -A
-git commit -q -m "Trade Winds $V: $MSG
+git commit -q -m "Calm Hands $V: $MSG
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_017SMXwCmr6gCAUaSmHvTZKj"
