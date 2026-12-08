@@ -3721,7 +3721,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.7';
+const TW_VERSION = '0.99.8';
 
 /* ---------- live map ---------- */
 
@@ -6901,6 +6901,7 @@ WHATS_NEW.unshift(['0.99.4','A cleaner look: one header row, no boxes around eve
 WHATS_NEW.unshift(['0.99.5','More story in the air: radio calls, texts and passengers on ordinary flights, and new moments in nine chapters. "Your path" in the Case file shows every decision and the roads you didn\'t take. Getting raid-level Heat now brings a raid scene with three ways out; crashing or going broke gets a scene and a way back. Steel pan and guitar in the music, a real phone buzz, radio squelch. Optional anonymous play stats. Español (beta) for menus and buttons. Cleaner first flight page.']);
 WHATS_NEW.unshift(['0.99.6','The free story is now five chapters, and chapter 5 ends on a cliffhanger: somebody was watching in San Juan. Chapter 1 now ends with your first choice. Quieter lesson cards in the flight school.']);
 WHATS_NEW.unshift(['0.99.7','Story: Mari confronts you after the ramp check, and she remembers what you said much later. Chapter 1\'s money now comes after the flight. A clue in the San Juan hangar, and a woman who smells like floor cleaner. Chapters you haven\'t unlocked no longer have Castillo\'s deadline on them. Launch price shown in the store.']);
+WHATS_NEW.unshift(['0.99.8','Story: Reyes keeps closing in after chapter 9, with texts, a ramp inspection and a warning you should have listened to. Mari is there through the middle of the story. New decisions in chapters 7, 8, 10 and 18, and endings now depend on what you did along the way. Tico gets to be your friend before he becomes "the rat".']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -11966,7 +11967,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="lan
 /* chapter 3 ends with Mari: the first lie, or the first truth. Chapter 13 remembers which. */
 (function(){ const m=STORY.find(x=>x.id==='CR3'); if(m && !m.choice) m.choice={ q:`Mari is waiting at the bottom of the office stairs with a customs form in her hand. "They called me first, you know. Is there something you need to tell me?"`, opts:[
   {t:'"Random check. They do it to everyone."', out:`"Okay," she says, and folds the form in half, then in half again. She doesn't believe you, and she doesn't push. That's worse.`, flag:'lieMari', power:2},
-  {t:'Tell her part of it: Dez asked you to carry things', out:`Mari closes her eyes. "Then stop," she says quietly. "Before it stops being a favor." She goes back upstairs without the form.`, flag:'toldMari', heat:-2, rep:{mari:4}},
+  {t:'Tell her part of it: Dez asked you to carry things', out:`Mari closes her eyes. "Then stop," she says quietly. "Before it stops being a favor." She goes back upstairs without the form.`, flag:'toldMari', heat:-2},
   {t:'Say nothing and walk past her', out:`You walk past her to the locker room. Behind you, she doesn't move for a long time. Neither of you mentions it again.`, flag:'silentMari', power:1}
 ]}; const r=STORY.find(x=>x.id==='CR13'); if(r && r.choice && !r.choice._echo){ const base=r.choice.q; r.choice._echo=1; Object.defineProperty(r.choice,'q',{configurable:true, get(){ const f=(S.st&&typeof flagsOf==='function')?flagsOf(S.st):{}; const pre=f.lieMari?`"You looked me in the eye at the bottom of those stairs and said it was a random check." `:f.toldMari?`"I told you to stop. You told me the truth once, and I believed it would be enough." `:f.silentMari?`"You walked past me that day. You've been walking past me ever since." `:''; return pre+base; }}); } })();
 /* chapter 5 cliffhanger: inserted into the chapter-end scene, before the "Chapter complete" card */
@@ -11978,6 +11979,99 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="lan
   const m=STORY.find(x=>x.id==='CR9'); if(m&&m.choice&&!/kept my card/.test(m.choice.q)) m.choice.q=`"You kept my card," Reyes says. "Most people throw it away. I liked the photo too. You have good posture for a smuggler." `+m.choice.q; })();
 /* a chapter you haven't unlocked has no deadline: Castillo's clock starts when you can actually fly it */
 (function(){ const base=chDue; chDue=function(st,m){ if(m && typeof storyLocked==='function' && storyLocked(m.id)){ const c=crime(st); if(c.due && c.due[m.id]!=null){ delete c.due[m.id]; save(); } return null; } return base(st,m); }; })();
+/* =====================================================================
+   feat-story2.js: the middle of the story
+   - Reyes keeps closing in between chapter 9 and the end
+   - Mari is there between chapter 6 and 13, and after
+   - decisions in chapters 7, 8, 10 and 18, and endings that need the right past
+   - the twists are set up: Tico before he's "the rat", Castillo and Medina, Hartwell
+   ===================================================================== */
+function sf(){ try{ return S.st ? flagsOf(S.st) : {}; }catch(_){ return {}; } }
+/* a chapter's prologue that changes with what you've done: fn(flags, base) returns the shots */
+function proDyn(id, fn){ const base=(PRO[id]||[]).slice(); Object.defineProperty(PRO, id, {configurable:true, enumerable:true, get(){ try{ return fn(sf(), base.slice()); }catch(_){ return base.slice(); } }}); }
+/* a text that arrives a few seconds after a chapter's result, once */
+function storyText(afterId, msgFn, delay){ const key=afterId+'|'+(storyText.n=(storyText.n||0)+1); AFTER_RESULT.push(function(st, job, f, res){ if(job.story!==afterId || (res&&res.crash)) return; const w=twW(); w.st2=w.st2||{}; const k=key; if(w.st2[k]) return;
+  const m=msgFn(flagsOf(st), st); if(!m) return; w.st2[k]=1; save(); setTimeout(()=>{ try{ phonePush(m); }catch(_){} }, delay||7000); }); }
+function addChoice(id, choice){ const m=STORY.find(x=>x.id===id); if(m && !m.choice) m.choice=choice; }
+
+/* ---------- Tico, before he's "the rat" ---------- */
+proDyn('CR6', (f,P)=>{ const i=P.findIndex(s=>s[0]==='The ramp'); P.splice(i<0?P.length:i+1, 0, ['The ramp','tico','You\'re the Coral Wing pilot? I load for Mr. Castillo. One day I fly too. You watch.'], ['The ramp',null,'He can\'t be more than twenty. He checks the cargo straps twice and grins at you like you\'re a movie star.']); return P; });
+addChoice('CR8', { q:`Castillo meets you on the ramp with an umbrella he doesn't use. "Nobody else would fly that. I owe you. Name it."`, opts:[
+  {t:'A bigger cut', out:`"Of course." He says it like he expected nothing else. From now on your envelopes are thicker.`, cash:8000, power:3},
+  {t:'Put Tico through flight school', out:`Castillo laughs, then sees you're serious. "The loader?" He shrugs. "Fine. My gift to the boy." Tico hugs you so hard your ribs hurt.`, flag:'ticoSchool', power:1},
+  {t:'Nothing now. A favor, later', out:`Castillo looks at you for a long moment. "A favor," he repeats. "Smart. Most people take the money." He doesn't look pleased.`, flag:'castilloFavor', power:2}
+]});
+storyText('CR10', f=> f.ticoSchool ? {from:'tico', fromName:'Tico', text:`BOSS. I passed the written exam. 92%!!! The instructor says I have good hands. I told him I learned from the best 😎`} : null, 12000);
+proDyn('CR11', (f,P)=>{ if(f.informant) P.splice(1,0,['The villa',null,'You know exactly who has been talking to the DEA. You\'ve been doing it every Tuesday from a pay phone in Marigot.']);
+  if(f.ticoSchool) P.push(['The ramp','tico','I passed my written test, boss. Ninety-two percent. You were right about me.']); return P; });
+
+/* ---------- Reyes closes in ---------- */
+storyText('CR9', f=> f.informant ? {from:'reyes', fromName:'Reyes', text:`Tuesdays, 9 PM, the pay phone outside the bakery in Marigot. Don't be late. Don't be clever.`} : f.warned ? {from:'reyes', fromName:'Reyes', text:`Castillo moved two airplanes the night after we talked. Funny timing. I'll remember that.`} : {from:'reyes', fromName:'Reyes', text:`Your lawyer was very good. Lawyers are expensive. I wonder who's paying.`}, 9000);
+storyText('CR10', f=> ({from:'reyes', fromName:'Reyes', text: f.informant ? `Jamaica. A CJ4, tail ending Kilo Romeo. Next time tell me before, not after.` : `Nice Citation. Did you know the CJ4 keeps a flight data recorder? I did.`}), 20000);
+storyText('CRM', f=> f.informant ? {from:'reyes', fromName:'Reyes', text:`Castillo is looking for a leak. Keep your head down this week.`} : null, 9000);
+/* chapter 16: the near-arrest on the ramp */
+proDyn('CR15', (f,P)=>{ P.unshift(['Juliana cargo ramp · 5:50 AM','reyes','Routine inspection. Eighteen tons of flowers. I love flowers.'], ['Cargo ramp',null,'She cuts open the first pallet. Roses. The second. Roses. She stands in front of the third one for a long time.'], ['Cargo ramp','reyes','Next time I open the third one.']); return P; });
+/* the warning nobody else gives you: Castillo is talking to Medina (sets up chapter 17) */
+storyText('CR15', f=> ({from:'reyes', fromName:'Reyes', text:`Castillo had lunch with Rafael Medina in Kingston on Tuesday. Two hours, private room. Did he mention it? I didn't think so.`}), 15000);
+storyText('CRB', f=> ({from:'reyes', fromName:'Reyes', text: f.informant ? `I heard about the trucks. I told you. Are you ready to end this now?` : `I heard you lost a whole load. Castillo's friends aren't your friends. My number hasn't changed.`}), 9000);
+storyText('CRT', f=> ({from:'reyes', fromName:'Reyes', text:`Miami. I know about Miami. I'll be on the ramp either way. What happens when the door opens is up to you.`}), 9000);
+
+/* ---------- Mari ---------- */
+storyText('CR7', f=> ({from:'mari', fromName:'Mari', text:`Police came by. They asked if we ever flew a lawyer named Arnaud. I said no. Did I lie?`}), 11000);
+proDyn('CR8', (f,P)=>{ P.unshift(['Phone call','mari','Nobody is flying in this. The Coast Guard isn\'t flying in this. Tell me you\'re not flying in this.'], ['Phone call',null,'You tell her you\'re at home. Rain is hammering the hangar roof so hard she can probably hear it.']); return P; });
+storyText('CR10', f=> f.paidMari ? {from:'mari', fromName:'Mari', text:`Someone paid off the bank. All of it. The bank won't say who. I'm not stupid, you know. Thank you. And please stop.`} : {from:'mari', fromName:'Mari', text:`Dez says you're doing charters "for a friend." Your friend pays very well. We should talk.`}, 30000);
+proDyn('CR12', (f,P)=>{ P.unshift(['Grand Cayman · hotel bar · 7:55 AM',null,'On your way out, you see Castillo in the hotel bar with a man in a white guayabera. You only see his back. When you look again, they\'re both gone.']); const i=P.findIndex(s=>s[0]==='Phone call'); P.splice(i<0?1:i+1,0,['Phone call','mari','He\'s been my mechanic for twelve years. Whatever you two are into, you get him out.'],['Phone call',null,'She hangs up before you can answer.']); return P; });
+storyText('CR13', f=> f.mari||f.mariBooks ? null : {from:'mari', fromName:'Mari', text:`I sold my half of Coral Wing to the bank. Don't call. I'll know if you're okay. I always do.`}, 14000);
+storyText('CR15', f=> (!f.mari && !f.mariBooks && S.st && S.st.story.done.CR13) ? {from:'mari', fromName:'Mari', text:`Saw your airline on the news. Caribe Cargo. Nice paint. Congratulations, I guess.`} : null, 26000);
+
+/* ---------- Castillo and Medina, and Hartwell ---------- */
+proDyn('CR10', (f,P)=>{ P.unshift(['Montego Bay · the night before',null,'At the next table, an old Englishman in a linen jacket is reading the Financial Times. Castillo raises a glass to him. The man doesn\'t raise one back.'], ['The terrace','castillo','Lionel Hartwell. He owns half of Mustique and owes me the other half. You\'ll meet him one day.']); return P; });
+
+/* ---------- new decisions ---------- */
+addChoice('CR7', { q:`Unloading at Juliana, you find Arnaud's laptop bag under the rear seat. He forgot it in the rush. Castillo's people will come looking for it.`, opts:[
+  {t:'Give it to Castillo', out:`Castillo's driver takes it without a word. That night your envelope has an extra thousand in it, and a note: "Thank you for being tidy."`, cash:1000, power:3, flag:'gaveBag'},
+  {t:'Copy the drive, then hand it over', out:`It takes eleven minutes in the hangar bathroom. The bag goes to Castillo. The copy goes into a fuel drum nobody ever opens.`, heat:3, flag:'arnaudCopy'},
+  {t:'Throw it in the sea', out:`You drop it off the end of the fishing pier at 2 AM. Whatever Arnaud was afraid of, now nobody will ever know. You sleep surprisingly well.`, con:-1, flag:'bagSea'}
+]});
+addChoice('CR10', { q:`Castillo slides an envelope across the table, the biggest one yet. "Don't spend it all on airplanes."`, opts:[
+  {t:'Pay off Coral Wing\'s bank loan, anonymously', out:`It takes one phone call and a bank in Nevis that doesn't ask questions. Somewhere, Mari is reading a letter that says her debt is gone.`, cash:-20000, flag:'paidMari'},
+  {t:'Start a stash nobody knows about', out:`A safety deposit box in Curaçao, under a name that isn't yours. The first thing in it is this envelope. It won't be the last.`, flag:'stash'},
+  {t:'Put it back into the business', out:`"Good," Castillo says, and he means it. "Money that sits still is money that gets found." You're in deeper now. It feels like the right size.`, power:5}
+]});
+addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers are on their way. For about twenty minutes, nobody is counting.`, opts:[
+  {t:'Deliver every kilo', out:`The buyers count it twice and come up exact both times. Word gets around: your loads are never light. That's worth more than any one load.`, power:6},
+  {t:'Take ten tons off for yourself', out:`Ten tons go to a warehouse in Ocho Rios that only you know about. If Castillo notices, he doesn't say so. Yet.`, flag:'skim2', heat:4},
+  {t:'Text Reyes where the load is going', out:`Two words and an address, from a phone you throw in the bay afterwards. Three days later, the buyers' warehouse is on the news.`, flag:'tipReyes', heat:-6, power:-4}
+]});
+
+/* ---------- endings you earn ---------- */
+(function(){ if(typeof ENDING_REQ==='undefined') return; const w=ENDING_REQ.witness;
+  ENDING_REQ.witness=c=>(c.flags.arnaudCopy||c.flags.tipReyes) ? null : w(c);
+  ENDING_REQ.ghost=c=>(c.flags.stash||c.flags.skim||c.flags.skim2||c.flags.medinaDeal) ? null : `You never put anything aside`;
+  const h=ENDING_REQ.home; ENDING_REQ.home=c=>(c.flags.paidMari||c.flags.mariBooks) ? null : h(c); })();
+/* and the years-later lines for the new choices */
+(function(){ const base=epilogue; epilogue=function(st){ const L=base(st); const f=flagsOf(st);
+  if(f.arnaudCopy) L.push(`Arnaud's drive is still in a fuel drum in hangar three. Some nights you think about who else is on it.`);
+  if(f.paidMari && !f.mari) L.push(`Coral Wing Air still flies the 7 a.m. mail run. Mari never mentions the bank letter, and you never ask.`);
+  if(f.stash) L.push(`There's a safety deposit box in Curaçao that nobody else knows about. You've stopped counting what's in it.`);
+  if(f.ticoSchool && f.ticoRan) L.push(`Tico got his license in Belize. His first logbook entry says: "For the boss."`);
+  return L; }; })();
+
+/* "Previously" lines and a reaction from someone who matters, for every new decision */
+(function(){ if(typeof CHOICE_RECAP==='undefined') return; Object.assign(CHOICE_RECAP, {
+  CW1:['You kept Dez\'s two hundred and said nothing.','You took Dez\'s money and asked about the box. He said rum. Mostly.','You handed Dez his money back and told him to use the manifest.'],
+  CR3:['You told Mari it was a random check. She didn\'t believe you.','You told Mari part of the truth. She asked you to stop.','You walked past Mari without a word.'],
+  CR7:['You gave Arnaud\'s bag to Castillo.','You copied Arnaud\'s drive before you gave his bag to Castillo.','You threw Arnaud\'s bag into the sea.'],
+  CR8:['Castillo paid you more for the storm.','You asked Castillo to send Tico to flight school.','Castillo owes you a favor for the storm.'],
+  CR10:['You paid off Coral Wing\'s bank loan without telling Mari.','You started a stash in Curaçao.','You put your money back into Castillo\'s network.'],
+  CR16:['You delivered all eighty tons.','You kept ten tons for yourself.','You tipped off Reyes about the buyers.']
+}); })();
+(function(){ if(typeof REACT==='undefined') return; Object.assign(REACT, {
+  CR7:[['castillo','Tidy people live longer. Remember that.'],['dez','A copy? You\'re either very smart or very stupid, rookie.'],['dez','The sea keeps secrets better than anyone I know.']],
+  CR8:[['castillo','Money. Good. I understand money.'],['tico','Flight school?! Boss. BOSS. I won\'t let you down.'],['castillo','A favor. I\'ll remember you asked for that.']],
+  CR10:[['dez','Mari cried in the office today. Happy crying. I think.'],['castillo','Curaçao is lovely this time of year. I hear.'],['castillo','Now you\'re family.']],
+  CR16:[['castillo','Exact to the kilo. This is why I trust you.'],['dez','Ten tons, rookie? Somebody\'s going to count eventually.'],['reyes','Thank you. Delete this number.']]
+}); })();
 /* ===================== GLASS COCKPIT THEME (0.65) =====================
    One visual system for the whole app, loaded last so it wins over the older layers:
    near-black, square corners, 1px lines, one amber accent for "do this", avionics-style numbers.
