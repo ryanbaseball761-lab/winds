@@ -167,3 +167,10 @@ html:root body kbd{background:rgba(255,255,255,.08)!important;color:var(--ink)!i
 (function(){ const sync=()=>{ const open=!!document.querySelector('.tw-sheet-bg'); document.querySelectorAll('body > main, body .topbar, body > div > main').forEach(e=>{ if(open){e.setAttribute('inert','');e.setAttribute('aria-hidden','true');} else {e.removeAttribute('inert');e.removeAttribute('aria-hidden');} }); };
   try{ new MutationObserver(()=>sync()).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   AFTER_RENDER.push(sync); })();
+/* lesson numbers: quiet, except the one you're on */
+document.head.insertAdjacentHTML('beforeend', `<style id="clean3">
+html:root body main .ac-card .ac-ic{border:0!important;background:rgba(255,255,255,.05)!important;color:#8c867b!important}
+html:root body main .ac-card:has(.btn.primary) .ac-ic{background:var(--amb)!important;color:#13161a!important}
+html:root body main .ac-card.done .ac-ic,html:root body main .ac-card:has(.ac-done) .ac-ic{color:#7fd0c4!important}
+html:root body main .fc-ac{border-color:transparent!important;background:rgba(255,255,255,.035)!important;border-radius:6px!important}
+</style>`);

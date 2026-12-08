@@ -5,7 +5,7 @@
    The switch lives in release.json in the repo, so the paywall can go on at launch without an update.
    Licences: Lemon Squeezy or Gumroad. The key is checked once online, then works offline.
    ===================================================================== */
-const STORE_DEFAULT = { paywall:false, price:'$14.99', provider:'lemonsqueezy', checkout:'', productIds:[], gumroadProduct:'', trialMain:4, freeIds:['VJ1'], supportEmail:'' };
+const STORE_DEFAULT = { paywall:false, price:'$14.99', provider:'lemonsqueezy', checkout:'', productIds:[], gumroadProduct:'', trialMain:5, freeIds:['VJ1'], supportEmail:'' };
 function storeCfg(){ let c={}; try{ c=JSON.parse(localStorage.getItem('tw.release')||'{}'); }catch(_){} return Object.assign({}, STORE_DEFAULT, c); }
 async function storeRefresh(){ try{ const u=(ART&&ART.bases&&ART.bases[0]||'').replace(/art\/$/,'')+'release.json'; if(!u) return; const r=await fetch(u+'?t='+Math.floor(Date.now()/3.6e6),{cache:'no-store'}); if(!r.ok) return; const j=await r.json(); if(j && typeof j==='object'){ localStorage.setItem('tw.release', JSON.stringify(j)); } }catch(_){} }
 function licence(){ try{ return JSON.parse(localStorage.getItem('tw.licence')||'null'); }catch(_){ return null; } }
@@ -32,10 +32,10 @@ setTimeout(()=>{ storeRefresh().then(revalidateLicence); }, 4000);
 /* the gate: playing a paid chapter without the full story opens the offer instead */
 window.addEventListener('click', e=>{ const b=e.target.closest('[data-act="accept-story"],[data-act="story-go"],[data-act="ng-start"]'); if(!b||!S.st) return; const id=b.dataset.act==='ng-start'?'NG':b.dataset.id; if(id==='NG' ? ownsFull() : !storyLocked(id)) return; e.preventDefault(); e.stopImmediatePropagation(); offerSheet(id); }, true);
 
-const ACT_TEASE=[['Act 2','Fast Money','A Vision Jet with no pilot, a lawyer who knows too much, and a storm the Coast Guard won\'t fly into.'],['Act 3','Bigger Wings','Someone in the crew is talking. Castillo wants you to fly him out.'],['Act 4','Heavy Metal','Fifteen tons in a 737. Then a 747.'],['Act 5','The Last Run','Miami. 2:14 a.m. Rain on the windshield and blue lights on the ramp.']];
+const ACT_TEASE=[['Act 2','Fast Money','Four strangers with no passports. A lawyer who knows too much. A storm the Coast Guard won\'t fly into.'],['Act 3','Bigger Wings','Someone in the crew is talking. Castillo wants you to fly him out.'],['Act 4','Heavy Metal','Fifteen tons in a 737. Then a 747.'],['Act 5','The Last Run','Miami. 2:14 a.m. Rain on the windshield and blue lights on the ramp.']];
 function offerSheet(fromId){ const c=storeCfg(); const MC=mainChapters(); const left=MC.length-c.trialMain; const m=fromId&&STORY.find(x=>x.id===fromId);
   const buy=c.checkout?`<a class="btn primary" href="${esc(c.checkout)}" target="_blank" rel="noopener" data-act="store-buy">Get the full story · ${esc(c.price)}</a>`:`<span class="small muted">The full story goes on sale at launch.</span>`;
-  twSheet('The rest of the story', `<div class="offer">${m?`<p class="offer-next">Next: <b>${esc(m.title)}</b></p>`:''}<p class="offer-lede">That's the end of the free part. Castillo has made his offer, and you know what he does now. The rest is ${left} more chapters, five endings and a 747 over Miami.</p>
+  twSheet('The rest of the story', `<div class="offer">${m?`<p class="offer-next">Next: <b>${esc(m.title)}</b></p>`:''}<p class="offer-lede">That's the end of the free story. Somebody photographed you in San Juan, and now there's a woman sitting in your chair. The rest is ${left} more chapters, five endings and a 747 over Miami.</p>
     <ul class="offer-acts">${ACT_TEASE.map(([a,t,d])=>`<li><b>${a}: ${t}</b><span>${esc(d)}</span></li>`).join('')}</ul>
     <p class="small">One payment, no subscription. Unlocks every chapter, the Starling side story, New Game+, The Market (play against other pilots), and every update. Your save carries on from here.</p>
     <div class="row" style="gap:10px;align-items:center;margin:12px 0 18px">${buy}</div>
@@ -44,9 +44,18 @@ document.addEventListener('click', async e=>{ const b=e.target.closest('[data-ac
   const r=await activateLicence(i&&i.value); b.disabled=false; if(r.ok){ if(msg) msg.textContent=''; twSheetClose(); toast('Unlocked. The whole story is yours.'); try{ sting&&sting('win'); }catch(_){} render(); } else if(msg) msg.textContent=r.why; });
 document.addEventListener('click', e=>{ if(e.target.closest('[data-act="store-open"]')) offerSheet(e.target.closest('[data-act="store-open"]').dataset.id); if(e.target.closest('[data-act="store-buy"]') && window.twNative && window.twNative.openExternal){ e.preventDefault(); window.twNative.openExternal(storeCfg().checkout); } });
 
-/* at the end of Act 1: a look at what's coming, then the offer (once) */
-AFTER_RESULT.push(function trialEnd(st, job, f, res){ const c=storeCfg(); const MC=mainChapters(); const last=MC[c.trialMain-1]; if(!last || job.story!==last.id || res.crash || ownsFull()) return; if(st.ui&&st.ui.trialEndSeen) return; st.ui=st.ui||{}; st.ui.trialEndSeen=1;
-  setTimeout(()=>{ try{ cutscene({col:'#e8765c', shots:[{card:true,kicker:'End of Act 1',title:'Clean Hands',sub:'<p>You could still walk away. Nobody would blame you.</p>',auto:2600}].concat(ACT_TEASE.map(([a,t,d])=>({card:true,kicker:a,title:t,sub:`<p>${esc(d)}</p>`,auto:2600}))), onEnd:()=>offerSheet(MC[c.trialMain].id) }); }catch(_){ offerSheet(MC[c.trialMain].id); } }, 2200); });
+/* the end of the free story (chapter 5): somebody is watching. Everyone sees the cliffhanger; players on the trial then get a look ahead and the offer (once). */
+const CLIFF_SHOTS=[
+  ['Princess Juliana · 11:52 AM',null,'The bags are gone in four minutes. Your cut is in a paper envelope on the pilot seat, thicker than your logbook.'],
+  ['Cockpit',null,'Your phone buzzes. Unknown number. A photo.'],
+  ['Unknown number',null,'It\'s you, this morning, in the San Juan hangar, passing the fourth leather bag up into the jet. Taken from close enough to read the tail number.'],
+  ['Unknown number',null,'Then a second message. "Nice jet. Whose is it?"'],
+  ['Phone call','mari','Where are you? There\'s a woman in the office asking for you. She won\'t give a name.'],
+  ['Phone call','mari','She\'s sitting in your chair. She says she\'ll wait.']];
+AFTER_RESULT.push(function trialEnd(st, job, f, res){ const c=storeCfg(); const MC=mainChapters(); const last=MC[c.trialMain-1]; if(!last || job.story!==last.id || res.crash) return; st.ui=st.ui||{}; const owns=ownsFull();
+  if(owns ? st.ui.cliffSeen : st.ui.trialEndSeen) return; if(!owns) st.ui.trialEndSeen=1;
+  const tail = owns ? [] : [{card:true,kicker:'End of the free story',title:'Somebody is watching',sub:`<p>${MC.length-c.trialMain} chapters to go.</p>`,auto:2800}].concat(ACT_TEASE.map(([a,t,d])=>({card:true,kicker:a,title:t,sub:`<p>${esc(d)}</p>`,auto:2600})));
+  setTimeout(()=>{ const head = st.ui.cliffSeen ? [] : CLIFF_SHOTS; st.ui.cliffSeen=1; if(!head.length && !tail.length) return; try{ cutscene({col:'#e8765c', art:(SCENES.ramp?SCENES.ramp():''), shots:head.concat(tail), onEnd:()=>{ if(!owns) offerSheet(MC[c.trialMain].id); } }); }catch(_){ if(!owns) offerSheet(MC[c.trialMain].id); } }, 2200); });
 
 /* the Story page shows a locked chapter as locked, with the way forward */
 AFTER_RENDER.push(function lockedChapter(){ const st=S.st; if(!st || ownsFull()) return; document.querySelectorAll('[data-act="accept-story"],[data-act="story-go"]').forEach(b=>{ const id=b.dataset.id; if(!storyLocked(id) || b.dataset.locked) return; b.dataset.locked=1; b.dataset.act='store-open'; b.classList.add('primary'); b.innerHTML=`Unlock the full story${storeCfg().checkout?` · ${esc(storeCfg().price)}`:''}`; }); });

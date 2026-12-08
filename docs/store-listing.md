@@ -3,7 +3,7 @@
 **Product name:** Trade Winds: The Full Story
 **Price:** $14.99, one-time. Licence keys on, 3 activations per key.
 **Short description (under 160 characters):**
-A 20-chapter Caribbean crime story you fly yourself in Microsoft Flight Simulator. Act 1 is free. This unlocks the rest.
+A 20-chapter Caribbean crime story you fly yourself in Microsoft Flight Simulator. The first five chapters are free. This unlocks the other fifteen.
 
 **Description:**
 You start with a borrowed Cessna and a job hauling bread to Statia. Then a quiet man in a linen suit offers you a career.
@@ -17,7 +17,7 @@ The full story unlocks:
 - The Market: play against other pilots for market share and turf, with two-week seasons and weekly contracts
 - Every future update
 
-Act 1, side jobs, the Flight Academy and the aircraft guides stay free.
+The first five chapters, side jobs, the Flight Academy and the aircraft guides stay free.
 
 Needs Windows 10 or 11 and MSFS 2024 or 2020. Works with any aircraft that fits the job.
 
