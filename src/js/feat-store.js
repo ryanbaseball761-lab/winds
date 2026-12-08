@@ -1,13 +1,17 @@
 /* =====================================================================
    THE FULL STORY: free trial and a one-time unlock (0.95)
-   Free: Act 1 (the prologue to Castillo's offer), the first Starling chapter, side work, lessons.
+   Free: the first five chapters (to the photo in San Juan), the first Starling chapter, side work, lessons.
    Paid, once: Acts 2 to 5, the rest of Starling, the epilogue, New Game+ and The Market (multiplayer).
    The switch lives in release.json in the repo, so the paywall can go on at launch without an update.
    Licences: Lemon Squeezy or Gumroad. The key is checked once online, then works offline.
    ===================================================================== */
-const STORE_DEFAULT = { paywall:false, price:'$14.99', provider:'lemonsqueezy', checkout:'', productIds:[], gumroadProduct:'', trialMain:5, freeIds:['VJ1'], supportEmail:'' };
+const STORE_DEFAULT = { paywall:false, price:'$14.99', launchPrice:'$11.99', launchUntil:'', provider:'lemonsqueezy', checkout:'', productIds:[], gumroadProduct:'', trialMain:5, freeIds:['VJ1'], supportEmail:'' };
 function storeCfg(){ let c={}; try{ c=JSON.parse(localStorage.getItem('tw.release')||'{}'); }catch(_){} return Object.assign({}, STORE_DEFAULT, c); }
 async function storeRefresh(){ try{ const u=(ART&&ART.bases&&ART.bases[0]||'').replace(/art\/$/,'')+'release.json'; if(!u) return; const r=await fetch(u+'?t='+Math.floor(Date.now()/3.6e6),{cache:'no-store'}); if(!r.ok) return; const j=await r.json(); if(j && typeof j==='object'){ localStorage.setItem('tw.release', JSON.stringify(j)); } }catch(_){} }
+/* launch discount: shown while launchUntil is in the future (or unset), as "$11.99 (was $14.99)" */
+function priceNow(){ const c=storeCfg(); const on=!!c.launchPrice && (!c.launchUntil || Date.now() < Date.parse(c.launchUntil)); return on ? {now:c.launchPrice, was:c.price, until:c.launchUntil} : {now:c.price}; }
+function priceHTML(){ const p=priceNow(); return p.was ? `${esc(p.now)} <s class="was">${esc(p.was)}</s>` : esc(p.now); }
+function priceNote(){ const p=priceNow(); if(!p.was) return ''; const d=p.until?new Date(p.until).toLocaleDateString(undefined,{month:'long',day:'numeric'}):''; return `<p class="small launch-note">Launch price: ${esc(p.now)} instead of ${esc(p.was)}${d?`, until ${esc(d)}`:''}.</p>`; }
 function licence(){ try{ return JSON.parse(localStorage.getItem('tw.licence')||'null'); }catch(_){ return null; } }
 function devUnlocked(){ try{ return localStorage.getItem('tw.dev')==='1'; }catch(_){ return false; } }
 function ownsFull(){ const c=storeCfg(); if(!c.paywall) return true; if(devUnlocked()) return true; const L=licence(); return !!(L && L.ok); }
@@ -34,7 +38,7 @@ window.addEventListener('click', e=>{ const b=e.target.closest('[data-act="accep
 
 const ACT_TEASE=[['Act 2','Fast Money','Four strangers with no passports. A lawyer who knows too much. A storm the Coast Guard won\'t fly into.'],['Act 3','Bigger Wings','Someone in the crew is talking. Castillo wants you to fly him out.'],['Act 4','Heavy Metal','Fifteen tons in a 737. Then a 747.'],['Act 5','The Last Run','Miami. 2:14 a.m. Rain on the windshield and blue lights on the ramp.']];
 function offerSheet(fromId){ const c=storeCfg(); const MC=mainChapters(); const left=MC.length-c.trialMain; const m=fromId&&STORY.find(x=>x.id===fromId);
-  const buy=c.checkout?`<a class="btn primary" href="${esc(c.checkout)}" target="_blank" rel="noopener" data-act="store-buy">Get the full story · ${esc(c.price)}</a>`:`<span class="small muted">The full story goes on sale at launch.</span>`;
+  const buy=c.checkout?`<a class="btn primary" href="${esc(c.checkout)}" target="_blank" rel="noopener" data-act="store-buy">Get the full story · ${priceHTML()}</a>${priceNote()}`:`<span class="small muted">The full story goes on sale at launch.</span>`;
   twSheet('The rest of the story', `<div class="offer">${m?`<p class="offer-next">Next: <b>${esc(m.title)}</b></p>`:''}<p class="offer-lede">That's the end of the free story. Somebody photographed you in San Juan, and now there's a woman sitting in your chair. The rest is ${left} more chapters, five endings and a 747 over Miami.</p>
     <ul class="offer-acts">${ACT_TEASE.map(([a,t,d])=>`<li><b>${a}: ${t}</b><span>${esc(d)}</span></li>`).join('')}</ul>
     <p class="small">One payment, no subscription. Unlocks every chapter, the Starling side story, New Game+, The Market (play against other pilots), and every update. Your save carries on from here.</p>
@@ -46,9 +50,9 @@ document.addEventListener('click', e=>{ if(e.target.closest('[data-act="store-op
 
 /* the end of the free story (chapter 5): somebody is watching. Everyone sees the cliffhanger; players on the trial then get a look ahead and the offer (once). */
 const CLIFF_SHOTS=[
-  ['Princess Juliana · 11:52 AM',null,'The bags are gone in four minutes. Your cut is in a paper envelope on the pilot seat, thicker than your logbook.'],
+  ['Princess Juliana · 11:52 AM',null,'The ramp is empty again. You sit in the jet a little longer than you need to, engine ticking as it cools. For once, nobody at Coral Wing has to worry about money.'],
   ['Cockpit',null,'Your phone buzzes. Unknown number. A photo.'],
-  ['Unknown number',null,'It\'s you, this morning, in the San Juan hangar, passing the fourth leather bag up into the jet. Taken from close enough to read the tail number.'],
+  ['Unknown number',null,'It\'s you, this morning, in the San Juan hangar, passing the fourth leather bag up into the jet. Taken from the back of the hangar, close enough to read the tail number.'],
   ['Unknown number',null,'Then a second message. "Nice jet. Whose is it?"'],
   ['Phone call','mari','Where are you? There\'s a woman in the office asking for you. She won\'t give a name.'],
   ['Phone call','mari','She\'s sitting in your chair. She says she\'ll wait.']];
@@ -58,17 +62,18 @@ AFTER_RESULT.push(function trialEnd(st, job, f, res){ const c=storeCfg(); const 
   setTimeout(()=>{ const head = st.ui.cliffSeen ? [] : CLIFF_SHOTS; st.ui.cliffSeen=1; if(!head.length && !tail.length) return; try{ cutscene({col:'#e8765c', art:(SCENES.ramp?SCENES.ramp():''), shots:head.concat(tail), onEnd:()=>{ if(!owns) offerSheet(MC[c.trialMain].id); } }); }catch(_){ if(!owns) offerSheet(MC[c.trialMain].id); } }, 2200); });
 
 /* the Story page shows a locked chapter as locked, with the way forward */
-AFTER_RENDER.push(function lockedChapter(){ const st=S.st; if(!st || ownsFull()) return; document.querySelectorAll('[data-act="accept-story"],[data-act="story-go"]').forEach(b=>{ const id=b.dataset.id; if(!storyLocked(id) || b.dataset.locked) return; b.dataset.locked=1; b.dataset.act='store-open'; b.classList.add('primary'); b.innerHTML=`Unlock the full story${storeCfg().checkout?` · ${esc(storeCfg().price)}`:''}`; }); });
+AFTER_RENDER.push(function lockedChapter(){ const st=S.st; if(!st || ownsFull()) return; document.querySelectorAll('[data-act="accept-story"],[data-act="story-go"]').forEach(b=>{ const id=b.dataset.id; if(!storyLocked(id) || b.dataset.locked) return; b.dataset.locked=1; b.dataset.act='store-open'; b.classList.add('primary'); b.innerHTML=`Unlock the full story${storeCfg().checkout?` · ${esc(priceNow().now)}`:''}`; }); });
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 .offer-lede{font-size:17px;line-height:1.55;margin:0 0 14px}.offer-next{font-family:var(--f-display);letter-spacing:.04em;margin:0 0 8px;color:var(--muted)}
 .offer-acts{list-style:none;margin:0 0 14px;padding:0}.offer-acts li{padding:9px 0;border-top:1px solid var(--line);display:grid;gap:2px}.offer-acts b{font-family:var(--f-display);letter-spacing:.03em;color:var(--amb)}.offer-acts span{color:var(--muted);font-size:14px}
+.btn .was,.offer .was{opacity:.7;font-weight:400;margin-left:4px}.launch-note{color:var(--amb);margin:8px 0 0;flex-basis:100%}
 .offer-key summary{cursor:pointer;color:var(--muted);font-size:14px}
 </style>`);
 
 /* Settings: what you own, and the key */
 AFTER_RENDER.push(function licencePanel(){ const sec=document.querySelector('.ui3-set'); if(!sec || sec.querySelector('.lic-panel') || !storeCfg().paywall) return; const L=licence(); const own=ownsFull();
-  sec.insertAdjacentHTML('afterbegin', `<div class="lic-panel" style="padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--line)"><p class="label">Your copy</p><p style="margin:4px 0 8px">${own?'<b>Full story unlocked.</b> Thank you.':'<b>Free trial:</b> Act 1 and the first Starling chapter.'}</p>${own&&L?`<p class="small muted">Key ending ${esc(L.key.slice(-4))}. <button class="btn sm ghost" data-act="lic-off">Remove from this PC</button></p>`:`<button class="btn sm primary" data-act="store-open">Get the full story</button>`}</div>`); });
+  sec.insertAdjacentHTML('afterbegin', `<div class="lic-panel" style="padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--line)"><p class="label">Your copy</p><p style="margin:4px 0 8px">${own?'<b>Full story unlocked.</b> Thank you.':'<b>Free trial:</b> the first five chapters and the first Starling chapter.'}</p>${own&&L?`<p class="small muted">Key ending ${esc(L.key.slice(-4))}. <button class="btn sm ghost" data-act="lic-off">Remove from this PC</button></p>`:`<button class="btn sm primary" data-act="store-open">Get the full story</button>`}</div>`); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="lic-off"]'); if(!b) return; if(!b.dataset.ok){ b.dataset.ok=1; b.textContent='Click again to remove it'; return; } localStorage.removeItem('tw.licence'); toast('Licence removed from this PC. Your saves are untouched.'); render(); });
 
 /* a quiet counter on the Story page during the trial */

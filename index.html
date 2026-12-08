@@ -3721,7 +3721,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.6';
+const TW_VERSION = '0.99.7';
 
 /* ---------- live map ---------- */
 
@@ -5271,9 +5271,9 @@ const CRIME = [
  {id:'CW1',arc:'Clean Hands',title:`The Extra Box`,chars:['dez','mari'],req:{},from:'TNCM',to:'TQPF',ac:['C172','DA40','C152','G36'],pax:1,cargo:40,cargoLabel:`a taped box with no label`,time:'day',dep:540,wx:'trades',
   hook:`A ten-minute hop to Anguilla, and a box that isn't on the manifest.`,
   recap:`You flew Dez's unlabeled box to Anguilla. A man in a white pickup took it without a word, and Dez paid you $200 cash.`,
-  brief:[`Coral Wing Air is behind on its bills, and Mari has been sleeping in her office. Your job today is simple: fly Dez to Anguilla in the Skyhawk.`,`At the plane, Dez slides a taped-up box behind the rear seat. "Favor for a friend," he says. "It's not on the manifest. Don't make it weird." He tucks two hundred dollars into your shirt pocket. Your hands are slick on the yoke before you've even started the engine.`],
+  brief:[`Coral Wing Air is behind on its bills, and Mari has been sleeping in her office. Your job today is simple: fly Dez to Anguilla in the Skyhawk.`,`At the plane, Dez slides a taped-up box behind the rear seat. "Favor for a friend," he says. "It's not on the manifest. Don't make it weird." Your hands are slick on the yoke before you've even started the engine.`],
   teach:[`Anguilla is about 10 nm north of Juliana. Climb to 2,500 ft and you'll see it straight ahead.`],
-  out:{good:`A man in a white pickup is waiting by the fence. He takes the box, nods once and drives off. "See?" Dez grins. "Easy money." That night he texts you: "Same friend tomorrow. Bigger favor. Bigger tip."`,ok:`The man at the fence checks the box carefully before he takes it. "He's fussy," Dez shrugs. "Easy money."`,bad:`The box took a beating on that landing. The man at the fence opens it, checks inside and gives you a long look before he drives away.`},rep:{dez:4}},
+  out:{good:`A man in a white pickup is waiting by the fence. He takes the box, nods once and drives off. "See?" Dez grins. "Easy money."`,ok:`The man at the fence checks the box carefully before he takes it. "He's fussy," Dez shrugs. "Easy money."`,bad:`The box took a beating on that landing. The man at the fence opens it, checks inside and gives you a long look before he drives away.`},rep:{dez:4}},
  {id:'CR2',arc:'Clean Hands',title:`Cash Run`,chars:['dez'],req:{after:'CW1'},from:'TQPF',to:'TKPN',ac:['C172','DA40','C152','G36'],pax:0,cargo:30,cargoLabel:`a padlocked gym bag`,time:'day',dep:600,wx:'trades',
   hook:`Dez needs a bag delivered to Nevis. Don't open it.`,
   recap:`You opened the bag on the way to Nevis: $400,000 in hundreds. You delivered it anyway.`,
@@ -5303,7 +5303,7 @@ const CRIME = [
  {id:'CR5',arc:'Fast Money',title:`Keys to the Jet`,chars:['castillo','hartwell'],req:{after:'CR4',ratings:['JET']},from:'TJSJ',to:'TNCM',ac:BIZJ,pax:0,cargo:300,cargoLabel:`nine leather bags, about a million dollars`,time:'day',dep:600,wx:'trades',
   hook:`Castillo's Vision Jet, your brand-new jet rating, and a million dollars in the back.`,
   recap:`You flew a million dollars from San Juan to Juliana in Castillo's Vision Jet, and you landed grinning.`,
-  brief:[`Castillo kept his word. He paid for your jet rating, and now a Cirrus Vision Jet is waiting in a private hangar at San Juan with your name in the logbook. On paper it belongs to the Hartwell Reef Trust, a coral charity run by Lionel Hartwell, the billionaire who lives on Mustique. He waves at you from the hangar office like you're old friends.`,`Nine leather bags go in the back. "It's only money," Castillo says on the phone. "Money isn't a crime until somebody asks where it came from." Somewhere around 25,000 feet you notice you aren't nervous anymore. You feel fast.`],
+  brief:[`Castillo kept his word. He paid for your jet rating, and now a Cirrus Vision Jet is waiting in a private hangar at San Juan with your name in the logbook. On paper it belongs to the Hartwell Reef Trust, a coral charity run by Lionel Hartwell, the billionaire who lives on Mustique. He waves at you from the hangar office like you're old friends.`,`Nine leather bags go in the back. "It's only money," Castillo says on the phone. "Money isn't a crime until somebody asks where it came from." Somewhere around 20,000 feet you notice you aren't nervous anymore. You feel fast.`],
   teach:[`The Vision Jet is a pressurized single-engine jet. Climb into the mid-20s, and start down early: jets don't slow down or descend like a Cessna. Approach at about 90 knots.`],
   out:{good:`You grease it onto runway 10. Castillo's people have the bags off before the engine spools down. Your cut is more than you made all last year.`,ok:`A decent landing in a jet that's still new to you. The bags are off in minutes, and your cut is more than you made all last year.`,bad:`The jet is faster than you are, and you know it. But the bags are home, and your cut is more than you made all last year.`},rep:{castillo:6}},
  {id:'CR6',arc:'Fast Money',title:`The Passengers`,chars:['castillo'],req:{after:'CR5'},from:'TNCM',to:'TUPJ',ac:BIZJ,pax:4,cargo:0,cargoLabel:`four people, one backpack each`,time:'night',dep:1320,wx:'calm',
@@ -6447,7 +6447,7 @@ function titleHTML(){ const st=S.st; const a=st&&st.active; let cont=''; if(st){
   <div class="ts-in"><div class="ts-logo"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#c8962a" stroke-width="2"/><path d="M32 6 L36 28 L58 32 L36 36 L32 58 L28 36 L6 32 L28 28Z" fill="#c8962a"/></svg><div><h1>TRADE WINDS</h1></div></div>
   <nav class="ts-menu" aria-label="Title menu">${st?`<button data-ts="continue" class="on"><b>${a?(a.started?'Resume flight':'Continue to your flight'):'Continue'}</b><span>${esc(st.pilot&&st.pilot.name||'')}${titleWhere(st)}${a?` · ${esc(a.job.from)} → ${esc(a.job.local?a.job.from:a.job.to)} · ${esc(a.job.title)}`:cont?` · ${esc(cont)}`:''}${titleLastPlayed()}</span></button>`:''}
     <button data-ts="new"><b>New game</b><span>${st?'Start a new career (your current one is kept under Careers)':'Start your career'}</span></button>
-    ${st && typeof ownsFull==='function' && !ownsFull() ? `<button data-ts="buy"><b>Get the full story</b><span>${esc(storeCfg().price)} once: Acts 2 to 5, every ending, The Market</span></button>`:''}
+    ${st && typeof ownsFull==='function' && !ownsFull() ? `<button data-ts="buy"><b>Get the full story</b><span>${esc(priceNow().now)} once: chapters 6 to 20, every ending, The Market</span></button>`:''}
     ${(st||slotsAll().length)?`<button data-ts="careers"><b>Careers</b><span>${slotsAll().length?`${slotsAll().length+ (st?1:0)} saved · switch between them`:'Keep up to four careers'}</span></button>`:''}
     ${st?'<button data-ts="settings"><b>Settings</b><span>Sound, units, cutscenes</span></button>':''}
     <button data-ts-credits="1"><b>Credits</b><span>Who made this</span></button>
@@ -6900,6 +6900,7 @@ WHATS_NEW.unshift(['0.99.3','Tidier: your Profile shows a passport stamp for eve
 WHATS_NEW.unshift(['0.99.4','A cleaner look: one header row, no boxes around every panel, quieter labels and tags, simpler tables and a comfortable reading width. Pop-ups now keep keyboard focus inside them.']);
 WHATS_NEW.unshift(['0.99.5','More story in the air: radio calls, texts and passengers on ordinary flights, and new moments in nine chapters. "Your path" in the Case file shows every decision and the roads you didn\'t take. Getting raid-level Heat now brings a raid scene with three ways out; crashing or going broke gets a scene and a way back. Steel pan and guitar in the music, a real phone buzz, radio squelch. Optional anonymous play stats. Español (beta) for menus and buttons. Cleaner first flight page.']);
 WHATS_NEW.unshift(['0.99.6','The free story is now five chapters, and chapter 5 ends on a cliffhanger: somebody was watching in San Juan. Chapter 1 now ends with your first choice. Quieter lesson cards in the flight school.']);
+WHATS_NEW.unshift(['0.99.7','Story: Mari confronts you after the ramp check, and she remembers what you said much later. Chapter 1\'s money now comes after the flight. A clue in the San Juan hangar, and a woman who smells like floor cleaner. Chapters you haven\'t unlocked no longer have Castillo\'s deadline on them. Launch price shown in the store.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -11377,14 +11378,18 @@ AFTER_RENDER.push(function guideOnStory(){ const st=S.st; if(!st || S.view!=='st
   const go=m.querySelector('[data-act="story-go"], [data-act="accept-story"]'); const h=`<p class="tg-story small" style="margin:10px 0 0">New plane in this chapter. <button class="btn sm ghost" data-act="tg-open" data-k="${k}">How to fly the ${esc(AC[k].n)}</button></p>`; if(go) go.parentElement.insertAdjacentHTML('afterend',h); });
 /* =====================================================================
    THE FULL STORY: free trial and a one-time unlock (0.95)
-   Free: Act 1 (the prologue to Castillo's offer), the first Starling chapter, side work, lessons.
+   Free: the first five chapters (to the photo in San Juan), the first Starling chapter, side work, lessons.
    Paid, once: Acts 2 to 5, the rest of Starling, the epilogue, New Game+ and The Market (multiplayer).
    The switch lives in release.json in the repo, so the paywall can go on at launch without an update.
    Licences: Lemon Squeezy or Gumroad. The key is checked once online, then works offline.
    ===================================================================== */
-const STORE_DEFAULT = { paywall:false, price:'$14.99', provider:'lemonsqueezy', checkout:'', productIds:[], gumroadProduct:'', trialMain:5, freeIds:['VJ1'], supportEmail:'' };
+const STORE_DEFAULT = { paywall:false, price:'$14.99', launchPrice:'$11.99', launchUntil:'', provider:'lemonsqueezy', checkout:'', productIds:[], gumroadProduct:'', trialMain:5, freeIds:['VJ1'], supportEmail:'' };
 function storeCfg(){ let c={}; try{ c=JSON.parse(localStorage.getItem('tw.release')||'{}'); }catch(_){} return Object.assign({}, STORE_DEFAULT, c); }
 async function storeRefresh(){ try{ const u=(ART&&ART.bases&&ART.bases[0]||'').replace(/art\/$/,'')+'release.json'; if(!u) return; const r=await fetch(u+'?t='+Math.floor(Date.now()/3.6e6),{cache:'no-store'}); if(!r.ok) return; const j=await r.json(); if(j && typeof j==='object'){ localStorage.setItem('tw.release', JSON.stringify(j)); } }catch(_){} }
+/* launch discount: shown while launchUntil is in the future (or unset), as "$11.99 (was $14.99)" */
+function priceNow(){ const c=storeCfg(); const on=!!c.launchPrice && (!c.launchUntil || Date.now() < Date.parse(c.launchUntil)); return on ? {now:c.launchPrice, was:c.price, until:c.launchUntil} : {now:c.price}; }
+function priceHTML(){ const p=priceNow(); return p.was ? `${esc(p.now)} <s class="was">${esc(p.was)}</s>` : esc(p.now); }
+function priceNote(){ const p=priceNow(); if(!p.was) return ''; const d=p.until?new Date(p.until).toLocaleDateString(undefined,{month:'long',day:'numeric'}):''; return `<p class="small launch-note">Launch price: ${esc(p.now)} instead of ${esc(p.was)}${d?`, until ${esc(d)}`:''}.</p>`; }
 function licence(){ try{ return JSON.parse(localStorage.getItem('tw.licence')||'null'); }catch(_){ return null; } }
 function devUnlocked(){ try{ return localStorage.getItem('tw.dev')==='1'; }catch(_){ return false; } }
 function ownsFull(){ const c=storeCfg(); if(!c.paywall) return true; if(devUnlocked()) return true; const L=licence(); return !!(L && L.ok); }
@@ -11411,7 +11416,7 @@ window.addEventListener('click', e=>{ const b=e.target.closest('[data-act="accep
 
 const ACT_TEASE=[['Act 2','Fast Money','Four strangers with no passports. A lawyer who knows too much. A storm the Coast Guard won\'t fly into.'],['Act 3','Bigger Wings','Someone in the crew is talking. Castillo wants you to fly him out.'],['Act 4','Heavy Metal','Fifteen tons in a 737. Then a 747.'],['Act 5','The Last Run','Miami. 2:14 a.m. Rain on the windshield and blue lights on the ramp.']];
 function offerSheet(fromId){ const c=storeCfg(); const MC=mainChapters(); const left=MC.length-c.trialMain; const m=fromId&&STORY.find(x=>x.id===fromId);
-  const buy=c.checkout?`<a class="btn primary" href="${esc(c.checkout)}" target="_blank" rel="noopener" data-act="store-buy">Get the full story · ${esc(c.price)}</a>`:`<span class="small muted">The full story goes on sale at launch.</span>`;
+  const buy=c.checkout?`<a class="btn primary" href="${esc(c.checkout)}" target="_blank" rel="noopener" data-act="store-buy">Get the full story · ${priceHTML()}</a>${priceNote()}`:`<span class="small muted">The full story goes on sale at launch.</span>`;
   twSheet('The rest of the story', `<div class="offer">${m?`<p class="offer-next">Next: <b>${esc(m.title)}</b></p>`:''}<p class="offer-lede">That's the end of the free story. Somebody photographed you in San Juan, and now there's a woman sitting in your chair. The rest is ${left} more chapters, five endings and a 747 over Miami.</p>
     <ul class="offer-acts">${ACT_TEASE.map(([a,t,d])=>`<li><b>${a}: ${t}</b><span>${esc(d)}</span></li>`).join('')}</ul>
     <p class="small">One payment, no subscription. Unlocks every chapter, the Starling side story, New Game+, The Market (play against other pilots), and every update. Your save carries on from here.</p>
@@ -11423,9 +11428,9 @@ document.addEventListener('click', e=>{ if(e.target.closest('[data-act="store-op
 
 /* the end of the free story (chapter 5): somebody is watching. Everyone sees the cliffhanger; players on the trial then get a look ahead and the offer (once). */
 const CLIFF_SHOTS=[
-  ['Princess Juliana · 11:52 AM',null,'The bags are gone in four minutes. Your cut is in a paper envelope on the pilot seat, thicker than your logbook.'],
+  ['Princess Juliana · 11:52 AM',null,'The ramp is empty again. You sit in the jet a little longer than you need to, engine ticking as it cools. For once, nobody at Coral Wing has to worry about money.'],
   ['Cockpit',null,'Your phone buzzes. Unknown number. A photo.'],
-  ['Unknown number',null,'It\'s you, this morning, in the San Juan hangar, passing the fourth leather bag up into the jet. Taken from close enough to read the tail number.'],
+  ['Unknown number',null,'It\'s you, this morning, in the San Juan hangar, passing the fourth leather bag up into the jet. Taken from the back of the hangar, close enough to read the tail number.'],
   ['Unknown number',null,'Then a second message. "Nice jet. Whose is it?"'],
   ['Phone call','mari','Where are you? There\'s a woman in the office asking for you. She won\'t give a name.'],
   ['Phone call','mari','She\'s sitting in your chair. She says she\'ll wait.']];
@@ -11435,17 +11440,18 @@ AFTER_RESULT.push(function trialEnd(st, job, f, res){ const c=storeCfg(); const 
   setTimeout(()=>{ const head = st.ui.cliffSeen ? [] : CLIFF_SHOTS; st.ui.cliffSeen=1; if(!head.length && !tail.length) return; try{ cutscene({col:'#e8765c', art:(SCENES.ramp?SCENES.ramp():''), shots:head.concat(tail), onEnd:()=>{ if(!owns) offerSheet(MC[c.trialMain].id); } }); }catch(_){ if(!owns) offerSheet(MC[c.trialMain].id); } }, 2200); });
 
 /* the Story page shows a locked chapter as locked, with the way forward */
-AFTER_RENDER.push(function lockedChapter(){ const st=S.st; if(!st || ownsFull()) return; document.querySelectorAll('[data-act="accept-story"],[data-act="story-go"]').forEach(b=>{ const id=b.dataset.id; if(!storyLocked(id) || b.dataset.locked) return; b.dataset.locked=1; b.dataset.act='store-open'; b.classList.add('primary'); b.innerHTML=`Unlock the full story${storeCfg().checkout?` · ${esc(storeCfg().price)}`:''}`; }); });
+AFTER_RENDER.push(function lockedChapter(){ const st=S.st; if(!st || ownsFull()) return; document.querySelectorAll('[data-act="accept-story"],[data-act="story-go"]').forEach(b=>{ const id=b.dataset.id; if(!storyLocked(id) || b.dataset.locked) return; b.dataset.locked=1; b.dataset.act='store-open'; b.classList.add('primary'); b.innerHTML=`Unlock the full story${storeCfg().checkout?` · ${esc(priceNow().now)}`:''}`; }); });
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 .offer-lede{font-size:17px;line-height:1.55;margin:0 0 14px}.offer-next{font-family:var(--f-display);letter-spacing:.04em;margin:0 0 8px;color:var(--muted)}
 .offer-acts{list-style:none;margin:0 0 14px;padding:0}.offer-acts li{padding:9px 0;border-top:1px solid var(--line);display:grid;gap:2px}.offer-acts b{font-family:var(--f-display);letter-spacing:.03em;color:var(--amb)}.offer-acts span{color:var(--muted);font-size:14px}
+.btn .was,.offer .was{opacity:.7;font-weight:400;margin-left:4px}.launch-note{color:var(--amb);margin:8px 0 0;flex-basis:100%}
 .offer-key summary{cursor:pointer;color:var(--muted);font-size:14px}
 </style>`);
 
 /* Settings: what you own, and the key */
 AFTER_RENDER.push(function licencePanel(){ const sec=document.querySelector('.ui3-set'); if(!sec || sec.querySelector('.lic-panel') || !storeCfg().paywall) return; const L=licence(); const own=ownsFull();
-  sec.insertAdjacentHTML('afterbegin', `<div class="lic-panel" style="padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--line)"><p class="label">Your copy</p><p style="margin:4px 0 8px">${own?'<b>Full story unlocked.</b> Thank you.':'<b>Free trial:</b> Act 1 and the first Starling chapter.'}</p>${own&&L?`<p class="small muted">Key ending ${esc(L.key.slice(-4))}. <button class="btn sm ghost" data-act="lic-off">Remove from this PC</button></p>`:`<button class="btn sm primary" data-act="store-open">Get the full story</button>`}</div>`); });
+  sec.insertAdjacentHTML('afterbegin', `<div class="lic-panel" style="padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--line)"><p class="label">Your copy</p><p style="margin:4px 0 8px">${own?'<b>Full story unlocked.</b> Thank you.':'<b>Free trial:</b> the first five chapters and the first Starling chapter.'}</p>${own&&L?`<p class="small muted">Key ending ${esc(L.key.slice(-4))}. <button class="btn sm ghost" data-act="lic-off">Remove from this PC</button></p>`:`<button class="btn sm primary" data-act="store-open">Get the full story</button>`}</div>`); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="lic-off"]'); if(!b) return; if(!b.dataset.ok){ b.dataset.ok=1; b.textContent='Click again to remove it'; return; } localStorage.removeItem('tw.licence'); toast('Licence removed from this PC. Your saves are untouched.'); render(); });
 
 /* a quiet counter on the Story page during the trial */
@@ -11757,8 +11763,8 @@ main .ff-hint{display:block;flex-basis:100%;margin-top:6px}
 (function(){ const PH={climb:1,cruise:2,descent:3,final:4};
   const more={
     CW1:['descent','dez',`See the fence past the ramp? White truck. Taxi to him, not the terminal.|Dez has done this before.`],
-    CR4:['descent','castillo_seat',`You didn't ask what's in the briefcases. Good. Most pilots ask.|He tucks a card in your shirt pocket. Just a phone number.`],
-    CR6:['descent','self',`The mother leans forward and squeezes your shoulder. She doesn't say anything. She doesn't have to.`],
+    CR4:['descent','castillo_seat',`You didn't ask what's in the briefcases. Good. Most pilots ask.|He goes back to watching the sea, as if he's already decided something.`],
+    CR6:['descent','self',`Nobody in the back says a word for the rest of the descent. You can hear every breath the boy takes.`],
     CR9:['descent','radio',`St. Croix approach. After landing, taxi to the customs ramp and remain with the aircraft.|Remain with the aircraft. They never say that.`],
     CRM:['descent','self',`The dark jet peels away to the south and switches its lights on, just for a second.|A message. We know your route.`],
     CR11:['descent','tico',`I didn't talk to them. I swear on my mother. You believe me, right?|He finally looks up at you.`],
@@ -11956,12 +11962,22 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="lan
   {t:'Keep the money, keep quiet', out:`"Good man." He pats the pocket twice. Walking back to the office, the two bills feel heavier than they should.`, cash:200, power:2, heat:1},
   {t:'Take it, but ask what was in the box', out:`Dez grins. "Rum. Mostly." He doesn't say what the rest was, and you notice you don't ask twice.`, cash:200, power:1, heat:1, flag:'askedBox'},
   {t:'Hand it back: "Put it on the manifest next time"', out:`Dez shrugs, but he doesn't put the money away. "Won't be a next time," he says. You both know there will be.`, flag:'cleanStart'}
-]}; })();
+]}; if(m && m.choice) m.choice.opts.forEach(o=>{ if(!/Bigger favor/.test(o.out)) o.out+=` That night your phone buzzes. Dez: "Same friend tomorrow. Bigger favor. Bigger tip."`; }); })();
+/* chapter 3 ends with Mari: the first lie, or the first truth. Chapter 13 remembers which. */
+(function(){ const m=STORY.find(x=>x.id==='CR3'); if(m && !m.choice) m.choice={ q:`Mari is waiting at the bottom of the office stairs with a customs form in her hand. "They called me first, you know. Is there something you need to tell me?"`, opts:[
+  {t:'"Random check. They do it to everyone."', out:`"Okay," she says, and folds the form in half, then in half again. She doesn't believe you, and she doesn't push. That's worse.`, flag:'lieMari', power:2},
+  {t:'Tell her part of it: Dez asked you to carry things', out:`Mari closes her eyes. "Then stop," she says quietly. "Before it stops being a favor." She goes back upstairs without the form.`, flag:'toldMari', heat:-2, rep:{mari:4}},
+  {t:'Say nothing and walk past her', out:`You walk past her to the locker room. Behind you, she doesn't move for a long time. Neither of you mentions it again.`, flag:'silentMari', power:1}
+]}; const r=STORY.find(x=>x.id==='CR13'); if(r && r.choice && !r.choice._echo){ const base=r.choice.q; r.choice._echo=1; Object.defineProperty(r.choice,'q',{configurable:true, get(){ const f=(S.st&&typeof flagsOf==='function')?flagsOf(S.st):{}; const pre=f.lieMari?`"You looked me in the eye at the bottom of those stairs and said it was a random check." `:f.toldMari?`"I told you to stop. You told me the truth once, and I believed it would be enough." `:f.silentMari?`"You walked past me that day. You've been walking past me ever since." `:''; return pre+base; }}); } })();
 /* chapter 5 cliffhanger: inserted into the chapter-end scene, before the "Chapter complete" card */
 (function(){ const o=cutscene; cutscene=function(opts){ try{ const sh=opts&&opts.shots; const m=STORY.find(x=>x.id==='CR5'); if(sh && m && S.st && !(S.st.ui&&S.st.ui.cliffSeen) && typeof CLIFF_SHOTS!=='undefined'){ const i=sh.findIndex(s=>s&&s.card&&s.kicker==='Chapter complete'&&s.title===m.title); if(i>=0){ sh.splice(i,0,...CLIFF_SHOTS.map(x=>x.slice())); S.st.ui.cliffSeen=1; save(); } } }catch(_){} return o.apply(this,arguments); }; })();
+/* chapter 5 plants the clue: somebody else was in that hangar */
+(function(){ const P=PRO.CR5; if(P && !P._clue){ const i=P.findIndex(x=>x[0]==='Cockpit'); P.splice(i<0?P.length:i,0,['The hangar',null,'A cleaner is mopping near the back door. She doesn\'t look up once, not even when the bags come out.']); P._clue=1; } })();
 /* chapter 6 picks the thread up; chapter 9 pays it off */
-(function(){ if(PRO.CR6 && !PRO.CR6._cliff){ PRO.CR6.unshift(['Coral Wing Air · 1:10 PM',null,'By the time you get to the office, the woman is gone. Mari says she drank two coffees and asked how long you\'ve worked here.'],['Your desk',null,'On your chair there\'s a plain white card. No name, no number. Four words in neat handwriting: See you soon, pilot.']); PRO.CR6._cliff=1; }
+(function(){ if(PRO.CR6 && !PRO.CR6._cliff){ PRO.CR6.unshift(['Coral Wing Air · 1:10 PM',null,'By the time you get to the office, the woman is gone. Mari says she drank two coffees and asked how long you\'ve worked here. "She smelled like floor cleaner," Mari adds. "Strange woman."'],['Your desk',null,'On your chair there\'s a plain white card. No name, no number. Four words in neat handwriting: See you soon, pilot.']); PRO.CR6._cliff=1; }
   const m=STORY.find(x=>x.id==='CR9'); if(m&&m.choice&&!/kept my card/.test(m.choice.q)) m.choice.q=`"You kept my card," Reyes says. "Most people throw it away. I liked the photo too. You have good posture for a smuggler." `+m.choice.q; })();
+/* a chapter you haven't unlocked has no deadline: Castillo's clock starts when you can actually fly it */
+(function(){ const base=chDue; chDue=function(st,m){ if(m && typeof storyLocked==='function' && storyLocked(m.id)){ const c=crime(st); if(c.due && c.due[m.id]!=null){ delete c.due[m.id]; save(); } return null; } return base(st,m); }; })();
 /* ===================== GLASS COCKPIT THEME (0.65) =====================
    One visual system for the whole app, loaded last so it wins over the older layers:
    near-black, square corners, 1px lines, one amber accent for "do this", avionics-style numbers.
@@ -12594,6 +12610,8 @@ html:root body main .ac-card:has(.btn.primary) .ac-ic{background:var(--amb)!impo
 html:root body main .ac-card.done .ac-ic,html:root body main .ac-card:has(.ac-done) .ac-ic{color:#7fd0c4!important}
 html:root body main .fc-ac{border-color:transparent!important;background:rgba(255,255,255,.035)!important;border-radius:6px!important}
 </style>`);
+/* run the locked-chapter labels last, after the story stage has rebuilt its buttons */
+AFTER_RENDER.push(function lockedLast(){ try{ const f=AFTER_RENDER.find(x=>x.name==='lockedChapter'); if(f) f(); }catch(_){} });
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

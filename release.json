@@ -6,6 +6,10 @@
   "productIds": [],
   "gumroadProduct": "",
   "trialMain": 5,
-  "freeIds": ["VJ1"],
-  "market": ""
+  "freeIds": [
+    "VJ1"
+  ],
+  "market": "",
+  "launchPrice": "$11.99",
+  "launchUntil": ""
 }

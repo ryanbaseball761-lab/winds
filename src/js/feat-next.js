@@ -20,8 +20,8 @@ main .ff-hint{display:block;flex-basis:100%;margin-top:6px}
 (function(){ const PH={climb:1,cruise:2,descent:3,final:4};
   const more={
     CW1:['descent','dez',`See the fence past the ramp? White truck. Taxi to him, not the terminal.|Dez has done this before.`],
-    CR4:['descent','castillo_seat',`You didn't ask what's in the briefcases. Good. Most pilots ask.|He tucks a card in your shirt pocket. Just a phone number.`],
-    CR6:['descent','self',`The mother leans forward and squeezes your shoulder. She doesn't say anything. She doesn't have to.`],
+    CR4:['descent','castillo_seat',`You didn't ask what's in the briefcases. Good. Most pilots ask.|He goes back to watching the sea, as if he's already decided something.`],
+    CR6:['descent','self',`Nobody in the back says a word for the rest of the descent. You can hear every breath the boy takes.`],
     CR9:['descent','radio',`St. Croix approach. After landing, taxi to the customs ramp and remain with the aircraft.|Remain with the aircraft. They never say that.`],
     CRM:['descent','self',`The dark jet peels away to the south and switches its lights on, just for a second.|A message. We know your route.`],
     CR11:['descent','tico',`I didn't talk to them. I swear on my mother. You believe me, right?|He finally looks up at you.`],
@@ -219,9 +219,19 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="lan
   {t:'Keep the money, keep quiet', out:`"Good man." He pats the pocket twice. Walking back to the office, the two bills feel heavier than they should.`, cash:200, power:2, heat:1},
   {t:'Take it, but ask what was in the box', out:`Dez grins. "Rum. Mostly." He doesn't say what the rest was, and you notice you don't ask twice.`, cash:200, power:1, heat:1, flag:'askedBox'},
   {t:'Hand it back: "Put it on the manifest next time"', out:`Dez shrugs, but he doesn't put the money away. "Won't be a next time," he says. You both know there will be.`, flag:'cleanStart'}
-]}; })();
+]}; if(m && m.choice) m.choice.opts.forEach(o=>{ if(!/Bigger favor/.test(o.out)) o.out+=` That night your phone buzzes. Dez: "Same friend tomorrow. Bigger favor. Bigger tip."`; }); })();
+/* chapter 3 ends with Mari: the first lie, or the first truth. Chapter 13 remembers which. */
+(function(){ const m=STORY.find(x=>x.id==='CR3'); if(m && !m.choice) m.choice={ q:`Mari is waiting at the bottom of the office stairs with a customs form in her hand. "They called me first, you know. Is there something you need to tell me?"`, opts:[
+  {t:'"Random check. They do it to everyone."', out:`"Okay," she says, and folds the form in half, then in half again. She doesn't believe you, and she doesn't push. That's worse.`, flag:'lieMari', power:2},
+  {t:'Tell her part of it: Dez asked you to carry things', out:`Mari closes her eyes. "Then stop," she says quietly. "Before it stops being a favor." She goes back upstairs without the form.`, flag:'toldMari', heat:-2, rep:{mari:4}},
+  {t:'Say nothing and walk past her', out:`You walk past her to the locker room. Behind you, she doesn't move for a long time. Neither of you mentions it again.`, flag:'silentMari', power:1}
+]}; const r=STORY.find(x=>x.id==='CR13'); if(r && r.choice && !r.choice._echo){ const base=r.choice.q; r.choice._echo=1; Object.defineProperty(r.choice,'q',{configurable:true, get(){ const f=(S.st&&typeof flagsOf==='function')?flagsOf(S.st):{}; const pre=f.lieMari?`"You looked me in the eye at the bottom of those stairs and said it was a random check." `:f.toldMari?`"I told you to stop. You told me the truth once, and I believed it would be enough." `:f.silentMari?`"You walked past me that day. You've been walking past me ever since." `:''; return pre+base; }}); } })();
 /* chapter 5 cliffhanger: inserted into the chapter-end scene, before the "Chapter complete" card */
 (function(){ const o=cutscene; cutscene=function(opts){ try{ const sh=opts&&opts.shots; const m=STORY.find(x=>x.id==='CR5'); if(sh && m && S.st && !(S.st.ui&&S.st.ui.cliffSeen) && typeof CLIFF_SHOTS!=='undefined'){ const i=sh.findIndex(s=>s&&s.card&&s.kicker==='Chapter complete'&&s.title===m.title); if(i>=0){ sh.splice(i,0,...CLIFF_SHOTS.map(x=>x.slice())); S.st.ui.cliffSeen=1; save(); } } }catch(_){} return o.apply(this,arguments); }; })();
+/* chapter 5 plants the clue: somebody else was in that hangar */
+(function(){ const P=PRO.CR5; if(P && !P._clue){ const i=P.findIndex(x=>x[0]==='Cockpit'); P.splice(i<0?P.length:i,0,['The hangar',null,'A cleaner is mopping near the back door. She doesn\'t look up once, not even when the bags come out.']); P._clue=1; } })();
 /* chapter 6 picks the thread up; chapter 9 pays it off */
-(function(){ if(PRO.CR6 && !PRO.CR6._cliff){ PRO.CR6.unshift(['Coral Wing Air · 1:10 PM',null,'By the time you get to the office, the woman is gone. Mari says she drank two coffees and asked how long you\'ve worked here.'],['Your desk',null,'On your chair there\'s a plain white card. No name, no number. Four words in neat handwriting: See you soon, pilot.']); PRO.CR6._cliff=1; }
+(function(){ if(PRO.CR6 && !PRO.CR6._cliff){ PRO.CR6.unshift(['Coral Wing Air · 1:10 PM',null,'By the time you get to the office, the woman is gone. Mari says she drank two coffees and asked how long you\'ve worked here. "She smelled like floor cleaner," Mari adds. "Strange woman."'],['Your desk',null,'On your chair there\'s a plain white card. No name, no number. Four words in neat handwriting: See you soon, pilot.']); PRO.CR6._cliff=1; }
   const m=STORY.find(x=>x.id==='CR9'); if(m&&m.choice&&!/kept my card/.test(m.choice.q)) m.choice.q=`"You kept my card," Reyes says. "Most people throw it away. I liked the photo too. You have good posture for a smuggler." `+m.choice.q; })();
+/* a chapter you haven't unlocked has no deadline: Castillo's clock starts when you can actually fly it */
+(function(){ const base=chDue; chDue=function(st,m){ if(m && typeof storyLocked==='function' && storyLocked(m.id)){ const c=crime(st); if(c.due && c.due[m.id]!=null){ delete c.due[m.id]; save(); } return null; } return base(st,m); }; })();

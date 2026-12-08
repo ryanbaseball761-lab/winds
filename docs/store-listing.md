@@ -1,7 +1,7 @@
 # Trade Winds: store listing (paste into Lemon Squeezy or Gumroad)
 
 **Product name:** Trade Winds: The Full Story
-**Price:** $14.99, one-time. Licence keys on, 3 activations per key.
+**Price:** $14.99, one-time. Launch week: $11.99 (20% off). Licence keys on, 3 activations per key. Set the launch end date as `launchUntil` in release.json (e.g. "2027-02-01") and the game shows the discount until then; in Lemon Squeezy, add the matching discount so the checkout charges $11.99.
 **Short description (under 160 characters):**
 A 20-chapter Caribbean crime story you fly yourself in Microsoft Flight Simulator. The first five chapters are free. This unlocks the other fifteen.
 

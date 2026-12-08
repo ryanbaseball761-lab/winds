@@ -174,3 +174,5 @@ html:root body main .ac-card:has(.btn.primary) .ac-ic{background:var(--amb)!impo
 html:root body main .ac-card.done .ac-ic,html:root body main .ac-card:has(.ac-done) .ac-ic{color:#7fd0c4!important}
 html:root body main .fc-ac{border-color:transparent!important;background:rgba(255,255,255,.035)!important;border-radius:6px!important}
 </style>`);
+/* run the locked-chapter labels last, after the story stage has rebuilt its buttons */
+AFTER_RENDER.push(function lockedLast(){ try{ const f=AFTER_RENDER.find(x=>x.name==='lockedChapter'); if(f) f(); }catch(_){} });
