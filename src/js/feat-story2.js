@@ -143,3 +143,15 @@ AFTER_RESULT.unshift(function storyWrongField(st, job, f, res){ if(job.kind!=='s
   const o=st.last&&st.last.out; if(o&&o.notes) o.notes.unshift(`You landed at ${at}, not ${job.to}. The story happens at ${job.to}: this chapter isn't finished. Fly it again from the Story page; the ride back to ${job.from} is free.`); save(); });
 /* and no cut for a chapter that didn't count */
 (function(){ const i=AFTER_RESULT.findIndex(f=>f.name==='storyCut'); if(i<0) return; const base=AFTER_RESULT[i]; AFTER_RESULT[i]=function storyCut(st,job,f,res){ if(job._wrongField) return; return base(st,job,f,res); }; })();
+
+/* New Game+ replays the story's texts and scenes too, not just the chapters */
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="ng-start"]'); if(!b||!S.st||!b.dataset.ok) return; const st=S.st, ng0=crime(st).ng||0; setTimeout(()=>{ if(S.st!==st || (crime(st).ng||0)===ng0) return; const w=twW();
+  ['st2','raidDay','brokeScene','iv','ivDue','ivOpened','comeback','cleanUntil'].forEach(k=>delete w[k]); if(w.r5){ delete w.r5.halIntro; w.r5.gseen={}; }
+  if(w.phone&&w.phone.seen) for(const k of Object.keys(w.phone.seen)) if(/C[RW][0-9MBT]|VJ|HW|story/i.test(k)) delete w.phone.seen[k];
+  st.ui=st.ui||{}; delete st.ui.cliffSeen; save(); }, 0); }, true);
+
+/* story results speak the story's language: Castillo pays and docks, not "the client" */
+AFTER_RESULT.push(function storyNoteWords(st, job){ if(job.kind!=='story' || !CRIME.some(m=>m.id===job.story)) return; const o=st.last&&st.last.out; if(!o||!o.notes) return; const crimeOn=crime(st).on;
+  o.notes=o.notes.map(n=>n.replace(/^The client docked your pay for a rough flight: you get (\d+)% of the fare\./, crimeOn?'Castillo docked your fee for a rough flight: you get $1% of it.':'Your fee was cut for a rough flight: you get $1% of it.')
+    .replace(/^Client tip for an excellent flight:/, crimeOn?'Castillo liked how you flew it:':'A bonus for an excellent flight:')
+    .replace(/^The passengers loved the ride: (\$[\d,]+) comfort bonus\./, 'A smooth ride, and somebody noticed: $1 extra.')); });
