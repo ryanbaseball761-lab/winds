@@ -3722,7 +3722,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.19';
+const TW_VERSION = '0.99.20';
 
 /* ---------- live map ---------- */
 
@@ -5277,7 +5277,7 @@ const CRIME = [
   out:{good:`A man in a white pickup is waiting by the fence. He takes the box, nods once and drives off. "See?" Dez grins. "Easy money."`,ok:`The man at the fence checks the box carefully before he takes it. "He's fussy," Dez shrugs. "Easy money."`,bad:`The box took a beating on that landing. The man at the fence opens it, checks inside and gives you a long look before he drives away.`},rep:{dez:4}},
  {id:'CR2',arc:'Clean Hands',title:`Cash Run`,chars:['dez'],req:{after:'CW1'},from:'TQPF',to:'TKPN',ac:['C172','DA40','C152','G36'],pax:0,cargo:30,cargoLabel:`a padlocked gym bag`,time:'day',dep:600,wx:'trades',
   hook:`Dez needs a bag delivered to Nevis. Don't open it.`,
-  recap:`At Nevis you counted the bag: $400,000 in hundreds. You delivered it anyway.`,
+  recap:`You opened the bag on the way to Nevis: $400,000 in hundreds. You delivered it anyway.`,
   brief:[`Dez calls before breakfast. "Same friend. One bag, Anguilla to Nevis. Five hundred for you this time."`,`The gym bag is padlocked, but the zipper is split. Somewhere over St. Kitts you look. Bundles of hundred-dollar bills, packed tight. Around four hundred thousand dollars. You fly the rest of the way with sweaty hands on the yoke.`],
   teach:[`Nevis has a short runway under a big mountain. Expect bumpy air on the west side and a little extra crosswind.`],
   out:{good:`The yacht broker at Nevis counts it on the hood of his car. "Dez said you were clean," he says. "Good."`,ok:`The broker counts it twice. "Dez said you were clean."`,bad:`The broker counts it three times, sweating in the sun. "Rough ride," he says, not really asking.`},rep:{dez:4},
@@ -5325,7 +5325,7 @@ const CRIME = [
  {id:'CR8',arc:'Fast Money',title:`Into the Storm`,chars:['castillo','tico'],req:{after:'CR7'},from:'TJSJ',to:'MDPC',ac:BIZJ,pax:0,cargo:600,cargoLabel:`twenty duffel bags`,time:'day',dep:960,wx:'wave',
   hook:`The Coast Guard is grounded by a storm. You volunteer to fly through it.`,
   recap:`You volunteered to fly twenty bags through a tropical wave to Punta Cana while the Coast Guard sat on the ground.`,
-  brief:[`A tropical wave is rolling across the islands: low cloud, heavy rain, gusts. The Coast Guard has grounded everything, and Castillo's other pilots won't go.`,`You call him before he can call you. "I'll fly it. What does it pay?" He doubles the number before you finish the sentence. Tico, a twenty-two-year-old loader who never stops talking, rides in the back with the bags. He wants to be a pilot, like you.`],
+  brief:[`A tropical wave is rolling across the islands: low cloud, heavy rain, gusts. The Coast Guard has grounded everything, and Castillo's other pilots won't go.`,`You call him before he can call you. "I'll fly it. What does it pay?" He doubles the number before you finish the sentence. Tico, the young loader from the Tortola night, rides in the back with the bags. He never stops talking, and he still wants to be a pilot, like you.`],
   teach:[`This one is on instruments. File IFR, stay ahead of the jet, slow down in the turbulence and fly the ILS all the way down at Punta Cana.`],
   out:{good:`You break out at 600 feet with the runway dead ahead. Castillo's people are waiting with umbrellas. "Nobody else would fly it," Castillo says. "Remember that. I will."`,ok:`A long, ugly flight, but the bags are in Punta Cana. Castillo is impressed.`,bad:`It was close. Too close. But the bags are in Punta Cana.`},rep:{castillo:8}},
 
@@ -5738,7 +5738,7 @@ const PRO = {
  CRM:[[`Montego Bay · 8:20 PM`,null,`The trucks are late. Nobody is ever late on a Castillo run.`],
       [`The ramp`,'tico',`Relax, boss, nobody's gonna touch the jet. Who'd even try that?`],
       [`Across the airfield`,null,`A dark jet with no lights is sitting at the far end of the ramp. Its engines are running.`]],
- CR11:[[`Castillo's villa · Punta Cana · 7:00 PM`,'castillo',`Someone on your crew talks to the DEA. I think it's the boy. Tico.`],
+ CR11:[[`Castillo's villa · Montego Bay · 7:00 PM`,'castillo',`Someone on your crew talks to the DEA. I think it's the boy. Tico.`],
       [`The villa`,'castillo',`Fly him to Grand Cayman. Some friends will meet him. To talk. Only to talk.`],
       [`The ramp`,null,`Tico is waiting by the jet, smiling like it's any other night. Then he sees the driver getting in behind him.`]],
  CR12:[[`Grand Cayman · 8:30 AM`,null,`The news is on every TV in the terminal: "Coral Wing mechanic arrested at Juliana."`],
@@ -6914,6 +6914,7 @@ WHATS_NEW.unshift(['0.99.16','Fixes: New Game+ replays the story\'s texts and th
 WHATS_NEW.unshift(['0.99.17','Watch mode: no simulator connected? The flight page offers to fly the booked flight for you in about a minute, with the takeoff, the radio, the story in the air and the landing, so anyone can follow the story. Watched flights are marked in your logbook and stay out of The Market, the landing league and your records. Turn it off in Settings.']);
 WHATS_NEW.unshift(['0.99.18','Fixes: anything you type (the debrief, bank amounts, your own aircraft, a friend code) survives a phone message or sim update arriving mid-sentence; a flight that has landed is never put "on hold" when MSFS closes; story texts that were due when you closed the game arrive next time; the raid cannot be dismissed by accident; fresh destinations favour airports you have not flown to lately (it was looking at your oldest flights); Watch mode lands on the aiming point with the right speeds and fuel, finishes checkrides through the debrief, survives a reload, and never counts as an MSFS flight; perfect centerlines read properly; the first-week card retires itself; career files are now named CalmHands-save.json; job tags stay visible on phones.']);
 WHATS_NEW.unshift(['0.99.19','You decide what goes on board. Before every ordinary flight there is a load sheet: fish on ice that has to arrive cold, a crate of glass that has to land soft, a full hold of machine parts or the island mail; champagne service for passengers; and on night runs, the extra package nobody wrote down, or only what you saw packed. A printed waybill, moments in the air, a text from whoever gets it, and the logbook remembers. Every mission has its own look: each story act, night runs, medical flights, VIP charters, storm days, with a mission banner and fitting music before the flight. Story continuity: Tico and Hartwell remember you, the Citation stays yours through Act 3, Mari flies with you in the old Cessna, Medina explains Cancún, and Castillo explains the 747 run. Creator codes unlock the full game for streamers.']);
+WHATS_NEW.unshift(['0.99.20','The Island Gazette: a headline on the Jobs page every day, following the story and your choices. Come back after a few hours and a card reminds you where you left off. Deliver the same kind of load well three times and that shipper makes you their regular, for a little extra. Passengers can ask for the scenic way round. Mari or Dez gives you a line before each flight, and every kind of charter has its own moment at the ramp. Old choices come back: the boy from Tortola, Medina\'s money, the bundle from Nevis. Story continuity: San Juan, not Juliana, in chapter 7; Tico from the Tortola night; Castillo\'s villa is in Montego Bay; Mari only sits in the right seat if she\'s your partner; the ledgers are only yours if you kept them. Story missions show their chapter in the banner, and the result screen keeps the mission\'s look. Fix: island reputation from the mail sack.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -12104,9 +12105,9 @@ storyText('CR15', f=> (!f.mari && !f.mariBooks && S.st && S.st.story.done.CR13) 
 proDyn('CR10', (f,P)=>{ P.unshift(['St. Croix · hotel terrace · the night before',null,'At the next table, Lionel Hartwell, the Englishman from the San Juan hangar, is reading the Financial Times. Castillo raises a glass to him. The man doesn\'t raise one back.'], ['The terrace','castillo','Lionel Hartwell. He owns half of Mustique and owes me the other half. You met him in San Juan, with the jet. He remembers you, believe me.']); return P; });
 
 /* ---------- new decisions ---------- */
-addChoice('CR7', { q:`Unloading at Juliana, you find Arnaud's laptop bag under the rear seat. He forgot it in the rush. Castillo's people will come looking for it.`, opts:[
+addChoice('CR7', { q:`Unloading at San Juan, you find Arnaud's laptop bag under the rear seat. He forgot it in the rush. Castillo's people will come looking for it.`, opts:[
   {t:'Give it to Castillo', out:`Castillo's driver takes it without a word. That night your envelope has an extra thousand in it, and a note: "Thank you for being tidy."`, cash:1000, power:3, flag:'gaveBag'},
-  {t:'Copy the drive, then hand it over', out:`It takes eleven minutes in the hangar bathroom. The bag goes to Castillo. The copy goes into a fuel drum nobody ever opens.`, heat:3, flag:'arnaudCopy'},
+  {t:'Copy the laptop, then hand it over', out:`It takes eleven minutes in a locked hangar bathroom. The bag goes to Castillo. The copy flies home with you and goes into a fuel drum nobody ever opens.`, heat:3, flag:'arnaudCopy'},
   {t:'Throw it in the sea', out:`You drop it off the end of the fishing pier at 2 AM. Whatever Arnaud was afraid of, now nobody will ever know. You sleep surprisingly well.`, con:-1, flag:'bagSea'}
 ]});
 addChoice('CR10', { q:`Castillo slides an envelope across the table, the biggest one yet. "Don't spend it all on airplanes."`, opts:[
@@ -12127,7 +12128,7 @@ addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers
   const h=ENDING_REQ.home; ENDING_REQ.home=c=>(c.flags.paidMari||c.flags.mariBooks) ? null : h(c); })();
 /* and the years-later lines for the new choices */
 (function(){ const base=epilogue; epilogue=function(st){ const L=base(st); const f=flagsOf(st);
-  if(f.arnaudCopy) L.push(`Arnaud's drive is still in a fuel drum in hangar three. Some nights you think about who else is on it.`);
+  if(f.arnaudCopy) L.push(`Arnaud's files are still in a fuel drum in hangar three. Some nights you think about who else is on it.`);
   if(f.paidMari && !f.mari) L.push(`Coral Wing Air still flies the 7 a.m. mail run. Mari never mentions the bank letter, and you never ask.`);
   if(f.stash) L.push(`There's a safety deposit box in Curaçao that nobody else knows about. You've stopped counting what's in it.`);
   if(f.ticoSchool && f.ticoRan) L.push(`Tico got his license in Belize. His first logbook entry says: "For the boss."`);
@@ -12220,6 +12221,15 @@ proDyn('CR16', (f,P)=>{ const line = f.war
     : ['Tocumen cargo ramp','castillo','Phone call. "No hard feelings about Cancún, eh? The Medinas got lucky. Make it up to me: eighty tons, the biggest run we ever did."'];
   const after = f.war ? ['The ramp',null,'He needs you. For the first time, you both know it.'] : ['The ramp',null,'You smile into the phone and say yes. You\'re still writing everything down.'];
   P.splice(1, 0, line, after); return P; });
+/* briefings and landing lines that follow what you actually chose */
+function briefDyn(id, fn){ const m=STORY.find(x=>x.id===id); if(!m||!m.brief) return; const base=m.brief.slice(); Object.defineProperty(m,'brief',{configurable:true, enumerable:true, get(){ try{ return fn(sf(), base.slice()); }catch(_){ return base.slice(); } }, set(v){} }); }
+function outDyn(id, key, fn){ const m=STORY.find(x=>x.id===id); if(!m||!m.out||m.out[key]==null) return; const base=m.out[key]; Object.defineProperty(m.out, key, {configurable:true, enumerable:true, get(){ try{ return fn(sf(), base); }catch(_){ return base; } }, set(v){} }); }
+/* The Medinas: Tico only talks about flight school if you sent him */
+briefDyn('CRM', (f,B)=>{ if(!f.ticoSchool) B=B.map(x=>x.replace('chattering about flight school','chattering about the new jet')); return B; });
+/* Heavy: Mari is only in the right seat if she's your partner */
+outDyn('CR16','good', (f,t)=> f.mari ? t : t.replace('Mari, in the right seat, just shakes her head and laughs.','Your first officer just shakes his head and laughs.'));
+/* The Last Run: if Reyes has the ledgers, you don't */
+briefDyn('CR17', (f,B)=> f.ledgers ? B.map(x=>x.replace('you hold the airline, the ledgers, the routes and the pilots','Reyes has the ledgers. You hold the airline, the routes and the pilots')) : B);
 /* =====================================================================
    feat-routes.js: more of the Caribbean, and you choose where to go
    1. Destinations spread out: places you haven't been, or haven't been lately, come up more.
@@ -12465,7 +12475,7 @@ AFTER_RESULT.push(function loadResult(st, job, f, res){ if(!job.load) return; co
   if(o.k==='fresh'){ const est=job.est||((typeof plan==='function')?(plan(job).est||0):0); const late=est && res.block && res.block>est+10; if(late){ const cut=Math.round(base*0.15/10)*10; txn(st,-cut,'Claims','Fish arrived warm'); say(`The fish arrived ${res.block-est} minutes late and warm. The buyer knocked ${money(cut)} off.`); } else say('The fish arrived cold and on time. The chef was waiting at the fence with a cooler.'); }
   if(o.k==='fragile'){ if(land==='hard'){ const cut=Math.round((pay-base)+base*0.2); txn(st,-cut,'Claims','Damaged crate'); say(`Hard landing: two screens in the crate cracked. The claim costs you ${money(cut)}.`); } else if(land==='firm'){ const cut=Math.round(base*0.08/10)*10; txn(st,-cut,'Claims','Crate claim'); say(`A firm landing and one cracked glass panel. The claim is ${money(cut)}.`); } else say('Not a scratch on the crate. The shipper asks for you by name next time.'); }
   if(o.k==='heavy') say(`You hauled ${Math.round((job.cargo||0)-(job.cargoBase||0)).toLocaleString()} lb of extra machine parts.`);
-  if(o.k==='mail'){ txn(st,o.flat,'Flight pay','Island mail'); say(`The post office paid ${money(o.flat)} for the mail sack.`); try{ const w=twW(); const isl=AP[job.local?job.from:job.to]&&AP[job.local?job.from:job.to].isl; if(isl){ w.isl[isl]=w.isl[isl]||{}; w.isl[isl].rep=Math.min(100,(w.isl[isl].rep||0)+1); } }catch(_){} }
+  if(o.k==='mail'){ txn(st,o.flat,'Flight pay','Island mail'); say(`The post office paid ${money(o.flat)} for the mail sack.`); try{ islBump(islOf(job.local?job.from:job.to), 1); }catch(_){} }
   if(o.k==='premium'){ const n=job.pax||1, cost=o.cost*n; txn(st,-cost,'Catering','Champagne service'); const smooth=f && f.smooth!==false && land!=='hard' && land!=='firm'; if(smooth){ const tip=Math.round(cost*1.9/5)*5; txn(st,tip,'Tips & bonuses','Champagne service tips'); say(`Champagne service cost ${money(cost)}. A smooth ride brought back ${money(tip)} in tips.`); } else say(`Champagne service cost ${money(cost)}. After that landing, nobody was in a tipping mood.`); }
   if(o.heat){ const c=crime(st); crBump(c,'heat',o.heat); say(o.heat>0?`The extra package: Heat +${o.heat}.`:`A light load: Heat ${o.heat}.`); }
   /* the person at the other end texts you */
@@ -12497,6 +12507,9 @@ main .waybill .wb-sign{display:flex;justify-content:space-between;align-items:fl
 main .waybill .wb-sign i{font-family:'Segoe Script','Brush Script MT',cursive;font-size:17px;color:#1d3d7a}
 @media (max-width:520px){ main .waybill .wb-row{grid-template-columns:70px 1fr} main .waybill .wb-row:nth-child(3) b{grid-column:auto} }
 </style>`);
+
+/* repair: 0.99.19's mail sack wrote island reputation in the wrong shape */
+setTimeout(function islFix(){ try{ if(!S.st) return; const w=twW(); let n=0; for(const k in w.isl){ const v=w.isl[k]; if(v && typeof v==='object'){ w.isl[k]=clamp(Number(v.rep)||0,-50,50); n++; } } if(n) save(); }catch(_){} }, 800);
 /* =====================================================================
    feat-theme.js: every mission has its own look
    The flight page (and the story page, for the chapter ahead) takes on the mood of the job: warm harbor light for
@@ -12526,11 +12539,12 @@ function missionTheme(job){ if(!job) return null; const st=S.st;
   return 'trade'; }
 function nextStoryJob(){ const st=S.st; if(!st) return null; const m=mainChapters().find(x=>!st.story.done[x.id]); return m?{kind:'story', story:m.id}:null; }
 AFTER_RENDER.push(function missionLook(){ const st=S.st; const root=document.documentElement; let k=null;
-  if(st && S.view==='flight' && st.active) k=missionTheme(st.active.job);
+  if(st && S.view==='flight' && S.showResult && st.last && st.last.job) k=missionTheme(st.last.job);
+  else if(st && S.view==='flight' && st.active) k=missionTheme(st.active.job);
   else if(st && S.view==='story' && (!S.storyTab||S.storyTab==='chapter')) k=missionTheme((st.active&&st.active.job&&st.active.job.story)?st.active.job:nextStoryJob());
   if(k) root.dataset.mission=k; else delete root.dataset.mission;
   /* the banner */
-  if(S.view==='flight' && k && st.active && !S.showResult && !S.debrief){ const m=document.querySelector('main'); const T=MISSION_THEMES[k]; if(m && T && !m.querySelector('.mission-band')){ const j=st.active.job; const sub=j.kind==='story'?'':(j.title||j.label||'');
+  if(S.view==='flight' && k && st.active && !S.showResult && !S.debrief){ const m=document.querySelector('main'); let T=MISSION_THEMES[k]; const j=st.active.job; if(j.kind==='story'){ const MC=mainChapters(), ch=MC.find(x=>x.id===j.story); if(ch) T={n:`Chapter ${MC.indexOf(ch)+1} · ${ch.title}`, line:ch.hook||T.line}; } if(m && T && !m.querySelector('.mission-band')){ const sub=j.kind==='story'?(MISSION_THEMES[k]||{}).n||'':(j.title||j.label||'');
       m.insertAdjacentHTML('afterbegin', `<div class="mission-band" role="note"><span class="mb-dot"></span><b>${esc(T.n)}</b><span class="mb-line">${esc(T.line)}</span>${sub?`<span class="mb-job">${esc(sub)}</span>`:''}</div>`); } } });
 /* the music before the flight follows the mission: the act's theme for a chapter, tension for a night run */
 AFTER_RENDER.push(function missionMusic(){ try{ const st=S.st; if(typeof MUSIC==='undefined'||!st) return; const a=st.active; const want = (S.view==='flight' && a && !a.started && typeof menuMusicOK==='function' && menuMusicOK()) ? (a.job.kind==='story' ? actTheme() : a.job.network ? 'tension' : null) : null;
@@ -12552,6 +12566,104 @@ html[data-mission="storm"] main .mission-band .mb-dot{animation:mbflash 4s infin
 @keyframes mbflash{0%,92%,100%{opacity:1}94%{opacity:.2}96%{opacity:1}97%{opacity:.3}}
 @media (prefers-reduced-motion: reduce){ html[data-mission="storm"] main .mission-band .mb-dot{animation:none} }
 @media (max-width:600px){ main .mission-band .mb-job{margin-left:0;flex-basis:100%} }
+</style>`);
+/* =====================================================================
+   feat-life.js: the islands keep living around you
+   1. The Island Gazette: a headline on the Jobs page each day, following the story and your choices
+   2. "Last time": come back after a few hours and the game reminds you where you are
+   3. Regulars: deliver the same kind of load well three times and that shipper asks for you, and pays a bit more
+   4. Scenic detour for passenger charters
+   5. Old choices come back: the boy from Tortola, Medina's money
+   6. A dispatcher line before ordinary flights, an arrival moment after them
+   7. Mari notices when you take the extra package
+   ===================================================================== */
+
+/* ---------- 1. The Island Gazette ---------- */
+const GAZETTE={
+  CW1:f=>['Coral Wing Air behind on fuel bills, sources say','The family airline has flown the Juliana mail run for twelve years.'],
+  CR2:f=>f.skim?['Nevis yacht broker reports a "small accounting error"','He declined to say how small.']:['Nevis yacht broker buys his second boat this month','"Business is good," he told the Gazette.'],
+  CR3:f=>['Customs: random ramp checks at Juliana to continue','"Mostly fish," an officer said.'],
+  CR4:f=>['Mustique philanthropist Hartwell hosts reef gala','Guests included a Mr. M. Castillo of San Juan.'],
+  CR5:f=>['Private jet traffic at Juliana up 30% this year','Airport officials call it "a sign of confidence".'],
+  CR6:f=>f.boy?['Boy, 10, treated for asthma attack at Beef Island','Paramedics say the pilot who called them may have saved his life.']:f.clinic?['Pilot drives sick boy to Tortola clinic','Staff say the man left before anyone could thank him.']:['Police appeal for witnesses after van seen near Beef Island fence','No one has come forward.'],
+  CR7:f=>['Tortola lawyer found dead in San Juan harbor','Philippe Arnaud, 51, leaves a wife and a daughter.'],
+  CR8:f=>['Lone aircraft flies through tropical wave as Coast Guard stays grounded','Officials call it "reckless". Nobody knows who it was.'],
+  CR9:f=>['DEA presence grows on St. Croix','An agency spokesperson would not comment on "ongoing matters".'],
+  CR10:f=>['Montego Bay welcomes new weekly business jet service','The operator could not be reached.'],
+  CRM:f=>['Medina brothers named in Venezuelan smuggling probe','Rafael Medina says he exports "fruit, mostly".'],
+  CR11:f=>f.ticoRan?['Young man seen running from Grand Cayman airport fence','Police are not looking for him.']:f.ticoHidden?['Unscheduled jet lands, refuels and leaves Grand Cayman in minutes','Nobody filed a flight plan.']:['Grand Cayman police: young man missing after late-night flight','His mother is asking for help.'],
+  CR12:f=>f.dezJail?['Coral Wing mechanic gets eight years','He said nothing at his trial.']:['Coral Wing mechanic out on bail','"I don\'t forget," he told reporters, then went back to work.'],
+  CR13:f=>f.mari?['Coral Wing Air\'s Vega takes on a new partner','"We\'re growing," she said, and didn\'t smile.']:f.mariBooks?['Coral Wing Air hires new head of accounts','It\'s Mari Vega. She already knew where everything was.']:['Coral Wing Air changes hands for one dollar','Former owner Marisol Vega has left the island.'],
+  CR14:f=>['Hartwell Reef Trust under quiet review','The billionaire was last seen boarding a 737 at Juliana.'],
+  CR15:f=>['New freight carrier Caribe Cargo launches nightly flights','Eighteen tons of flowers a night. "The Caribbean loves flowers," says the owner.'],
+  CRB:f=>['Cargo seized at gunpoint at Cancún','Police say the trucks had no plates and no lights.'],
+  CR16:f=>f.tipReyes?['DEA raids Jamaican warehouse after anonymous tip','Agents seize more than seventy tons.']:['747 freighter lands at Montego Bay','The biggest cargo flight in the island\'s history, officials say.'],
+  CRT:f=>f.medinaBurned?['DEA boats hit Medina routes across the Caribbean','"A coordinated operation," says Agent E. Reyes.']:['Mexican suppliers switch carriers, sources say','Caribe Cargo declined to comment.'],
+  CR17:f=>{ const e=crime(S.st).ending; return e==='witness'?['Castillo arrested on Miami cargo ramp','A key witness is in federal protection.']:e==='kingpin'?['New name rises over Caribbean cargo','Nobody will say it on the record.']:e==='ghost'?['Pilot vanishes after Miami cargo flight','The Citation was found in Bogotá with its tanks dry.']:e==='home'?['Coral Wing Air orders a third Cessna','Owner says the airline is "back where it belongs".']:['Former cargo pilot returns to island charters','"Mostly sunsets," he says.']; } };
+const GAZETTE_FILLER=[['Saba ferry delayed again by swell','Passengers advised to fly.'],['Carnival committee announces this year\'s theme','Rehearsals start Monday.'],['Anguilla wins inter-island cricket by four wickets','Celebrations continue.'],['Fuel prices steady at Juliana','Pilots cautiously optimistic.'],['Turtle nesting season starts early on Nevis','Beach lights to stay off after dark.'],['Sargassum season expected to be heavy','Hotels prepare their rakes.'],['Statia dive shop finds 1700s anchor','"We\'re not moving it," says the owner.'],['St. Barths runway closes for evening resurfacing','Pilots, read the NOTAMs.']];
+function gazetteToday(st){ const done=st.story.done||{}; const f=flagsOf(st); const MC=mainChapters(); let last=null, lastN=0; MC.forEach(m=>{ if(done[m.id] && done[m.id]>=lastN){ last=m; lastN=done[m.id]; } });
+  const w=twW(); w.gz=w.gz||{}; if(last && GAZETTE[last.id] && w.gz.id!==last.id){ w.gz={id:last.id, day:st.day||0}; save(); }
+  if(last && GAZETTE[last.id] && (st.day||0)-(w.gz.day||0)<=2) return GAZETTE[last.id](f);
+  const c=crime(st); if(c.on && c.heat>=70) return ['Customs steps up searches across the Leewards','"We know someone is flying at night," a spokesman said.'];
+  if(typeof stormOn==='function' && stormOn(st.day||0)) return ['Storm warning for the islands today','Small aircraft advised to stay on the ground. Some won\'t.'];
+  return GAZETTE_FILLER[hashStr('gz'+(st.day||0))%GAZETTE_FILLER.length]; }
+AFTER_RENDER.push(function gazette(){ const st=S.st; if(S.view!=='board'||!st||!st.flights) return; const m=document.querySelector('main'); if(!m||m.querySelector('.gazette')) return; const h=m.querySelector('.b2-head'); if(!h) return; let g; try{ g=gazetteToday(st); }catch(_){ return; } if(!g) return;
+  h.insertAdjacentHTML('beforebegin', `<aside class="gazette" aria-label="The Island Gazette"><span class="gz-name">The Island Gazette · Day ${st.day||1}</span><b class="gz-h">${esc(g[0])}</b><span class="gz-s">${esc(g[1]||'')}</span></aside>`); });
+
+/* ---------- 2. "Last time" ---------- */
+const LAST_SEEN=(function(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||'null'); return o&&o.savedAt||0; }catch(_){ return 0; } })();
+function lastTime(){ const st=S.st; if(S._ltDone||!st||!LAST_SEEN) return; if(Date.now()-LAST_SEEN<3*3600e3){ S._ltDone=1; return; } if(document.querySelector('.title-screen,.cut,.tw-sheet-bg')){ clearTimeout(S._ltT); S._ltT=setTimeout(()=>{ try{ lastTime(); }catch(_){} }, 2000); return; } S._ltDone=1;
+  const MC=mainChapters(), done=st.story.done||{}; let last=null, n=0; MC.forEach(m=>{ if(done[m.id]&&done[m.id]>=n){ last=m; n=done[m.id]; } }); if(!last) return; const next=MC.slice(MC.indexOf(last)+1).find(m=>!done[m.id]);
+  const rec=(typeof CHOICE_RECAP!=='undefined' && CHOICE_RECAP[last.id] && crime(st).choice && crime(st).choice[last.id]!=null) ? CHOICE_RECAP[last.id][crime(st).choice[last.id]] : null;
+  setTimeout(()=>{ if(document.querySelector('.tw-sheet-bg,.cut,.title-screen')){ S._ltTries=(S._ltTries||0)+1; if(S._ltTries<30){ S._ltDone=0; setTimeout(()=>{ try{ lastTime(); }catch(_){} }, 2000); } return; } try{ twSheet('Last time', `<p class="label">Chapter ${MC.indexOf(last)+1} · ${esc(last.title)}</p><p>${esc(last.recap||'')}</p>${rec?`<p class="small muted">${esc(rec)}</p>`:''}
+    ${next?`<p class="label" style="margin-top:14px">Up next</p><p><b>${esc(next.title)}</b>: ${esc(next.hook||'')}</p>`:''}<div class="row" style="margin-top:12px;gap:8px"><button class="btn primary" onclick="twSheetClose()">Back to it</button></div>`); }catch(_){} }, 600); }
+AFTER_RENDER.push(lastTime);
+
+/* ---------- 3. regulars ---------- */
+const REGULAR_WHO={fresh:['The chef','We\'ve talked it over in the kitchen. You\'re our pilot now. The co-op will pay you a little extra to keep it that way.'],fragile:['The shipper','Three crates, not a scratch. Our insurer asked who you are. From now on the glass goes with you, and we pay for the privilege.'],heavy:['The shipper','Three full holds and nothing bent. The foreman wants you on every run. A bit extra for the trouble.'],mail:['Post office','The postmistress says the mail has never been so on time. There\'s a small raise in it for you.'],premium:['Your passengers','The hotel concierge has started telling guests to ask for you by name.']};
+function regulars(){ const w=twW(); w.regs=w.regs||{}; return w.regs; }
+function isRegular(k){ return (regulars()[k]||0)>=3; }
+(function(){ const base=loadOpts; loadOpts=function(job){ return base(job).map(o=> isRegular(o.k) && o.k!=='std' && !LOADS.network.includes(o) ? Object.assign({}, o, {pay:o.pay?Math.round((o.pay+0.05)*100)/100:o.pay, flat:o.flat?Math.round(o.flat*1.25):o.flat, t:o.t, d:o.d+' You\'re their regular: a little extra.', reg:true}) : o); };
+  const pick=loadPick; loadPick=function(k){ return pick(k); }; })();
+AFTER_RESULT.push(function regularCount(st, job, f, res){ if(!job.load||res.crash) return; const k=job.load; if(!REGULAR_WHO[k]) return; const land=f&&f.landing; const est=job.est||0;
+  const good = k==='fresh' ? !(est && res.block && res.block>est+10) : k==='fragile' ? (land!=='hard'&&land!=='firm') : k==='premium' ? (f&&f.smooth!==false&&land!=='hard'&&land!=='firm') : true; if(!good) return;
+  const R=regulars(); R[k]=(R[k]||0)+1; if(R[k]===3){ const W=REGULAR_WHO[k]; setTimeout(()=>{ try{ phonePush({from:'contact', fromName:W[0], text:W[1]}); }catch(_){} }, 9000); } save(); });
+AFTER_RENDER.push(function regularChip(){ if(S.view!=='flight') return; document.querySelectorAll('main .ls-opt').forEach(b=>{ if(isRegular(b.dataset.k) && b.dataset.k!=='std' && !b.querySelector('.ls-reg') && !['extra','light'].includes(b.dataset.k)) b.querySelector('b').insertAdjacentHTML('afterend','<span class="ls-reg">Regular</span>'); }); });
+
+/* ---------- 4. scenic detour ---------- */
+LOADS.pax.splice(1, 0, {k:'scenic', t:'The scenic way', d:'Your passengers ask for the long way round: over the reef, past the volcano. Twelve more minutes in the plan, and happy passengers tip well.', label:'the scenic route', scenic:12});
+(function(){ const pick=loadPick; loadPick=function(k){ const a=S.st&&S.st.active; const job=a&&a.job; if(job && !a.started){ if(job.estBase==null && job.est!=null) job.estBase=job.est; if(job.estBase!=null) job.est=job.estBase+(k==='scenic'?12:0); } return pick(k); }; })();
+AFTER_RESULT.push(function scenicTips(st, job, f, res){ if(job.load!=='scenic'||res.crash) return; const N=st.last&&st.last.out&&st.last.out.notes; const smooth=f&&f.smooth!==false&&f.landing!=='hard'; const n=job.pax||1;
+  if(smooth){ const tip=Math.round((20+n*15)/5)*5; txn(st,tip,'Tips & bonuses','Scenic route tips'); N&&N.push(`They loved the long way round: ${money(tip)} in tips, and about four hundred photos.`); } else N&&N.push('The scenic route was a bit too bumpy to enjoy. Nobody tipped.'); save(); });
+LOAD_AIR.scenic=[['self','You bank gently over the reef. Every phone in the cabin is pressed to a window.']];
+
+/* ---------- 5. old choices come back ---------- */
+storyText('CR12', f=> f.boy||f.clinic ? {from:'contact', fromName:'Unknown number', text:`This is the mother from the Tortola night. My son is well. He drew you a picture of an airplane. I don't know your name, so I wrote "the pilot" on it. Thank you.`} : null, 30000);
+storyText('CR14', f=> f.medinaDeal ? {from:'contact', fromName:'Rafael Medina', text:`I paid you fifty thousand to keep a door open, amigo. Doors swing both ways. Don't forget whose money that was.`} : null, 20000);
+storyText('CR5', f=> f.skim ? {from:'dez', fromName:'Dez', text:`The broker in Nevis says his count came up short once. Just once. He didn't say anything to Castillo. Yet. Be careful, rookie.`} : null, 25000);
+
+/* ---------- 6. a dispatcher line before the flight, an arrival moment after ---------- */
+function dispatchLine(st, job){ const done=(st.story&&st.story.done)||{}; const who = !done.CR13 ? (hashStr(job.id)%2?'Mari':'Dez') : 'Ops'; const k=job.load||'std';
+  const L={ fresh:'Fish are on ice. Ice doesn\'t last. Don\'t stop for coffee.', fragile:'That crate is glass. Land it like there\'s an egg under each wheel.', heavy:'She\'s heavy today. Use the whole runway and don\'t rush the rotation.', mail:'Birthday cards and electric bills. Somebody\'s waiting on every one.', premium:'Champagne\'s chilled. Smooth air and they\'ll love you.', scenic:'Take them the pretty way. Keep it smooth and keep the bank gentle.', extra:'That second bag wasn\'t on any list. Neither were you.', light:'Good. Nothing on board you didn\'t see.', std: job.network ? 'Lights off, mouth shut, on time.' : job.wx&&job.wx.ifr ? 'Weather\'s down. Brief the approach twice.' : 'Easy one. Fly it like the boss is watching.' }[k];
+  return L ? [who==='Ops'?'Caribe Ops':who, L] : null; }
+AFTER_RENDER.push(function dispatcher(){ const st=S.st, a=st&&st.active; if(S.view!=='flight'||!a||a.started||S.showResult||!loadEligible(a.job)) return; const ls=document.querySelector('main .load-sheet'); if(!ls||ls.querySelector('.ls-disp')) return; const d=dispatchLine(st,a.job); if(!d) return;
+  ls.insertAdjacentHTML('beforeend', `<p class="ls-disp"><b>${esc(d[0])}:</b> “${esc(d[1])}”</p>`); });
+const ARRIVAL={ vet:'A farmer is waiting at the fence with a lantern and a very worried dog.', wedding:'The bride\'s grandmother is at the fence in her church hat, waving a handkerchief.', honeymoon:'They walk off hand in hand without looking back. That\'s how you know it went well.', medical:'An ambulance has its back doors open before you\'ve shut down.', doctor:'The doctor is out of the door before the prop stops. Someone is waiting for her.', chef:'The chef meets you at the plane in his whites and inspects every box.', priest:'The priest blesses the airplane on his way out. It can\'t hurt.', school:'A row of kids in uniforms is pressed against the fence, waving.', cricket:'The team sings the whole way to the bus.', band:'The drummer is still drumming on his knees as he walks to the terminal.', dive:'They\'re in wetsuits before they reach the van.', festival:'You can hear the steel band from the ramp.', relief:'Volunteers form a chain and the boxes are gone in ten minutes.', aog:'A mechanic grabs the part and runs. Somewhere an airliner full of people is about to go home.', proposal:'She said yes. You know because the whole ramp is clapping.', turtle:'The turtle people wave with both arms. They seem very happy.', mail:'The postmistress signs for the sacks and offers you a mango.', surveyor:'The surveyor is already arguing on the phone about boundaries.', film:'The director asks if you\'d do that landing again, for the cameras.' };
+AFTER_RESULT.push(function arrivalMoment(st, job, f, res){ if(res.crash||job.kind==='story'||job.network) return; const t=ARRIVAL[job.arch]; const N=st.last&&st.last.out&&st.last.out.notes; if(t&&N) N.unshift(t); });
+
+/* ---------- 7. Mari notices the extra package ---------- */
+AFTER_RESULT.push(function mariNotices(st, job){ if(job.load!=='extra') return; const done=(st.story&&st.story.done)||{}; if(done.CR13) return; const w=twW(); if(w.mariExtra) return; w.mariExtra=1; save();
+  setTimeout(()=>{ try{ phonePush({from:'mari', fromName:'Mari', text:`Fuel guy says you loaded a bag tonight that wasn't on anybody's list. Tell me he's wrong. Actually, don't tell me anything.`}); }catch(_){} }, 14000); });
+
+document.head.insertAdjacentHTML('beforeend', `<style id="life">
+main .gazette{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:baseline;margin:0 0 16px;padding:10px 14px;border-top:2px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.08)}
+main .gazette .gz-name{grid-row:span 2;font-family:Georgia,'Times New Roman',serif;font-style:italic;color:#a49c8c;font-size:13px;white-space:nowrap}
+main .gazette .gz-h{font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;letter-spacing:.01em}
+main .gazette .gz-s{color:#9a9488;font-size:13px}
+@media (max-width:600px){ main .gazette{grid-template-columns:1fr} main .gazette .gz-name{grid-row:auto} }
+main .ls-opt .ls-reg{display:inline-block;width:max-content;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7fc9a5;border:1px solid rgba(127,201,165,.4);border-radius:3px;padding:1px 6px}
+main .ls-disp{margin:12px 0 0;font-size:14px;color:#c9c2b4}
+main .ls-disp b{color:var(--mission,#e0a43a);font-weight:600}
 </style>`);
 /* ===================== GLASS COCKPIT THEME (0.65) =====================
    One visual system for the whole app, loaded last so it wins over the older layers:

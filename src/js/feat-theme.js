@@ -27,11 +27,12 @@ function missionTheme(job){ if(!job) return null; const st=S.st;
   return 'trade'; }
 function nextStoryJob(){ const st=S.st; if(!st) return null; const m=mainChapters().find(x=>!st.story.done[x.id]); return m?{kind:'story', story:m.id}:null; }
 AFTER_RENDER.push(function missionLook(){ const st=S.st; const root=document.documentElement; let k=null;
-  if(st && S.view==='flight' && st.active) k=missionTheme(st.active.job);
+  if(st && S.view==='flight' && S.showResult && st.last && st.last.job) k=missionTheme(st.last.job);
+  else if(st && S.view==='flight' && st.active) k=missionTheme(st.active.job);
   else if(st && S.view==='story' && (!S.storyTab||S.storyTab==='chapter')) k=missionTheme((st.active&&st.active.job&&st.active.job.story)?st.active.job:nextStoryJob());
   if(k) root.dataset.mission=k; else delete root.dataset.mission;
   /* the banner */
-  if(S.view==='flight' && k && st.active && !S.showResult && !S.debrief){ const m=document.querySelector('main'); const T=MISSION_THEMES[k]; if(m && T && !m.querySelector('.mission-band')){ const j=st.active.job; const sub=j.kind==='story'?'':(j.title||j.label||'');
+  if(S.view==='flight' && k && st.active && !S.showResult && !S.debrief){ const m=document.querySelector('main'); let T=MISSION_THEMES[k]; const j=st.active.job; if(j.kind==='story'){ const MC=mainChapters(), ch=MC.find(x=>x.id===j.story); if(ch) T={n:`Chapter ${MC.indexOf(ch)+1} · ${ch.title}`, line:ch.hook||T.line}; } if(m && T && !m.querySelector('.mission-band')){ const sub=j.kind==='story'?(MISSION_THEMES[k]||{}).n||'':(j.title||j.label||'');
       m.insertAdjacentHTML('afterbegin', `<div class="mission-band" role="note"><span class="mb-dot"></span><b>${esc(T.n)}</b><span class="mb-line">${esc(T.line)}</span>${sub?`<span class="mb-job">${esc(sub)}</span>`:''}</div>`); } } });
 /* the music before the flight follows the mission: the act's theme for a chapter, tension for a night run */
 AFTER_RENDER.push(function missionMusic(){ try{ const st=S.st; if(typeof MUSIC==='undefined'||!st) return; const a=st.active; const want = (S.view==='flight' && a && !a.started && typeof menuMusicOK==='function' && menuMusicOK()) ? (a.job.kind==='story' ? actTheme() : a.job.network ? 'tension' : null) : null;

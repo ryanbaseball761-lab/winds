@@ -32,7 +32,7 @@ const CRIME = [
   out:{good:`A man in a white pickup is waiting by the fence. He takes the box, nods once and drives off. "See?" Dez grins. "Easy money."`,ok:`The man at the fence checks the box carefully before he takes it. "He's fussy," Dez shrugs. "Easy money."`,bad:`The box took a beating on that landing. The man at the fence opens it, checks inside and gives you a long look before he drives away.`},rep:{dez:4}},
  {id:'CR2',arc:'Clean Hands',title:`Cash Run`,chars:['dez'],req:{after:'CW1'},from:'TQPF',to:'TKPN',ac:['C172','DA40','C152','G36'],pax:0,cargo:30,cargoLabel:`a padlocked gym bag`,time:'day',dep:600,wx:'trades',
   hook:`Dez needs a bag delivered to Nevis. Don't open it.`,
-  recap:`At Nevis you counted the bag: $400,000 in hundreds. You delivered it anyway.`,
+  recap:`You opened the bag on the way to Nevis: $400,000 in hundreds. You delivered it anyway.`,
   brief:[`Dez calls before breakfast. "Same friend. One bag, Anguilla to Nevis. Five hundred for you this time."`,`The gym bag is padlocked, but the zipper is split. Somewhere over St. Kitts you look. Bundles of hundred-dollar bills, packed tight. Around four hundred thousand dollars. You fly the rest of the way with sweaty hands on the yoke.`],
   teach:[`Nevis has a short runway under a big mountain. Expect bumpy air on the west side and a little extra crosswind.`],
   out:{good:`The yacht broker at Nevis counts it on the hood of his car. "Dez said you were clean," he says. "Good."`,ok:`The broker counts it twice. "Dez said you were clean."`,bad:`The broker counts it three times, sweating in the sun. "Rough ride," he says, not really asking.`},rep:{dez:4},
@@ -80,7 +80,7 @@ const CRIME = [
  {id:'CR8',arc:'Fast Money',title:`Into the Storm`,chars:['castillo','tico'],req:{after:'CR7'},from:'TJSJ',to:'MDPC',ac:BIZJ,pax:0,cargo:600,cargoLabel:`twenty duffel bags`,time:'day',dep:960,wx:'wave',
   hook:`The Coast Guard is grounded by a storm. You volunteer to fly through it.`,
   recap:`You volunteered to fly twenty bags through a tropical wave to Punta Cana while the Coast Guard sat on the ground.`,
-  brief:[`A tropical wave is rolling across the islands: low cloud, heavy rain, gusts. The Coast Guard has grounded everything, and Castillo's other pilots won't go.`,`You call him before he can call you. "I'll fly it. What does it pay?" He doubles the number before you finish the sentence. Tico, a twenty-two-year-old loader who never stops talking, rides in the back with the bags. He wants to be a pilot, like you.`],
+  brief:[`A tropical wave is rolling across the islands: low cloud, heavy rain, gusts. The Coast Guard has grounded everything, and Castillo's other pilots won't go.`,`You call him before he can call you. "I'll fly it. What does it pay?" He doubles the number before you finish the sentence. Tico, the young loader from the Tortola night, rides in the back with the bags. He never stops talking, and he still wants to be a pilot, like you.`],
   teach:[`This one is on instruments. File IFR, stay ahead of the jet, slow down in the turbulence and fly the ILS all the way down at Punta Cana.`],
   out:{good:`You break out at 600 feet with the runway dead ahead. Castillo's people are waiting with umbrellas. "Nobody else would fly it," Castillo says. "Remember that. I will."`,ok:`A long, ugly flight, but the bags are in Punta Cana. Castillo is impressed.`,bad:`It was close. Too close. But the bags are in Punta Cana.`},rep:{castillo:8}},
 

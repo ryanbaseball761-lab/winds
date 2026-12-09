@@ -137,6 +137,7 @@ feat-routes.js
 feat-watch.js
 feat-cargo.js
 feat-theme.js
+feat-life.js
 zz-cockpit.js
 zz-polish.js
 zz-handmade.js

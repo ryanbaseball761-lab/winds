@@ -50,9 +50,9 @@ storyText('CR15', f=> (!f.mari && !f.mariBooks && S.st && S.st.story.done.CR13) 
 proDyn('CR10', (f,P)=>{ P.unshift(['St. Croix · hotel terrace · the night before',null,'At the next table, Lionel Hartwell, the Englishman from the San Juan hangar, is reading the Financial Times. Castillo raises a glass to him. The man doesn\'t raise one back.'], ['The terrace','castillo','Lionel Hartwell. He owns half of Mustique and owes me the other half. You met him in San Juan, with the jet. He remembers you, believe me.']); return P; });
 
 /* ---------- new decisions ---------- */
-addChoice('CR7', { q:`Unloading at Juliana, you find Arnaud's laptop bag under the rear seat. He forgot it in the rush. Castillo's people will come looking for it.`, opts:[
+addChoice('CR7', { q:`Unloading at San Juan, you find Arnaud's laptop bag under the rear seat. He forgot it in the rush. Castillo's people will come looking for it.`, opts:[
   {t:'Give it to Castillo', out:`Castillo's driver takes it without a word. That night your envelope has an extra thousand in it, and a note: "Thank you for being tidy."`, cash:1000, power:3, flag:'gaveBag'},
-  {t:'Copy the drive, then hand it over', out:`It takes eleven minutes in the hangar bathroom. The bag goes to Castillo. The copy goes into a fuel drum nobody ever opens.`, heat:3, flag:'arnaudCopy'},
+  {t:'Copy the laptop, then hand it over', out:`It takes eleven minutes in a locked hangar bathroom. The bag goes to Castillo. The copy flies home with you and goes into a fuel drum nobody ever opens.`, heat:3, flag:'arnaudCopy'},
   {t:'Throw it in the sea', out:`You drop it off the end of the fishing pier at 2 AM. Whatever Arnaud was afraid of, now nobody will ever know. You sleep surprisingly well.`, con:-1, flag:'bagSea'}
 ]});
 addChoice('CR10', { q:`Castillo slides an envelope across the table, the biggest one yet. "Don't spend it all on airplanes."`, opts:[
@@ -73,7 +73,7 @@ addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers
   const h=ENDING_REQ.home; ENDING_REQ.home=c=>(c.flags.paidMari||c.flags.mariBooks) ? null : h(c); })();
 /* and the years-later lines for the new choices */
 (function(){ const base=epilogue; epilogue=function(st){ const L=base(st); const f=flagsOf(st);
-  if(f.arnaudCopy) L.push(`Arnaud's drive is still in a fuel drum in hangar three. Some nights you think about who else is on it.`);
+  if(f.arnaudCopy) L.push(`Arnaud's files are still in a fuel drum in hangar three. Some nights you think about who else is on it.`);
   if(f.paidMari && !f.mari) L.push(`Coral Wing Air still flies the 7 a.m. mail run. Mari never mentions the bank letter, and you never ask.`);
   if(f.stash) L.push(`There's a safety deposit box in Curaçao that nobody else knows about. You've stopped counting what's in it.`);
   if(f.ticoSchool && f.ticoRan) L.push(`Tico got his license in Belize. His first logbook entry says: "For the boss."`);
@@ -166,3 +166,12 @@ proDyn('CR16', (f,P)=>{ const line = f.war
     : ['Tocumen cargo ramp','castillo','Phone call. "No hard feelings about Cancún, eh? The Medinas got lucky. Make it up to me: eighty tons, the biggest run we ever did."'];
   const after = f.war ? ['The ramp',null,'He needs you. For the first time, you both know it.'] : ['The ramp',null,'You smile into the phone and say yes. You\'re still writing everything down.'];
   P.splice(1, 0, line, after); return P; });
+/* briefings and landing lines that follow what you actually chose */
+function briefDyn(id, fn){ const m=STORY.find(x=>x.id===id); if(!m||!m.brief) return; const base=m.brief.slice(); Object.defineProperty(m,'brief',{configurable:true, enumerable:true, get(){ try{ return fn(sf(), base.slice()); }catch(_){ return base.slice(); } }, set(v){} }); }
+function outDyn(id, key, fn){ const m=STORY.find(x=>x.id===id); if(!m||!m.out||m.out[key]==null) return; const base=m.out[key]; Object.defineProperty(m.out, key, {configurable:true, enumerable:true, get(){ try{ return fn(sf(), base); }catch(_){ return base; } }, set(v){} }); }
+/* The Medinas: Tico only talks about flight school if you sent him */
+briefDyn('CRM', (f,B)=>{ if(!f.ticoSchool) B=B.map(x=>x.replace('chattering about flight school','chattering about the new jet')); return B; });
+/* Heavy: Mari is only in the right seat if she's your partner */
+outDyn('CR16','good', (f,t)=> f.mari ? t : t.replace('Mari, in the right seat, just shakes her head and laughs.','Your first officer just shakes his head and laughs.'));
+/* The Last Run: if Reyes has the ledgers, you don't */
+briefDyn('CR17', (f,B)=> f.ledgers ? B.map(x=>x.replace('you hold the airline, the ledgers, the routes and the pilots','Reyes has the ledgers. You hold the airline, the routes and the pilots')) : B);
