@@ -47,7 +47,7 @@ storyText('CR13', f=> f.mari||f.mariBooks ? null : {from:'mari', fromName:'Mari'
 storyText('CR15', f=> (!f.mari && !f.mariBooks && S.st && S.st.story.done.CR13) ? {from:'mari', fromName:'Mari', text:`Saw your airline on the news. Caribe Cargo. Nice paint. Congratulations, I guess.`} : null, 26000);
 
 /* ---------- Castillo and Medina, and Hartwell ---------- */
-proDyn('CR10', (f,P)=>{ P.unshift(['Montego Bay · the night before',null,'At the next table, an old Englishman in a linen jacket is reading the Financial Times. Castillo raises a glass to him. The man doesn\'t raise one back.'], ['The terrace','castillo','Lionel Hartwell. He owns half of Mustique and owes me the other half. You\'ll meet him one day.']); return P; });
+proDyn('CR10', (f,P)=>{ P.unshift(['St. Croix · hotel terrace · the night before',null,'At the next table, Lionel Hartwell, the Englishman from the San Juan hangar, is reading the Financial Times. Castillo raises a glass to him. The man doesn\'t raise one back.'], ['The terrace','castillo','Lionel Hartwell. He owns half of Mustique and owes me the other half. You met him in San Juan, with the jet. He remembers you, believe me.']); return P; });
 
 /* ---------- new decisions ---------- */
 addChoice('CR7', { q:`Unloading at Juliana, you find Arnaud's laptop bag under the rear seat. He forgot it in the rush. Castillo's people will come looking for it.`, opts:[
@@ -158,3 +158,11 @@ AFTER_RESULT.push(function storyNoteWords(st, job){ if(job.kind!=='story' || !CR
   o.notes=o.notes.map(n=>n.replace(/^The client docked your pay for a rough flight: you get (\d+)% of the fare\./, crimeOn?'Castillo docked your fee for a rough flight: you get $1% of it.':'Your fee was cut for a rough flight: you get $1% of it.')
     .replace(/^Client tip for an excellent flight:/, crimeOn?'Castillo liked how you flew it:':'A bonus for an excellent flight:')
     .replace(/^The passengers loved the ride: (\$[\d,]+) comfort bonus\./, 'A smooth ride, and somebody noticed: $1 extra.')); });
+
+/* ---------- continuity (1.0) ---------- */
+/* chapter 18: why you're flying a load for the man who just sold you out */
+proDyn('CR16', (f,P)=>{ const line = f.war
+    ? ['Tocumen cargo ramp','castillo','Phone call. "You stole my pilots. Fine. But my buyers in Jamaica want eighty tons, and only you can fly the big airplane. Business is business."']
+    : ['Tocumen cargo ramp','castillo','Phone call. "No hard feelings about Cancún, eh? The Medinas got lucky. Make it up to me: eighty tons, the biggest run we ever did."'];
+  const after = f.war ? ['The ramp',null,'He needs you. For the first time, you both know it.'] : ['The ramp',null,'You smile into the phone and say yes. You\'re still writing everything down.'];
+  P.splice(1, 0, line, after); return P; });

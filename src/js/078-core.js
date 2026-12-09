@@ -26,7 +26,7 @@ const PRO = {
       [`Cockpit`,null,`He's sweating through his shirt. You start the engine before he's finished buckling in.`]],
  CR8:[[`San Juan · 3:30 PM`,null,`The sky to the east is a wall of gray. The Coast Guard helicopters are being towed into their hangar.`],
       [`Phone call`,'castillo',`Nobody will fly in this. That's the point. Name a number. I'll double it.`],
-      [`The ramp`,'tico',`You're the pilot? I'm Tico, I do the bags. One day I'm gonna fly one of these, boss, for real, you watch.`]],
+      [`The ramp`,'tico',`Boss! It's me, Tico, from the Tortola night. Tonight I do your bags. Twenty bags, in this weather. You're crazy, boss. One day I'm gonna be crazy like you.`]],
  CR9:[[`Punta Cana · 9:40 AM`,null,`A routine run. A sealed case, a contact on St. Croix. You've done twenty of these.`],
       [`Cockpit`,null,`You don't notice the man in the terminal window, taking pictures of your tail number.`]],
  CR10:[[`St. Croix · 11:30 AM`,null,`A Citation CJ4 waits on the ramp. Your name is painted under the cockpit window.`],
@@ -55,7 +55,8 @@ const PRO = {
  CR16:[[`Tocumen cargo ramp · 9:30 PM`,null,`The 747-8 freighter is the biggest thing on the airfield. Eighty tons of "textiles" are going in through the nose.`],
       [`The ramp`,null,`Two years ago you were scared of a taped box in a Cessna. You stand under the wing and laugh out loud.`]],
  CRT:[[`Montego Bay · 11:00 AM`,null,`The suppliers want a meeting in Cancún. The same airport where Castillo sold you out.`],
-      [`Phone call`,'medina',`There's a seat at the table for you, amigo. Bring the big airplane. These people love a big airplane.`]],
+      [`Phone call`,'medina',`No hard feelings about Cancún, amigo. Castillo sold me your load for half price. That tells you what he thinks you're worth.`],
+      [`Phone call`,'medina',`I think you're worth more. There's a seat at the table for you. Bring the big airplane. These people love a big airplane.`]],
  CR17:[[`Cancún · 8:30 PM`,null,`One hundred tons. Everything the network has, in one airplane.`],
       [`The jump seat`,'castillo',`I'll ride with you, if you don't mind. One last flight. To make peace.`],
       [`Cockpit`,null,`Nobody believes that. Least of all you. Somewhere in Miami, Reyes is waiting.`]]

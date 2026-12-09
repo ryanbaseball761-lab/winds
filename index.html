@@ -3722,7 +3722,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.18';
+const TW_VERSION = '0.99.19';
 
 /* ---------- live map ---------- */
 
@@ -5277,7 +5277,7 @@ const CRIME = [
   out:{good:`A man in a white pickup is waiting by the fence. He takes the box, nods once and drives off. "See?" Dez grins. "Easy money."`,ok:`The man at the fence checks the box carefully before he takes it. "He's fussy," Dez shrugs. "Easy money."`,bad:`The box took a beating on that landing. The man at the fence opens it, checks inside and gives you a long look before he drives away.`},rep:{dez:4}},
  {id:'CR2',arc:'Clean Hands',title:`Cash Run`,chars:['dez'],req:{after:'CW1'},from:'TQPF',to:'TKPN',ac:['C172','DA40','C152','G36'],pax:0,cargo:30,cargoLabel:`a padlocked gym bag`,time:'day',dep:600,wx:'trades',
   hook:`Dez needs a bag delivered to Nevis. Don't open it.`,
-  recap:`You opened the bag on the way to Nevis: $400,000 in hundreds. You delivered it anyway.`,
+  recap:`At Nevis you counted the bag: $400,000 in hundreds. You delivered it anyway.`,
   brief:[`Dez calls before breakfast. "Same friend. One bag, Anguilla to Nevis. Five hundred for you this time."`,`The gym bag is padlocked, but the zipper is split. Somewhere over St. Kitts you look. Bundles of hundred-dollar bills, packed tight. Around four hundred thousand dollars. You fly the rest of the way with sweaty hands on the yoke.`],
   teach:[`Nevis has a short runway under a big mountain. Expect bumpy air on the west side and a little extra crosswind.`],
   out:{good:`The yacht broker at Nevis counts it on the hood of his car. "Dez said you were clean," he says. "Good."`,ok:`The broker counts it twice. "Dez said you were clean."`,bad:`The broker counts it three times, sweating in the sun. "Rough ride," he says, not really asking.`},rep:{dez:4},
@@ -5345,7 +5345,7 @@ const CRIME = [
   brief:[`Castillo is promoting you. A Citation CJ4, a weekly run to Montego Bay, and two loaders, Tico and his cousin, who call you "boss".`,`Over the Mona Passage you do the math. The CJ4 carries 1,400 pounds. A cargo jet carries forty tons. You land already wanting more.`],
   teach:[`The CJ4 is fast and heavy. Program the FMS before taxi, climb to the high 30s, and plan your descent about 100 miles out.`],
   out:{good:`The crates are off in twenty minutes. Back at the hotel, you tell Castillo you want bigger airplanes. He just smiles. "Get your airline license. Then we'll talk." He tops up your glass. "Until then, I have a problem in Jamaica. Somebody keeps hitting my routes."`,ok:`Montego Bay takes the crates without a hitch. You tell Castillo you want bigger airplanes. "Get your airline license," he says.`,bad:`A rough arrival, and one crate splits on the ramp. Your loaders cover it before anyone sees. Castillo says you'll get bigger planes when you can fly this one.`},rep:{castillo:6}},
- {id:'CRM',arc:'Bigger Wings',title:`The Medinas`,chars:['medina','tico'],req:{after:'CR10'},from:'MKJS',to:'MKJP',ac:BIZJ,pax:1,cargo:900,cargoLabel:`900 lb for Kingston`,time:'night',dep:1230,wx:'calm',
+ {id:'CRM',arc:'Bigger Wings',title:`The Medinas`,chars:['medina','tico'],req:{after:'CR10'},from:'MKJS',to:'MKJP',ac:['CJ4','SF50'],pax:1,cargo:900,cargoLabel:`900 lb for Kingston`,time:'night',dep:1230,wx:'calm',
   hook:`A rival crew wants Castillo's routes, starting with yours.`,
   recap:`The Medina brothers, Castillo's rivals, shadowed your jet into Kingston and made you an offer.`,
   brief:[`Not everyone in the islands works for Castillo. The Medina brothers run boats and planes out of Venezuela, and lately they've been hitting Castillo's routes.`,`Tonight's run is a short hop across Jamaica to Kingston. Tico rides along, chattering about flight school. "Nobody hits the jet, boss," he says. "Who would even try?"`],
@@ -5354,7 +5354,7 @@ const CRIME = [
   choice:{q:`Medina makes it simple: "Castillo pays you a cut. I'll pay you double to fly for me, and to tell me where his planes go."`,opts:[
     {t:`Turn him down`,out:`"Loyal," Medina says, getting back in his car. "Castillo doesn't deserve you. You'll see." Castillo hears about it by morning and sends you a bonus.`,cash:15000,power:8},
     {t:`Take his money, keep both doors open`,flag:'medinaDeal',out:`$50,000 in a gym bag, and now two dangerous men think you work for them. Tico watches you take the bag and says nothing.`,cash:50000,heat:8,power:4}]}},
- {id:'CR11',arc:'Bigger Wings',title:`The Rat`,chars:['castillo','tico'],req:{after:'CRM'},from:'MKJS',to:'MWCR',ac:BIZJ,pax:2,cargo:0,cargoLabel:`two passengers`,time:'night',dep:1260,wx:'calm',
+ {id:'CR11',arc:'Bigger Wings',title:`The Rat`,chars:['castillo','tico'],req:{after:'CRM'},from:'MKJS',to:'MWCR',ac:['CJ4','SF50'],pax:2,cargo:0,cargoLabel:`two passengers`,time:'night',dep:1260,wx:'calm',
   hook:`Someone in the crew is talking. Castillo wants you to fly him out.`,
   recap:`Castillo decided Tico was the one talking to the DEA, and you flew him to Grand Cayman, where a car was waiting.`,
   brief:[`Someone has been talking to the DEA, and Castillo thinks it's Tico, your loader, the kid who wants to be a pilot. "Fly him to Grand Cayman," Castillo says. "Someone will meet him there to talk."`,`Tico sits in the back next to Castillo's driver. He knows. You can see it in his face.`],
@@ -5363,7 +5363,7 @@ const CRIME = [
   choice:{q:`Castillo's driver steps off the jet to call the men in the car. Tico grabs your sleeve and whispers: "I talked to them once. Once. I have a daughter. Please."`,opts:[
     {t:`Give Tico a chance to run`,flag:'ticoRan',out:`You park on the far ramp "for fuel". Tico is over the fence before the engines spool down. Castillo will ask questions you'll have to answer.`,heat:8,con:1,power:-6},
     {t:`Deliver him as ordered`,out:`Tico gets into a car at Grand Cayman, and you never see him again. Three days later, customs opens one of Dez's coolers. Castillo sends a case of rum and a note with one word on it: "Loyalty."`,power:10,con:-1}]}},
- {id:'CR12',arc:'Bigger Wings',title:`Dez`,chars:['dez','mari'],req:{after:'CR11'},from:'MWCR',to:'TNCM',ac:BIZJ,pax:1,cargo:20,cargoLabel:`a lawyer and her files`,time:'day',dep:600,wx:'trades',
+ {id:'CR12',arc:'Bigger Wings',title:`Dez`,chars:['dez','mari'],req:{after:'CR11'},from:'MWCR',to:'TNCM',ac:['CJ4','SF50'],pax:1,cargo:20,cargoLabel:`a lawyer and her files`,time:'day',dep:600,wx:'trades',
   hook:`Dez was arrested at Juliana, and he's the one who got you into this.`,
   recap:`Dez was arrested at Juliana with a cooler that wasn't full of fish.`,
   brief:[`Customs finally opened one of Dez's coolers. It wasn't fish. He's in a cell on Sint Maarten, and he hasn't said a word.`,`You're flying Castillo's best lawyer home to Juliana. On the way, she asks you a simple question: "How much is Dez worth to you?"`],
@@ -5372,7 +5372,7 @@ const CRIME = [
   choice:{q:`The lawyer can get Dez out on bail, but someone has to pay, and Castillo won't.`,opts:[
     {t:`Pay for Dez's defense yourself`,flag:'dezFree',out:`Dez is out on bail within the week. He finds you in the hangar and hugs you hard. "I don't forget," he says. Neither does anyone else in the hangar.`,cash:-15000,power:5,rep:{dez:20}},
     {t:`Let him take the fall`,flag:'dezJail',out:`Dez gets eight years and never says your name. The heat around Juliana dies down. You tell yourself it's business.`,power:8,heat:-15,rep:{dez:-30,mari:-10}}]}},
- {id:'CR13',arc:'Bigger Wings',title:`Mari`,chars:['mari'],req:{after:'CR12'},from:'TNCM',to:'TFFG',ac:BIZJ.concat(GA),pax:1,cargo:0,cargoLabel:`Mari`,time:'dusk',dep:1050,wx:'calm',
+ {id:'CR13',arc:'Bigger Wings',title:`Mari`,chars:['mari'],req:{after:'CR12'},from:'TNCM',to:'TFFG',ac:GA.concat(BIZJ),pax:1,cargo:0,cargoLabel:`Mari`,time:'dusk',dep:1050,wx:'calm',
   hook:`Mari found the money. She wants to go flying, just the two of you.`,
   recap:`Mari found the money in hangar three, and you took her flying to Grand Case to give her an answer.`,
   brief:[`For two years you've been stacking your cut in old fuel drums at the back of hangar three. Mari found them. All of it.`,`She doesn't yell. She asks if you'll take her flying, just the two of you, over to Grand Case like when you were new. She doesn't say a word until you're on final.`],
@@ -5729,7 +5729,7 @@ const PRO = {
       [`Cockpit`,null,`He's sweating through his shirt. You start the engine before he's finished buckling in.`]],
  CR8:[[`San Juan · 3:30 PM`,null,`The sky to the east is a wall of gray. The Coast Guard helicopters are being towed into their hangar.`],
       [`Phone call`,'castillo',`Nobody will fly in this. That's the point. Name a number. I'll double it.`],
-      [`The ramp`,'tico',`You're the pilot? I'm Tico, I do the bags. One day I'm gonna fly one of these, boss, for real, you watch.`]],
+      [`The ramp`,'tico',`Boss! It's me, Tico, from the Tortola night. Tonight I do your bags. Twenty bags, in this weather. You're crazy, boss. One day I'm gonna be crazy like you.`]],
  CR9:[[`Punta Cana · 9:40 AM`,null,`A routine run. A sealed case, a contact on St. Croix. You've done twenty of these.`],
       [`Cockpit`,null,`You don't notice the man in the terminal window, taking pictures of your tail number.`]],
  CR10:[[`St. Croix · 11:30 AM`,null,`A Citation CJ4 waits on the ramp. Your name is painted under the cockpit window.`],
@@ -5758,7 +5758,8 @@ const PRO = {
  CR16:[[`Tocumen cargo ramp · 9:30 PM`,null,`The 747-8 freighter is the biggest thing on the airfield. Eighty tons of "textiles" are going in through the nose.`],
       [`The ramp`,null,`Two years ago you were scared of a taped box in a Cessna. You stand under the wing and laugh out loud.`]],
  CRT:[[`Montego Bay · 11:00 AM`,null,`The suppliers want a meeting in Cancún. The same airport where Castillo sold you out.`],
-      [`Phone call`,'medina',`There's a seat at the table for you, amigo. Bring the big airplane. These people love a big airplane.`]],
+      [`Phone call`,'medina',`No hard feelings about Cancún, amigo. Castillo sold me your load for half price. That tells you what he thinks you're worth.`],
+      [`Phone call`,'medina',`I think you're worth more. There's a seat at the table for you. Bring the big airplane. These people love a big airplane.`]],
  CR17:[[`Cancún · 8:30 PM`,null,`One hundred tons. Everything the network has, in one airplane.`],
       [`The jump seat`,'castillo',`I'll ride with you, if you don't mind. One last flight. To make peace.`],
       [`Cockpit`,null,`Nobody believes that. Least of all you. Somewhere in Miami, Reyes is waiting.`]]
@@ -6912,6 +6913,7 @@ WHATS_NEW.unshift(['0.99.15','Fixes: you can type spaces in every text box again
 WHATS_NEW.unshift(['0.99.16','Fixes: New Game+ replays the story\'s texts and the chapter 5 cliffhanger instead of skipping them. Story chapter results talk about Castillo\'s fee, not "the client".']);
 WHATS_NEW.unshift(['0.99.17','Watch mode: no simulator connected? The flight page offers to fly the booked flight for you in about a minute, with the takeoff, the radio, the story in the air and the landing, so anyone can follow the story. Watched flights are marked in your logbook and stay out of The Market, the landing league and your records. Turn it off in Settings.']);
 WHATS_NEW.unshift(['0.99.18','Fixes: anything you type (the debrief, bank amounts, your own aircraft, a friend code) survives a phone message or sim update arriving mid-sentence; a flight that has landed is never put "on hold" when MSFS closes; story texts that were due when you closed the game arrive next time; the raid cannot be dismissed by accident; fresh destinations favour airports you have not flown to lately (it was looking at your oldest flights); Watch mode lands on the aiming point with the right speeds and fuel, finishes checkrides through the debrief, survives a reload, and never counts as an MSFS flight; perfect centerlines read properly; the first-week card retires itself; career files are now named CalmHands-save.json; job tags stay visible on phones.']);
+WHATS_NEW.unshift(['0.99.19','You decide what goes on board. Before every ordinary flight there is a load sheet: fish on ice that has to arrive cold, a crate of glass that has to land soft, a full hold of machine parts or the island mail; champagne service for passengers; and on night runs, the extra package nobody wrote down, or only what you saw packed. A printed waybill, moments in the air, a text from whoever gets it, and the logbook remembers. Every mission has its own look: each story act, night runs, medical flights, VIP charters, storm days, with a mission banner and fitting music before the flight. Story continuity: Tico and Hartwell remember you, the Citation stays yours through Act 3, Mari flies with you in the old Cessna, Medina explains Cancún, and Castillo explains the 747 run. Creator codes unlock the full game for streamers.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -10599,7 +10601,7 @@ logView=function(){ const st=S.st; if(!st.log.length) return `<main class="wrap"
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><select data-act="log-kind" aria-label="Which flights">${opt('all','All flights')}${opt('clean','Legit work')}${opt('net','Network runs')}${opt('story','Story chapters')}</select><select data-act="log-ac" aria-label="Aircraft"><option value="">Every aircraft</option>${acs.map(k=>`<option value="${k}" ${F.ac===k?'selected':''}>${esc(AC[k].n)}</option>`).join('')}</select></div>
     <div class="ro-strip"><div><small>Flights</small><b class="mono">${L.length}</b></div><div><small>Time</small><b class="mono">${fmtH(mins)}</b></div><div><small>Earned</small><b class="mono">${money(earned)}</b></div><div><small>A grades</small><b class="mono">${L.length?Math.round(gA/L.length*100):0}%</b></div></div>
     ${L.length?`<div class="scroll-x" tabindex="0"><table><thead><tr><th>Day</th><th>Route</th><th>Aircraft</th><th>Flight</th><th class="num">Block</th><th>Landing</th><th>Grade</th><th class="num">Net pay</th><th>Notes</th></tr></thead>
-    <tbody>${L.slice(0,S.logN||200).map(l=>`<tr><td class="mono">${l.day} · ${hhmm(l.dep)}</td><td class="mono">${esc(l.from)} → ${esc(l.to)}</td><td>${esc(AC[l.ac]?planeName(l.ac):l.ac)}</td><td>${esc(l.title)}${l.net?' <span class="chip warn">Network</span>':''}${l.watched?' <span class="chip" title="Flown by the game in Watch mode">Watched</span>':''}</td><td class="num">${durTxt(l.min)}</td><td>${esc((LANDING[l.landing]?.n||'').split(' (')[0])}</td><td><b>${l.grade}</b>${l.verified?' <span class="chip sea" title="Recorded by MSFS">MSFS</span>':''}</td><td class="num">${money(l.pay)}</td><td>${l.note?`<span class="small">${esc(l.note.slice(0,40))}${l.note.length>40?'…':''}</span> `:''}<button class="btn sm ghost" data-act="log-note" data-i="${st.log.indexOf(l)}" aria-label="${l.note?'Edit':'Add a'} note">✎</button></td></tr>`).join('')}</tbody></table>${L.length>(S.logN||200)?`<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" data-act="log-more">Show ${Math.min(200,L.length-(S.logN||200))} more of ${L.length-(S.logN||200)}</button></div>`:''}</div>`:'<p class="muted">No flights match.</p>'}</section></main>`; };
+    <tbody>${L.slice(0,S.logN||200).map(l=>`<tr><td class="mono">${l.day} · ${hhmm(l.dep)}</td><td class="mono">${esc(l.from)} → ${esc(l.to)}</td><td>${esc(AC[l.ac]?planeName(l.ac):l.ac)}</td><td>${esc(l.title)}${l.net?' <span class="chip warn">Network</span>':''}${l.watched?' <span class="chip" title="Flown by the game in Watch mode">Watched</span>':''}${l.load?` <span class="chip" title="What you carried">${esc(l.load)}</span>`:''}</td><td class="num">${durTxt(l.min)}</td><td>${esc((LANDING[l.landing]?.n||'').split(' (')[0])}</td><td><b>${l.grade}</b>${l.verified?' <span class="chip sea" title="Recorded by MSFS">MSFS</span>':''}</td><td class="num">${money(l.pay)}</td><td>${l.note?`<span class="small">${esc(l.note.slice(0,40))}${l.note.length>40?'…':''}</span> `:''}<button class="btn sm ghost" data-act="log-note" data-i="${st.log.indexOf(l)}" aria-label="${l.note?'Edit':'Add a'} note">✎</button></td></tr>`).join('')}</tbody></table>${L.length>(S.logN||200)?`<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" data-act="log-more">Show ${Math.min(200,L.length-(S.logN||200))} more of ${L.length-(S.logN||200)}</button></div>`:''}</div>`:'<p class="muted">No flights match.</p>'}</section></main>`; };
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="log-more"]')) return; S.logN=(S.logN||200)+200; S.keepScroll=true; render(); });
 document.addEventListener('change', e=>{ const a=e.target.dataset&&e.target.dataset.act; if(a!=='log-kind'&&a!=='log-ac') return; S.logN=200; S.logF=Object.assign({kind:'all',ac:''},S.logF||{}); S.logF[a==='log-kind'?'kind':'ac']=e.target.value; render(); });
 AFTER_RESULT.push(function logStoryTag(st, job){ if(job.kind==='story' && st.log[0]) st.log[0].story=1; });
@@ -11437,7 +11439,7 @@ function offerSheet(fromId){ const c=storeCfg(); const MC=mainChapters(); const 
     <ul class="offer-acts">${ACT_TEASE.map(([a,t,d])=>`<li><b>${a}: ${t}</b><span>${esc(d)}</span></li>`).join('')}</ul>
     <p class="small">One payment, no subscription. Unlocks every chapter, the Starling side story, New Game+, The Market (play against other pilots), and every update. Your save carries on from here.</p>
     <div class="row" style="gap:10px;align-items:center;margin:12px 0 18px">${buy}</div>
-    <details class="offer-key"${c.checkout?'':' open'}><summary>Already bought it? Enter your licence key</summary><div class="row" style="gap:8px;margin-top:8px"><input id="tw-key" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" style="flex:1;min-width:220px"><button class="btn" data-act="store-key">Unlock</button></div><p class="small muted" id="tw-key-msg" aria-live="polite"></p></details></div>`); }
+    <details class="offer-key"${c.checkout?'':' open'}><summary>Already bought it, or have a creator code? Enter it here</summary><div class="row" style="gap:8px;margin-top:8px"><input id="tw-key" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" style="flex:1;min-width:220px"><button class="btn" data-act="store-key">Unlock</button></div><p class="small muted" id="tw-key-msg" aria-live="polite"></p></details></div>`); }
 document.addEventListener('click', async e=>{ const b=e.target.closest('[data-act="store-key"]'); if(!b) return; const i=document.getElementById('tw-key'), msg=document.getElementById('tw-key-msg'); b.disabled=true; if(msg) msg.textContent='Checking…';
   const r=await activateLicence(i&&i.value); b.disabled=false; if(r.ok){ if(msg) msg.textContent=''; twSheetClose(); toast('Unlocked. The whole story is yours.'); try{ sting&&sting('win'); }catch(_){} render(); } else if(msg) msg.textContent=r.why; });
 document.addEventListener('click', e=>{ if(e.target.closest('[data-act="store-open"]')) offerSheet(e.target.closest('[data-act="store-open"]').dataset.id); if(e.target.closest('[data-act="store-buy"]') && window.twNative && window.twNative.openExternal){ e.preventDefault(); window.twNative.openExternal(storeCfg().checkout); } });
@@ -11473,6 +11475,19 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="lic
 /* a quiet counter on the Story page during the trial */
 AFTER_RENDER.push(function trialCount(){ const st=S.st; if(!st || S.view!=='story' || ownsFull() || document.querySelector('.trial-n')) return; const c=storeCfg(); const MC=mainChapters(); const done=MC.slice(0,c.trialMain).filter(m=>st.story.done[m.id]).length; const t=document.querySelector('main .sh-tabs'); if(!t) return;
   t.insertAdjacentHTML('beforeend', `<span class="trial-n small muted" style="margin-left:auto;align-self:center">Free chapters: ${done} of ${c.trialMain} · <a href="#" data-act="store-open">full story</a></span>`); });
+
+/* ---------- creator codes: free copies for streamers and video makers ----------
+   tools/creator-code.js makes a code like CH-7KQ2-M9XD and adds only its SHA-256 to release.json ("creatorCodes").
+   The code unlocks the full game the same way a licence key does. Remove its hash from release.json to revoke it. */
+async function creatorHash(code){ const s=String(code||'').trim().toUpperCase(); if(!(window.crypto&&crypto.subtle)) return null; const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+function creatorList(){ return (storeCfg().creatorCodes||[]).map(x=>typeof x==='string'?x:(x&&x.h)).filter(Boolean); }
+(function(){ const base=activateLicence; activateLicence=async function(key){ const k=String(key||'').trim().toUpperCase();
+    if(/^CH-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(k)){ const h=await creatorHash(k); if(h && creatorList().includes(h)){ localStorage.setItem('tw.licence', JSON.stringify({key:k, provider:'creator', ok:true, creator:true, checked:Date.now()})); setTimeout(creatorWelcome, 900); return {ok:true, creator:true}; } return {ok:false, why:'That creator code isn\'t valid. Check it for typos, or ask the developer for a new one.'}; }
+    return base.apply(this, arguments); };
+  const rv=revalidateLicence; revalidateLicence=async function(){ const L=licence(); if(L && L.provider==='creator'){ const h=await creatorHash(L.key); const list=creatorList(); if(list.length && h && !list.includes(h)){ L.ok=false; localStorage.setItem('tw.licence', JSON.stringify(L)); } return; } return rv.apply(this, arguments); }; })();
+function creatorWelcome(){ try{ twSheet('Welcome aboard', `<p>Thanks for playing Calm Hands. The whole story is unlocked: twenty chapters, five endings, and every decision counts.</p>
+  <ul class="small" style="line-height:1.7;margin:10px 0 0;padding-left:18px"><li><b>Streamer mode</b> (Hangar → Settings) lets your Twitch chat vote on the story's choices.</li><li><b>Load it in MSFS</b> at the departure airport and the flight starts by itself when the engine runs. It grades the landing straight from the sim.</li><li>No spoilers in titles, please: chapter 5 ends on a cliffhanger for a reason.</li></ul>
+  <div class="row" style="margin-top:14px"><button class="btn primary" onclick="twSheetClose()">Let's fly</button></div>`); }catch(_){} }
 /* =====================================================================
    THE MARKET (0.95): the multiplayer side. Jobs > Market.
    Join with a company name and every flight you finish counts on a shared board: charter work wins market share
@@ -12086,7 +12101,7 @@ storyText('CR13', f=> f.mari||f.mariBooks ? null : {from:'mari', fromName:'Mari'
 storyText('CR15', f=> (!f.mari && !f.mariBooks && S.st && S.st.story.done.CR13) ? {from:'mari', fromName:'Mari', text:`Saw your airline on the news. Caribe Cargo. Nice paint. Congratulations, I guess.`} : null, 26000);
 
 /* ---------- Castillo and Medina, and Hartwell ---------- */
-proDyn('CR10', (f,P)=>{ P.unshift(['Montego Bay · the night before',null,'At the next table, an old Englishman in a linen jacket is reading the Financial Times. Castillo raises a glass to him. The man doesn\'t raise one back.'], ['The terrace','castillo','Lionel Hartwell. He owns half of Mustique and owes me the other half. You\'ll meet him one day.']); return P; });
+proDyn('CR10', (f,P)=>{ P.unshift(['St. Croix · hotel terrace · the night before',null,'At the next table, Lionel Hartwell, the Englishman from the San Juan hangar, is reading the Financial Times. Castillo raises a glass to him. The man doesn\'t raise one back.'], ['The terrace','castillo','Lionel Hartwell. He owns half of Mustique and owes me the other half. You met him in San Juan, with the jet. He remembers you, believe me.']); return P; });
 
 /* ---------- new decisions ---------- */
 addChoice('CR7', { q:`Unloading at Juliana, you find Arnaud's laptop bag under the rear seat. He forgot it in the rush. Castillo's people will come looking for it.`, opts:[
@@ -12197,6 +12212,14 @@ AFTER_RESULT.push(function storyNoteWords(st, job){ if(job.kind!=='story' || !CR
   o.notes=o.notes.map(n=>n.replace(/^The client docked your pay for a rough flight: you get (\d+)% of the fare\./, crimeOn?'Castillo docked your fee for a rough flight: you get $1% of it.':'Your fee was cut for a rough flight: you get $1% of it.')
     .replace(/^Client tip for an excellent flight:/, crimeOn?'Castillo liked how you flew it:':'A bonus for an excellent flight:')
     .replace(/^The passengers loved the ride: (\$[\d,]+) comfort bonus\./, 'A smooth ride, and somebody noticed: $1 extra.')); });
+
+/* ---------- continuity (1.0) ---------- */
+/* chapter 18: why you're flying a load for the man who just sold you out */
+proDyn('CR16', (f,P)=>{ const line = f.war
+    ? ['Tocumen cargo ramp','castillo','Phone call. "You stole my pilots. Fine. But my buyers in Jamaica want eighty tons, and only you can fly the big airplane. Business is business."']
+    : ['Tocumen cargo ramp','castillo','Phone call. "No hard feelings about Cancún, eh? The Medinas got lucky. Make it up to me: eighty tons, the biggest run we ever did."'];
+  const after = f.war ? ['The ramp',null,'He needs you. For the first time, you both know it.'] : ['The ramp',null,'You smile into the phone and say yes. You\'re still writing everything down.'];
+  P.splice(1, 0, line, after); return P; });
 /* =====================================================================
    feat-routes.js: more of the Caribbean, and you choose where to go
    1. Destinations spread out: places you haven't been, or haven't been lately, come up more.
@@ -12367,6 +12390,169 @@ body.watching main .guide-card, body.watching main .note-btn, body.watching main
 </style>`);
 /* the game was closed or reloaded during a watched flight: back to the gate, ready to watch again (not "MSFS dropped out") */
 setTimeout(function watchRecover(){ const a=S.st&&S.st.active; if(!a||!a.watched||WATCH.run) return; a.started=null; a.watched=false; delete a._lastAir; delete a.hold; delete a._landedAt; delete a.recId; save(); if(S.view==='flight') render(); }, 300);
+/* =====================================================================
+   feat-cargo.js: the load sheet
+   Before an ordinary flight you decide what goes on board. Each choice pays differently and asks something of
+   your flying: fish has to arrive cold, glass has to land soft, a full hold is heavy, the extra package is hot.
+   The choice shows on a printed waybill, comes up in the air, at the ramp, in the result and in the logbook.
+   ===================================================================== */
+const LOADS={
+  cargo:[
+    {k:'std', t:'As booked', d:'Just what the shipper booked. No surprises.', pay:1},
+    {k:'fresh', t:'Fresh fish on ice', d:'The co-op has a few cold boxes going your way. Pays 20% more, but it has to arrive within ten minutes of the plan or the buyer knocks the price down.', pay:1.2, add:160, label:'fish on ice'},
+    {k:'fragile', t:'A crate of glass and electronics', d:'Pays 25% more. Land it softly: a firm landing costs you a claim, a hard one costs the whole bonus and more.', pay:1.25, add:120, label:'a fragile crate'},
+    {k:'heavy', t:'Fill the hold: machine parts', d:'Every pound you can carry, for 15% more. Heavier on takeoff, slower to climb, more fuel.', pay:1.15, heavy:true, label:'machine parts'},
+    {k:'mail', t:'The island mail sack', d:'A small flat fee from the post office, and the island remembers who brought the mail.', flat:60, add:40, label:'the mail sack'} ],
+  pax:[
+    {k:'std', t:'Standard service', d:'Water bottles and a smile.', pay:1},
+    {k:'premium', t:'Champagne and island snacks', d:'Costs you $25 a passenger up front. A smooth ride earns it back in tips, and then some. A bumpy one doesn\'t.', cost:25, label:'champagne service'},
+    {k:'mail', t:'A mail sack in the back', d:'A small flat fee from the post office. Nobody minds.', flat:60, add:40, label:'the mail sack'} ],
+  network:[
+    {k:'std', t:'Exactly what was agreed', d:'You fly what you were paid to fly.', pay:1},
+    {k:'extra', t:'Take the extra package', d:'A second bag nobody wrote down. 40% more cash, 6 more Heat, and customs is more likely to look.', pay:1.4, heat:6, edge:-6, label:'the extra package'},
+    {k:'light', t:'Only what you saw packed', d:'You watch every bag go in and turn away the rest. 10% less money, 3 less Heat, and customs has less to find.', pay:0.9, heat:-3, edge:4, label:'a light load'} ] };
+function loadKind(job){ return job.network ? 'network' : (job.cat==='cargo' || (!job.pax && job.cargo)) ? 'cargo' : 'pax'; }
+function loadEligible(job){ return job && job.kind!=='story' && job.kind!=='check' && !job.practice && !job.company && !job.airline && !job.request && !job.scen; }
+function loadOpts(job){ const A=AC[job.ac]||{}; const L=LOADS[loadKind(job)]||[];
+  return L.filter(o=>{ if(o.heavy){ const free=(A.useful||0)-(job.pax||0)*200-(job.cargo||0); return free>350; } if(o.k==='fresh' && job.local) return false; if(o.k==='mail' && job.arch==='mail') return false; return true; }); }
+function loadOf(a){ const job=a&&a.job; if(!job||!job.load) return null; return (LOADS[loadKind(job)]||[]).find(o=>o.k===job.load)||null; }
+function loadPick(k){ const a=S.st&&S.st.active; if(!a||a.started||!loadEligible(a.job)) return; const job=a.job; const o=loadOpts(job).find(x=>x.k===k); if(!o) return;
+  if(job.payBase==null) job.payBase=job.pay; if(job.cargoBase==null) job.cargoBase=job.cargo||0;
+  job.pay=Math.round(job.payBase*(o.pay||1)/10)*10; job.cargo=job.cargoBase+(o.add||0);
+  if(o.heavy){ const A=AC[job.ac]||{}; const free=(A.useful||0)-(job.pax||0)*200-job.cargoBase; job.cargo=job.cargoBase+Math.max(0, Math.round(Math.min(free*0.6, 2500)/10)*10); }
+  job.load=o.k==='std'?null:o.k; save(); S.keepScroll=true; render(); }
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="load-pick"]'); if(b){ e.preventDefault(); loadPick(b.dataset.k); } });
+
+/* the load sheet, on the flight page, before the flight starts */
+AFTER_RENDER.push(function loadSheet(){ const st=S.st, a=st&&st.active; if(S.view!=='flight'||!a||a.started||S.showResult||S.debrief||!loadEligible(a.job)) return; const m=document.querySelector('main'); if(!m||m.querySelector('.load-sheet')) return;
+  const pass=m.querySelector('section.pass'); if(!pass) return; const opts=loadOpts(a.job); if(opts.length<2) return; const cur=a.job.load||'std'; const kind=loadKind(a.job);
+  const head = kind==='network' ? 'What goes in the hold tonight' : kind==='cargo' ? 'Load sheet' : 'Cabin service';
+  const sub = kind==='network' ? 'Castillo\'s people are loading. You decide what you sign for.' : kind==='cargo' ? 'The shipper has room for more. What do you take?' : 'Your passengers, your call.';
+  pass.insertAdjacentHTML('afterend', `<section class="panel load-sheet" aria-label="${esc(head)}"><div class="row between" style="gap:10px;flex-wrap:wrap"><div><p class="label">${esc(head)}</p><p class="small muted" style="margin:2px 0 0">${esc(sub)}</p></div><span class="mono small">Pay ${money(a.job.pay)}</span></div>
+    <div class="ls-grid">${opts.map(o=>`<button class="ls-opt${o.k===cur?' on':''}" data-act="load-pick" data-k="${o.k}" aria-pressed="${o.k===cur}"><b>${esc(o.t)}</b><span>${esc(o.d)}</span>${o.pay&&o.pay!==1?`<em>${o.pay>1?'+':''}${Math.round((o.pay-1)*100)}%</em>`:o.flat?`<em>+${money(o.flat)}</em>`:o.cost?`<em>−${money(o.cost*(a.job.pax||1))}</em>`:''}</button>`).join('')}</div></section>`); });
+
+/* the printed waybill */
+AFTER_RENDER.push(function waybill(){ const st=S.st, a=st&&st.active; if(S.view!=='flight'||!a||a.started||S.showResult||S.debrief||!loadEligible(a.job)) return; const m=document.querySelector('main'); if(!m||m.querySelector('.waybill')) return; const ls=m.querySelector('.load-sheet'); if(!ls) return;
+  const j=a.job, o=loadOf(a), to=j.local?j.from:j.to; const net=!!j.network; const no=('000000'+(hashStr(j.id)%1000000)).slice(-6);
+  const contents=[net?'unmarked bags':j.cargoLabel||j.label||(j.pax?`${j.pax} passenger${j.pax>1?'s':''}`:'general freight')].concat(o&&o.label?[o.label]:[]);
+  ls.insertAdjacentHTML('beforeend', `<div class="waybill${net?' wb-net':''}" aria-label="Waybill"><div class="wb-top"><span>${net?'NO PAPERWORK':'AIR WAYBILL'}</span><span class="mono">${net?'— — —':'CW '+no}</span></div>
+    <div class="wb-row"><span>From</span><b class="mono">${esc(j.from)}</b><span>To</span><b class="mono">${esc(to)}</b></div>
+    <div class="wb-row"><span>Contents</span><b>${contents.map(esc).join(' + ')}</b></div>
+    <div class="wb-row"><span>Weight</span><b class="mono">${Math.round(j.cargo||0).toLocaleString()} lb</b><span>Souls</span><b class="mono">${(j.pax||0)+1}</b></div>
+    <div class="wb-sign"><span>${net?'Nobody signs for this.':'Signed for by the pilot in command'}</span><i>${net?'':esc((st.pilot&&st.pilot.name)||'')}</i></div></div>`); });
+
+/* in the air: the load makes itself known */
+const LOAD_AIR={
+  fresh:[['self','The cabin smells faintly of ice and sea. Somewhere a restaurant is waiting on this.'],['self','You glance at the clock. Fish don\'t wait.']],
+  fragile:[['self','Every bump, you hear the crate creak behind you. You fly a little gentler without meaning to.']],
+  heavy:[['self','She climbs like she\'s carrying the whole island. The trim wheel is nearly at the stop.']],
+  mail:[['self','The mail sack has slid against your seat. Birthday cards, bills and a parcel marked FRAGILE in a child\'s handwriting.']],
+  premium:[['self','Laughter from the back, and the pop of a cork. Somebody is having the best day of their trip.']],
+  extra:[['self','The extra bag is behind your seat. You can feel it there, like someone reading over your shoulder.']],
+  light:[['self','Light load, clean conscience. Almost.']] };
+SIM_TICK.push(function loadMoment(){ const st=S.st, a=st&&st.active; if(!a||!a.started||a.loadSaid||!a.job.load||S.simState!=='live') return; if(document.querySelector('.beat, .cut')) return; if(typeof BEAT!=='undefined' && Date.now()-BEAT.last<45000) return;
+  const rec=S.sim&&S.sim.recorder; if(!rec||!rec.takeoff||(Date.now()-rec.takeoff.t)<90000) return; const ph=typeof beatPhase==='function'?beatPhase(a):null; if(ph && ph.descent) { a.loadSaid=1; return; }
+  const L=LOAD_AIR[a.job.load]; a.loadSaid=1; if(!L) return; const m=L[hashStr(a.job.id)%L.length]; try{ if(typeof BEAT!=='undefined') BEAT.last=Date.now(); showBeat(a,{at:'cruise', who:m[0], text:m[1]}, 96); }catch(_){} save(); });
+
+/* customs: the extra package makes a search more likely, a light load less */
+(function(){ if(typeof nightEdge!=='function') return; const o=nightEdge; nightEdge=function(job){ let e=o(job); const L=job&&job.network&&job.load&&(LOADS.network.find(x=>x.k===job.load)||{}); if(L&&L.edge) e+=L.edge; return e; }; })();
+
+/* at the ramp: what the load means once you're down */
+AFTER_RESULT.push(function loadResult(st, job, f, res){ if(!job.load) return; const o=(LOADS[loadKind(job)]||[]).find(x=>x.k===job.load); if(!o) return; const out=st.last&&st.last.out; const N=out&&out.notes; const say=t=>{ if(N) N.push(t); };
+  if(st.log&&st.log[0]) st.log[0].load=o.label||o.t;
+  if(res.crash){ return; }
+  const land=f&&f.landing; const pay=job.pay||0, base=job.payBase||pay;
+  if(o.k==='fresh'){ const est=job.est||((typeof plan==='function')?(plan(job).est||0):0); const late=est && res.block && res.block>est+10; if(late){ const cut=Math.round(base*0.15/10)*10; txn(st,-cut,'Claims','Fish arrived warm'); say(`The fish arrived ${res.block-est} minutes late and warm. The buyer knocked ${money(cut)} off.`); } else say('The fish arrived cold and on time. The chef was waiting at the fence with a cooler.'); }
+  if(o.k==='fragile'){ if(land==='hard'){ const cut=Math.round((pay-base)+base*0.2); txn(st,-cut,'Claims','Damaged crate'); say(`Hard landing: two screens in the crate cracked. The claim costs you ${money(cut)}.`); } else if(land==='firm'){ const cut=Math.round(base*0.08/10)*10; txn(st,-cut,'Claims','Crate claim'); say(`A firm landing and one cracked glass panel. The claim is ${money(cut)}.`); } else say('Not a scratch on the crate. The shipper asks for you by name next time.'); }
+  if(o.k==='heavy') say(`You hauled ${Math.round((job.cargo||0)-(job.cargoBase||0)).toLocaleString()} lb of extra machine parts.`);
+  if(o.k==='mail'){ txn(st,o.flat,'Flight pay','Island mail'); say(`The post office paid ${money(o.flat)} for the mail sack.`); try{ const w=twW(); const isl=AP[job.local?job.from:job.to]&&AP[job.local?job.from:job.to].isl; if(isl){ w.isl[isl]=w.isl[isl]||{}; w.isl[isl].rep=Math.min(100,(w.isl[isl].rep||0)+1); } }catch(_){} }
+  if(o.k==='premium'){ const n=job.pax||1, cost=o.cost*n; txn(st,-cost,'Catering','Champagne service'); const smooth=f && f.smooth!==false && land!=='hard' && land!=='firm'; if(smooth){ const tip=Math.round(cost*1.9/5)*5; txn(st,tip,'Tips & bonuses','Champagne service tips'); say(`Champagne service cost ${money(cost)}. A smooth ride brought back ${money(tip)} in tips.`); } else say(`Champagne service cost ${money(cost)}. After that landing, nobody was in a tipping mood.`); }
+  if(o.heat){ const c=crime(st); crBump(c,'heat',o.heat); say(o.heat>0?`The extra package: Heat +${o.heat}.`:`A light load: Heat ${o.heat}.`); }
+  /* the person at the other end texts you */
+  const to=job.local?job.from:job.to, place=(AP[to]&&(AP[to].city||AP[to].n))||to; const T={
+    fresh:land&&res.block&&job.est&&res.block>job.est+10?`Fish came in warm. I'll still serve it, but I won't tell anyone it's from you. – the chef in ${place}`:`Fish was perfect. Tonight's special is on you. Same time next week? – the chef in ${place}`,
+    fragile:land==='hard'?`Two screens cracked. My insurance man says hello. – the shipper`:`Not a scratch. You're the first pilot who didn't break something. – the shipper`,
+    mail:`The post office in ${place} says thank you. A little girl got her birthday card on her birthday.`,
+    premium:`Thank you for the champagne flight! Best part of our trip. Five stars, if pilots get stars.`,
+    extra:`The extra bag arrived. Someone noticed you didn't ask. That's good. – no name`,
+    heavy:`Parts arrived. The generator's running again in ${place}. Lights are on because of you.` }[o.k];
+  if(T) setTimeout(()=>{ try{ phonePush({from:'contact', fromName:o.k==='extra'?'Unknown number':o.k==='mail'?'Post office':o.k==='premium'?'Your passengers':o.k==='fresh'?'The chef':'The shipper', text:T}); }catch(_){} }, 6000);
+  save(); });
+
+document.head.insertAdjacentHTML('beforeend', `<style id="cargo">
+main .load-sheet .ls-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+main .ls-opt{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 14px;border:1px solid rgba(255,255,255,.10);border-radius:6px;background:rgba(255,255,255,.02);color:inherit;font:inherit;cursor:pointer;position:relative}
+main .ls-opt span{font-size:13px;color:#a9a294;line-height:1.45}
+main .ls-opt em{position:absolute;top:10px;right:12px;font-style:normal;font-family:var(--f-mono,monospace);font-size:12px;color:var(--amb,#e0a43a)}
+main .ls-opt b{padding-right:54px}
+main .ls-opt:hover{border-color:rgba(255,255,255,.22)}
+main .ls-opt.on{border-color:var(--amb,#e0a43a);background:rgba(224,164,58,.07)}
+main .waybill{margin-top:14px;padding:12px 14px;background:#efe8d6;color:#2a2620;border-radius:3px;font-size:13px;box-shadow:0 2px 0 rgba(0,0,0,.25);max-width:520px;transform:rotate(-.4deg)}
+main .waybill.wb-net{background:#d9d3c4;filter:saturate(.7)}
+main .waybill .wb-top{display:flex;justify-content:space-between;font-family:var(--f-mono,monospace);font-size:11px;letter-spacing:.12em;border-bottom:1px dashed #8d8572;padding-bottom:6px;margin-bottom:6px}
+main .waybill .wb-row{display:grid;grid-template-columns:80px 1fr 60px 1fr;gap:4px 8px;padding:3px 0}
+main .waybill .wb-row span{color:#6f685a;font-size:11px;text-transform:uppercase;letter-spacing:.06em;align-self:center}
+main .waybill .wb-row:nth-child(3) b{grid-column:2 / 5}
+main .waybill .wb-sign{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px dashed #8d8572;margin-top:6px;padding-top:6px;font-size:11px;color:#6f685a}
+main .waybill .wb-sign i{font-family:'Segoe Script','Brush Script MT',cursive;font-size:17px;color:#1d3d7a}
+@media (max-width:520px){ main .waybill .wb-row{grid-template-columns:70px 1fr} main .waybill .wb-row:nth-child(3) b{grid-column:auto} }
+</style>`);
+/* =====================================================================
+   feat-theme.js: every mission has its own look
+   The flight page (and the story page, for the chapter ahead) takes on the mood of the job: warm harbor light for
+   Act 1, gold for the money years, cold steel for the jets, sodium orange for the cargo nights, red for the end.
+   Night runs go dark, medical flights go clean, VIP charters go gold, storm days go gray. A mission banner names it,
+   and the music before the flight follows.
+   ===================================================================== */
+const MISSION_THEMES={
+  act1:{n:'Act 1 · Clean Hands', line:'Small planes, small favors. It starts with a box.', a:'#e0a43a', g:'rgba(224,164,58,.10)'},
+  act2:{n:'Act 2 · Fast Money', line:'A jet, a rating, and more cash than you\'ve ever seen.', a:'#d9b44a', g:'rgba(217,180,74,.10)'},
+  act3:{n:'Act 3 · Bigger Wings', line:'Your own crew. A DEA agent who won\'t let go.', a:'#8fb4d8', g:'rgba(143,180,216,.10)'},
+  act4:{n:'Act 4 · Heavy Metal', line:'Airliners, tons of cargo, and a partner who wants half.', a:'#e07a3a', g:'rgba(224,122,58,.11)'},
+  act5:{n:'Act 5 · The Last Run', line:'Everything you built, in one airplane.', a:'#d0453a', g:'rgba(208,69,58,.12)'},
+  night:{n:'Night run', line:'Lights off over the water. Don\'t be early, don\'t be late, don\'t be seen.', a:'#c94f4f', g:'rgba(70,90,160,.14)'},
+  medical:{n:'Medical flight', line:'Someone on the ground is counting minutes. Fly it clean and fly it fast.', a:'#e65a5a', g:'rgba(230,90,90,.08)'},
+  luxe:{n:'VIP charter', line:'Champagne in the back. Every bump is a review.', a:'#d8b46a', g:'rgba(216,180,106,.10)'},
+  storm:{n:'Storm day', line:'Gray to the horizon. Storm money for anyone willing to fly.', a:'#9aa7b3', g:'rgba(154,167,179,.12)'},
+  cargo:{n:'Freight', line:'Pallets, paperwork and a ramp agent who wants it yesterday.', a:'#d9a441', g:'rgba(217,164,65,.08)'},
+  trade:{n:'Island charter', line:'Blue water, white sand, and someone who needs to get across it.', a:'#3fb0a0', g:'rgba(63,176,160,.09)'} };
+function missionTheme(job){ if(!job) return null; const st=S.st;
+  if(job.kind==='story'||job.story){ const m=mainChapters().find(x=>x.id===job.story); const i=m?CRIME_ACTS.findIndex(a=>a.arc===m.arc):-1; return i>=0?'act'+(i+1):null; }
+  if(job.network) return 'night';
+  if(/medical|medevac|doctor|vet|relief|aog/.test(job.arch||'')) return 'medical';
+  if(job.vip || /vip|celeb|honeymoon|wedding|proposal|band|film/.test(job.arch||'')) return 'luxe';
+  if((job.wx&&job.wx.ifr) || (typeof stormOn==='function' && st && stormOn(st.day||0))) return 'storm';
+  if(job.cat==='cargo') return 'cargo';
+  return 'trade'; }
+function nextStoryJob(){ const st=S.st; if(!st) return null; const m=mainChapters().find(x=>!st.story.done[x.id]); return m?{kind:'story', story:m.id}:null; }
+AFTER_RENDER.push(function missionLook(){ const st=S.st; const root=document.documentElement; let k=null;
+  if(st && S.view==='flight' && st.active) k=missionTheme(st.active.job);
+  else if(st && S.view==='story' && (!S.storyTab||S.storyTab==='chapter')) k=missionTheme((st.active&&st.active.job&&st.active.job.story)?st.active.job:nextStoryJob());
+  if(k) root.dataset.mission=k; else delete root.dataset.mission;
+  /* the banner */
+  if(S.view==='flight' && k && st.active && !S.showResult && !S.debrief){ const m=document.querySelector('main'); const T=MISSION_THEMES[k]; if(m && T && !m.querySelector('.mission-band')){ const j=st.active.job; const sub=j.kind==='story'?'':(j.title||j.label||'');
+      m.insertAdjacentHTML('afterbegin', `<div class="mission-band" role="note"><span class="mb-dot"></span><b>${esc(T.n)}</b><span class="mb-line">${esc(T.line)}</span>${sub?`<span class="mb-job">${esc(sub)}</span>`:''}</div>`); } } });
+/* the music before the flight follows the mission: the act's theme for a chapter, tension for a night run */
+AFTER_RENDER.push(function missionMusic(){ try{ const st=S.st; if(typeof MUSIC==='undefined'||!st) return; const a=st.active; const want = (S.view==='flight' && a && !a.started && typeof menuMusicOK==='function' && menuMusicOK()) ? (a.job.kind==='story' ? actTheme() : a.job.network ? 'tension' : null) : null;
+  if(want && MUSIC.TRACKS[want]){ if(MUSIC.cur!==want){ MUSIC.stop&&MUSIC.stop(); MUSIC.play(want); S._mTheme=want; } return; }
+  if(S._mTheme && MUSIC.cur===S._mTheme && !document.querySelector('.cut')){ S._mTheme=null; MUSIC.stop&&MUSIC.stop(); } else if(S._mTheme && MUSIC.cur!==S._mTheme) S._mTheme=null; }catch(_){} });
+document.head.insertAdjacentHTML('beforeend', `<style id="mission">
+${Object.entries(MISSION_THEMES).map(([k,T])=>`html[data-mission="${k}"] main{--mission:${T.a};--mission-glow:${T.g}}`).join('\n')}
+html[data-mission] main{position:relative}
+html[data-mission] main::before{content:"";position:absolute;left:0;right:0;top:-60px;height:360px;pointer-events:none;background:radial-gradient(80% 100% at 50% 0%, var(--mission-glow), transparent 70%);z-index:-1}
+html[data-mission] main section.pass{border-top-color:var(--mission)!important}
+html[data-mission] main .story-hero h1, html[data-mission] main .ch-title{color:var(--mission)}
+main .mission-band{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:9px 14px;border-left:3px solid var(--mission,#e0a43a);background:linear-gradient(90deg,var(--mission-glow,rgba(255,255,255,.04)),transparent 80%);font-size:14px}
+main .mission-band b{color:var(--mission,#e0a43a);text-transform:uppercase;letter-spacing:.08em;font-size:12px}
+main .mission-band .mb-line{color:#c9c2b4}
+main .mission-band .mb-job{margin-left:auto;color:#8f897c;font-size:12px}
+main .mission-band .mb-dot{width:7px;height:7px;border-radius:50%;background:var(--mission,#e0a43a);box-shadow:0 0 10px var(--mission,#e0a43a)}
+html[data-mission="night"] body{background-color:#0c0f16}
+html[data-mission="storm"] main .mission-band .mb-dot{animation:mbflash 4s infinite}
+@keyframes mbflash{0%,92%,100%{opacity:1}94%{opacity:.2}96%{opacity:1}97%{opacity:.3}}
+@media (prefers-reduced-motion: reduce){ html[data-mission="storm"] main .mission-band .mb-dot{animation:none} }
+@media (max-width:600px){ main .mission-band .mb-job{margin-left:0;flex-basis:100%} }
+</style>`);
 /* ===================== GLASS COCKPIT THEME (0.65) =====================
    One visual system for the whole app, loaded last so it wins over the older layers:
    near-black, square corners, 1px lines, one amber accent for "do this", avionics-style numbers.
