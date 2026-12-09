@@ -3721,7 +3721,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.10';
+const TW_VERSION = '0.99.11';
 
 /* ---------- live map ---------- */
 
@@ -4710,7 +4710,7 @@ const GUIDE = [
   {k:'land', t:'Approach and land', d:'Slow down early, flaps out, aim at the runway numbers, and flare just above the runway.', ok:(a,s)=>s && s.recorder && s.recorder.touchdown},
   {k:'park', t:'Park and shut down', d:'Taxi clear, set the parking brake, engine off. Calm Hands logs the flight for you.', ok:(a,s)=>s && s.recorder && s.recorder.blockIn}
 ];
-function guideHTML(a){ const s=S.simState==='live'?S.sim:null; const G=a.guide=a.guide||{done:{}}; let cur=-1;
+function guideChecklistHTML(a){ /* older checklist guide, replaced by guideHTML in feat-flight.js */ const s=S.simState==='live'?S.sim:null; const G=a.guide=a.guide||{done:{}}; let cur=-1;
   GUIDE.forEach((g,i)=>{ if(!G.done[g.k] && s && g.ok(a,s)) G.done[g.k]=1; if(cur<0 && !G.done[g.k]) cur=i; });
   return `<section class="panel stack guide"><div class="row between"><div><p class="label">Your first flight</p><h3>Step ${Math.max(1,cur+1)} of ${GUIDE.length}: ${esc((GUIDE[cur]||GUIDE[GUIDE.length-1]).t)}</h3></div><button class="btn sm ghost" data-act="guide-hide">Hide guide</button></div>
     <ol class="guide-steps">${GUIDE.map((g,i)=>`<li class="${G.done[g.k]?'done':i===cur?'cur':''}"><b>${esc(g.t)}</b>${i===cur?`<span class="small">${esc(g.d)}</span>${!s?`<button class="btn xs" data-act="guide-next" data-k="${g.k}">Done</button>`:''}`:''}</li>`).join('')}</ol>
@@ -6904,6 +6904,7 @@ WHATS_NEW.unshift(['0.99.7','Story: Mari confronts you after the ramp check, and
 WHATS_NEW.unshift(['0.99.8','Story: Reyes keeps closing in after chapter 9, with texts, a ramp inspection and a warning you should have listened to. Mari is there through the middle of the story. New decisions in chapters 7, 8, 10 and 18, and endings now depend on what you did along the way. Tico gets to be your friend before he becomes "the rat".']);
 WHATS_NEW.unshift(['0.99.9','Story: a warm morning with Mari, a reason to fear Castillo, and the free story now ends two years later on the Miami ramp. The offer shows your own choices and what they\'ll cost you. The Market grows up: after the story your ending picks a side, routes go up for auction every two days, and up to five companies can form an alliance.']);
 WHATS_NEW.unshift(['0.99.10','Trade Winds is now called Calm Hands. Your career, licence and settings carry over. Jobs spread across far more of the Caribbean, with new airports paying 15% more on your first visit. And once a day you can pick your own destination from the Jobs board.']);
+WHATS_NEW.unshift(['0.99.11','Castillo now pays a cash cut for his jobs, so the money matches the story (launder it on the Money page). Your profile is a pilot licence and your grade is a stamp. The header no longer runs off the screen with large text. Story texts no longer get lost if you close the game right after a chapter.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -12032,7 +12033,7 @@ function sf(){ try{ return S.st ? flagsOf(S.st) : {}; }catch(_){ return {}; } }
 function proDyn(id, fn){ const base=(PRO[id]||[]).slice(); Object.defineProperty(PRO, id, {configurable:true, enumerable:true, get(){ try{ return fn(sf(), base.slice()); }catch(_){ return base.slice(); } }}); }
 /* a text that arrives a few seconds after a chapter's result, once */
 function storyText(afterId, msgFn, delay){ const key=afterId+'|'+(storyText.n=(storyText.n||0)+1); AFTER_RESULT.push(function(st, job, f, res){ if(job.story!==afterId || (res&&res.crash)) return; const w=twW(); w.st2=w.st2||{}; const k=key; if(w.st2[k]) return;
-  const m=msgFn(flagsOf(st), st); if(!m) return; w.st2[k]=1; save(); setTimeout(()=>{ try{ phonePush(m); }catch(_){} }, delay||7000); }); }
+  const m=msgFn(flagsOf(st), st); if(!m) return; setTimeout(()=>{ const w2=twW(); w2.st2=w2.st2||{}; if(w2.st2[k]) return; w2.st2[k]=1; try{ phonePush(m); }catch(_){} save(); }, delay||7000); }); }
 function addChoice(id, choice){ const m=STORY.find(x=>x.id===id); if(m && !m.choice) m.choice=choice; }
 
 /* ---------- Tico, before he's "the rat" ---------- */
@@ -12151,6 +12152,13 @@ document.head.insertAdjacentHTML('beforeend', `<style id="offer-you">
 .tw-sheet .offer-you li b{display:block;font-weight:600}
 .tw-sheet .offer-you li span{color:var(--amb);font-family:var(--f-hand,'TW Hand');font-size:1.12em}
 </style>`);
+
+/* ---------- the money matches the story: Castillo's cut, paid in dirty cash ----------
+   The script says chapter 5 pays "more than you made all last year"; the flight fee alone was $3,100.
+   Each crime chapter now adds a cash cut on top, as dirty money you have to launder (25% with Dez, less later). */
+const STORY_CUTS={CR5:20000, CR6:8000, CR7:8000, CR8:15000, CR10:30000, CR11:12000, CR14:40000, CR15:50000, CR16:100000, CRT:60000};
+AFTER_RESULT.push(function storyCut(st, job, f, res){ if(job.kind!=='story' || res.crash) return; const amt=STORY_CUTS[job.story]; if(!amt) return; const c=crime(st); c.cuts=c.cuts||{}; if(c.cuts[job.story]) return;
+  c.cuts[job.story]=amt; c.dirty=(c.dirty||0)+amt; const o=st.last&&st.last.out; if(o&&o.notes) o.notes.unshift(`Castillo's cut: ${money(amt)} in cash. It's dirty: launder it on the Money page before you spend it.`); save(); });
 /* =====================================================================
    feat-routes.js: more of the Caribbean, and you choose where to go
    1. Destinations spread out: places you haven't been, or haven't been lately, come up more.
@@ -12201,7 +12209,7 @@ function ownCharterMake(to){ const st=S.st; const ac=S._ownAc||(document.getElem
   job.pay=Math.round(job.pay*0.9/10)*10; job.own=1; if(!st.visited[to] && !job.firstVisit){ job.firstVisit=1; job.pay=Math.round(job.pay*1.15/10)*10; }
   st.jobs=(st.jobs||[]).filter(j=>!j.own); st.jobs.unshift(job); twW().ownDay=st.day; save(); twSheetClose(); S.view='board'; render(); toast(`Mari found you a client to ${to}. It's at the top of the board.`); }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="own-open"],[data-act="own-go"]'); if(!b||!S.st) return; if(b.dataset.act==='own-open') ownCharterSheet(); else ownCharterMake(b.dataset.to); });
-document.addEventListener('input', e=>{ if(e.target&&e.target.id==='own-q'){ S._ownQ=e.target.value; const pos=e.target.selectionStart; twSheetClose(); ownCharterSheet(); const n=document.getElementById('own-q'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } } });
+document.addEventListener('input', e=>{ if(e.target&&e.target.id==='own-q'){ S._ownQ=e.target.value; clearTimeout(S._ownT); S._ownT=setTimeout(()=>{ const box=document.querySelector('.tw-sheet .own-list'); if(!box) return; const tmp=document.createElement('div'); const keep=twSheet; let html=''; twSheet=(t,h)=>{ html=h; }; try{ ownCharterSheet(); }finally{ twSheet=keep; } tmp.innerHTML=html; const nl=tmp.querySelector('.own-list'); if(nl) box.innerHTML=nl.innerHTML; }, 120); } });
 document.addEventListener('change', e=>{ if(e.target&&e.target.id==='own-ac'){ S._ownAc=e.target.value; twSheetClose(); ownCharterSheet(); } });
 AFTER_RENDER.push(function ownCharterBtn(){ if(S.view!=='board'||!S.st||S.st.active) return; const m=document.querySelector('main'); if(!m||m.querySelector('.own-btn')) return; const h=m.querySelector('.jl-head, .jlist'); if(!h) return;
   h.insertAdjacentHTML('beforebegin', `<div class="row between own-btn" style="margin:0 0 10px;gap:10px;flex-wrap:wrap"><span class="small muted">Want to go somewhere else?</span><button class="btn sm" data-act="own-open">Pick your destination${ownCharterLeft(S.st)?'':' (tomorrow)'}</button></div>`); });
@@ -12845,6 +12853,36 @@ html:root body main .fc-ac{border-color:transparent!important;background:rgba(25
 </style>`);
 /* run the locked-chapter labels last, after the story stage has rebuilt its buttons */
 AFTER_RENDER.push(function lockedLast(){ try{ const f=AFTER_RENDER.find(x=>x.name==='lockedChapter'); if(f) f(); }catch(_){} });
+/* less template, more object: the profile is a pilot licence, the grade is a rubber stamp, the totals are typed */
+document.head.insertAdjacentHTML('beforeend', `<style id="handmade4">
+html:root body main .pf-hero{background:#e9e1cf!important;background-image:repeating-linear-gradient(0deg,rgba(60,50,30,.05) 0 1px,transparent 1px 28px)!important;color:#1d1b17!important;border:0!important;border-radius:3px!important;box-shadow:0 1px 0 rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35)!important;position:relative;padding:26px 28px 22px!important}
+html:root body main .pf-hero:before{content:"PILOT LICENCE · EASTERN CARIBBEAN CIVIL AVIATION";position:absolute;top:10px;left:28px;font:600 10px/1 'TW Type',monospace;letter-spacing:.14em;color:#7a6d55}
+html:root body main .pf-hero h1{color:#1d1b17!important;font-family:'TW Type',monospace!important;text-transform:none!important;letter-spacing:0!important;font-size:30px!important;margin-top:8px!important}
+html:root body main .pf-hero p{color:#4a4233!important}
+html:root body main .pf-hero .label{color:#8a3a26!important;opacity:1!important;font-family:'TW Type',monospace!important}
+html:root body main .pf-hero .pav.big{background:transparent!important;color:#8a3a26!important;border:2px solid #8a3a26!important;border-radius:2px!important;transform:rotate(-4deg);font-family:'TW Sign'!important;box-shadow:none!important}
+html:root body main .pf-hero .btn{background:transparent!important;color:#1d1b17!important;border-color:rgba(29,27,23,.35)!important}
+html:root body main .pf-tiles{display:flex!important;flex-wrap:wrap;gap:0!important;background:transparent!important;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);padding:10px 0}
+html:root body main .pf-tile{background:transparent!important;border:0!important;border-right:1px solid rgba(255,255,255,.08)!important;border-radius:0!important;padding:4px 22px!important;box-shadow:none!important}
+html:root body main .pf-tile:last-child{border-right:0!important}
+html:root body main .pf-tile span{font-family:'TW Type',monospace!important;text-transform:lowercase!important;letter-spacing:0!important;font-size:12px!important;color:#9a9488!important}
+html:root body main .pf-tile b{font-size:22px!important}
+html:root body main .ring svg{display:none!important}
+html:root body main .ring{width:92px!important;height:92px!important;border:3px solid currentColor!important;border-radius:50%!important;position:relative!important;outline:1px solid currentColor;outline-offset:-9px;transform:rotate(-9deg);display:flex!important;align-items:center;justify-content:center;opacity:.92}
+html:root body main .ring.gA{color:#7fd0c4}html:root body main .ring.gB{color:#e7b14c}html:root body main .ring.gC{color:#d9a066}html:root body main .ring.gD,html:root body main .ring.gF{color:#e0705a}
+html:root body main .ring .grade{color:currentColor!important;font-family:"TW Sign",sans-serif!important;font-size:46px!important;position:static!important;display:block!important;opacity:1!important;transform:none!important;line-height:1!important;inset:auto!important}
+html:root body main td .chip.sea{background:transparent!important;color:#7fd0c4!important;border:0!important;padding:0!important;font-size:11px!important;opacity:.8}
+</style>`);
+/* the header never runs off the screen: on narrow windows or with large text, the least important readouts step aside */
+(function(){ const fit=()=>{ const t=document.querySelector('.topbar'); if(!t) return; const row=t.querySelector('.cb-row')||t; t.classList.remove('tb1','tb2','tb3','tb4');
+  for(const k of ['tb1','tb2','tb3','tb4']){ if(document.documentElement.scrollWidth<=innerWidth+1 && row.scrollWidth<=row.clientWidth+1) break; t.classList.add(k); } };
+  AFTER_RENDER.push(fit); addEventListener('resize', ()=>{ clearTimeout(fit._t); fit._t=setTimeout(fit,80); }); })();
+document.head.insertAdjacentHTML('beforeend', `<style id="tbfit">
+.topbar.tb1 .cb-hud > .cb-ro:first-child{display:none!important}
+.topbar.tb2 .cb-hud .cb-sim{display:none!important}
+.topbar.tb3 .cb-tabs a,.topbar.tb3 .cb-tabs button{padding-left:7px!important;padding-right:7px!important;letter-spacing:.04em!important}
+.topbar.tb4 .cb-hud .dirty-chip small,.topbar.tb4 .cb-hud .cb-ro small{display:none!important}
+</style>`);
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

@@ -66,7 +66,7 @@ const GUIDE = [
   {k:'land', t:'Approach and land', d:'Slow down early, flaps out, aim at the runway numbers, and flare just above the runway.', ok:(a,s)=>s && s.recorder && s.recorder.touchdown},
   {k:'park', t:'Park and shut down', d:'Taxi clear, set the parking brake, engine off. Calm Hands logs the flight for you.', ok:(a,s)=>s && s.recorder && s.recorder.blockIn}
 ];
-function guideHTML(a){ const s=S.simState==='live'?S.sim:null; const G=a.guide=a.guide||{done:{}}; let cur=-1;
+function guideChecklistHTML(a){ /* older checklist guide, replaced by guideHTML in feat-flight.js */ const s=S.simState==='live'?S.sim:null; const G=a.guide=a.guide||{done:{}}; let cur=-1;
   GUIDE.forEach((g,i)=>{ if(!G.done[g.k] && s && g.ok(a,s)) G.done[g.k]=1; if(cur<0 && !G.done[g.k]) cur=i; });
   return `<section class="panel stack guide"><div class="row between"><div><p class="label">Your first flight</p><h3>Step ${Math.max(1,cur+1)} of ${GUIDE.length}: ${esc((GUIDE[cur]||GUIDE[GUIDE.length-1]).t)}</h3></div><button class="btn sm ghost" data-act="guide-hide">Hide guide</button></div>
     <ol class="guide-steps">${GUIDE.map((g,i)=>`<li class="${G.done[g.k]?'done':i===cur?'cur':''}"><b>${esc(g.t)}</b>${i===cur?`<span class="small">${esc(g.d)}</span>${!s?`<button class="btn xs" data-act="guide-next" data-k="${g.k}">Done</button>`:''}`:''}</li>`).join('')}</ol>

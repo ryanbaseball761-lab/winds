@@ -176,3 +176,33 @@ html:root body main .fc-ac{border-color:transparent!important;background:rgba(25
 </style>`);
 /* run the locked-chapter labels last, after the story stage has rebuilt its buttons */
 AFTER_RENDER.push(function lockedLast(){ try{ const f=AFTER_RENDER.find(x=>x.name==='lockedChapter'); if(f) f(); }catch(_){} });
+/* less template, more object: the profile is a pilot licence, the grade is a rubber stamp, the totals are typed */
+document.head.insertAdjacentHTML('beforeend', `<style id="handmade4">
+html:root body main .pf-hero{background:#e9e1cf!important;background-image:repeating-linear-gradient(0deg,rgba(60,50,30,.05) 0 1px,transparent 1px 28px)!important;color:#1d1b17!important;border:0!important;border-radius:3px!important;box-shadow:0 1px 0 rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35)!important;position:relative;padding:26px 28px 22px!important}
+html:root body main .pf-hero:before{content:"PILOT LICENCE · EASTERN CARIBBEAN CIVIL AVIATION";position:absolute;top:10px;left:28px;font:600 10px/1 'TW Type',monospace;letter-spacing:.14em;color:#7a6d55}
+html:root body main .pf-hero h1{color:#1d1b17!important;font-family:'TW Type',monospace!important;text-transform:none!important;letter-spacing:0!important;font-size:30px!important;margin-top:8px!important}
+html:root body main .pf-hero p{color:#4a4233!important}
+html:root body main .pf-hero .label{color:#8a3a26!important;opacity:1!important;font-family:'TW Type',monospace!important}
+html:root body main .pf-hero .pav.big{background:transparent!important;color:#8a3a26!important;border:2px solid #8a3a26!important;border-radius:2px!important;transform:rotate(-4deg);font-family:'TW Sign'!important;box-shadow:none!important}
+html:root body main .pf-hero .btn{background:transparent!important;color:#1d1b17!important;border-color:rgba(29,27,23,.35)!important}
+html:root body main .pf-tiles{display:flex!important;flex-wrap:wrap;gap:0!important;background:transparent!important;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);padding:10px 0}
+html:root body main .pf-tile{background:transparent!important;border:0!important;border-right:1px solid rgba(255,255,255,.08)!important;border-radius:0!important;padding:4px 22px!important;box-shadow:none!important}
+html:root body main .pf-tile:last-child{border-right:0!important}
+html:root body main .pf-tile span{font-family:'TW Type',monospace!important;text-transform:lowercase!important;letter-spacing:0!important;font-size:12px!important;color:#9a9488!important}
+html:root body main .pf-tile b{font-size:22px!important}
+html:root body main .ring svg{display:none!important}
+html:root body main .ring{width:92px!important;height:92px!important;border:3px solid currentColor!important;border-radius:50%!important;position:relative!important;outline:1px solid currentColor;outline-offset:-9px;transform:rotate(-9deg);display:flex!important;align-items:center;justify-content:center;opacity:.92}
+html:root body main .ring.gA{color:#7fd0c4}html:root body main .ring.gB{color:#e7b14c}html:root body main .ring.gC{color:#d9a066}html:root body main .ring.gD,html:root body main .ring.gF{color:#e0705a}
+html:root body main .ring .grade{color:currentColor!important;font-family:"TW Sign",sans-serif!important;font-size:46px!important;position:static!important;display:block!important;opacity:1!important;transform:none!important;line-height:1!important;inset:auto!important}
+html:root body main td .chip.sea{background:transparent!important;color:#7fd0c4!important;border:0!important;padding:0!important;font-size:11px!important;opacity:.8}
+</style>`);
+/* the header never runs off the screen: on narrow windows or with large text, the least important readouts step aside */
+(function(){ const fit=()=>{ const t=document.querySelector('.topbar'); if(!t) return; const row=t.querySelector('.cb-row')||t; t.classList.remove('tb1','tb2','tb3','tb4');
+  for(const k of ['tb1','tb2','tb3','tb4']){ if(document.documentElement.scrollWidth<=innerWidth+1 && row.scrollWidth<=row.clientWidth+1) break; t.classList.add(k); } };
+  AFTER_RENDER.push(fit); addEventListener('resize', ()=>{ clearTimeout(fit._t); fit._t=setTimeout(fit,80); }); })();
+document.head.insertAdjacentHTML('beforeend', `<style id="tbfit">
+.topbar.tb1 .cb-hud > .cb-ro:first-child{display:none!important}
+.topbar.tb2 .cb-hud .cb-sim{display:none!important}
+.topbar.tb3 .cb-tabs a,.topbar.tb3 .cb-tabs button{padding-left:7px!important;padding-right:7px!important;letter-spacing:.04em!important}
+.topbar.tb4 .cb-hud .dirty-chip small,.topbar.tb4 .cb-hud .cb-ro small{display:none!important}
+</style>`);

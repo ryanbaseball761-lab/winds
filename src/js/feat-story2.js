@@ -10,7 +10,7 @@ function sf(){ try{ return S.st ? flagsOf(S.st) : {}; }catch(_){ return {}; } }
 function proDyn(id, fn){ const base=(PRO[id]||[]).slice(); Object.defineProperty(PRO, id, {configurable:true, enumerable:true, get(){ try{ return fn(sf(), base.slice()); }catch(_){ return base.slice(); } }}); }
 /* a text that arrives a few seconds after a chapter's result, once */
 function storyText(afterId, msgFn, delay){ const key=afterId+'|'+(storyText.n=(storyText.n||0)+1); AFTER_RESULT.push(function(st, job, f, res){ if(job.story!==afterId || (res&&res.crash)) return; const w=twW(); w.st2=w.st2||{}; const k=key; if(w.st2[k]) return;
-  const m=msgFn(flagsOf(st), st); if(!m) return; w.st2[k]=1; save(); setTimeout(()=>{ try{ phonePush(m); }catch(_){} }, delay||7000); }); }
+  const m=msgFn(flagsOf(st), st); if(!m) return; setTimeout(()=>{ const w2=twW(); w2.st2=w2.st2||{}; if(w2.st2[k]) return; w2.st2[k]=1; try{ phonePush(m); }catch(_){} save(); }, delay||7000); }); }
 function addChoice(id, choice){ const m=STORY.find(x=>x.id===id); if(m && !m.choice) m.choice=choice; }
 
 /* ---------- Tico, before he's "the rat" ---------- */
@@ -129,3 +129,10 @@ document.head.insertAdjacentHTML('beforeend', `<style id="offer-you">
 .tw-sheet .offer-you li b{display:block;font-weight:600}
 .tw-sheet .offer-you li span{color:var(--amb);font-family:var(--f-hand,'TW Hand');font-size:1.12em}
 </style>`);
+
+/* ---------- the money matches the story: Castillo's cut, paid in dirty cash ----------
+   The script says chapter 5 pays "more than you made all last year"; the flight fee alone was $3,100.
+   Each crime chapter now adds a cash cut on top, as dirty money you have to launder (25% with Dez, less later). */
+const STORY_CUTS={CR5:20000, CR6:8000, CR7:8000, CR8:15000, CR10:30000, CR11:12000, CR14:40000, CR15:50000, CR16:100000, CRT:60000};
+AFTER_RESULT.push(function storyCut(st, job, f, res){ if(job.kind!=='story' || res.crash) return; const amt=STORY_CUTS[job.story]; if(!amt) return; const c=crime(st); c.cuts=c.cuts||{}; if(c.cuts[job.story]) return;
+  c.cuts[job.story]=amt; c.dirty=(c.dirty||0)+amt; const o=st.last&&st.last.out; if(o&&o.notes) o.notes.unshift(`Castillo's cut: ${money(amt)} in cash. It's dirty: launder it on the Money page before you spend it.`); save(); });
