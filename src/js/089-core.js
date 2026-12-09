@@ -27,7 +27,7 @@ function openCmd(){ if(document.querySelector('.cmd')) return; const el=document
 /* ---- 10. keyboard: 1-5 pages, Ctrl+K or / for the command bar, F for the flight ---- */
 document.addEventListener('keydown', e=>{ if(document.querySelector('.cut')) return; const typing=/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')) || e.target.isContentEditable;
   if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); openCmd(); return; } if(typing || e.ctrlKey || e.metaKey || e.altKey) return;
-  if(e.key==='/'){ e.preventDefault(); openCmd(); return; } const n=Number(e.key); if(n>=1 && n<=5 && S.st){ go(NAV5[n-1].v); return; } if(e.key.toLowerCase()==='f' && S.st && S.st.active){ go('flight'); } });
+  if(e.key==='/'){ e.preventDefault(); openCmd(); return; } const n=Number(e.key); if(n>=1 && n<=NAV5.length && S.st){ go(NAV5[n-1].v); return; } if(e.key.toLowerCase()==='f' && S.st && S.st.active){ go('flight'); } });
 
 /* ---- 6. job cards become one-line rows; click a row for the full card ---- */
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="job-open"]'); if(!b) return; S.openJob = S.openJob===b.dataset.id ? null : b.dataset.id; S.keepScroll=true; render(); });

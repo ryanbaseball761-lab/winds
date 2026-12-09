@@ -17,7 +17,7 @@ async function mktCall(path, body){ const base=mktBase(); if(!base) return {erro
   if(window.twNative && window.twNative.market && /^https:/.test(base)) return await window.twNative.market({base, path, body, token});
   try{ const r=await fetch(base+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined}); return {status:r.status, json:await r.json().catch(()=>null)}; }catch(_){ return {error:'offline'}; } }
 function mktTake(st){ if(!st) return; S.mkt=st; S.mktAt=Date.now(); try{ localStorage.setItem('tw.mktState', JSON.stringify(st)); }catch(_){} mktEvents(st); }
-async function mktRefresh(force){ if(!mktBase()) return; if(!force && S.mktAt && Date.now()-S.mktAt<5*6e4) return; const r=await mktCall('/v1/state'); if(r.json && !r.error) mktTake(r.json); const ae=document.activeElement; if(S.view==='market' && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))){ S.keepScroll=true; render(); } }
+async function mktRefresh(force){ if(!mktBase()) return; if(!force && S.mktAt && Date.now()-S.mktAt<5*6e4) return; if(!force && S.mktTry && Date.now()-S.mktTry<60000) return; if(S.mktBusy) return; S.mktTry=Date.now(); S.mktBusy=true; let r; try{ r=await mktCall('/v1/state'); } finally{ S.mktBusy=false; } if(!(r.json && !r.error)){ S.mktOffline=true; return; } S.mktOffline=false; mktTake(r.json); const ae=document.activeElement; if(S.view==='market' && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))){ S.keepScroll=true; render(); } }
 setTimeout(()=>mktRefresh(true), 6000); setInterval(()=>mktRefresh(false), 10*6e4);
 
 /* news that concerns you lands on the phone */
@@ -44,7 +44,7 @@ function marketView(){ const st=S.st, base=mktBase(), me=mktMe(), s=mktCached();
   if(!me||me.hidden) return `<main class="wrap stack fade"><section class="panel mk-hero"><p class="label">The Market</p><h2>Put your company on the board</h2>${intro}
     <div class="mk-join"><label class="field"><span>Company name</span><input id="mk-co" maxlength="28" value="${esc((st.company&&st.company.name)||((st.pilot&&st.pilot.name)?st.pilot.name.split(' ')[0]+' Air':'Coral Wing Charters'))}"></label>
     <label class="row small" style="gap:8px;margin:8px 0"><input type="checkbox" id="mk-ok"> Share my company name and my flights (airports, aircraft, pay, grade) with other players</label>
-    <button class="btn primary" data-act="mk-join">Join this season</button><p class="small muted" id="mk-msg" aria-live="polite"></p></div></section></main>`;
+    <button class="btn primary" data-act="mk-join">Join this season</button><p class="small muted" id="mk-msg" aria-live="polite">${esc(S._mkMsg||'')}</p></div></section></main>`;
   if(!s) return `<main class="wrap stack fade"><section class="panel"><p>Loading The Market…</p><button class="btn sm" data-act="mk-refresh">Try again</button></section></main>`;
   const W=s.who||{}, nm=id=>esc((W[id]||{}).company||'?'), col=id=>(W[id]||{}).color, ai=id=>(W[id]||{}).bot?' <span class="tiny muted">AI</span>':'';
   const near=Object.keys(s.airports||{}).filter(k=>AP[k]&&AP[st.loc]&&distNm(AP[st.loc],AP[k])<=150).sort((a,b)=>distNm(AP[st.loc],AP[a])-distNm(AP[st.loc],AP[b])).slice(0,8);
@@ -63,7 +63,7 @@ document.addEventListener('click', async e=>{ const b=e.target.closest('[data-ac
   if(a==='mk-refresh'){ S.mktAt=0; await mktRefresh(true); return; }
   if(a==='mk-join'){ const msg=document.getElementById('mk-msg'); if(!(document.getElementById('mk-ok')||{}).checked){ if(msg) msg.textContent='Tick the box to share your flights first.'; return; } const co=(document.getElementById('mk-co')||{}).value||''; b.disabled=true; if(msg) msg.textContent='Joining…';
     const L=licence(); const r=await mktCall('/v1/join',{company:co, name:(S.st.pilot&&S.st.pilot.name)||'', deviceId:mktDevice(), licence:L&&L.key}); b.disabled=false;
-    if(r.json&&r.json.token){ mktSetMe({token:r.json.token, id:r.json.id, color:r.json.color, company:co.trim(), joined:Date.now(), lastEvt:Date.now()}); toast(`${co.trim()} is on the board.`); await mktRefresh(true); render(); } else if(msg) msg.textContent=(r.json&&r.json.error)||'Couldn\'t reach The Market. Try again in a minute.'; return; }
+    if(r.json&&r.json.token){ mktSetMe({token:r.json.token, id:r.json.id, color:r.json.color, company:co.trim(), joined:Date.now(), lastEvt:Date.now()}); toast(`${co.trim()} is on the board.`); await mktRefresh(true); render(); } else { const t=(r.json&&r.json.error)||'Couldn\'t reach The Market. Try again in a minute.'; S._mkMsg=t; const m2=document.getElementById('mk-msg'); if(m2) m2.textContent=t; toast(t); const b2=document.querySelector('[data-act="mk-join"]'); if(b2) b2.disabled=false; } return; }
   if(a==='mk-claim'){ b.disabled=true; const r=await mktCall('/v1/claim',{id:b.dataset.id}); if(r.json&&r.json.ok){ txn(S.st, r.json.amount, 'Gifts & windfalls', 'The Market prize'); save(); toast(`${money(r.json.amount)} from The Market.`); S.mktAt=0; await mktRefresh(true); } else { b.disabled=false; toast('Couldn\'t collect that prize right now.'); } } });
 AFTER_RENDER.push(function mktOpen(){ if(S.view==='market') mktRefresh(false); });
 

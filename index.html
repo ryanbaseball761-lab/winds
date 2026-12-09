@@ -2233,7 +2233,7 @@ function debriefView(job, p){
     <div class="form-grid">
       <label class="field"><span>${unit==='pct'?'Battery remaining (%)':'Fuel remaining at shutdown'}</span><input id="fuel" type="number" min="0" step="any" required value=""></label>
       ${unit==='pct'?'':`<label class="field"><span>Fuel units</span><select id="fuelUnit"><option value="gal" ${unit==='gal'?'selected':''}>US gallons</option><option value="lb" ${unit==='lb'?'selected':''}>pounds</option><option value="kg">kilograms</option></select></label>`}
-      <label class="field"><span>Block time (minutes)</span><input id="block" type="number" min="1" step="1" required value="${mins}"><small>Planned: ${p.est} min${started?'. Prefilled from your timer.':''}</small></label>
+      <label class="field"><span>Block time (minutes)</span><input id="block" type="number" min="1" max="${p.est*2+30}" step="1" required value="${mins}"><small>Planned: ${p.est} min${started?'. Prefilled from your timer.':''}</small></label>
       <label class="field"><span>Where did you land?</span><select id="landedAt">${[job.to,...alts.filter(k=>k!==job.to)].map(k=>`<option value="${k}">${k} · ${esc(AP[k].isl)}${k===job.to?' (planned)':''}</option>`).join('')}</select></label>
     </div>
     <fieldset class="field" style="border:0;padding:0;margin:0"><span>Airmanship (tick what you actually did)</span>
@@ -2354,7 +2354,7 @@ document.addEventListener('submit', e=>{
   if(form.id==='co-form'){ const name=document.getElementById('coname').value.trim(); if(!name) return; txn(st,-RATINGS.CO.fee,'Licenses & training','Air Operator Certificate'); st.ratings.CO=true; st.company={name, base:st.loc, fleet:[], ledger:[], founded:st.day}; addJournal(st, `Founded ${name}`, `Paperwork filed, certificate framed, a new sign over a borrowed hangar door at ${AP[st.loc].n}. Mari brought cake.`, ['mari','dez'], 'milestone'); save(); toast(`${name} is open for business.`); render(); return; }
   if(form.id==='debrief'){
     const fd = new FormData(form); const job=st.active.job;
-    const f = { landing:fd.get('landing'), tdz:fd.get('tdz')==='1', center:fd.get('center')==='1', fuel:parseFloat(document.getElementById('fuel').value)||0, fuelUnit:(document.getElementById('fuelUnit')||{}).value||'pct', block:Math.max(1,parseInt(document.getElementById('block').value,10)||plan(job).est), landedAt:document.getElementById('landedAt').value, checklist:document.getElementById('checklist').checked, radio:document.getElementById('radio').checked, weather:document.getElementById('weather').checked, smooth:document.getElementById('smooth').checked, scen:fd.get('scen')||null, tasks:fd.getAll('task'), bonus: fd.get('bonus')==='1', request: fd.get('request')==='1', verified: form.dataset.simVerified==='1' && form.dataset.simFpm!=null, simFpm: Number(form.dataset.simFpm||0), simBounces: Number(form.dataset.simBounces||0), simG: form.dataset.simG?Number(form.dataset.simG):null, comfort: (S.st.active && S.st.active.cab) ? Math.round(S.st.active.cab.comfort) : null };
+    const f = { landing:fd.get('landing'), tdz:fd.get('tdz')==='1', center:fd.get('center')==='1', fuel:Math.max(0, Math.min(((document.getElementById('fuelUnit')||{}).value||'pct')==='pct'?100:1e6, parseFloat(document.getElementById('fuel').value)||0)), fuelUnit:(document.getElementById('fuelUnit')||{}).value||'pct', block:(()=>{ const est=plan(job).est, a=S.st.active; const v=Math.max(1,parseInt(document.getElementById('block').value,10)||est); const hi=Math.max(est*2+30, a&&a.started? Math.round((Date.now()-a.started)/60000)+15 : 0); return Math.min(v, hi); })(), landedAt:document.getElementById('landedAt').value, checklist:document.getElementById('checklist').checked, radio:document.getElementById('radio').checked, weather:document.getElementById('weather').checked, smooth:document.getElementById('smooth').checked, scen:fd.get('scen')||null, tasks:fd.getAll('task'), bonus: fd.get('bonus')==='1', request: fd.get('request')==='1', verified: form.dataset.simVerified==='1' && form.dataset.simFpm!=null, simFpm: Number(form.dataset.simFpm||0), simBounces: Number(form.dataset.simBounces||0), simG: form.dataset.simG?Number(form.dataset.simG):null, comfort: (S.st.active && S.st.active.cab) ? Math.round(S.st.active.cab.comfort) : null };
     const res = score(job, f); applyResult(st, job, f, res); S.debrief=false; S.showResult=true; S.busy.journalDone=false; save(); render(); window.scrollTo(0,0); return;
   }
 });
@@ -3721,7 +3721,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.14';
+const TW_VERSION = '0.99.15';
 
 /* ---------- live map ---------- */
 
@@ -6265,7 +6265,7 @@ function openCmd(){ if(document.querySelector('.cmd')) return; const el=document
 /* ---- 10. keyboard: 1-5 pages, Ctrl+K or / for the command bar, F for the flight ---- */
 document.addEventListener('keydown', e=>{ if(document.querySelector('.cut')) return; const typing=/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')) || e.target.isContentEditable;
   if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); openCmd(); return; } if(typing || e.ctrlKey || e.metaKey || e.altKey) return;
-  if(e.key==='/'){ e.preventDefault(); openCmd(); return; } const n=Number(e.key); if(n>=1 && n<=5 && S.st){ go(NAV5[n-1].v); return; } if(e.key.toLowerCase()==='f' && S.st && S.st.active){ go('flight'); } });
+  if(e.key==='/'){ e.preventDefault(); openCmd(); return; } const n=Number(e.key); if(n>=1 && n<=NAV5.length && S.st){ go(NAV5[n-1].v); return; } if(e.key.toLowerCase()==='f' && S.st && S.st.active){ go('flight'); } });
 
 /* ---- 6. job cards become one-line rows; click a row for the full card ---- */
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="job-open"]'); if(!b) return; S.openJob = S.openJob===b.dataset.id ? null : b.dataset.id; S.keepScroll=true; render(); });
@@ -6617,7 +6617,7 @@ function carrierFor(st, job){ const c=crime(st); if(job.network) return 'Unliste
 
 
 /* 5 + 6. keys: number shortcuts don't fire behind the title screen or a popup; Esc closes popups and the open job */
-window.addEventListener('keydown', e=>{ if(document.querySelector('.title-screen,.cmd') && /^[1-5f/]$/i.test(e.key) && !/INPUT/.test(e.target.tagName)){ e.stopImmediatePropagation(); }
+window.addEventListener('keydown', e=>{ if(document.querySelector('.title-screen,.cmd') && /^[1-9f/]$/i.test(e.key) && !/INPUT/.test(e.target.tagName)){ e.stopImmediatePropagation(); }
   if(e.key==='Escape'){ const np=document.querySelector('.notif-pane'); if(np){ np.remove(); return; } if(S.openJob && !document.querySelector('.cut,.cmd')){ S.openJob=null; S.keepScroll=true; render(); } } }, true);
 
 
@@ -6907,6 +6907,7 @@ WHATS_NEW.unshift(['0.99.10','Trade Winds is now called Calm Hands. Your career,
 WHATS_NEW.unshift(['0.99.11','Castillo now pays a cash cut for his jobs, so the money matches the story (launder it on the Money page). Your profile is a pilot licence and your grade is a stamp. The header no longer runs off the screen with large text. Story texts no longer get lost if you close the game right after a chapter.']);
 WHATS_NEW.unshift(['0.99.12','Fixes: a touchdown no airframe survives now counts as a crash; story chapters only count if you land where the story happens (otherwise you can fly them again, free); a crashed chapter no longer bills you for repairs; "softest landing" records only for real landings; the game tells you when MSFS has you at the wrong airport. Credits and notices updated.']);
 WHATS_NEW.unshift(['0.99.13','Fixes: big logbooks load 200 flights at a time. "click again to confirm" buttons (New Game+, deleting a career, restoring a backup) no longer reset themselves before your second click. Background updates no longer jump the page back to the top. The Money page now shows when network pay goes into your dirty cash.']);
+WHATS_NEW.unshift(['0.99.15','Fixes: you can type spaces in every text box again; number keys 1 to 7 open all seven pages; a typo in a manual flight log can\'t add a thousand hours anymore; The Market no longer hammers the server and flickers when it\'s offline, and tells you why joining failed; cloud saves say when the cloud is unreachable.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7829,7 +7830,7 @@ function settingsHTML(){
     <div><p class="label">Story</p><label class="row"><input type="checkbox" data-act="ui-tog" data-k="noRecap" ${story.noRecap?'':'checked'}> "Previously on" recap when the app opens</label>
       ${(localStorage.getItem('tw.dev')==='1'||u.testSkip)?`<label class="row"><input type="checkbox" data-act="ui-tog2" data-k="testSkip" ${u.testSkip?'checked':''}> Testing shortcut: a "Skip flight" button that finishes any flight with an A</label>`:''}
       <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" data-act="cold-again">Replay the opening scene</button><button class="btn sm" data-act="walk-again">Show the welcome walkthrough</button></div></div>
-    <div><p class="label">Keyboard</p><p class="small muted" style="line-height:1.7"><kbd>1</kbd>–<kbd>5</kbd> pages · <kbd>Ctrl K</kbd> or <kbd>/</kbd> search · <kbd>F</kbd> your flight · <kbd>Space</kbd> next in a cutscene · <kbd>Esc</kbd> skip · <kbd>M</kbd> menu in flight mode · <kbd>←</kbd> back a line · <kbd>?</kbd> all shortcuts</p></div>
+    <div><p class="label">Keyboard</p><p class="small muted" style="line-height:1.7"><kbd>1</kbd>–<kbd>7</kbd> pages · <kbd>Ctrl K</kbd> or <kbd>/</kbd> search · <kbd>F</kbd> your flight · <kbd>Space</kbd> next in a cutscene · <kbd>Esc</kbd> skip · <kbd>M</kbd> menu in flight mode · <kbd>←</kbd> back a line · <kbd>?</kbd> all shortcuts</p></div>
     <div><p class="label">Difficulty</p><div class="diff">${Object.keys(DIFF).map(k=>`<button class="${k===d?'on':''}" data-act="diff" data-v="${k}" title="${esc(DIFF[k].d)}">${DIFF[k].n}</button>`).join('')}</div><p class="tiny muted" style="margin-top:4px">${esc(DIFF[d].d)}</p></div>
     <div><p class="label">Appearance</p><button class="btn sm" data-act="theme">${THEME_LBL[themePref()]}</button></div>
     <div><p class="label">Text size</p><div class="diff">${[[1,'Normal'],[1.12,'Large'],[1.25,'Larger']].map(([v,l])=>`<button class="${z===v?'on':''}" data-act="ui-zoom" data-v="${v}">${l}</button>`).join('')}</div></div>
@@ -8760,7 +8761,7 @@ function cutscene(opt){
     const [pl,k,t]=s; stage.innerHTML=`<p class="cut-place">${esc(pl||'')}</p><div class="cut-line in">${k&&CAST[k]?`<div class="cut-who">${avatar(k)}<b>${esc(CAST[k].n)}</b></div>`:''}<p class="cut-text ${k?'':'nar'}"></p></div>`;
     txt=stage.querySelector('.cut-text'); full=k?`“${t}”`:t; let n=0; clearInterval(typing); const me=s, box=txt; typing=setInterval(()=>{ if(!box || !box.isConnected){ clearInterval(typing); return; } n+=2; box.textContent=full.slice(0,n); if(n>=full.length){ clearInterval(typing); if(cutAuto()){ clearTimeout(el._auto); el._auto=setTimeout(()=>{ if(shots[i]===me && !waiting) show(); }, 1800+full.length*28); } } }, 22); if(k) say(k,t); };
   const next=()=>{ if(waiting) return; if(txt && txt.textContent.length<full.length){ clearInterval(typing); txt.textContent=full; return; } show(); };
-  const key=e=>{ if((e.key==='a'||e.key==='A') && !e.ctrlKey && !e.metaKey && !(e.target.closest&&e.target.closest('input,textarea'))){ e.preventDefault(); e.stopPropagation(); toggleAuto(); return; } if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){ e.preventDefault(); e.stopPropagation(); next(); } else if(e.key==='ArrowLeft'){ e.preventDefault(); e.stopPropagation(); if(!waiting){ let j=i-1; while(j>=0 && shots[j].card) j--; if(j>=0 && !shots.slice(j,i+1).some(x=>x.choice)){ clearInterval(typing); i=j-1; show(); } } } else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); skip(); } };
+  const key=e=>{ if(!document.body.contains(el)){ document.removeEventListener('keydown',key,true); return; } if(e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return; if((e.key==='a'||e.key==='A') && !e.ctrlKey && !e.metaKey && !(e.target.closest&&e.target.closest('input,textarea'))){ e.preventDefault(); e.stopPropagation(); toggleAuto(); return; } if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){ e.preventDefault(); e.stopPropagation(); next(); } else if(e.key==='ArrowLeft'){ e.preventDefault(); e.stopPropagation(); if(!waiting){ let j=i-1; while(j>=0 && shots[j].card) j--; if(j>=0 && !shots.slice(j,i+1).some(x=>x.choice)){ clearInterval(typing); i=j-1; show(); } } } else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); skip(); } };
   /* Skip jumps to the next decision (decisions can't be skipped), or to the end */
   const skip=()=>{ clearInterval(typing); const j=shots.findIndex((s,k)=>k>i && s.choice); if(shots[i]&&shots[i].choice) return; if(j>=0){ i=j-1; show(); } else end(); };
   document.addEventListener('keydown', key, true);
@@ -11039,7 +11040,7 @@ const CALLS={ mari:[ [['mari','"Coral Wing, this is Mari. Oh, it\'s you. Everyth
     [['dez','"you ever think about just... flying tourists? like, forever?"'],['dez','"me neither. forget i said it."']],
     [['dez','"Castillo asked about you. i said youre fine. you are fine, right?"'],['dez','"cool. cool cool cool."']] ] };
 function canCall(st,k){ const f=flagsOf(st); if(k==='mari') return !(st.story.done.CR13 && !(f.mari||f.mariBooks)); if(k==='dez') return !f.dezJail; return false; }
-function phoneCall(k){ const st=S.st; const R=r7(); R.calls=R.calls||{}; if(R.calls[k]===st.day){ toast(`${PH_WHO[k]} isn't picking up again today.`); return; } R.calls[k]=st.day; const L=CALLS[k]; const n=(R['cn'+k]=(R['cn'+k]||0)+1); const c=L[(n-1)%L.length]; if(st.rep) st.rep[k]=Math.min(100,(st.rep[k]||0)+1); save();
+function phoneCall(k){ const st=S.st; if(!st||!CALLS[k]) return; const R=r7(); R.calls=R.calls||{}; if(R.calls[k]===st.day){ toast(`${PH_WHO[k]} isn't picking up again today.`); return; } R.calls[k]=st.day; const L=CALLS[k]; const n=(R['cn'+k]=(R['cn'+k]||0)+1); const c=L[(n-1)%L.length]; if(st.rep) st.rep[k]=Math.min(100,(st.rep[k]||0)+1); save();
   cutscene({col:k==='mari'?'#3d8a7a':'#a8743d', shots:c.map(([w,t])=>[`Phone call`, w, t]), onEnd:()=>{} }); }
 (function(){ const o=phoneHTML; phoneHTML=function(tab){ const h=o(tab); if(tab!=='msgs'||!S.st) return h; const b=['mari','dez'].filter(k=>canCall(S.st,k)).map(k=>`<button class="btn sm ghost" data-act="r7-call" data-k="${k}">Call ${PH_WHO[k]}</button>`).join(''); return b ? h.replace(/(<div class="ph-tabs"[\s\S]*?<\/div>)/, `$1<div class="row" style="gap:6px;margin:8px 0">${b}</div>`) : h; }; })();
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="r7-call"]'); if(!b||!S.st) return; try{ twSheetClose(); }catch(_){} phoneCall(b.dataset.k); });
@@ -11485,7 +11486,7 @@ async function mktCall(path, body){ const base=mktBase(); if(!base) return {erro
   if(window.twNative && window.twNative.market && /^https:/.test(base)) return await window.twNative.market({base, path, body, token});
   try{ const r=await fetch(base+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined}); return {status:r.status, json:await r.json().catch(()=>null)}; }catch(_){ return {error:'offline'}; } }
 function mktTake(st){ if(!st) return; S.mkt=st; S.mktAt=Date.now(); try{ localStorage.setItem('tw.mktState', JSON.stringify(st)); }catch(_){} mktEvents(st); }
-async function mktRefresh(force){ if(!mktBase()) return; if(!force && S.mktAt && Date.now()-S.mktAt<5*6e4) return; const r=await mktCall('/v1/state'); if(r.json && !r.error) mktTake(r.json); const ae=document.activeElement; if(S.view==='market' && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))){ S.keepScroll=true; render(); } }
+async function mktRefresh(force){ if(!mktBase()) return; if(!force && S.mktAt && Date.now()-S.mktAt<5*6e4) return; if(!force && S.mktTry && Date.now()-S.mktTry<60000) return; if(S.mktBusy) return; S.mktTry=Date.now(); S.mktBusy=true; let r; try{ r=await mktCall('/v1/state'); } finally{ S.mktBusy=false; } if(!(r.json && !r.error)){ S.mktOffline=true; return; } S.mktOffline=false; mktTake(r.json); const ae=document.activeElement; if(S.view==='market' && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))){ S.keepScroll=true; render(); } }
 setTimeout(()=>mktRefresh(true), 6000); setInterval(()=>mktRefresh(false), 10*6e4);
 
 /* news that concerns you lands on the phone */
@@ -11512,7 +11513,7 @@ function marketView(){ const st=S.st, base=mktBase(), me=mktMe(), s=mktCached();
   if(!me||me.hidden) return `<main class="wrap stack fade"><section class="panel mk-hero"><p class="label">The Market</p><h2>Put your company on the board</h2>${intro}
     <div class="mk-join"><label class="field"><span>Company name</span><input id="mk-co" maxlength="28" value="${esc((st.company&&st.company.name)||((st.pilot&&st.pilot.name)?st.pilot.name.split(' ')[0]+' Air':'Coral Wing Charters'))}"></label>
     <label class="row small" style="gap:8px;margin:8px 0"><input type="checkbox" id="mk-ok"> Share my company name and my flights (airports, aircraft, pay, grade) with other players</label>
-    <button class="btn primary" data-act="mk-join">Join this season</button><p class="small muted" id="mk-msg" aria-live="polite"></p></div></section></main>`;
+    <button class="btn primary" data-act="mk-join">Join this season</button><p class="small muted" id="mk-msg" aria-live="polite">${esc(S._mkMsg||'')}</p></div></section></main>`;
   if(!s) return `<main class="wrap stack fade"><section class="panel"><p>Loading The Market…</p><button class="btn sm" data-act="mk-refresh">Try again</button></section></main>`;
   const W=s.who||{}, nm=id=>esc((W[id]||{}).company||'?'), col=id=>(W[id]||{}).color, ai=id=>(W[id]||{}).bot?' <span class="tiny muted">AI</span>':'';
   const near=Object.keys(s.airports||{}).filter(k=>AP[k]&&AP[st.loc]&&distNm(AP[st.loc],AP[k])<=150).sort((a,b)=>distNm(AP[st.loc],AP[a])-distNm(AP[st.loc],AP[b])).slice(0,8);
@@ -11531,7 +11532,7 @@ document.addEventListener('click', async e=>{ const b=e.target.closest('[data-ac
   if(a==='mk-refresh'){ S.mktAt=0; await mktRefresh(true); return; }
   if(a==='mk-join'){ const msg=document.getElementById('mk-msg'); if(!(document.getElementById('mk-ok')||{}).checked){ if(msg) msg.textContent='Tick the box to share your flights first.'; return; } const co=(document.getElementById('mk-co')||{}).value||''; b.disabled=true; if(msg) msg.textContent='Joining…';
     const L=licence(); const r=await mktCall('/v1/join',{company:co, name:(S.st.pilot&&S.st.pilot.name)||'', deviceId:mktDevice(), licence:L&&L.key}); b.disabled=false;
-    if(r.json&&r.json.token){ mktSetMe({token:r.json.token, id:r.json.id, color:r.json.color, company:co.trim(), joined:Date.now(), lastEvt:Date.now()}); toast(`${co.trim()} is on the board.`); await mktRefresh(true); render(); } else if(msg) msg.textContent=(r.json&&r.json.error)||'Couldn\'t reach The Market. Try again in a minute.'; return; }
+    if(r.json&&r.json.token){ mktSetMe({token:r.json.token, id:r.json.id, color:r.json.color, company:co.trim(), joined:Date.now(), lastEvt:Date.now()}); toast(`${co.trim()} is on the board.`); await mktRefresh(true); render(); } else { const t=(r.json&&r.json.error)||'Couldn\'t reach The Market. Try again in a minute.'; S._mkMsg=t; const m2=document.getElementById('mk-msg'); if(m2) m2.textContent=t; toast(t); const b2=document.querySelector('[data-act="mk-join"]'); if(b2) b2.disabled=false; } return; }
   if(a==='mk-claim'){ b.disabled=true; const r=await mktCall('/v1/claim',{id:b.dataset.id}); if(r.json&&r.json.ok){ txn(S.st, r.json.amount, 'Gifts & windfalls', 'The Market prize'); save(); toast(`${money(r.json.amount)} from The Market.`); S.mktAt=0; await mktRefresh(true); } else { b.disabled=false; toast('Couldn\'t collect that prize right now.'); } } });
 AFTER_RENDER.push(function mktOpen(){ if(S.view==='market') mktRefresh(false); });
 
@@ -11772,7 +11773,7 @@ document.head.insertAdjacentHTML('beforeend', `<style id="hold">.hold{border:2px
 async function cloudAccount(){ let me=mktMe(); if(me&&me.token) return me; const r=await mktCall('/v1/join',{company:'pilot-'+mktDevice().slice(-8), name:(S.st&&S.st.pilot&&S.st.pilot.name)||'', deviceId:mktDevice(), hidden:true}); if(r.json&&r.json.token){ me={token:r.json.token, id:r.json.id, color:r.json.color, company:'', hidden:true, joined:Date.now(), lastEvt:Date.now()}; mktSetMe(me); return me; } return null; }
 async function cloudUp(quiet){ if(!mktBase()) return false; const me=await cloudAccount(); if(!me){ if(!quiet) toast('Couldn\'t reach the cloud right now.'); return false; } save(); const data=localStorage.getItem(KEY); const st=S.st;
   const r=await mktCall('/v1/save',{data, v:(typeof TW_VERSION!=='undefined'?TW_VERSION:''), label:`${(st.pilot&&st.pilot.name)||'Pilot'}, day ${st.day}`}); const ok=!!(r.json&&r.json.ok); if(ok){ st.ui=st.ui||{}; st.ui.cloudAt=r.json.at; save(); } if(!quiet) toast(ok?'Saved to the cloud.':'Cloud save failed. Your save on this PC is fine.'); if(S.view==='hangar') render(); return ok; }
-async function cloudDown(){ const r=await mktCall('/v1/save'); if(!r.json||!r.json.data){ toast((r.json&&r.json.error)||'No cloud save yet.'); return; } const j=r.json;
+async function cloudDown(){ const r=await mktCall('/v1/save'); if(r.error){ toast('Couldn\'t reach the cloud right now.'); return; } if(!r.json||!r.json.data){ toast((r.json&&r.json.error)||'No cloud save yet.'); return; } const j=r.json;
   twSheet('Load the cloud save?', `<p>Cloud save: <b>${esc(j.label||'career')}</b>, saved ${new Date(j.at).toLocaleString()}.</p><p class="small muted">The career on this PC moves to Careers, so nothing is lost.</p><button class="btn primary" data-act="cloud-load">Load it</button>`); S._cloud=j; }
 document.addEventListener('click', async e=>{ const b=e.target.closest('[data-act^="cloud-"]'); if(!b) return; const a=b.dataset.act;
   if(a==='cloud-up'){ b.disabled=true; await cloudUp(false); b.disabled=false; }
