@@ -52,7 +52,7 @@ function score(job, f){
   if(A && A.runway){ r.parts = r.parts.map(p=>{
       if(/^Touchdown zone/.test(p[0])){ const pts = A.zone==='aim'?10 : A.zone==='zone'?8 : A.zone==='long'? (A.fromThr < A.zoneEnd+1000?4:1) : 0;
         return [`Touchdown point: ${A.zone==='short'?`${Math.abs(A.fromThr)} ft SHORT of the threshold`:`${A.fromThr.toLocaleString()} ft past the threshold of ${A.runway}`}${A.zone==='long'?' (floated long)':A.zone==='aim'?' (on the aiming point)':''}`, pts, 10]; }
-      if(/^Centerline/.test(p[0]) && !A.approx){ const pts = A.center==='on'?5:A.center==='near'?4:A.center==='wide'?2:0; return [`Centerline: ${Math.abs(A.xt)} ft ${A.xt>0?'right':A.xt<0?'left':''} of center`, pts, 5]; }
+      if(/^Centerline/.test(p[0]) && !A.approx){ const pts = A.center==='on'?5:A.center==='near'?4:A.center==='wide'?2:0; return [Math.abs(A.xt)<1?`Centerline: right on it`:`Centerline: ${Math.abs(A.xt)} ft ${A.xt>0?'right':'left'} of center`, pts, 5]; }
       return p; });
     retotal(r); }
   /* with no passengers on board, the last line is about the cargo */
