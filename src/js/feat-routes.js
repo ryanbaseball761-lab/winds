@@ -58,3 +58,12 @@ document.head.insertAdjacentHTML('beforeend', `<style id="own">
 .own-ap:hover:not([disabled]){background:rgba(255,255,255,.04)}.own-ap[disabled]{opacity:.5;cursor:default}
 .own-ap small{display:block;color:#9a9488;font-size:12px}
 </style>`);
+
+/* engine started at the wrong airport: say so, once, and keep saying it on the flight page */
+SIM_TICK.push(function wrongDeparture(){ const a=S.st&&S.st.active, s=S.sim; if(!a || a.started || S.simState!=='live' || !s || !s.position || !s.systems || !s.motion) return;
+  if(!(s.systems.engineRunning || !s.motion.onGround)) { a._wrongDep=null; return; } if(atDeparture(a.job)) { a._wrongDep=null; return; }
+  const near=nearestAirport(s.position.lat, s.position.lon); const here = near && near.d<6 ? near.code : null; if(a._wrongDep===(here||'?')) return; a._wrongDep=here||'?'; if(!s.motion.onGround && a._wrongToasted) return; a._wrongToasted=1;
+  toast(here ? `MSFS has you at ${here}. This flight leaves from ${a.job.from}, so it won't start until you're there.` : `MSFS has you away from ${a.job.from}. The flight starts once you're at ${a.job.from} with the engine running.`);
+  if(S.view==='flight'){ S.keepScroll=true; render(); } });
+AFTER_RENDER.push(function wrongDepBanner(){ const a=S.st&&S.st.active; if(S.view!=='flight'||!a||a.started||!a._wrongDep) return; const m=document.querySelector('main'); if(!m||m.querySelector('.wrong-dep')) return;
+  m.insertAdjacentHTML('afterbegin', `<section class="panel wrong-dep" role="status" style="border-left:3px solid var(--warn)!important"><b>You're in the wrong place.</b> <span class="small">MSFS has you ${a._wrongDep!=='?'?`at ${esc(a._wrongDep)}`:`away from ${esc(a.job.from)}`}. This flight leaves from <b>${esc(a.job.from)}</b>. Move the aircraft there in MSFS (World Map → departure ${esc(a.job.from)}); the flight starts by itself when the engine runs.</span></section>`); });

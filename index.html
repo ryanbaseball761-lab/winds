@@ -3721,7 +3721,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.11';
+const TW_VERSION = '0.99.12';
 
 /* ---------- live map ---------- */
 
@@ -6905,6 +6905,7 @@ WHATS_NEW.unshift(['0.99.8','Story: Reyes keeps closing in after chapter 9, with
 WHATS_NEW.unshift(['0.99.9','Story: a warm morning with Mari, a reason to fear Castillo, and the free story now ends two years later on the Miami ramp. The offer shows your own choices and what they\'ll cost you. The Market grows up: after the story your ending picks a side, routes go up for auction every two days, and up to five companies can form an alliance.']);
 WHATS_NEW.unshift(['0.99.10','Trade Winds is now called Calm Hands. Your career, licence and settings carry over. Jobs spread across far more of the Caribbean, with new airports paying 15% more on your first visit. And once a day you can pick your own destination from the Jobs board.']);
 WHATS_NEW.unshift(['0.99.11','Castillo now pays a cash cut for his jobs, so the money matches the story (launder it on the Money page). Your profile is a pilot licence and your grade is a stamp. The header no longer runs off the screen with large text. Story texts no longer get lost if you close the game right after a chapter.']);
+WHATS_NEW.unshift(['0.99.12','Fixes: a touchdown no airframe survives now counts as a crash; story chapters only count if you land where the story happens (otherwise you can fly them again, free); a crashed chapter no longer bills you for repairs; "softest landing" records only for real landings; the game tells you when MSFS has you at the wrong airport. Credits and notices updated.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7258,7 +7259,7 @@ function weeklyAndRecords(st, job, f, res, out){
   if(!W.champ && weekPicks(W.key).every(ch=>W.done[ch.id])){ W.champ=true; txn(st, 1000, 'Gifts & windfalls', 'Weekly champion'); out.pay+=1000; out.gift=(out.gift||0)+1000; out.notes.push(`All three weekly challenges done. Weekly champion bonus: ${money(1000)}.`); st.weeksWon=(st.weeksWon||0)+1; }
   const R = st.records = st.records || {};
   const nm = plan(job).dist;
-  if(f.verified && (R.fpm==null || f.simFpm < R.fpm.v)) { R.fpm={v:f.simFpm, at:`${job.from}→${to}`, day:st.day}; out.notes.push(`New personal record: softest landing, ${f.simFpm} fpm.`); }
+  if(f.verified && f.landing!=='hard' && f.landing!=='crash' && (R.fpm==null || f.simFpm < R.fpm.v)) { const had=R.fpm!=null; R.fpm={v:f.simFpm, at:`${job.from}→${to}`, day:st.day}; if(had) out.notes.push(`New personal record: softest landing, ${f.simFpm} fpm.`); }
   if(!job.local && (R.long==null || nm > R.long.v)) R.long={v:nm, at:`${job.from}→${to}`, day:st.day};
   if(R.score==null || res.score > R.score.v) R.score={v:res.score, at:`${job.from}→${to}`, day:st.day};
   if(job.pax && typeof job.comfort==='number' && (R.comfort==null || job.comfort > R.comfort.v)) R.comfort={v:job.comfort, at:`${job.from}→${to}`, day:st.day};
@@ -7767,10 +7768,12 @@ function safeSay(key, text, every){
 function autoFinish(rec, how){
   { const a=S.st&&S.st.active; if(a && a.cab && a.cab.comfort!=null) a.cab.comfort=Math.max(25, a.cab.comfort); }   // comfort never reads below 25
   if(rec && rec.touchdown){ rec = Object.assign({}, rec, {touchdown: saneTouchdown(rec.touchdown)}); }
-  const st=S.st, a=st.active, job=a.job; if(!a || a._autoDone) return; a._autoDone=true;
+  const st=S.st, a=st&&st.active; if(!a || a._autoDone || !rec || !rec.touchdown) return; const job=a.job; a._autoDone=true;
   const near = nearestAirport(rec.touchdown.lat, rec.touchdown.lon);
   const landedAt = near.d < 6 ? near.code : (job.local ? job.from : job.to);
   let landing = landingClass(rec.touchdown.fpm); if(rec.bounces>1 && landing==='butter') landing='smooth'; if(rec.bounces>2 && landing==='smooth') landing='firm';
+  /* a touchdown no airframe survives counts as a crash (MSFS often resets before reporting one) */
+  if((rec.touchdown.fpm>=1200 && !rec.touchdown.estimated) || (rec.touchdown.g||0)>=3.8) landing='crash';
   const comfort = a.cab ? Math.round(a.cab.comfort) : null;
   const block = rec.blockMinutes || Math.max(1, Math.round((Date.now()-(a.started||a.accepted))/60000));
   const f = { landing, tdz: rec.touchdown.fpm < 400, center: rec.bounces===0, fuel: rec.fuelNowLb!=null?rec.fuelNowLb:0, fuelUnit:'lb', block, landedAt,
@@ -10444,7 +10447,7 @@ AFTER_RENDER.push(function moreStats(){ if(S.view!=='profile'||!S.st) return; co
 
 /* 29. a short credits screen from the title menu */
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-ts-credits]')) return; e.stopPropagation(); const el=document.createElement('div'); el.className='tw-sheet-bg'; el.style.zIndex=13000;
-  el.innerHTML=`<div class="tw-sheet" role="dialog" aria-modal="true" aria-label="Credits"><header><h2>Credits</h2><button class="btn sm ghost" data-act="w-close">Close</button></header><div class="tw-sheet-body"><p><b>Calm Hands</b><br>Designed and produced by Ryan.</p><p class="small muted">Story, code and art made with Claude (Anthropic).</p><p class="small muted">Fonts: IBM Plex, under the SIL Open Font License. Weather: U.S. National Hurricane Center. Flight planning links: SimBrief, SkyVector.</p><p class="small muted">Not affiliated with Microsoft, Asobo or any airline, airport or person. Every character and company in this story is made up.</p></div></div>`;
+  el.innerHTML=`<div class="tw-sheet" role="dialog" aria-modal="true" aria-label="Credits"><header><h2>Credits</h2><button class="btn sm ghost" data-act="w-close">Close</button></header><div class="tw-sheet-body"><p><b>Calm Hands</b><br>Designed and produced by Ryan.</p><p class="small muted">Story, code and art made with Claude (Anthropic).</p><p class="small muted">Fonts: Barlow, Barlow Condensed, Courier Prime and Caveat, under the SIL Open Font License. Sim connection: node-simconnect (LGPL-3.0), unmodified; no Microsoft SDK files are included. Weather: U.S. National Hurricane Center. Flight planning links: SimBrief, SkyVector.</p><p class="small muted">Calm Hands is an independent add-on, not made, endorsed or supported by Microsoft or Asobo Studio. Microsoft Flight Simulator is a trademark of the Microsoft group of companies. Not affiliated with any airline, airport or person. Every character and company in this story is made up.</p></div></div>`;
   document.body.appendChild(el); }, true);
 
 /* 30. Settings: reduce motion, and a switch to show every system right away for players who want it all */
@@ -10536,7 +10539,7 @@ GEN_JOB_STEPS.push(function sideJobs(st, L){ if(!L) return; const MC=mainChapter
   let n=0; for(let t=0;t<8 && n<2;t++){ const j=makeJob(st, pick(archs), false); if(!j || j.network || !j.title) continue; j.side=need; j.sideBy=k; j.pay=Math.round(j.pay*1.3/10)*10; j.title=`${nm}: ${j.title}`;
     j.paras=[`${nm} found you this one. "You need hours for your ${(RATINGS[need]||{}).n||need}. This pays better than most, and I told them you're good."`].concat(j.paras||[]); L.unshift(j); n++; }
   return L; });
-AFTER_RESULT.push(function sideJobDone(st, job, f, res){ if(!job.side || res.crash) return; const o=st.last&&st.last.out; if(st.rep&&job.sideBy) st.rep[job.sideBy]=Math.min(100,(st.rep[job.sideBy]||0)+2); const r=RATINGS[job.side]; if(o&&r){ const h=((r.req&&r.req.hours)||0)-st.minutes/60; o.notes.push(h>0?`${PH_WHO[job.sideBy]||'They'} will hear it went well. ${h.toFixed(1)} more hours to your ${r.n}.`:`That's the hours done for your ${r.n}. Book the checkride on the Pilot page.`); } });
+AFTER_RESULT.push(function sideJobDone(st, job, f, res){ if(!job.side || res.crash) return; const o=st.last&&st.last.out; if(st.rep&&job.sideBy) st.rep[job.sideBy]=Math.min(100,(st.rep[job.sideBy]||0)+2); const r=RATINGS[job.side]; if(o&&r){ const h=((r.req&&r.req.hours)||0)-st.minutes/60; o.notes.push(h>0?`${PH_WHO[job.sideBy]||'They'} will hear ${(res.grade==='D'||res.grade==='F')?'about it':res.grade==='C'?'you got it done':'it went well'}. ${h.toFixed(1)} more hours to your ${r.n}.`:`That's the hours done for your ${r.n}. Book the checkride on the Pilot page.`); } });
 
 /* ---- 3. Halcón shows up early: he takes the best network run some days ---- */
 PH_WHO.halcon='Halcón';
@@ -11756,6 +11759,8 @@ document.addEventListener('click', async e=>{ const a=S.st&&S.st.active; if(!a||
 /* ---- a crash in a story chapter costs no fine, and the retry is one click away ---- */
 AFTER_RESULT.push(function storyCrash(st, job, f, res){ if(!res.crash || job.kind!=='story') return; const o=st.last&&st.last.out; const fine=(fin(st).ledger||[]).find(t=>t.c==='Accidents & fines' && t.m===job.title && t.d===st.day && t.a<0);
   if(fine){ txn(st, -fine.a, 'Accidents & fines', 'Story chapter: fine waived'); if(o) o.costs=Math.max(0,(o.costs||0)+fine.a); }
+  const ded=(fin(st).ledger||[]).find(t=>t.c==='Accidents & fines' && /^Damage deductible/.test(t.m||'') && t.d===st.day && t.a<0 && !t._w); if(ded){ ded._w=1; txn(st, -ded.a, 'Accidents & fines', 'Story chapter: repairs covered'); if(o) o.costs=Math.max(0,(o.costs||0)+ded.a); }
+  if(o) o.notes=o.notes.filter(n=>!/^Accident investigation|damage deductible is|^The chapter failed|^Landing league/.test(n));
   if(o) o.notes.unshift(`Story chapters don't charge you for a crash. Take a breath and try it again: the Story page has it ready.`); });
 AFTER_RENDER.push(function retryBtn(){ const st=S.st; if(!st||!S.showResult||!st.last||!st.last.res||!st.last.res.crash||!st.last.job||st.last.job.kind!=='story') return; const m=document.querySelector('main'); if(!m||m.querySelector('[data-act="retry-ch"]')) return; const h=m.querySelector('.res-head'); const html=`<p style="margin:12px 0"><button class="btn primary" data-act="retry-ch">Try this chapter again</button></p>`; if(h) h.insertAdjacentHTML('beforeend',html); else m.insertAdjacentHTML('afterbegin',html); });
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="retry-ch"]')||!S.st) return; const id=S.st.last.job.story; S.showResult=false; S.view='story'; render(); setTimeout(()=>{ const b=document.querySelector(`[data-act="accept-story"][data-id="${id}"],[data-act="story-go"][data-id="${id}"]`); if(b) b.click(); }, 200); });
@@ -12159,6 +12164,13 @@ document.head.insertAdjacentHTML('beforeend', `<style id="offer-you">
 const STORY_CUTS={CR5:20000, CR6:8000, CR7:8000, CR8:15000, CR10:30000, CR11:12000, CR14:40000, CR15:50000, CR16:100000, CRT:60000};
 AFTER_RESULT.push(function storyCut(st, job, f, res){ if(job.kind!=='story' || res.crash) return; const amt=STORY_CUTS[job.story]; if(!amt) return; const c=crime(st); c.cuts=c.cuts||{}; if(c.cuts[job.story]) return;
   c.cuts[job.story]=amt; c.dirty=(c.dirty||0)+amt; const o=st.last&&st.last.out; if(o&&o.notes) o.notes.unshift(`Castillo's cut: ${money(amt)} in cash. It's dirty: launder it on the Money page before you spend it.`); save(); });
+
+/* a chapter only counts where the story happens: land somewhere else and it stays open (no cut), with a free ride back */
+AFTER_RESULT.unshift(function storyWrongField(st, job, f, res){ if(job.kind!=='story' || res.crash || !f) return; const at=f.landedAt||job.to; if(at===job.to || job.local) return;
+  const id=job.story; if(st.story&&st.story.done) delete st.story.done[id]; job._wrongField=at;
+  const o=st.last&&st.last.out; if(o&&o.notes) o.notes.unshift(`You landed at ${at}, not ${job.to}. The story happens at ${job.to}: this chapter isn't finished. Fly it again from the Story page; the ride back to ${job.from} is free.`); save(); });
+/* and no cut for a chapter that didn't count */
+(function(){ const i=AFTER_RESULT.findIndex(f=>f.name==='storyCut'); if(i<0) return; const base=AFTER_RESULT[i]; AFTER_RESULT[i]=function storyCut(st,job,f,res){ if(job._wrongField) return; return base(st,job,f,res); }; })();
 /* =====================================================================
    feat-routes.js: more of the Caribbean, and you choose where to go
    1. Destinations spread out: places you haven't been, or haven't been lately, come up more.
@@ -12219,6 +12231,15 @@ document.head.insertAdjacentHTML('beforeend', `<style id="own">
 .own-ap:hover:not([disabled]){background:rgba(255,255,255,.04)}.own-ap[disabled]{opacity:.5;cursor:default}
 .own-ap small{display:block;color:#9a9488;font-size:12px}
 </style>`);
+
+/* engine started at the wrong airport: say so, once, and keep saying it on the flight page */
+SIM_TICK.push(function wrongDeparture(){ const a=S.st&&S.st.active, s=S.sim; if(!a || a.started || S.simState!=='live' || !s || !s.position || !s.systems || !s.motion) return;
+  if(!(s.systems.engineRunning || !s.motion.onGround)) { a._wrongDep=null; return; } if(atDeparture(a.job)) { a._wrongDep=null; return; }
+  const near=nearestAirport(s.position.lat, s.position.lon); const here = near && near.d<6 ? near.code : null; if(a._wrongDep===(here||'?')) return; a._wrongDep=here||'?'; if(!s.motion.onGround && a._wrongToasted) return; a._wrongToasted=1;
+  toast(here ? `MSFS has you at ${here}. This flight leaves from ${a.job.from}, so it won't start until you're there.` : `MSFS has you away from ${a.job.from}. The flight starts once you're at ${a.job.from} with the engine running.`);
+  if(S.view==='flight'){ S.keepScroll=true; render(); } });
+AFTER_RENDER.push(function wrongDepBanner(){ const a=S.st&&S.st.active; if(S.view!=='flight'||!a||a.started||!a._wrongDep) return; const m=document.querySelector('main'); if(!m||m.querySelector('.wrong-dep')) return;
+  m.insertAdjacentHTML('afterbegin', `<section class="panel wrong-dep" role="status" style="border-left:3px solid var(--warn)!important"><b>You're in the wrong place.</b> <span class="small">MSFS has you ${a._wrongDep!=='?'?`at ${esc(a._wrongDep)}`:`away from ${esc(a.job.from)}`}. This flight leaves from <b>${esc(a.job.from)}</b>. Move the aircraft there in MSFS (World Map → departure ${esc(a.job.from)}); the flight starts by itself when the engine runs.</span></section>`); });
 /* ===================== GLASS COCKPIT THEME (0.65) =====================
    One visual system for the whole app, loaded last so it wins over the older layers:
    near-black, square corners, 1px lines, one amber accent for "do this", avionics-style numbers.

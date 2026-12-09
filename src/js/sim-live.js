@@ -179,10 +179,12 @@ function safeSay(key, text, every){
 function autoFinish(rec, how){
   { const a=S.st&&S.st.active; if(a && a.cab && a.cab.comfort!=null) a.cab.comfort=Math.max(25, a.cab.comfort); }   // comfort never reads below 25
   if(rec && rec.touchdown){ rec = Object.assign({}, rec, {touchdown: saneTouchdown(rec.touchdown)}); }
-  const st=S.st, a=st.active, job=a.job; if(!a || a._autoDone) return; a._autoDone=true;
+  const st=S.st, a=st&&st.active; if(!a || a._autoDone || !rec || !rec.touchdown) return; const job=a.job; a._autoDone=true;
   const near = nearestAirport(rec.touchdown.lat, rec.touchdown.lon);
   const landedAt = near.d < 6 ? near.code : (job.local ? job.from : job.to);
   let landing = landingClass(rec.touchdown.fpm); if(rec.bounces>1 && landing==='butter') landing='smooth'; if(rec.bounces>2 && landing==='smooth') landing='firm';
+  /* a touchdown no airframe survives counts as a crash (MSFS often resets before reporting one) */
+  if((rec.touchdown.fpm>=1200 && !rec.touchdown.estimated) || (rec.touchdown.g||0)>=3.8) landing='crash';
   const comfort = a.cab ? Math.round(a.cab.comfort) : null;
   const block = rec.blockMinutes || Math.max(1, Math.round((Date.now()-(a.started||a.accepted))/60000));
   const f = { landing, tdz: rec.touchdown.fpm < 400, center: rec.bounces===0, fuel: rec.fuelNowLb!=null?rec.fuelNowLb:0, fuelUnit:'lb', block, landedAt,

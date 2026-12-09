@@ -136,3 +136,10 @@ document.head.insertAdjacentHTML('beforeend', `<style id="offer-you">
 const STORY_CUTS={CR5:20000, CR6:8000, CR7:8000, CR8:15000, CR10:30000, CR11:12000, CR14:40000, CR15:50000, CR16:100000, CRT:60000};
 AFTER_RESULT.push(function storyCut(st, job, f, res){ if(job.kind!=='story' || res.crash) return; const amt=STORY_CUTS[job.story]; if(!amt) return; const c=crime(st); c.cuts=c.cuts||{}; if(c.cuts[job.story]) return;
   c.cuts[job.story]=amt; c.dirty=(c.dirty||0)+amt; const o=st.last&&st.last.out; if(o&&o.notes) o.notes.unshift(`Castillo's cut: ${money(amt)} in cash. It's dirty: launder it on the Money page before you spend it.`); save(); });
+
+/* a chapter only counts where the story happens: land somewhere else and it stays open (no cut), with a free ride back */
+AFTER_RESULT.unshift(function storyWrongField(st, job, f, res){ if(job.kind!=='story' || res.crash || !f) return; const at=f.landedAt||job.to; if(at===job.to || job.local) return;
+  const id=job.story; if(st.story&&st.story.done) delete st.story.done[id]; job._wrongField=at;
+  const o=st.last&&st.last.out; if(o&&o.notes) o.notes.unshift(`You landed at ${at}, not ${job.to}. The story happens at ${job.to}: this chapter isn't finished. Fly it again from the Story page; the ride back to ${job.from} is free.`); save(); });
+/* and no cut for a chapter that didn't count */
+(function(){ const i=AFTER_RESULT.findIndex(f=>f.name==='storyCut'); if(i<0) return; const base=AFTER_RESULT[i]; AFTER_RESULT[i]=function storyCut(st,job,f,res){ if(job._wrongField) return; return base(st,job,f,res); }; })();

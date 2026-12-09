@@ -39,7 +39,8 @@
       "panel.html",
       "game/index.html",
       "build/icon.png",
-      "package.json"
+      "package.json",
+      "THIRD-PARTY-NOTICES.md"
     ],
     "extraResources": [
       {

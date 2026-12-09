@@ -27,7 +27,7 @@ GEN_JOB_STEPS.push(function sideJobs(st, L){ if(!L) return; const MC=mainChapter
   let n=0; for(let t=0;t<8 && n<2;t++){ const j=makeJob(st, pick(archs), false); if(!j || j.network || !j.title) continue; j.side=need; j.sideBy=k; j.pay=Math.round(j.pay*1.3/10)*10; j.title=`${nm}: ${j.title}`;
     j.paras=[`${nm} found you this one. "You need hours for your ${(RATINGS[need]||{}).n||need}. This pays better than most, and I told them you're good."`].concat(j.paras||[]); L.unshift(j); n++; }
   return L; });
-AFTER_RESULT.push(function sideJobDone(st, job, f, res){ if(!job.side || res.crash) return; const o=st.last&&st.last.out; if(st.rep&&job.sideBy) st.rep[job.sideBy]=Math.min(100,(st.rep[job.sideBy]||0)+2); const r=RATINGS[job.side]; if(o&&r){ const h=((r.req&&r.req.hours)||0)-st.minutes/60; o.notes.push(h>0?`${PH_WHO[job.sideBy]||'They'} will hear it went well. ${h.toFixed(1)} more hours to your ${r.n}.`:`That's the hours done for your ${r.n}. Book the checkride on the Pilot page.`); } });
+AFTER_RESULT.push(function sideJobDone(st, job, f, res){ if(!job.side || res.crash) return; const o=st.last&&st.last.out; if(st.rep&&job.sideBy) st.rep[job.sideBy]=Math.min(100,(st.rep[job.sideBy]||0)+2); const r=RATINGS[job.side]; if(o&&r){ const h=((r.req&&r.req.hours)||0)-st.minutes/60; o.notes.push(h>0?`${PH_WHO[job.sideBy]||'They'} will hear ${(res.grade==='D'||res.grade==='F')?'about it':res.grade==='C'?'you got it done':'it went well'}. ${h.toFixed(1)} more hours to your ${r.n}.`:`That's the hours done for your ${r.n}. Book the checkride on the Pilot page.`); } });
 
 /* ---- 3. Halcón shows up early: he takes the best network run some days ---- */
 PH_WHO.halcon='Halcón';
