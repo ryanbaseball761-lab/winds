@@ -79,7 +79,7 @@ function setupWarnedOutcome(st, job){
 /* A practice flight changes nothing in the career. */
 function practiceResult(st, job, f, res){
   const out={ id:job.id, title:job.title, grade:res.grade, score:res.score, parts:res.parts, pay:0, costs:0, notes:['Practice flight: no pay, and nothing was added to your logbook or career.'], ok:true, story:'', jobKind:'practice' };
-  if(f.verified) out.notes.push(`Recorded by MSFS: touchdown at ${f.simFpm} fpm${f.simBounces?`, ${f.simBounces} bounce${f.simBounces>1?'s':''}`:''}.`);
+  if(f.verified && !f.watched) out.notes.push(`Recorded by MSFS: touchdown at ${f.simFpm} fpm${f.simBounces?`, ${f.simBounces} bounce${f.simBounces>1?'s':''}`:''}.`);
   st.active=null; st.last={job, res, out, f}; save(); return out;
 }
 /* Bonus objectives that MSFS can judge by itself. */
@@ -137,7 +137,7 @@ function settleFlight(st, job, f, res){
     addJournal(st, job.title, line, ar&&ar.char?[ar.char]:[], 'flight', res.grade);
   }
   // logbook & stats
-  if(f.verified){ out.notes.push(`Recorded by MSFS: touchdown at ${f.simFpm} fpm${f.simBounces?`, with ${f.simBounces} bounce${f.simBounces>1?'s':''}`:''}.`); }
+  if(f.verified && !f.watched){ out.notes.push(`Recorded by MSFS: touchdown at ${f.simFpm} fpm${f.simBounces?`, with ${f.simBounces} bounce${f.simBounces>1?'s':''}`:''}.`); }
   st.minutes += res.block; st.flights += 1; st.stats[f.landing] = (st.stats[f.landing]||0)+1; st.stats.nm += p.dist; if(job.scen && f.scen==='book') st.stats.scen++;
   const firstType = !st.types[job.ac]; st.types[job.ac] = (st.types[job.ac]||0) + 1; if(firstType && !res.crash) out.notes.push(`New type in your logbook: ${a.n}.`);
   const firstAp = !st.visited[landedAt]; st.visited[landedAt]=true; if(firstAp && !AP[landedAt].water) out.notes.push(`First landing at ${AP[landedAt].n}, ${AP[landedAt].isl}.`);
@@ -286,7 +286,7 @@ function weeklyAndRecords(st, job, f, res, out){
   if(!W.champ && weekPicks(W.key).every(ch=>W.done[ch.id])){ W.champ=true; txn(st, 1000, 'Gifts & windfalls', 'Weekly champion'); out.pay+=1000; out.gift=(out.gift||0)+1000; out.notes.push(`All three weekly challenges done. Weekly champion bonus: ${money(1000)}.`); st.weeksWon=(st.weeksWon||0)+1; }
   const R = st.records = st.records || {};
   const nm = plan(job).dist;
-  if(f.verified && f.landing!=='hard' && f.landing!=='crash' && (R.fpm==null || f.simFpm < R.fpm.v)) { const had=R.fpm!=null; R.fpm={v:f.simFpm, at:`${job.from}→${to}`, day:st.day}; if(had) out.notes.push(`New personal record: softest landing, ${f.simFpm} fpm.`); }
+  if(f.verified && !f.watched && f.landing!=='hard' && f.landing!=='crash' && (R.fpm==null || f.simFpm < R.fpm.v)) { const had=R.fpm!=null; R.fpm={v:f.simFpm, at:`${job.from}→${to}`, day:st.day}; if(had) out.notes.push(`New personal record: softest landing, ${f.simFpm} fpm.`); }
   if(!job.local && (R.long==null || nm > R.long.v)) R.long={v:nm, at:`${job.from}→${to}`, day:st.day};
   if(R.score==null || res.score > R.score.v) R.score={v:res.score, at:`${job.from}→${to}`, day:st.day};
   if(job.pax && typeof job.comfort==='number' && (R.comfort==null || job.comfort > R.comfort.v)) R.comfort={v:job.comfort, at:`${job.from}→${to}`, day:st.day};
@@ -354,7 +354,7 @@ function afterFlight(st, job, f, res, out){
       if(tips>0 && !job.company){ txn(st,tips,'Tips & bonuses','Passenger tips'); out.pay+=tips; out.notes.push(`Passenger tips: ${money(tips)}.`); } } }
   // the weekly landing league
   if(st.log[0] && !st.log[0].at) st.log[0].at=Date.now();
-  { const rows=leagueRows(st); const i=rows.findIndex(x=>x.me); if(i===0 && f.verified && rows.length>1) out.notes.push(`You're top of this week's landing league, ahead of ${rows[1].n}.`); else if(i>0 && f.verified) out.notes.push(`Landing league: you're #${i+1} this week. ${rows[0].n} leads with ${rows[0].fpm} fpm.`); }
+  if(!f.watched){ const rows=leagueRows(st); const i=rows.findIndex(x=>x.me); if(i===0 && f.verified && rows.length>1) out.notes.push(`You're top of this week's landing league, ahead of ${rows[1].n}.`); else if(i>0 && f.verified) out.notes.push(`Landing league: you're #${i+1} this week. ${rows[0].n} leads with ${rows[0].fpm} fpm.`); }
   capWear(st, job, res, out, healthBefore);
 }
 

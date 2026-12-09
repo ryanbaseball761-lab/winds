@@ -189,7 +189,7 @@ function autoFinish(rec, how){
   const block = rec.blockMinutes || Math.max(1, Math.round((Date.now()-(a.started||a.accepted))/60000));
   const f = { landing, tdz: rec.touchdown.fpm < 400, center: rec.bounces===0, fuel: rec.fuelNowLb!=null?rec.fuelNowLb:0, fuelUnit:'lb', block, landedAt,
     checklist: diff()==='expert' ? checklistDone(a) : true, radio:true, weather:true, smooth: comfort==null || comfort>=75, scen:null, tasks:[], bonus:false, request:false,
-    verified:true, td:rec.touchdown, simFpm:rec.touchdown.fpm, simBounces:rec.bounces, simG:rec.touchdown.g, comfort, auto:true };
+    verified:true, watched:!!(S.sim&&S.sim.watch), td:rec.touchdown, simFpm:rec.touchdown.fpm, simBounces:rec.bounces, simG:rec.touchdown.g, comfort, auto:true };
   const res = score(job, f); applyResult(st, job, f, res); S.debrief=false; S.showResult=true; S.busy.journalDone=false; save();
   S.view='flight'; try{ history.replaceState(null,'','#flight'); }catch(_){} render(); window.scrollTo(0,0);
   toast(how==='parked' ? 'Parked. Flight logged automatically from MSFS.' : 'Flight logged from MSFS.');

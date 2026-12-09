@@ -3721,7 +3721,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.16';
+const TW_VERSION = '0.99.17';
 
 /* ---------- live map ---------- */
 
@@ -6909,6 +6909,7 @@ WHATS_NEW.unshift(['0.99.12','Fixes: a touchdown no airframe survives now counts
 WHATS_NEW.unshift(['0.99.13','Fixes: big logbooks load 200 flights at a time. "click again to confirm" buttons (New Game+, deleting a career, restoring a backup) no longer reset themselves before your second click. Background updates no longer jump the page back to the top. The Money page now shows when network pay goes into your dirty cash.']);
 WHATS_NEW.unshift(['0.99.15','Fixes: you can type spaces in every text box again; number keys 1 to 7 open all seven pages; a typo in a manual flight log can\'t add a thousand hours anymore; The Market no longer hammers the server and flickers when it\'s offline, and tells you why joining failed; cloud saves say when the cloud is unreachable.']);
 WHATS_NEW.unshift(['0.99.16','Fixes: New Game+ replays the story\'s texts and the chapter 5 cliffhanger instead of skipping them. Story chapter results talk about Castillo\'s fee, not "the client".']);
+WHATS_NEW.unshift(['0.99.17','Watch mode: no simulator connected? The flight page offers to fly the booked flight for you in about a minute, with the takeoff, the radio, the story in the air and the landing, so anyone can follow the story. Watched flights are marked in your logbook and stay out of The Market, the landing league and your records. Turn it off in Settings.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7055,7 +7056,7 @@ function setupWarnedOutcome(st, job){
 /* A practice flight changes nothing in the career. */
 function practiceResult(st, job, f, res){
   const out={ id:job.id, title:job.title, grade:res.grade, score:res.score, parts:res.parts, pay:0, costs:0, notes:['Practice flight: no pay, and nothing was added to your logbook or career.'], ok:true, story:'', jobKind:'practice' };
-  if(f.verified) out.notes.push(`Recorded by MSFS: touchdown at ${f.simFpm} fpm${f.simBounces?`, ${f.simBounces} bounce${f.simBounces>1?'s':''}`:''}.`);
+  if(f.verified && !f.watched) out.notes.push(`Recorded by MSFS: touchdown at ${f.simFpm} fpm${f.simBounces?`, ${f.simBounces} bounce${f.simBounces>1?'s':''}`:''}.`);
   st.active=null; st.last={job, res, out, f}; save(); return out;
 }
 /* Bonus objectives that MSFS can judge by itself. */
@@ -7113,7 +7114,7 @@ function settleFlight(st, job, f, res){
     addJournal(st, job.title, line, ar&&ar.char?[ar.char]:[], 'flight', res.grade);
   }
   // logbook & stats
-  if(f.verified){ out.notes.push(`Recorded by MSFS: touchdown at ${f.simFpm} fpm${f.simBounces?`, with ${f.simBounces} bounce${f.simBounces>1?'s':''}`:''}.`); }
+  if(f.verified && !f.watched){ out.notes.push(`Recorded by MSFS: touchdown at ${f.simFpm} fpm${f.simBounces?`, with ${f.simBounces} bounce${f.simBounces>1?'s':''}`:''}.`); }
   st.minutes += res.block; st.flights += 1; st.stats[f.landing] = (st.stats[f.landing]||0)+1; st.stats.nm += p.dist; if(job.scen && f.scen==='book') st.stats.scen++;
   const firstType = !st.types[job.ac]; st.types[job.ac] = (st.types[job.ac]||0) + 1; if(firstType && !res.crash) out.notes.push(`New type in your logbook: ${a.n}.`);
   const firstAp = !st.visited[landedAt]; st.visited[landedAt]=true; if(firstAp && !AP[landedAt].water) out.notes.push(`First landing at ${AP[landedAt].n}, ${AP[landedAt].isl}.`);
@@ -7262,7 +7263,7 @@ function weeklyAndRecords(st, job, f, res, out){
   if(!W.champ && weekPicks(W.key).every(ch=>W.done[ch.id])){ W.champ=true; txn(st, 1000, 'Gifts & windfalls', 'Weekly champion'); out.pay+=1000; out.gift=(out.gift||0)+1000; out.notes.push(`All three weekly challenges done. Weekly champion bonus: ${money(1000)}.`); st.weeksWon=(st.weeksWon||0)+1; }
   const R = st.records = st.records || {};
   const nm = plan(job).dist;
-  if(f.verified && f.landing!=='hard' && f.landing!=='crash' && (R.fpm==null || f.simFpm < R.fpm.v)) { const had=R.fpm!=null; R.fpm={v:f.simFpm, at:`${job.from}→${to}`, day:st.day}; if(had) out.notes.push(`New personal record: softest landing, ${f.simFpm} fpm.`); }
+  if(f.verified && !f.watched && f.landing!=='hard' && f.landing!=='crash' && (R.fpm==null || f.simFpm < R.fpm.v)) { const had=R.fpm!=null; R.fpm={v:f.simFpm, at:`${job.from}→${to}`, day:st.day}; if(had) out.notes.push(`New personal record: softest landing, ${f.simFpm} fpm.`); }
   if(!job.local && (R.long==null || nm > R.long.v)) R.long={v:nm, at:`${job.from}→${to}`, day:st.day};
   if(R.score==null || res.score > R.score.v) R.score={v:res.score, at:`${job.from}→${to}`, day:st.day};
   if(job.pax && typeof job.comfort==='number' && (R.comfort==null || job.comfort > R.comfort.v)) R.comfort={v:job.comfort, at:`${job.from}→${to}`, day:st.day};
@@ -7330,7 +7331,7 @@ function afterFlight(st, job, f, res, out){
       if(tips>0 && !job.company){ txn(st,tips,'Tips & bonuses','Passenger tips'); out.pay+=tips; out.notes.push(`Passenger tips: ${money(tips)}.`); } } }
   // the weekly landing league
   if(st.log[0] && !st.log[0].at) st.log[0].at=Date.now();
-  { const rows=leagueRows(st); const i=rows.findIndex(x=>x.me); if(i===0 && f.verified && rows.length>1) out.notes.push(`You're top of this week's landing league, ahead of ${rows[1].n}.`); else if(i>0 && f.verified) out.notes.push(`Landing league: you're #${i+1} this week. ${rows[0].n} leads with ${rows[0].fpm} fpm.`); }
+  if(!f.watched){ const rows=leagueRows(st); const i=rows.findIndex(x=>x.me); if(i===0 && f.verified && rows.length>1) out.notes.push(`You're top of this week's landing league, ahead of ${rows[1].n}.`); else if(i>0 && f.verified) out.notes.push(`Landing league: you're #${i+1} this week. ${rows[0].n} leads with ${rows[0].fpm} fpm.`); }
   capWear(st, job, res, out, healthBefore);
 }
 
@@ -7781,7 +7782,7 @@ function autoFinish(rec, how){
   const block = rec.blockMinutes || Math.max(1, Math.round((Date.now()-(a.started||a.accepted))/60000));
   const f = { landing, tdz: rec.touchdown.fpm < 400, center: rec.bounces===0, fuel: rec.fuelNowLb!=null?rec.fuelNowLb:0, fuelUnit:'lb', block, landedAt,
     checklist: diff()==='expert' ? checklistDone(a) : true, radio:true, weather:true, smooth: comfort==null || comfort>=75, scen:null, tasks:[], bonus:false, request:false,
-    verified:true, td:rec.touchdown, simFpm:rec.touchdown.fpm, simBounces:rec.bounces, simG:rec.touchdown.g, comfort, auto:true };
+    verified:true, watched:!!(S.sim&&S.sim.watch), td:rec.touchdown, simFpm:rec.touchdown.fpm, simBounces:rec.bounces, simG:rec.touchdown.g, comfort, auto:true };
   const res = score(job, f); applyResult(st, job, f, res); S.debrief=false; S.showResult=true; S.busy.journalDone=false; save();
   S.view='flight'; try{ history.replaceState(null,'','#flight'); }catch(_){} render(); window.scrollTo(0,0);
   toast(how==='parked' ? 'Parked. Flight logged automatically from MSFS.' : 'Flight logged from MSFS.');
@@ -7976,7 +7977,7 @@ function resultView(){
         <p class="label">Flight complete · score ${res.score}/100</p>
         <h1 style="font-size:28px">${esc(job.title)}</h1>
         <p class="muted">${esc(job.from)} → ${esc(st.log[0]?.to||job.to)} · ${esc(AC[job.ac].n)} · ${durTxt(res.block)}</p>
-        <div class="row">${f && f.verified?`<span class="chip sea">Verified by MSFS · ${f.simFpm} fpm</span>`:''}${passFail}${out.pay?`<span class="chip good" title="Everything this flight paid">+${money(out.pay)}</span>${L.job&&L.job.pay&&out.pay-L.job.pay>=20?`<span class="small muted pay-split">${paySplit(L.job.pay, out.pay, out.gift||0)}</span>`:''}`:''}${out.costs?`<span class="chip bad">−${money(out.costs)}</span>`:''}<span class="chip">Reputation ${st.reputation}/100</span></div>
+        <div class="row">${f && f.verified?(f.watched?`<span class="chip" title="The game flew this one for you">Watched · ${f.simFpm} fpm</span>`:`<span class="chip sea">Verified by MSFS · ${f.simFpm} fpm</span>`):''}${passFail}${out.pay?`<span class="chip good" title="Everything this flight paid">+${money(out.pay)}</span>${L.job&&L.job.pay&&out.pay-L.job.pay>=20?`<span class="small muted pay-split">${paySplit(L.job.pay, out.pay, out.gift||0)}</span>`:''}`:''}${out.costs?`<span class="chip bad">−${money(out.costs)}</span>`:''}<span class="chip">Reputation ${st.reputation}/100</span></div>
       </div></div>${crimeChips?`<div class="row" style="gap: 6px; margin-top: 8px; flex-wrap: wrap;">${crimeChips}</div>`:''}</section>
     ${resultDeltas(st)}${resultHeatWarning(st)}${resultNextBar(st)}
     ${choice}${betaFeedbackHTML(st)}
@@ -8589,7 +8590,7 @@ function mapView(){
   for(const k of order){ const a=AP[k]; if(!inView(k)){ if(a.r==='LONG'||a.r==='FL'||a.r==='CAM') offmap.push(k); continue; }
     const locked = !regions.includes(a.r); const visited = st.landedAt && st.landedAt[k]; const isHere = k===st.loc; const jobTo = st.jobs.some(j=>j.to===k);
     const cls = ['ap', a.water?'water':'', locked?'locked':'', visited?'visited':'', isHere?'here':'', jobTo?'job':'', k===sel?'sel':''].join(' ');
-    dots += `<g class="${cls}" data-act="map-sel" data-k="${k}" tabindex="0" role="button" aria-label="${esc(a.n)}, ${esc(a.isl)}"><circle cx="${X(a.lon)}" cy="${Y(a.lat)}" r="${isHere?9:a.water?5:6}"/>${(()=>{ if(!(isHere||k===sel||jobTo||S.mapZoom!=='all')) return ''; const lab=a.water?'≈':k; const p=labelPos(X(a.lon),Y(a.lat),lab.length*7.6); return p?`<text x="${p[0]}" y="${p[1]}" class="al">${esc(lab)}</text>`:''; })()}</g>`;
+    dots += `<g class="${cls}" data-act="map-sel" data-k="${k}" tabindex="0" role="button" aria-label="${k} ${esc(a.n)}, ${esc(a.isl)}"><circle cx="${X(a.lon)}" cy="${Y(a.lat)}" r="${isHere?9:a.water?5:6}"/>${(()=>{ if(!(isHere||k===sel||jobTo||S.mapZoom!=='all')) return ''; const lab=a.water?'≈':k; const p=labelPos(X(a.lon),Y(a.lat),lab.length*7.6); return p?`<text x="${p[0]}" y="${p[1]}" class="al">${esc(lab)}</text>`:''; })()}</g>`;
   }
   const s=AP[sel]; const d=distNm(here, s); const dh = sel!==st.loc && !s.water && regions.includes(s.r) ? deadheadCost(st, sel) : null;
   const jobsHere = st.jobs.filter(j=>j.to===sel);
@@ -10596,7 +10597,7 @@ logView=function(){ const st=S.st; if(!st.log.length) return `<main class="wrap"
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><select data-act="log-kind" aria-label="Which flights">${opt('all','All flights')}${opt('clean','Legit work')}${opt('net','Network runs')}${opt('story','Story chapters')}</select><select data-act="log-ac" aria-label="Aircraft"><option value="">Every aircraft</option>${acs.map(k=>`<option value="${k}" ${F.ac===k?'selected':''}>${esc(AC[k].n)}</option>`).join('')}</select></div>
     <div class="ro-strip"><div><small>Flights</small><b class="mono">${L.length}</b></div><div><small>Time</small><b class="mono">${fmtH(mins)}</b></div><div><small>Earned</small><b class="mono">${money(earned)}</b></div><div><small>A grades</small><b class="mono">${L.length?Math.round(gA/L.length*100):0}%</b></div></div>
     ${L.length?`<div class="scroll-x" tabindex="0"><table><thead><tr><th>Day</th><th>Route</th><th>Aircraft</th><th>Flight</th><th class="num">Block</th><th>Landing</th><th>Grade</th><th class="num">Net pay</th><th>Notes</th></tr></thead>
-    <tbody>${L.slice(0,S.logN||200).map(l=>`<tr><td class="mono">${l.day} · ${hhmm(l.dep)}</td><td class="mono">${esc(l.from)} → ${esc(l.to)}</td><td>${esc(AC[l.ac]?planeName(l.ac):l.ac)}</td><td>${esc(l.title)}${l.net?' <span class="chip warn">Network</span>':''}</td><td class="num">${durTxt(l.min)}</td><td>${esc((LANDING[l.landing]?.n||'').split(' (')[0])}</td><td><b>${l.grade}</b>${l.verified?' <span class="chip sea" title="Recorded by MSFS">MSFS</span>':''}</td><td class="num">${money(l.pay)}</td><td>${l.note?`<span class="small">${esc(l.note.slice(0,40))}${l.note.length>40?'…':''}</span> `:''}<button class="btn sm ghost" data-act="log-note" data-i="${st.log.indexOf(l)}" aria-label="${l.note?'Edit':'Add a'} note">✎</button></td></tr>`).join('')}</tbody></table>${L.length>(S.logN||200)?`<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" data-act="log-more">Show ${Math.min(200,L.length-(S.logN||200))} more of ${L.length-(S.logN||200)}</button></div>`:''}</div>`:'<p class="muted">No flights match.</p>'}</section></main>`; };
+    <tbody>${L.slice(0,S.logN||200).map(l=>`<tr><td class="mono">${l.day} · ${hhmm(l.dep)}</td><td class="mono">${esc(l.from)} → ${esc(l.to)}</td><td>${esc(AC[l.ac]?planeName(l.ac):l.ac)}</td><td>${esc(l.title)}${l.net?' <span class="chip warn">Network</span>':''}${l.watched?' <span class="chip" title="Flown by the game in Watch mode">Watched</span>':''}</td><td class="num">${durTxt(l.min)}</td><td>${esc((LANDING[l.landing]?.n||'').split(' (')[0])}</td><td><b>${l.grade}</b>${l.verified?' <span class="chip sea" title="Recorded by MSFS">MSFS</span>':''}</td><td class="num">${money(l.pay)}</td><td>${l.note?`<span class="small">${esc(l.note.slice(0,40))}${l.note.length>40?'…':''}</span> `:''}<button class="btn sm ghost" data-act="log-note" data-i="${st.log.indexOf(l)}" aria-label="${l.note?'Edit':'Add a'} note">✎</button></td></tr>`).join('')}</tbody></table>${L.length>(S.logN||200)?`<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" data-act="log-more">Show ${Math.min(200,L.length-(S.logN||200))} more of ${L.length-(S.logN||200)}</button></div>`:''}</div>`:'<p class="muted">No flights match.</p>'}</section></main>`; };
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="log-more"]')) return; S.logN=(S.logN||200)+200; S.keepScroll=true; render(); });
 document.addEventListener('change', e=>{ const a=e.target.dataset&&e.target.dataset.act; if(a!=='log-kind'&&a!=='log-ac') return; S.logN=200; S.logF=Object.assign({kind:'all',ac:''},S.logF||{}); S.logF[a==='log-kind'?'kind':'ac']=e.target.value; render(); });
 AFTER_RESULT.push(function logStoryTag(st, job){ if(job.kind==='story' && st.log[0]) st.log[0].story=1; });
@@ -12256,6 +12257,99 @@ SIM_TICK.push(function wrongDeparture(){ const a=S.st&&S.st.active, s=S.sim; if(
   if(S.view==='flight'){ S.keepScroll=true; render(); } });
 AFTER_RENDER.push(function wrongDepBanner(){ const a=S.st&&S.st.active; if(S.view!=='flight'||!a||a.started||!a._wrongDep) return; const m=document.querySelector('main'); if(!m||m.querySelector('.wrong-dep')) return;
   m.insertAdjacentHTML('afterbegin', `<section class="panel wrong-dep" role="status" style="border-left:3px solid var(--warn)!important"><b>You're in the wrong place.</b> <span class="small">MSFS has you ${a._wrongDep!=='?'?`at ${esc(a._wrongDep)}`:`away from ${esc(a.job.from)}`}. This flight leaves from <b>${esc(a.job.from)}</b>. Move the aircraft there in MSFS (World Map → departure ${esc(a.job.from)}); the flight starts by itself when the engine runs.</span></section>`); });
+/* =====================================================================
+   feat-watch.js: Watch mode
+   For people trying the game without Microsoft Flight Simulator. When no sim is connected, the flight page offers
+   "Watch this flight": the game flies it by itself in about a minute, through the same live-flight code a real
+   flight uses (takeoff, the radio, the story's moments in the air, the landing, the result).
+   Watched flights are marked in the logbook and never count for The Market, the landing league or records.
+   ===================================================================== */
+const WATCH={run:null};
+function watchOn(){ return !S.st || uiP().watch!==false; }
+function watchFlight(){ const st=S.st, a=st&&st.active; if(!a||WATCH.run||a.started) return; const job=a.job, from=AP[job.from], to=AP[job.local?job.from:job.to]; if(!from||!to) return;
+  const local=!!job.local || job.from===to.code; const A=AC[job.ac]||{};
+  const CR={ga:5500,stol:4500,bush:4500,amph:3500,hp:8500,twin:9500,turbo:14000,regional:21000,jet:33000,airliner:35000,widebody:37000};
+  const est=(job.est||plan(job).est||30); const dist=Math.max(1,distNm(from,to)); const cruise=Math.round(Math.min(CR[A.cls]||6500, 2500+dist*260)/500)*500;
+  const brg=(Math.atan2(to.lon-from.lon,to.lat-from.lat)*180/Math.PI+360)%360;
+  if(!st.tourDone){ st.tourDone=true; S.wizOpen=false; }
+  const mcp0=S.mcp; S.mcp=null; clearTimeout(S.simTimer); S.simState='live'; a.watched=true; S.view='flight'; S.keepScroll=false;
+  const rec={id:'w'+Date.now(), armedAt:Date.now(), phase:'parked'}; const lerp=(x,y,f)=>x+(y-x)*f;
+  const N=64; const steps=[[0,'parked']]; for(let i=0;i<3;i++) steps.push([0,'taxi']); for(let i=1;i<=N;i++) steps.push([i/(N+1),'air']); steps.push([1,'land']); for(let i=0;i<3;i++) steps.push([1,'taxi']); steps.push([1,'parked']);
+  const mk=(f,ph)=>{ const air=ph==='air'; let lat=lerp(from.lat,to.lat,f), lon=lerp(from.lon,to.lon,f);
+    if(local&&air){ const r=0.06*Math.sin(Math.PI*f); lat=from.lat+r*Math.cos(2*Math.PI*f); lon=from.lon+r*Math.sin(2*Math.PI*f); }
+    const prof=local?Math.min(1,f/0.25,(1-f)/0.25):Math.min(1,f/0.18,(1-f)/0.22); const alt=Math.round((local?2500:cruise)*Math.max(0,prof));
+    const vs=!air?0:(f<0.18?1200:f>0.78?-900:0); const agl=air?Math.max(50,alt-(from.el||0)):0; const vapp=+(((A.v||'').match(/Approach (\d+)/)||[])[1]) || Math.round((A.cruise||120)*0.55); const ias=Math.round(!air?(ph==='taxi'?12:0):(f>0.85?vapp:alt<3000?(A.cruise||110)*0.8:(A.cruise||120)));
+    return { position:{lat,lon,hdg:brg,altFt:air?alt:(from.el||0), aglFt:agl}, motion:{onGround:!air, gs:ph==='parked'?0:air?ias+10:14, ias, vsFpm:vs, hdg:brg},
+      systems:{engineRunning:true, fuelLb:Math.round(600*(0.9-f*0.3))},
+      ext:{ flaps:{handle:air&&f>0.93?1:0,left:0,right:0,overspeed:false,damaged:false}, gear:{retractable:false,down:true,overspeed:false}, warnings:{stall:false,overspeed:false}, attitude:{bank:0,pitch:air?(vs>0?6:vs<0?-2:1):0}, controls:{yokeX:0}, lights:{landing:true}, autopilot:air&&f>0.2&&f<0.75, weather:{windKt:8,windDir:Math.round(brg),visSm:10,inCloud:false}, transponder:{mode:'alt'} },
+      recorder:rec, aircraft:{title:A.n||job.ac}, watch:true }; };
+  const fpm=120+Math.round(Math.random()*90);
+  WATCH.run={k:0, steps, timer:null, mcp0};
+  const tick=()=>{ const R=WATCH.run; if(!R) return; const a2=S.st&&S.st.active;
+    if(!a2 || a2.job.id!==job.id){ watchStop(true); return; }
+    if(document.querySelector('.cut') || document.querySelector('.tw-sheet-bg') || document.querySelector('.beat button')){ R.timer=setTimeout(tick, 600); return; }
+    const [f,ph]=R.steps[R.k]; const now=Date.now();
+    if(ph==='air' && !rec.takeoff){ rec.takeoff={t:now, lat:from.lat, lon:from.lon}; rec.phase='airborne'; setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),60); }
+    if(ph==='air' && rec.takeoff){ rec.takeoff.t = now - Math.round(f*est*60000); }
+    if(rec.takeoff && a2.started && a2.started > rec.takeoff.t - 60000){ a2.started = rec.takeoff.t - 60000; }
+    if(ph==='land'){ rec.touchdown={fpm, lat:to.lat, lon:to.lon, g:1.15, t:Math.max(now,(rec.takeoff?rec.takeoff.t:now)+95000)}; if(rec.takeoff){ rec.takeoff.t=Math.min(rec.takeoff.t, now-Math.max(95000,est*60000)); if(a2.started>rec.takeoff.t-60000) a2.started=rec.takeoff.t-60000; }; rec.bounces=0; rec.phase='landed'; }
+    if(ph==='parked' && R.k===R.steps.length-1){ rec.blockIn=true; rec.blockMinutes=Math.round(est); rec.fuelNowLb=330; }
+    S.sim=mk(f, ph==='land'?'taxi':ph); S.sim.systems.engineRunning = !(ph==='parked' && (R.k<1 || R.k===R.steps.length-1));
+    try{ renderSimBits(); }catch(e){ console.error(e); }
+    watchBar(); R.k++;
+    if(R.k>=R.steps.length){ setTimeout(()=>watchStop(true), 1500); return; }
+    R.timer=setTimeout(tick, R.steps[R.k][1]==='air'?900:700); };
+  document.body.classList.add('watching'); render(); window.scrollTo(0,0); tick(); }
+function watchStop(done){ const R=WATCH.run; if(!R) return; clearTimeout(R.timer); WATCH.run=null; S.mcp=R.mcp0; S.sim=null; S.simState=S.mcp?'waiting':'off'; if(S.mcp){ try{ simPoll(true); }catch(_){} }
+  const st=S.st; if(!done && st && st.active && st.active.watched){ st.active.started=null; st.active.watched=false; save(); toast('Watch mode stopped. The flight is still booked.'); }
+  document.querySelectorAll('.watch-bar').forEach(e=>e.remove()); document.body.classList.remove('watching'); S.keepScroll=true; render(); }
+function watchBar(){ const R=WATCH.run; if(!R) return; let el=document.querySelector('.watch-bar'); if(!el){ document.body.insertAdjacentHTML('beforeend', `<div class="watch-bar" role="status"><span class="wb-dot"></span><b>Watch mode</b> <span class="wb-t"></span><span class="wb-track"><span class="wb-fill"></span></span><button class="btn sm ghost" data-act="watch-stop">Stop</button></div>`); el=document.querySelector('.watch-bar'); }
+  const [f,ph]=R.steps[Math.min(R.k,R.steps.length-1)]; const txt=ph==='parked'?(R.k<1?'Engine start':'Parked at the gate'):ph==='taxi'?(f<0.5?'Taxiing out':'Taxiing in'):ph==='land'?'Touchdown':(f<0.18?'Climbing out':f>0.78?'Descending':'Cruising');
+  el.querySelector('.wb-t').textContent=txt; el.querySelector('.wb-fill').style.width=Math.round(100*R.k/R.steps.length)+'%'; }
+document.addEventListener('click', e=>{
+  if(e.target.closest('[data-act="watch-go"]')){ e.preventDefault(); watchFlight(); }
+  else if(e.target.closest('[data-act="watch-stop"]')) watchStop(false);
+  else if(e.target.closest('[data-act="watch-tog"]')){ uiP().watch=!watchOn(); save(); toast(watchOn()?'Watch mode is on.':'Watch mode is off.'); S.keepScroll=true; render(); } });
+
+/* the offer on the flight page */
+AFTER_RENDER.push(function watchOffer(){ if(S.view!=='flight' || !S.st || !S.st.active || S.st.active.started || S.showResult || S.simState==='live' || WATCH.run || !watchOn()) return; const m=document.querySelector('main'); if(!m||m.querySelector('.watch-card')) return;
+  const steps=[...m.children].find(e=>/Set up MSFS/.test(e.textContent||'') && e.offsetHeight<260); const pass=m.querySelector('section.pass'); const host=steps||pass; if(!host) return;
+  const html = `<section class="watch-card"><div class="wc-in"><div class="wc-txt"><p class="label">No simulator connected</p><h3>Watch this flight</h3><p class="small">The game flies it for you in about a minute: the takeoff, the radio, what happens in the air, the landing. Then the story goes on.</p></div><button class="btn action wc-go" data-act="watch-go"><span class="wc-play">▶</span> Watch the flight</button></div><p class="tiny muted wc-foot">Have MSFS? Load the flight and it connects by itself. Watched flights are marked in your logbook and don't count in The Market.</p></section>`;
+  host.insertAdjacentHTML('beforebegin', html);
+  const id=S.st.active.job.id+':'+S.st.day; if(S._wcSeen!==id){ S._wcSeen=id; const c=m.querySelector('.watch-card'); setTimeout(()=>{ const r=c.isConnected&&c.getBoundingClientRect(); if(r && !document.querySelector('.cut') && (r.top<60 || r.top>window.innerHeight-120)) c.scrollIntoView({block:'center',behavior:'smooth'}); else if(r && document.querySelector('.cut')) S._wcSeen=null; },350); } });
+/* the Settings switch */
+AFTER_RENDER.push(function watchSetting(){ if(S.view!=='hangar'||S.hangarTab!=='settings') return; const m=document.querySelector('main'); if(!m||m.querySelector('.watch-row')) return; const p=m.querySelector('section.panel'); if(!p) return;
+  p.insertAdjacentHTML('beforeend', `<div class="row between watch-row" style="margin-top:16px;gap:12px;flex-wrap:wrap"><div><b>Watch mode</b><p class="small muted" style="margin:2px 0 0">With no simulator connected, the flight page offers to fly a booked flight for you so you can follow the story. Watched flights are marked in your logbook and don't count in The Market or the landing league.</p></div><button class="btn sm" data-act="watch-tog">${watchOn()?'Turn off':'Turn on'}</button></div>`); });
+/* the first-flight setup screen: offer Watch mode when no sim is connected, and never pop up during a watched flight */
+(function(){ const base=tourHTML; tourHTML=function(st){ if(WATCH.run) return ''; return base(st); };
+  const wb=wizardHTML; wizardHTML=function(st){ const h=wb(st); if(S.simState==='live') return h;
+    const row=`<div class="row between" style="gap:10px;flex-wrap:wrap"><span class="small">No simulator here? <b>Watch mode</b> flies the story's flights for you.</span><button class="btn sm" data-act="watch-tog">${watchOn()?'✓ Watch mode on':'Turn on Watch mode'}</button></div>`;
+    return h.replace('<div class="wiz-sec"><b>Voices</b>', '<div class="wiz-sec wiz-wsec">'+row+'</div><div class="wiz-sec"><b>Voices</b>'); };
+})();
+/* watched flights: marked, and kept out of competition */
+AFTER_RESULT.unshift(function watchMark(st, job, f, res){ if(!(f&&f.watched)) return; if(st.log&&st.log[0]){ st.log[0].watched=true; st.log[0].verified=false; } const o=st.last&&st.last.out; if(o&&o.notes) o.notes.push('Flown in Watch mode.'); job._watched=true; });
+(function(){ const i=AFTER_RESULT.findIndex(f=>f.name==='mktReport'); if(i<0) return; const base=AFTER_RESULT[i]; AFTER_RESULT[i]=function mktReport(st,job,f,res){ if(job._watched || (f&&f.watched)) return; return base(st,job,f,res); }; })();
+AFTER_RENDER.push(function watchWords(){ if(!WATCH.run) return; document.querySelectorAll('main .livewx .label').forEach(e=>{ if(/MSFS/.test(e.textContent)) e.textContent='Weather'; }); });
+/* no MSFS chatter while the game is flying itself */
+(function(){ const t=toast; toast=function(m,...r){ if(WATCH.run && /MSFS|simulator|SimConnect/i.test(String(m))) return; return t(m,...r); }; })();
+document.head.insertAdjacentHTML('beforeend', `<style id="watch">
+.watch-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:12px;padding:10px 14px;background:#1a1d21;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:14px;min-width:420px;max-width:calc(100vw - 24px)}
+.watch-bar .wb-dot{width:9px;height:9px;border-radius:50%;background:#e0705a;animation:wbp 1.4s infinite}
+@keyframes wbp{0%,100%{opacity:1}50%{opacity:.3}}
+.watch-bar .wb-t{color:#c9c2b4;min-width:110px}
+.watch-bar .wb-track{flex:1;height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;min-width:80px}
+.watch-bar .wb-fill{display:block;height:100%;background:#e0705a;transition:width .6s linear}
+main .watch-card{margin:0 0 18px;padding:18px 22px;border:1px solid rgba(224,112,90,.35);border-radius:6px;background:linear-gradient(100deg,rgba(224,112,90,.10),rgba(224,112,90,.02) 60%)}
+main .watch-card .wc-in{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+main section.watch-card h3{font-size:24px!important;margin:2px 0 6px;letter-spacing:0}
+main .watch-card .wc-txt p.small{margin:0;max-width:640px;color:#c9c2b4}
+main .watch-card .wc-go{font-size:16px;padding:12px 20px}
+main .watch-card .wc-play{display:inline-block;margin-right:6px}
+main .watch-card .wc-foot{margin:10px 0 0}
+body.watching main .guide-card, body.watching main .note-btn, body.watching main [data-act="debrief"], body.watching main .fo-host{display:none!important}
+@media (max-width:520px){ .watch-bar{min-width:0;left:12px;right:12px;transform:none} .watch-bar .wb-track{display:none} }
+@media (prefers-reduced-motion: reduce){ .watch-bar .wb-dot{animation:none} }
+</style>`);
 /* ===================== GLASS COCKPIT THEME (0.65) =====================
    One visual system for the whole app, loaded last so it wins over the older layers:
    near-black, square corners, 1px lines, one amber accent for "do this", avionics-style numbers.

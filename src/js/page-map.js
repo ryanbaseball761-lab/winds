@@ -30,7 +30,7 @@ function mapView(){
   for(const k of order){ const a=AP[k]; if(!inView(k)){ if(a.r==='LONG'||a.r==='FL'||a.r==='CAM') offmap.push(k); continue; }
     const locked = !regions.includes(a.r); const visited = st.landedAt && st.landedAt[k]; const isHere = k===st.loc; const jobTo = st.jobs.some(j=>j.to===k);
     const cls = ['ap', a.water?'water':'', locked?'locked':'', visited?'visited':'', isHere?'here':'', jobTo?'job':'', k===sel?'sel':''].join(' ');
-    dots += `<g class="${cls}" data-act="map-sel" data-k="${k}" tabindex="0" role="button" aria-label="${esc(a.n)}, ${esc(a.isl)}"><circle cx="${X(a.lon)}" cy="${Y(a.lat)}" r="${isHere?9:a.water?5:6}"/>${(()=>{ if(!(isHere||k===sel||jobTo||S.mapZoom!=='all')) return ''; const lab=a.water?'≈':k; const p=labelPos(X(a.lon),Y(a.lat),lab.length*7.6); return p?`<text x="${p[0]}" y="${p[1]}" class="al">${esc(lab)}</text>`:''; })()}</g>`;
+    dots += `<g class="${cls}" data-act="map-sel" data-k="${k}" tabindex="0" role="button" aria-label="${k} ${esc(a.n)}, ${esc(a.isl)}"><circle cx="${X(a.lon)}" cy="${Y(a.lat)}" r="${isHere?9:a.water?5:6}"/>${(()=>{ if(!(isHere||k===sel||jobTo||S.mapZoom!=='all')) return ''; const lab=a.water?'≈':k; const p=labelPos(X(a.lon),Y(a.lat),lab.length*7.6); return p?`<text x="${p[0]}" y="${p[1]}" class="al">${esc(lab)}</text>`:''; })()}</g>`;
   }
   const s=AP[sel]; const d=distNm(here, s); const dh = sel!==st.loc && !s.water && regions.includes(s.r) ? deadheadCost(st, sel) : null;
   const jobsHere = st.jobs.filter(j=>j.to===sel);
