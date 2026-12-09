@@ -217,7 +217,7 @@ const AFTER_RESULT = [
   /* a search or a bust makes the airport hot for a few days */
   function hotAirport(st, job){ const o=st.last&&st.last.out; if(o && o.notes.some(n=>/^Customs searched|^BUSTED/.test(n))){ const c=crime(st); c.hot=c.hot||{}; c.hot[job.to]=st.day; o.notes.push(`${job.to} is a hot airport for the next few days: more pay, more Heat.`); } },
   /* network money is dirty: it has to be laundered before you can spend it */
-  function dirtyCash(st, job, f, res, was){ if(job.network && !res.crash){ const gained=st.cash-was.cash; if(gained>0){ const c=crime(st); c.dirty=(c.dirty||0)+gained; st.cash-=gained; const o=st.last&&st.last.out; if(o) o.notes.unshift(`${money(gained)} is dirty cash. Launder it before you can spend it.`); save(); } } },
+  function dirtyCash(st, job, f, res, was){ if(job.network && !res.crash){ const gained=st.cash-was.cash; if(gained>0){ const c=crime(st); c.dirty=(c.dirty||0)+gained; st.cash-=gained; try{ move(st,-gained,'Dirty cash','Network pay, held as dirty cash'); }catch(_){} const o=st.last&&st.last.out; if(o) o.notes.unshift(`${money(gained)} is dirty cash. Launder it before you can spend it.`); save(); } } },
   /* crew perks: the loaders take 2 Heat off a network run; Dez halves a payoff */
   function crewPerks(st, job, f, res, was){ const c=crime(st); if(job.network && crewHas(st,'loaders') && c.heat>was.heat) crBump(c,'heat',-2);
     const o=st.last&&st.last.out; if(crewHas(st,'dez') && o){ const p=fin(st).ledger.slice(0,6).find(x=>x.c==='Payoffs' && x.a<0); if(p && !p.halved){ p.halved=1; txn(st,Math.round(-p.a/2),'Payoffs','Dez knew a guy (half back)'); o.notes.push('Dez knew a guy: half the payoff came back.'); } } },

@@ -17,7 +17,7 @@ async function mktCall(path, body){ const base=mktBase(); if(!base) return {erro
   if(window.twNative && window.twNative.market && /^https:/.test(base)) return await window.twNative.market({base, path, body, token});
   try{ const r=await fetch(base+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined}); return {status:r.status, json:await r.json().catch(()=>null)}; }catch(_){ return {error:'offline'}; } }
 function mktTake(st){ if(!st) return; S.mkt=st; S.mktAt=Date.now(); try{ localStorage.setItem('tw.mktState', JSON.stringify(st)); }catch(_){} mktEvents(st); }
-async function mktRefresh(force){ if(!mktBase()) return; if(!force && S.mktAt && Date.now()-S.mktAt<5*6e4) return; const r=await mktCall('/v1/state'); if(r.json && !r.error) mktTake(r.json); if(S.view==='market') render(); }
+async function mktRefresh(force){ if(!mktBase()) return; if(!force && S.mktAt && Date.now()-S.mktAt<5*6e4) return; const r=await mktCall('/v1/state'); if(r.json && !r.error) mktTake(r.json); const ae=document.activeElement; if(S.view==='market' && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))){ S.keepScroll=true; render(); } }
 setTimeout(()=>mktRefresh(true), 6000); setInterval(()=>mktRefresh(false), 10*6e4);
 
 /* news that concerns you lands on the phone */

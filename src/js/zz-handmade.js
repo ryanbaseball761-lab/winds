@@ -206,3 +206,13 @@ document.head.insertAdjacentHTML('beforeend', `<style id="tbfit">
 .topbar.tb3 .cb-tabs a,.topbar.tb3 .cb-tabs button{padding-left:7px!important;padding-right:7px!important;letter-spacing:.04em!important}
 .topbar.tb4 .cb-hud .dirty-chip small,.topbar.tb4 .cb-hud .cb-ro small{display:none!important}
 </style>`);
+/* "click again to confirm" buttons survive a re-render: the armed state lives in S, not on the button */
+(function(){ const SEL='[data-act="ng-start"],[data-act="slot-del"],[data-act="bk-restore"],[data-act="lic-off"],[data-act="hold-end"],[data-act="w-sell"],[data-ts="new"]';
+  const keyOf=b=>[b.dataset.act||('ts:'+b.dataset.ts), b.dataset.id||'', b.dataset.i||'', b.dataset.k||'', b.dataset.v||''].join('|');
+  document.addEventListener('click', e=>{ const b=e.target.closest&&e.target.closest(SEL); if(!b) return; const A=S._arm; if(!b.dataset.ok && A && A.key===keyOf(b) && Date.now()-A.t<8000) b.dataset.ok=1;
+    setTimeout(()=>{ if(b.isConnected && b.dataset.ok){ S._arm={key:keyOf(b), t:Date.now(), html:b.innerHTML}; } else S._arm=null; },0); }, true);
+  AFTER_RENDER.push(function rearm(){ const A=S._arm; if(!A || Date.now()-A.t>=8000) return; document.querySelectorAll(SEL).forEach(b=>{ if(keyOf(b)===A.key && !b.dataset.ok){ b.dataset.ok=1; b.innerHTML=A.html; } }); }); })();
+/* background updates (timers, art loading, the sim, the server) never yank the page back to the top: only something
+   the player just did can change the scroll position */
+(function(){ let lastInput=0; ['pointerdown','keydown','touchstart'].forEach(t=>addEventListener(t,()=>{ lastInput=Date.now(); },true));
+  const base=render; render=function(){ if(Date.now()-lastInput>700) S.keepScroll=true; return base.apply(this,arguments); }; })();

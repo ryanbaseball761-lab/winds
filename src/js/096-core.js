@@ -52,7 +52,7 @@ const ART = { portraits:{}, scenes:{}, bases:['https://raw.githubusercontent.com
 /* one small index file per location lists the art that exists, e.g. {"portraits":["castillo"],"scenes":["villa"]} */
 /* use a picture only once it has actually downloaded: until then (or offline) the drawn portrait or scene stays, never an empty box */
 let artRerender=0;
-function artUse(kind,k,url){ if(ART[kind][k]) return; const im=new Image(); im.onload=()=>{ if(ART[kind][k]) return; ART[kind][k]=url; clearTimeout(artRerender); artRerender=setTimeout(()=>{ try{ render(); }catch(_){} },250); }; im.src=url; }
+function artUse(kind,k,url){ if(ART[kind][k]) return; const im=new Image(); im.onload=()=>{ if(ART[kind][k]) return; ART[kind][k]=url; clearTimeout(artRerender); artRerender=setTimeout(()=>{ try{ const ae=document.activeElement; if(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return; S.keepScroll=true; render(); }catch(_){} },250); }; im.src=url; }
 function artLoadBase(i){ if(i>=ART.bases.length) return; const base=ART.bases[i]; fetch(base+'index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(ix=>{ (ix.portraits||[]).forEach(k=>artUse('portraits',k,`${base}portraits/${k}.jpg`)); (ix.scenes||[]).forEach(k=>artUse('scenes',k,`${base}scenes/${k}.jpg`)); }).catch(()=>{}).finally(()=>artLoad(i+1)); }
 setTimeout(()=>artLoad(0), 1500);
 Object.keys(SCENES).forEach(k=>{ const f=SCENES[k]; SCENES[k]=()=>ART.scenes[k] ? `<div class="art-scene" style="background-image:url('${ART.scenes[k]}')"></div>` : f(); });

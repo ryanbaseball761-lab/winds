@@ -3460,7 +3460,7 @@ document.addEventListener('click', e=>{
 setInterval(()=>{
   document.querySelectorAll('.urg-count').forEach(el=>{ el.textContent = mmss(Number(el.dataset.until)-Date.now()); });
   const st=S.st; if(!st) return;
-  if(st.urgent && st.urgent.expires < Date.now()){ st.urgent=null; save(); render(); }
+  if(st.urgent && st.urgent.expires < Date.now()){ st.urgent=null; save(); S.keepScroll=true; render(); }
 }, 1000);
 setInterval(()=>{ const st=S.st; if(!st || st.active || st.urgent || document.hidden && !window.TW_STANDALONE) return; if(Math.random() < 1/18) spawnUrgent(false); }, 60000); // about one every 18 idle minutes
 document.addEventListener('click', e=>{ if(e.target.closest('[data-act="urg-test"]')){ if(S.st && S.st.active){ toast('Finish your current flight first.'); return; } if(!spawnUrgent(true)) toast('No urgent work available from here right now.'); } });
@@ -3721,7 +3721,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.12';
+const TW_VERSION = '0.99.13';
 
 /* ---------- live map ---------- */
 
@@ -6580,7 +6580,7 @@ const ART = { portraits:{}, scenes:{}, bases:['https://raw.githubusercontent.com
 /* one small index file per location lists the art that exists, e.g. {"portraits":["castillo"],"scenes":["villa"]} */
 /* use a picture only once it has actually downloaded: until then (or offline) the drawn portrait or scene stays, never an empty box */
 let artRerender=0;
-function artUse(kind,k,url){ if(ART[kind][k]) return; const im=new Image(); im.onload=()=>{ if(ART[kind][k]) return; ART[kind][k]=url; clearTimeout(artRerender); artRerender=setTimeout(()=>{ try{ render(); }catch(_){} },250); }; im.src=url; }
+function artUse(kind,k,url){ if(ART[kind][k]) return; const im=new Image(); im.onload=()=>{ if(ART[kind][k]) return; ART[kind][k]=url; clearTimeout(artRerender); artRerender=setTimeout(()=>{ try{ const ae=document.activeElement; if(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return; S.keepScroll=true; render(); }catch(_){} },250); }; im.src=url; }
 function artLoadBase(i){ if(i>=ART.bases.length) return; const base=ART.bases[i]; fetch(base+'index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(ix=>{ (ix.portraits||[]).forEach(k=>artUse('portraits',k,`${base}portraits/${k}.jpg`)); (ix.scenes||[]).forEach(k=>artUse('scenes',k,`${base}scenes/${k}.jpg`)); }).catch(()=>{}).finally(()=>artLoad(i+1)); }
 setTimeout(()=>artLoad(0), 1500);
 Object.keys(SCENES).forEach(k=>{ const f=SCENES[k]; SCENES[k]=()=>ART.scenes[k] ? `<div class="art-scene" style="background-image:url('${ART.scenes[k]}')"></div>` : f(); });
@@ -6906,6 +6906,7 @@ WHATS_NEW.unshift(['0.99.9','Story: a warm morning with Mari, a reason to fear C
 WHATS_NEW.unshift(['0.99.10','Trade Winds is now called Calm Hands. Your career, licence and settings carry over. Jobs spread across far more of the Caribbean, with new airports paying 15% more on your first visit. And once a day you can pick your own destination from the Jobs board.']);
 WHATS_NEW.unshift(['0.99.11','Castillo now pays a cash cut for his jobs, so the money matches the story (launder it on the Money page). Your profile is a pilot licence and your grade is a stamp. The header no longer runs off the screen with large text. Story texts no longer get lost if you close the game right after a chapter.']);
 WHATS_NEW.unshift(['0.99.12','Fixes: a touchdown no airframe survives now counts as a crash; story chapters only count if you land where the story happens (otherwise you can fly them again, free); a crashed chapter no longer bills you for repairs; "softest landing" records only for real landings; the game tells you when MSFS has you at the wrong airport. Credits and notices updated.']);
+WHATS_NEW.unshift(['0.99.13','Fixes: "click again to confirm" buttons (New Game+, deleting a career, restoring a backup) no longer reset themselves before your second click. Background updates no longer jump the page back to the top. The Money page now shows when network pay goes into your dirty cash.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7190,7 +7191,7 @@ const AFTER_RESULT = [
   /* a search or a bust makes the airport hot for a few days */
   function hotAirport(st, job){ const o=st.last&&st.last.out; if(o && o.notes.some(n=>/^Customs searched|^BUSTED/.test(n))){ const c=crime(st); c.hot=c.hot||{}; c.hot[job.to]=st.day; o.notes.push(`${job.to} is a hot airport for the next few days: more pay, more Heat.`); } },
   /* network money is dirty: it has to be laundered before you can spend it */
-  function dirtyCash(st, job, f, res, was){ if(job.network && !res.crash){ const gained=st.cash-was.cash; if(gained>0){ const c=crime(st); c.dirty=(c.dirty||0)+gained; st.cash-=gained; const o=st.last&&st.last.out; if(o) o.notes.unshift(`${money(gained)} is dirty cash. Launder it before you can spend it.`); save(); } } },
+  function dirtyCash(st, job, f, res, was){ if(job.network && !res.crash){ const gained=st.cash-was.cash; if(gained>0){ const c=crime(st); c.dirty=(c.dirty||0)+gained; st.cash-=gained; try{ move(st,-gained,'Dirty cash','Network pay, held as dirty cash'); }catch(_){} const o=st.last&&st.last.out; if(o) o.notes.unshift(`${money(gained)} is dirty cash. Launder it before you can spend it.`); save(); } } },
   /* crew perks: the loaders take 2 Heat off a network run; Dez halves a payoff */
   function crewPerks(st, job, f, res, was){ const c=crime(st); if(job.network && crewHas(st,'loaders') && c.heat>was.heat) crBump(c,'heat',-2);
     const o=st.last&&st.last.out; if(crewHas(st,'dez') && o){ const p=fin(st).ledger.slice(0,6).find(x=>x.c==='Payoffs' && x.a<0); if(p && !p.halved){ p.halved=1; txn(st,Math.round(-p.a/2),'Payoffs','Dez knew a guy (half back)'); o.notes.push('Dez knew a guy: half the payoff came back.'); } } },
@@ -11483,7 +11484,7 @@ async function mktCall(path, body){ const base=mktBase(); if(!base) return {erro
   if(window.twNative && window.twNative.market && /^https:/.test(base)) return await window.twNative.market({base, path, body, token});
   try{ const r=await fetch(base+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined}); return {status:r.status, json:await r.json().catch(()=>null)}; }catch(_){ return {error:'offline'}; } }
 function mktTake(st){ if(!st) return; S.mkt=st; S.mktAt=Date.now(); try{ localStorage.setItem('tw.mktState', JSON.stringify(st)); }catch(_){} mktEvents(st); }
-async function mktRefresh(force){ if(!mktBase()) return; if(!force && S.mktAt && Date.now()-S.mktAt<5*6e4) return; const r=await mktCall('/v1/state'); if(r.json && !r.error) mktTake(r.json); if(S.view==='market') render(); }
+async function mktRefresh(force){ if(!mktBase()) return; if(!force && S.mktAt && Date.now()-S.mktAt<5*6e4) return; const r=await mktCall('/v1/state'); if(r.json && !r.error) mktTake(r.json); const ae=document.activeElement; if(S.view==='market' && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))){ S.keepScroll=true; render(); } }
 setTimeout(()=>mktRefresh(true), 6000); setInterval(()=>mktRefresh(false), 10*6e4);
 
 /* news that concerns you lands on the phone */
@@ -12904,6 +12905,16 @@ document.head.insertAdjacentHTML('beforeend', `<style id="tbfit">
 .topbar.tb3 .cb-tabs a,.topbar.tb3 .cb-tabs button{padding-left:7px!important;padding-right:7px!important;letter-spacing:.04em!important}
 .topbar.tb4 .cb-hud .dirty-chip small,.topbar.tb4 .cb-hud .cb-ro small{display:none!important}
 </style>`);
+/* "click again to confirm" buttons survive a re-render: the armed state lives in S, not on the button */
+(function(){ const SEL='[data-act="ng-start"],[data-act="slot-del"],[data-act="bk-restore"],[data-act="lic-off"],[data-act="hold-end"],[data-act="w-sell"],[data-ts="new"]';
+  const keyOf=b=>[b.dataset.act||('ts:'+b.dataset.ts), b.dataset.id||'', b.dataset.i||'', b.dataset.k||'', b.dataset.v||''].join('|');
+  document.addEventListener('click', e=>{ const b=e.target.closest&&e.target.closest(SEL); if(!b) return; const A=S._arm; if(!b.dataset.ok && A && A.key===keyOf(b) && Date.now()-A.t<8000) b.dataset.ok=1;
+    setTimeout(()=>{ if(b.isConnected && b.dataset.ok){ S._arm={key:keyOf(b), t:Date.now(), html:b.innerHTML}; } else S._arm=null; },0); }, true);
+  AFTER_RENDER.push(function rearm(){ const A=S._arm; if(!A || Date.now()-A.t>=8000) return; document.querySelectorAll(SEL).forEach(b=>{ if(keyOf(b)===A.key && !b.dataset.ok){ b.dataset.ok=1; b.innerHTML=A.html; } }); }); })();
+/* background updates (timers, art loading, the sim, the server) never yank the page back to the top: only something
+   the player just did can change the scroll position */
+(function(){ let lastInput=0; ['pointerdown','keydown','touchstart'].forEach(t=>addEventListener(t,()=>{ lastInput=Date.now(); },true));
+  const base=render; render=function(){ if(Date.now()-lastInput>700) S.keepScroll=true; return base.apply(this,arguments); }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

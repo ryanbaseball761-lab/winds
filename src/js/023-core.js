@@ -36,7 +36,7 @@ document.addEventListener('click', e=>{
 setInterval(()=>{
   document.querySelectorAll('.urg-count').forEach(el=>{ el.textContent = mmss(Number(el.dataset.until)-Date.now()); });
   const st=S.st; if(!st) return;
-  if(st.urgent && st.urgent.expires < Date.now()){ st.urgent=null; save(); render(); }
+  if(st.urgent && st.urgent.expires < Date.now()){ st.urgent=null; save(); S.keepScroll=true; render(); }
 }, 1000);
 setInterval(()=>{ const st=S.st; if(!st || st.active || st.urgent || document.hidden && !window.TW_STANDALONE) return; if(Math.random() < 1/18) spawnUrgent(false); }, 60000); // about one every 18 idle minutes
 document.addEventListener('click', e=>{ if(e.target.closest('[data-act="urg-test"]')){ if(S.st && S.st.active){ toast('Finish your current flight first.'); return; } if(!spawnUrgent(true)) toast('No urgent work available from here right now.'); } });
