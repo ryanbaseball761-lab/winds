@@ -9,9 +9,11 @@ const STORE_DEFAULT = { paywall:false, price:'$14.99', launchPrice:'$11.99', lau
 function storeCfg(){ let c={}; try{ c=JSON.parse(localStorage.getItem('tw.release')||'{}'); }catch(_){} return Object.assign({}, STORE_DEFAULT, c); }
 async function storeRefresh(){ try{ const u=(ART&&ART.bases&&ART.bases[0]||'').replace(/art\/$/,'')+'release.json'; if(!u) return; const r=await fetch(u+'?t='+Math.floor(Date.now()/3.6e6),{cache:'no-store'}); if(!r.ok) return; const j=await r.json(); if(j && typeof j==='object'){ localStorage.setItem('tw.release', JSON.stringify(j)); } }catch(_){} }
 /* launch discount: shown while launchUntil is in the future (or unset), as "$11.99 (was $14.99)" */
-function priceNow(){ const c=storeCfg(); const on=!!c.launchPrice && (!c.launchUntil || Date.now() < Date.parse(c.launchUntil)); return on ? {now:c.launchPrice, was:c.price, until:c.launchUntil} : {now:c.price}; }
+/* "2027-01-15" means through the end of January 15 where the player is, not midnight UTC (the evening before, in the Americas) */
+function launchEnd(v){ if(!v) return null; const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v).trim()); const t=m ? new Date(+m[1], +m[2]-1, +m[3], 23, 59, 59).getTime() : Date.parse(v); return isFinite(t) ? t : null; }
+function priceNow(){ const c=storeCfg(); const end=launchEnd(c.launchUntil); const on=!!c.launchPrice && (!c.launchUntil || (end!=null && Date.now() < end)); return on ? {now:c.launchPrice, was:c.price, until:c.launchUntil} : {now:c.price}; }
 function priceHTML(){ const p=priceNow(); return p.was ? `${esc(p.now)} <s class="was">${esc(p.was)}</s>` : esc(p.now); }
-function priceNote(){ const p=priceNow(); if(!p.was) return ''; const d=p.until?new Date(p.until).toLocaleDateString(undefined,{month:'long',day:'numeric'}):''; return `<p class="small launch-note">Launch price: ${esc(p.now)} instead of ${esc(p.was)}${d?`, until ${esc(d)}`:''}.</p>`; }
+function priceNote(){ const p=priceNow(); if(!p.was) return ''; const e=launchEnd(p.until); const d=e?new Date(e).toLocaleDateString(undefined,{month:'long',day:'numeric'}):''; return `<p class="small launch-note">Launch price: ${esc(p.now)} instead of ${esc(p.was)}${d?`, until ${esc(d)}`:''}.</p>`; }
 function licence(){ try{ return JSON.parse(localStorage.getItem('tw.licence')||'null'); }catch(_){ return null; } }
 function devUnlocked(){ try{ return localStorage.getItem('tw.dev')==='1'; }catch(_){ return false; } }
 function ownsFull(){ const c=storeCfg(); if(!c.paywall) return true; if(devUnlocked()) return true; const L=licence(); return !!(L && L.ok); }

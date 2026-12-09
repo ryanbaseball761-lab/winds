@@ -10,7 +10,10 @@ function sf(){ try{ return S.st ? flagsOf(S.st) : {}; }catch(_){ return {}; } }
 function proDyn(id, fn){ const base=(PRO[id]||[]).slice(); Object.defineProperty(PRO, id, {configurable:true, enumerable:true, get(){ try{ return fn(sf(), base.slice()); }catch(_){ return base.slice(); } }}); }
 /* a text that arrives a few seconds after a chapter's result, once */
 function storyText(afterId, msgFn, delay){ const key=afterId+'|'+(storyText.n=(storyText.n||0)+1); AFTER_RESULT.push(function(st, job, f, res){ if(job.story!==afterId || (res&&res.crash)) return; const w=twW(); w.st2=w.st2||{}; const k=key; if(w.st2[k]) return;
-  const m=msgFn(flagsOf(st), st); if(!m) return; setTimeout(()=>{ const w2=twW(); w2.st2=w2.st2||{}; if(w2.st2[k]) return; w2.st2[k]=1; try{ phonePush(m); }catch(_){} save(); }, delay||7000); }); }
+  const m=msgFn(flagsOf(st), st); if(!m) return; w.st2p=w.st2p||{}; w.st2p[k]=m; setTimeout(()=>storyTextDeliver(k), delay||7000); }); }
+/* a text still waiting when the game was closed arrives the next time it opens */
+function storyTextDeliver(k){ if(!S.st) return; const w=twW(); w.st2=w.st2||{}; const m=w.st2p&&w.st2p[k]; if(w.st2p) delete w.st2p[k]; if(!m || w.st2[k]) { save(); return; } w.st2[k]=1; try{ phonePush(m); }catch(_){} save(); }
+setTimeout(function storyTextPending(){ try{ const w=S.st&&twW(); if(w&&w.st2p) Object.keys(w.st2p).forEach((k,i)=>setTimeout(()=>storyTextDeliver(k), 4000+i*3000)); }catch(_){} }, 1500);
 function addChoice(id, choice){ const m=STORY.find(x=>x.id===id); if(m && !m.choice) m.choice=choice; }
 
 /* ---------- Tico, before he's "the rat" ---------- */
@@ -146,7 +149,7 @@ AFTER_RESULT.unshift(function storyWrongField(st, job, f, res){ if(job.kind!=='s
 
 /* New Game+ replays the story's texts and scenes too, not just the chapters */
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="ng-start"]'); if(!b||!S.st||!b.dataset.ok) return; const st=S.st, ng0=crime(st).ng||0; setTimeout(()=>{ if(S.st!==st || (crime(st).ng||0)===ng0) return; const w=twW();
-  ['st2','raidDay','brokeScene','iv','ivDue','ivOpened','comeback','cleanUntil'].forEach(k=>delete w[k]); if(w.r5){ delete w.r5.halIntro; w.r5.gseen={}; }
+  ['st2','st2p','raidDay','raidPending','brokeScene','iv','ivDue','ivOpened','comeback','cleanUntil'].forEach(k=>delete w[k]); if(w.r5){ delete w.r5.halIntro; w.r5.gseen={}; }
   if(w.phone&&w.phone.seen) for(const k of Object.keys(w.phone.seen)) if(/C[RW][0-9MBT]|VJ|HW|story/i.test(k)) delete w.phone.seen[k];
   st.ui=st.ui||{}; delete st.ui.cliffSeen; save(); }, 0); }, true);
 

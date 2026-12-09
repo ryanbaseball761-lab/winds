@@ -132,7 +132,7 @@ const RAID_OPTS=[
   {id:'clean', t:'Lie low and fly clean', d:'No network runs for a while. Legit work only, and smile for the cameras.', heat:-20, power:-6, cool:7, after:`You fly mail, tourists and fish for a week. Every flight is on time and every manifest is perfect. The cars outside the hangar thin out.`},
   {id:'give', t:'Give Reyes something small', d:'A name she half knows already. It buys you room, and someone will notice.', heat:-30, con:-2, power:-3, flag:'gaveName', after:`You give her a dock worker in Philipsburg. She writes it down slowly, like she's deciding whether to believe you. She leaves. The next day the dock worker doesn't come to work.`}
 ];
-DAY_HOOKS.push(function raidCheck(st){ const c=crime(st); if(!c.on||c.heat<90) return; const w=twW(); if(w.raidDay&&(st.day-w.raidDay)<20) return; w.raidDay=st.day; save();
+DAY_HOOKS.push(function raidCheck(st){ const c=crime(st); if(!c.on||c.heat<90) return; const w=twW(); if(w.raidDay&&(st.day-w.raidDay)<20) return; w.raidDay=st.day; w.raidPending=1; save();
   setTimeout(()=>{ try{ cutscene({col:'#c0392b', art:(SCENES.hangar?SCENES.hangar():''), shots:[{card:true,kicker:'Heat '+c.heat,title:'The raid',sub:'<p>6:10 in the morning.</p>',auto:2200},
     ['Hangar three · 6:10 AM',null,'Six cars, no sirens. They come in through both doors at once.'],
     ['Hangar three','reyes','Morning. We have a warrant for the hangar and the aircraft. You can make coffee, or you can make this hard.'],
@@ -141,8 +141,10 @@ DAY_HOOKS.push(function raidCheck(st){ const c=crime(st); if(!c.on||c.heat<90) r
 function raidChoice(){ twSheet('The raid', `<p>Reyes is waiting for you by the coffee machine. Heat has to come down or the story stops here.</p><div class="stack" style="gap:10px;margin-top:12px">${RAID_OPTS.map(o=>`<button class="btn ${o.id==='clean'?'primary':''}" style="text-align:left;justify-content:flex-start;padding:12px 14px" data-act="raid-pick" data-v="${o.id}"><b>${esc(o.t)}</b><br><span class="small muted">${esc(o.d)}${o.cash?` ${money(-o.cash)}.`:''}</span></button>`).join('')}</div>`); }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="raid-pick"]'); if(!b||!S.st) return; const o=RAID_OPTS.find(x=>x.id===b.dataset.v); if(!o) return; const st=S.st, c=crime(st);
   if(o.cash){ if(st.cash < -o.cash){ toast('Not enough cash for the lawyer.'); return; } txn(st,o.cash,'Legal','Castillo\'s lawyer'); }
-  crBump(c,'heat',o.heat); if(o.power) crBump(c,'power',o.power); if(o.con) crBump(c,'con',o.con); if(o.flag) c.flags[o.flag]=1; if(o.cool) twW().cleanUntil=(st.day||0)+o.cool;
+  delete twW().raidPending; crBump(c,'heat',o.heat); if(o.power) crBump(c,'power',o.power); if(o.con) crBump(c,'con',o.con); if(o.flag) c.flags[o.flag]=1; if(o.cool) twW().cleanUntil=(st.day||0)+o.cool;
   try{ addJournal(st,'The raid', o.after); }catch(_){} save(); twSheetClose(); twSheet('After the raid', `<p>${esc(o.after)}</p><p class="small muted">Heat is now ${c.heat}.</p><div class="row" style="margin-top:12px"><button class="btn primary" data-act="sheet-close" onclick="twSheetClose()">Back to work</button></div>`); S.keepScroll=true; render(); });
+/* the raid can't be waved away: closing the sheet without choosing brings it back */
+AFTER_RENDER.push(function raidAgain(){ const st=S.st; if(!st||!twW().raidPending||st.active||S._raidT) return; if(document.querySelector('.tw-sheet-bg,.cut')) return; S._raidT=setTimeout(()=>{ S._raidT=null; if(twW().raidPending && !document.querySelector('.tw-sheet-bg,.cut')) raidChoice(); }, 1500); });
 /* lying low: network runs stay off the board while it lasts */
 GEN_JOB_STEPS.push(function lieLow(st,L){ if(!L) return L; const u=twW().cleanUntil; if(!u||(st.day||0)>=u) return L; return L.filter(j=>!j.network); });
 

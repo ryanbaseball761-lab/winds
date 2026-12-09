@@ -1693,7 +1693,7 @@ function simPrefill(form){
   if(rec.blockMinutes){ document.getElementById('block').value = rec.blockMinutes; }
   const near = nearestAirport(rec.touchdown.lat, rec.touchdown.lon); const sel=document.getElementById('landedAt');
   if(near.d<6 && sel){ if(![...sel.options].some(o=>o.value===near.code)){ const o=document.createElement('option'); o.value=near.code; o.textContent=`${near.code} · ${AP[near.code].isl}`; sel.appendChild(o); } sel.value=near.code; }
-  form.dataset.simVerified = '1'; form.dataset.simFpm = rec.touchdown.fpm; form.dataset.simBounces = rec.bounces; form.dataset.simG = rec.touchdown.g;
+  form.dataset.simVerified = '1'; form.dataset.simWatched = (S.sim&&S.sim.watch)?'1':''; form.dataset.simFpm = rec.touchdown.fpm; form.dataset.simBounces = rec.bounces; form.dataset.simG = rec.touchdown.g;
   return true;
 }
 async function simArm(){
@@ -2146,6 +2146,7 @@ function repairSave(st){ const healthy = SAVE_KEYS.every(k=>st[k]!=null) && AP[s
   if(!Array.isArray(st.log)) st.log=[]; if(!Array.isArray(st.journal)) st.journal=[]; if(!Array.isArray(st.jobs)) st.jobs=[];
   if(!AP[st.loc]) st.loc = AP[(st.company&&st.company.base)]?st.company.base:'TNCM';
   const a=st.active; if(a && (!a.job || !AP[a.job.from] || (!a.job.local && !AP[a.job.to]) || (a.job.ac && !AC[a.job.ac]))) st.active=null;
+  if(st.company && (typeof st.company!=="object" || Array.isArray(st.company))) st.company=null;
   if(st.company && !Array.isArray(st.company.fleet)) st.company.fleet=[];
   if(st.company) st.company.fleet=st.company.fleet.filter(f=>f && AC[f.ac]);
   return st; }
@@ -2354,7 +2355,7 @@ document.addEventListener('submit', e=>{
   if(form.id==='co-form'){ const name=document.getElementById('coname').value.trim(); if(!name) return; txn(st,-RATINGS.CO.fee,'Licenses & training','Air Operator Certificate'); st.ratings.CO=true; st.company={name, base:st.loc, fleet:[], ledger:[], founded:st.day}; addJournal(st, `Founded ${name}`, `Paperwork filed, certificate framed, a new sign over a borrowed hangar door at ${AP[st.loc].n}. Mari brought cake.`, ['mari','dez'], 'milestone'); save(); toast(`${name} is open for business.`); render(); return; }
   if(form.id==='debrief'){
     const fd = new FormData(form); const job=st.active.job;
-    const f = { landing:fd.get('landing'), tdz:fd.get('tdz')==='1', center:fd.get('center')==='1', fuel:Math.max(0, Math.min(((document.getElementById('fuelUnit')||{}).value||'pct')==='pct'?100:1e6, parseFloat(document.getElementById('fuel').value)||0)), fuelUnit:(document.getElementById('fuelUnit')||{}).value||'pct', block:(()=>{ const est=plan(job).est, a=S.st.active; const v=Math.max(1,parseInt(document.getElementById('block').value,10)||est); const hi=Math.max(est*2+30, a&&a.started? Math.round((Date.now()-a.started)/60000)+15 : 0); return Math.min(v, hi); })(), landedAt:document.getElementById('landedAt').value, checklist:document.getElementById('checklist').checked, radio:document.getElementById('radio').checked, weather:document.getElementById('weather').checked, smooth:document.getElementById('smooth').checked, scen:fd.get('scen')||null, tasks:fd.getAll('task'), bonus: fd.get('bonus')==='1', request: fd.get('request')==='1', verified: form.dataset.simVerified==='1' && form.dataset.simFpm!=null, simFpm: Number(form.dataset.simFpm||0), simBounces: Number(form.dataset.simBounces||0), simG: form.dataset.simG?Number(form.dataset.simG):null, comfort: (S.st.active && S.st.active.cab) ? Math.round(S.st.active.cab.comfort) : null };
+    const f = { landing:fd.get('landing'), tdz:fd.get('tdz')==='1', center:fd.get('center')==='1', fuel:Math.max(0, Math.min(((document.getElementById('fuelUnit')||{}).value||'pct')==='pct'?100:1e6, parseFloat(document.getElementById('fuel').value)||0)), fuelUnit:(document.getElementById('fuelUnit')||{}).value||'pct', block:(()=>{ const est=plan(job).est, a=S.st.active; const v=Math.max(1,parseInt(document.getElementById('block').value,10)||est); const hi=Math.max(est*2+30, a&&a.started? Math.round((Date.now()-a.started)/60000)+15 : 0); return Math.min(v, hi); })(), landedAt:document.getElementById('landedAt').value, checklist:document.getElementById('checklist').checked, radio:document.getElementById('radio').checked, weather:document.getElementById('weather').checked, smooth:document.getElementById('smooth').checked, scen:fd.get('scen')||null, tasks:fd.getAll('task'), bonus: fd.get('bonus')==='1', request: fd.get('request')==='1', verified: form.dataset.simVerified==='1' && form.dataset.simFpm!=null, watched: form.dataset.simWatched==='1', simFpm: Number(form.dataset.simFpm||0), simBounces: Number(form.dataset.simBounces||0), simG: form.dataset.simG?Number(form.dataset.simG):null, comfort: (S.st.active && S.st.active.cab) ? Math.round(S.st.active.cab.comfort) : null };
     const res = score(job, f); applyResult(st, job, f, res); S.debrief=false; S.showResult=true; S.busy.journalDone=false; save(); render(); window.scrollTo(0,0); return;
   }
 });
@@ -3328,8 +3329,8 @@ document.addEventListener('click', e=>{
 });
 async function exportCareer(){
   if(!S.st) return; const text = JSON.stringify(S.st);
-  try{ const dl = window.claude && await claude.use('downloads'); if(dl){ await dl.save({filename:'TradeWinds-save.json', data:text}); toast('Career file saved. Open it in the Calm Hands app to continue there.'); return; } }catch(err){ if(err && err.code==='declined') return; }
-  try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download='TradeWinds-save.json'; document.body.appendChild(a); a.click(); a.remove(); }catch(_){ toast('Saving isn\'t available here. Use Copy instead.'); }
+  try{ const dl = window.claude && await claude.use('downloads'); if(dl){ await dl.save({filename:'CalmHands-save.json', data:text}); toast('Career file saved. Open it in the Calm Hands app to continue there.'); return; } }catch(err){ if(err && err.code==='declined') return; }
+  try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download='CalmHands-save.json'; document.body.appendChild(a); a.click(); a.remove(); }catch(_){ toast('Saving isn\'t available here. Use Copy instead.'); }
 }
 function loadCareerText(text, how){
   try{ const obj=JSON.parse(text); if(!obj || !obj.pilot || !obj.ratings) throw 0; S.st=migrate(obj); S.st.tourDone=true; save(); toast(`Career restored${how?' '+how:''}: ${S.st.pilot.name}, ${fmtH(S.st.minutes)} logged.`); go('board'); return true; }
@@ -3340,7 +3341,7 @@ async function importCareer(){
   const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
   inp.onchange=()=>{ const f=inp.files&&inp.files[0]; if(!f) return; f.text().then(t=>loadCareerText(t)); }; inp.click();
 }
-/* the desktop app picks up TradeWinds-save.json from Downloads automatically on first launch */
+/* the desktop app picks up CalmHands-save.json (or an older TradeWinds-save.json) from Downloads automatically on first launch */
 (async function(){ if(!window.twNative || !twNative.autoSave) return; try{ if(S.st && S.st.flights>0) return; const t = await twNative.autoSave(); if(!t) return; let o=null; try{ o=JSON.parse(t); }catch(_){ return; } if(!S.st || (S.st.flights===0 && o.flights>0)) loadCareerText(t, 'from your Downloads folder'); }catch(_){} })();
 /* ===================== FRESH RECORDING PER FLIGHT + SPOKEN COCKPIT ===================== */
 /* Only trust a recording that belongs to this flight: armed for it, or started after it began. */
@@ -3721,7 +3722,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.17';
+const TW_VERSION = '0.99.18';
 
 /* ---------- live map ---------- */
 
@@ -6910,6 +6911,7 @@ WHATS_NEW.unshift(['0.99.13','Fixes: big logbooks load 200 flights at a time. "c
 WHATS_NEW.unshift(['0.99.15','Fixes: you can type spaces in every text box again; number keys 1 to 7 open all seven pages; a typo in a manual flight log can\'t add a thousand hours anymore; The Market no longer hammers the server and flickers when it\'s offline, and tells you why joining failed; cloud saves say when the cloud is unreachable.']);
 WHATS_NEW.unshift(['0.99.16','Fixes: New Game+ replays the story\'s texts and the chapter 5 cliffhanger instead of skipping them. Story chapter results talk about Castillo\'s fee, not "the client".']);
 WHATS_NEW.unshift(['0.99.17','Watch mode: no simulator connected? The flight page offers to fly the booked flight for you in about a minute, with the takeoff, the radio, the story in the air and the landing, so anyone can follow the story. Watched flights are marked in your logbook and stay out of The Market, the landing league and your records. Turn it off in Settings.']);
+WHATS_NEW.unshift(['0.99.18','Fixes: anything you type (the debrief, bank amounts, your own aircraft, a friend code) survives a phone message or sim update arriving mid-sentence; a flight that has landed is never put "on hold" when MSFS closes; story texts that were due when you closed the game arrive next time; the raid cannot be dismissed by accident; fresh destinations favour airports you have not flown to lately (it was looking at your oldest flights); Watch mode lands on the aiming point with the right speeds and fuel, finishes checkrides through the debrief, survives a reload, and never counts as an MSFS flight; perfect centerlines read properly; the first-week card retires itself; career files are now named CalmHands-save.json; job tags stay visible on phones.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7029,7 +7031,7 @@ function score(job, f){
   if(A && A.runway){ r.parts = r.parts.map(p=>{
       if(/^Touchdown zone/.test(p[0])){ const pts = A.zone==='aim'?10 : A.zone==='zone'?8 : A.zone==='long'? (A.fromThr < A.zoneEnd+1000?4:1) : 0;
         return [`Touchdown point: ${A.zone==='short'?`${Math.abs(A.fromThr)} ft SHORT of the threshold`:`${A.fromThr.toLocaleString()} ft past the threshold of ${A.runway}`}${A.zone==='long'?' (floated long)':A.zone==='aim'?' (on the aiming point)':''}`, pts, 10]; }
-      if(/^Centerline/.test(p[0]) && !A.approx){ const pts = A.center==='on'?5:A.center==='near'?4:A.center==='wide'?2:0; return [`Centerline: ${Math.abs(A.xt)} ft ${A.xt>0?'right':A.xt<0?'left':''} of center`, pts, 5]; }
+      if(/^Centerline/.test(p[0]) && !A.approx){ const pts = A.center==='on'?5:A.center==='near'?4:A.center==='wide'?2:0; return [Math.abs(A.xt)<1?`Centerline: right on it`:`Centerline: ${Math.abs(A.xt)} ft ${A.xt>0?'right':'left'} of center`, pts, 5]; }
       return p; });
     retotal(r); }
   /* with no passengers on board, the last line is about the cargo */
@@ -10910,7 +10912,7 @@ document.addEventListener('change', e=>{ if(!e.target.closest('[data-act="ui-eas
 
 /* ---- 12. your first week ---- */
 AFTER_RENDER.push(function firstWeek(){ const st=S.st; if(!st) return; const u=st.ui=st.ui||{}; u.seen=u.seen||{}; if(S.view && !u.seen[S.view]){ u.seen[S.view]=1; }
-  if(S.view!=='board' || u.fwDone || document.querySelector('.r6-fw')) return; const T=[[`Fly three jobs`,st.flights>=3],[`Look at the Money page`,!!u.seen.money],[`Read the Story page`,!!u.seen.story],[`Check your Pilot page`,!!u.seen.pilot]]; if(T.every(x=>x[1])){ u.fwDone=1; save(); toast('First week done. You\'re a Coral Wing pilot now.'); return; }
+  if(S.view!=='board' || u.fwDone || document.querySelector('.r6-fw')) return; if((st.day||0)>14 || (st.flights||0)>=25){ u.fwDone=1; save(); return; } const T=[[`Fly three jobs`,st.flights>=3],[`Look at the Money page`,!!u.seen.money],[`Read the Story page`,!!u.seen.story],[`Check your Pilot page`,!!u.seen.pilot]]; if(T.every(x=>x[1])){ u.fwDone=1; save(); toast('First week done. You\'re a Coral Wing pilot now.'); return; }
   const h=document.querySelector('.b2-head'); if(h) h.insertAdjacentHTML('afterend', `<section class="panel r6-fw"><p class="label">Your first week</p><ul style="list-style:none;padding:0;margin:6px 0 0">${T.map(([t,d])=>`<li class="small" style="margin:3px 0">${d?'✓':'○'} ${d?`<s class="muted">${t}</s>`:t}</li>`).join('')}</ul></section>`); });
 
 /* ---- 13. career stats (Pilot page) ---- */
@@ -11399,9 +11401,11 @@ const STORE_DEFAULT = { paywall:false, price:'$14.99', launchPrice:'$11.99', lau
 function storeCfg(){ let c={}; try{ c=JSON.parse(localStorage.getItem('tw.release')||'{}'); }catch(_){} return Object.assign({}, STORE_DEFAULT, c); }
 async function storeRefresh(){ try{ const u=(ART&&ART.bases&&ART.bases[0]||'').replace(/art\/$/,'')+'release.json'; if(!u) return; const r=await fetch(u+'?t='+Math.floor(Date.now()/3.6e6),{cache:'no-store'}); if(!r.ok) return; const j=await r.json(); if(j && typeof j==='object'){ localStorage.setItem('tw.release', JSON.stringify(j)); } }catch(_){} }
 /* launch discount: shown while launchUntil is in the future (or unset), as "$11.99 (was $14.99)" */
-function priceNow(){ const c=storeCfg(); const on=!!c.launchPrice && (!c.launchUntil || Date.now() < Date.parse(c.launchUntil)); return on ? {now:c.launchPrice, was:c.price, until:c.launchUntil} : {now:c.price}; }
+/* "2027-01-15" means through the end of January 15 where the player is, not midnight UTC (the evening before, in the Americas) */
+function launchEnd(v){ if(!v) return null; const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v).trim()); const t=m ? new Date(+m[1], +m[2]-1, +m[3], 23, 59, 59).getTime() : Date.parse(v); return isFinite(t) ? t : null; }
+function priceNow(){ const c=storeCfg(); const end=launchEnd(c.launchUntil); const on=!!c.launchPrice && (!c.launchUntil || (end!=null && Date.now() < end)); return on ? {now:c.launchPrice, was:c.price, until:c.launchUntil} : {now:c.price}; }
 function priceHTML(){ const p=priceNow(); return p.was ? `${esc(p.now)} <s class="was">${esc(p.was)}</s>` : esc(p.now); }
-function priceNote(){ const p=priceNow(); if(!p.was) return ''; const d=p.until?new Date(p.until).toLocaleDateString(undefined,{month:'long',day:'numeric'}):''; return `<p class="small launch-note">Launch price: ${esc(p.now)} instead of ${esc(p.was)}${d?`, until ${esc(d)}`:''}.</p>`; }
+function priceNote(){ const p=priceNow(); if(!p.was) return ''; const e=launchEnd(p.until); const d=e?new Date(e).toLocaleDateString(undefined,{month:'long',day:'numeric'}):''; return `<p class="small launch-note">Launch price: ${esc(p.now)} instead of ${esc(p.was)}${d?`, until ${esc(d)}`:''}.</p>`; }
 function licence(){ try{ return JSON.parse(localStorage.getItem('tw.licence')||'null'); }catch(_){ return null; } }
 function devUnlocked(){ try{ return localStorage.getItem('tw.dev')==='1'; }catch(_){ return false; } }
 function ownsFull(){ const c=storeCfg(); if(!c.paywall) return true; if(devUnlocked()) return true; const L=licence(); return !!(L && L.ok); }
@@ -11753,8 +11757,8 @@ document.head.insertAdjacentHTML('beforeend', `<style id="pad">html.pad .pad-foc
 
 /* ---- checkpoints: MSFS dropping out mid-air puts the flight on hold instead of ending it ---- */
 setInterval(function holdWatch(){ const st=S.st, a=st&&st.active; if(!a||!a.started||S.showResult) return; const live=S.simState==='live'; const m=S.sim&&S.sim.motion, p=S.sim&&S.sim.position;
-  if(live && m && p){ if(!m.onGround) a._lastAir={t:Date.now(), lat:p.lat, lon:p.lon, alt:Math.round(p.altFt||0), hdg:Math.round(m.hdg||p.hdg||0), ias:Math.round(m.ias||0)}; if(a.hold && !m.onGround){ delete a.hold; save(); toast('Back in the air. Your flight carries on.'); render(); } return; }
-  if(!live && !a.hold && a._lastAir && Date.now()-a._lastAir.t<30000){ a.hold=a._lastAir; save(); toast('MSFS stopped responding. Your flight is on hold.'); render(); } }, 2000);
+  if(live && m && p){ if(m.onGround && a._lastAir && S.sim.recorder && S.sim.recorder.touchdown) a._landedAt=Date.now(); if(!m.onGround) a._lastAir={t:Date.now(), lat:p.lat, lon:p.lon, alt:Math.round(p.altFt||0), hdg:Math.round(m.hdg||p.hdg||0), ias:Math.round(m.ias||0)}; if(a.hold && !m.onGround){ delete a.hold; save(); toast('Back in the air. Your flight carries on.'); render(); } return; }
+  if(!live && !a.hold && a._lastAir && Date.now()-a._lastAir.t<30000 && !(a._landedAt && a._landedAt>=a._lastAir.t)){ a.hold=a._lastAir; save(); toast('MSFS stopped responding. Your flight is on hold.'); render(); } }, 2000);
 function nearestAp(lat,lon){ let best=null,bd=1e9; for(const k in AP){ const d=distNm({lat,lon},AP[k]); if(d<bd){ bd=d; best=k; } } return [best,bd]; }
 AFTER_RENDER.push(function holdBanner(){ const a=S.st&&S.st.active; if(S.view!=='flight'||!a||!a.hold||S.showResult) return; const m=document.querySelector('main'); if(!m||m.querySelector('.hold')) return; const h=a.hold; const [ap,d]=nearestAp(h.lat,h.lon);
   m.insertAdjacentHTML('afterbegin', `<section class="panel hold"><p class="label">Flight on hold</p><h2>MSFS dropped out. Nothing is lost.</h2><p>Your last position: <b class="mono">${h.lat.toFixed(3)}, ${h.lon.toFixed(3)}</b>, about ${Math.round(d)} nm from ${esc(ap)}, at ${h.alt.toLocaleString()} ft, heading ${String(h.hdg).padStart(3,'0')}°, ${h.ias} kt.</p><p class="small muted">Restart MSFS, start a free flight at ${esc(ap)} (or set that position on the world map), take off and fly on to ${esc(a.job.local?a.job.from:a.job.to)}. The flight picks up again as soon as you're airborne.</p><div class="row" style="gap:8px"><button class="btn sm" data-act="hold-copy">Copy position</button><button class="btn sm ghost" data-act="hold-end">End this flight, no penalty</button></div></section>`); });
@@ -11928,7 +11932,7 @@ const RAID_OPTS=[
   {id:'clean', t:'Lie low and fly clean', d:'No network runs for a while. Legit work only, and smile for the cameras.', heat:-20, power:-6, cool:7, after:`You fly mail, tourists and fish for a week. Every flight is on time and every manifest is perfect. The cars outside the hangar thin out.`},
   {id:'give', t:'Give Reyes something small', d:'A name she half knows already. It buys you room, and someone will notice.', heat:-30, con:-2, power:-3, flag:'gaveName', after:`You give her a dock worker in Philipsburg. She writes it down slowly, like she's deciding whether to believe you. She leaves. The next day the dock worker doesn't come to work.`}
 ];
-DAY_HOOKS.push(function raidCheck(st){ const c=crime(st); if(!c.on||c.heat<90) return; const w=twW(); if(w.raidDay&&(st.day-w.raidDay)<20) return; w.raidDay=st.day; save();
+DAY_HOOKS.push(function raidCheck(st){ const c=crime(st); if(!c.on||c.heat<90) return; const w=twW(); if(w.raidDay&&(st.day-w.raidDay)<20) return; w.raidDay=st.day; w.raidPending=1; save();
   setTimeout(()=>{ try{ cutscene({col:'#c0392b', art:(SCENES.hangar?SCENES.hangar():''), shots:[{card:true,kicker:'Heat '+c.heat,title:'The raid',sub:'<p>6:10 in the morning.</p>',auto:2200},
     ['Hangar three · 6:10 AM',null,'Six cars, no sirens. They come in through both doors at once.'],
     ['Hangar three','reyes','Morning. We have a warrant for the hangar and the aircraft. You can make coffee, or you can make this hard.'],
@@ -11937,8 +11941,10 @@ DAY_HOOKS.push(function raidCheck(st){ const c=crime(st); if(!c.on||c.heat<90) r
 function raidChoice(){ twSheet('The raid', `<p>Reyes is waiting for you by the coffee machine. Heat has to come down or the story stops here.</p><div class="stack" style="gap:10px;margin-top:12px">${RAID_OPTS.map(o=>`<button class="btn ${o.id==='clean'?'primary':''}" style="text-align:left;justify-content:flex-start;padding:12px 14px" data-act="raid-pick" data-v="${o.id}"><b>${esc(o.t)}</b><br><span class="small muted">${esc(o.d)}${o.cash?` ${money(-o.cash)}.`:''}</span></button>`).join('')}</div>`); }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="raid-pick"]'); if(!b||!S.st) return; const o=RAID_OPTS.find(x=>x.id===b.dataset.v); if(!o) return; const st=S.st, c=crime(st);
   if(o.cash){ if(st.cash < -o.cash){ toast('Not enough cash for the lawyer.'); return; } txn(st,o.cash,'Legal','Castillo\'s lawyer'); }
-  crBump(c,'heat',o.heat); if(o.power) crBump(c,'power',o.power); if(o.con) crBump(c,'con',o.con); if(o.flag) c.flags[o.flag]=1; if(o.cool) twW().cleanUntil=(st.day||0)+o.cool;
+  delete twW().raidPending; crBump(c,'heat',o.heat); if(o.power) crBump(c,'power',o.power); if(o.con) crBump(c,'con',o.con); if(o.flag) c.flags[o.flag]=1; if(o.cool) twW().cleanUntil=(st.day||0)+o.cool;
   try{ addJournal(st,'The raid', o.after); }catch(_){} save(); twSheetClose(); twSheet('After the raid', `<p>${esc(o.after)}</p><p class="small muted">Heat is now ${c.heat}.</p><div class="row" style="margin-top:12px"><button class="btn primary" data-act="sheet-close" onclick="twSheetClose()">Back to work</button></div>`); S.keepScroll=true; render(); });
+/* the raid can't be waved away: closing the sheet without choosing brings it back */
+AFTER_RENDER.push(function raidAgain(){ const st=S.st; if(!st||!twW().raidPending||st.active||S._raidT) return; if(document.querySelector('.tw-sheet-bg,.cut')) return; S._raidT=setTimeout(()=>{ S._raidT=null; if(twW().raidPending && !document.querySelector('.tw-sheet-bg,.cut')) raidChoice(); }, 1500); });
 /* lying low: network runs stay off the board while it lasts */
 GEN_JOB_STEPS.push(function lieLow(st,L){ if(!L) return L; const u=twW().cleanUntil; if(!u||(st.day||0)>=u) return L; return L.filter(j=>!j.network); });
 
@@ -12043,7 +12049,10 @@ function sf(){ try{ return S.st ? flagsOf(S.st) : {}; }catch(_){ return {}; } }
 function proDyn(id, fn){ const base=(PRO[id]||[]).slice(); Object.defineProperty(PRO, id, {configurable:true, enumerable:true, get(){ try{ return fn(sf(), base.slice()); }catch(_){ return base.slice(); } }}); }
 /* a text that arrives a few seconds after a chapter's result, once */
 function storyText(afterId, msgFn, delay){ const key=afterId+'|'+(storyText.n=(storyText.n||0)+1); AFTER_RESULT.push(function(st, job, f, res){ if(job.story!==afterId || (res&&res.crash)) return; const w=twW(); w.st2=w.st2||{}; const k=key; if(w.st2[k]) return;
-  const m=msgFn(flagsOf(st), st); if(!m) return; setTimeout(()=>{ const w2=twW(); w2.st2=w2.st2||{}; if(w2.st2[k]) return; w2.st2[k]=1; try{ phonePush(m); }catch(_){} save(); }, delay||7000); }); }
+  const m=msgFn(flagsOf(st), st); if(!m) return; w.st2p=w.st2p||{}; w.st2p[k]=m; setTimeout(()=>storyTextDeliver(k), delay||7000); }); }
+/* a text still waiting when the game was closed arrives the next time it opens */
+function storyTextDeliver(k){ if(!S.st) return; const w=twW(); w.st2=w.st2||{}; const m=w.st2p&&w.st2p[k]; if(w.st2p) delete w.st2p[k]; if(!m || w.st2[k]) { save(); return; } w.st2[k]=1; try{ phonePush(m); }catch(_){} save(); }
+setTimeout(function storyTextPending(){ try{ const w=S.st&&twW(); if(w&&w.st2p) Object.keys(w.st2p).forEach((k,i)=>setTimeout(()=>storyTextDeliver(k), 4000+i*3000)); }catch(_){} }, 1500);
 function addChoice(id, choice){ const m=STORY.find(x=>x.id===id); if(m && !m.choice) m.choice=choice; }
 
 /* ---------- Tico, before he's "the rat" ---------- */
@@ -12179,7 +12188,7 @@ AFTER_RESULT.unshift(function storyWrongField(st, job, f, res){ if(job.kind!=='s
 
 /* New Game+ replays the story's texts and scenes too, not just the chapters */
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="ng-start"]'); if(!b||!S.st||!b.dataset.ok) return; const st=S.st, ng0=crime(st).ng||0; setTimeout(()=>{ if(S.st!==st || (crime(st).ng||0)===ng0) return; const w=twW();
-  ['st2','raidDay','brokeScene','iv','ivDue','ivOpened','comeback','cleanUntil'].forEach(k=>delete w[k]); if(w.r5){ delete w.r5.halIntro; w.r5.gseen={}; }
+  ['st2','st2p','raidDay','raidPending','brokeScene','iv','ivDue','ivOpened','comeback','cleanUntil'].forEach(k=>delete w[k]); if(w.r5){ delete w.r5.halIntro; w.r5.gseen={}; }
   if(w.phone&&w.phone.seen) for(const k of Object.keys(w.phone.seen)) if(/C[RW][0-9MBT]|VJ|HW|story/i.test(k)) delete w.phone.seen[k];
   st.ui=st.ui||{}; delete st.ui.cliffSeen; save(); }, 0); }, true);
 
@@ -12206,7 +12215,7 @@ const _destUsed={key:'', n:{}};
   if(!out.length) return null;
   const tol=Math.max(30, targetNm*0.45); let C=out.filter(x=>Math.abs(x.d-targetNm)<=tol); if(C.length<5) C=out.slice().sort((x,y)=>Math.abs(x.d-targetNm)-Math.abs(y.d-targetNm)).slice(0,6);
   const key=st.loc+'|'+st.day; if(_destUsed.key!==key){ _destUsed.key=key; _destUsed.n={}; }
-  const recent={}; (st.log||[]).slice(-12).forEach(f=>{ if(f&&f.to) recent[f.to]=(recent[f.to]||0)+1; });
+  const recent={}; (st.log||[]).slice(0,12).forEach(f=>{ if(f&&f.to) recent[f.to]=(recent[f.to]||0)+1; });
   const w=C.map(x=>{ let v=1-Math.abs(x.d-targetNm)/(tol*2.2); v=Math.max(0.15,v);
     v*= (st.visited&&st.visited[x.code]) ? 1 : 2.4; v*= recent[x.code] ? 1/(1+recent[x.code]*1.2) : 1.4; v*= _destUsed.n[x.code] ? 0.25 : 1; return v; });
   let t=Math.random()*w.reduce((s,v)=>s+v,0); let pickC=C[C.length-1].code; for(let i=0;i<C.length;i++){ t-=w[i]; if(t<=0){ pickC=C[i].code; break; } }
@@ -12225,17 +12234,17 @@ function ownCharterSheet(){ const st=S.st; if(!st) return; if(st.active){ toast(
   const regions=allowedRegions(st), A=AC[ac], q=(S._ownQ||'').toLowerCase();
   const L=Object.keys(AP).filter(k=>k!==st.loc && regions.includes(AP[k].r) && !AP[k].water && apOk(st,k,ac)).map(k=>({k, d:distNm(AP[st.loc],AP[k])})).filter(x=>x.d>=8 && x.d<=A.range*0.8)
     .filter(x=>!q || x.k.toLowerCase().includes(q) || String(AP[x.k].n||'').toLowerCase().includes(q) || String(islOf(x.k)||'').toLowerCase().includes(q))
-    .sort((x,y)=>((st.visited[x.k]?1:0)-(st.visited[y.k]?1:0)) || x.d-y.d).slice(0,40);
+    .sort((x,y)=>(((st.visited||{})[x.k]?1:0)-((st.visited||{})[y.k]?1:0)) || x.d-y.d).slice(0,40);
   const left=ownCharterLeft(st);
   twSheet('Pick your destination', `<p class="small muted">Once a day you can choose where you fly. Pick an airport ${esc(A.n||ac)} can reach from ${esc(st.loc)} and Mari finds a client going there. It pays a little less than the board.</p>
     ${left?'':'<p class="small" style="color:var(--amb)">You\'ve used today\'s charter. Sleep, and you can pick again tomorrow.</p>'}
     <div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap"><select id="own-ac" style="min-width:200px">${acs.map(k=>`<option value="${esc(k)}" ${k===ac?'selected':''}>${esc(AC[k].n||k)}</option>`).join('')}</select><input id="own-q" placeholder="Search airport or island" value="${esc(S._ownQ||'')}" style="flex:1;min-width:180px"></div>
-    <div class="own-list">${L.map(x=>`<button class="own-ap" data-act="own-go" data-to="${esc(x.k)}" ${left?'':'disabled'}><b class="mono">${esc(x.k)}</b><span>${esc(AP[x.k].n||'')}<small>${esc(islOf(x.k)||'')}</small></span><span class="mono small">${Math.round(x.d)} nm</span>${st.visited[x.k]?'':'<span class="chip new">New +15%</span>'}</button>`).join('')||'<p class="small muted">Nothing in range.</p>'}</div>`); }
+    <div class="own-list">${L.map(x=>`<button class="own-ap" data-act="own-go" data-to="${esc(x.k)}" ${left?'':'disabled'}><b class="mono">${esc(x.k)}</b><span>${esc(AP[x.k].n||'')}<small>${esc(islOf(x.k)||'')}</small></span><span class="mono small">${Math.round(x.d)} nm</span>${(st.visited||{})[x.k]?'':'<span class="chip new">New +15%</span>'}</button>`).join('')||'<p class="small muted">Nothing in range.</p>'}</div>`); }
 function ownCharterMake(to){ const st=S.st; const ac=S._ownAc||(document.getElementById('own-ac')||{}).value; const arches=ARCH.filter(a=>!a.network && !a.local && !a.airline && a.id!=='festival' && a.id!=='starling' && (!a.cls||a.cls.includes(AC[ac].cls)) && (typeof archOk!=='function'||archOk(st,a)));
   const order=arches.sort(()=>Math.random()-0.5); let job=null; const keep=S._forceDest; const ea=eligibleAircraft; S._forceDest=to; eligibleAircraft=()=>[ac];
   try{ for(const a of order){ for(let i=0;i<3 && !job;i++){ const j=makeJob(st, a, false); if(j && j.to===to) job=j; } if(job) break; } }catch(_){} finally{ S._forceDest=keep; eligibleAircraft=ea; }
   if(!job){ toast('Nobody is flying there today. Try another airport.'); return; }
-  job.pay=Math.round(job.pay*0.9/10)*10; job.own=1; if(!st.visited[to] && !job.firstVisit){ job.firstVisit=1; job.pay=Math.round(job.pay*1.15/10)*10; }
+  job.pay=Math.round(job.pay*0.9/10)*10; job.own=1; if(!(st.visited||{})[to] && !job.firstVisit){ job.firstVisit=1; job.pay=Math.round(job.pay*1.15/10)*10; }
   st.jobs=(st.jobs||[]).filter(j=>!j.own); st.jobs.unshift(job); twW().ownDay=st.day; save(); twSheetClose(); S.view='board'; render(); toast(`Mari found you a client to ${to}. It's at the top of the board.`); }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="own-open"],[data-act="own-go"]'); if(!b||!S.st) return; if(b.dataset.act==='own-open') ownCharterSheet(); else ownCharterMake(b.dataset.to); });
 document.addEventListener('input', e=>{ if(e.target&&e.target.id==='own-q'){ S._ownQ=e.target.value; clearTimeout(S._ownT); S._ownT=setTimeout(()=>{ const box=document.querySelector('.tw-sheet .own-list'); if(!box) return; const tmp=document.createElement('div'); const keep=twSheet; let html=''; twSheet=(t,h)=>{ html=h; }; try{ ownCharterSheet(); }finally{ twSheet=keep; } tmp.innerHTML=html; const nl=tmp.querySelector('.own-list'); if(nl) box.innerHTML=nl.innerHTML; }, 120); } });
@@ -12278,12 +12287,14 @@ function watchFlight(){ const st=S.st, a=st&&st.active; if(!a||WATCH.run||a.star
   const mk=(f,ph)=>{ const air=ph==='air'; let lat=lerp(from.lat,to.lat,f), lon=lerp(from.lon,to.lon,f);
     if(local&&air){ const r=0.06*Math.sin(Math.PI*f); lat=from.lat+r*Math.cos(2*Math.PI*f); lon=from.lon+r*Math.sin(2*Math.PI*f); }
     const prof=local?Math.min(1,f/0.25,(1-f)/0.25):Math.min(1,f/0.18,(1-f)/0.22); const alt=Math.round((local?2500:cruise)*Math.max(0,prof));
-    const vs=!air?0:(f<0.18?1200:f>0.78?-900:0); const agl=air?Math.max(50,alt-(from.el||0)):0; const vapp=+(((A.v||'').match(/Approach (\d+)/)||[])[1]) || Math.round((A.cruise||120)*0.55); const ias=Math.round(!air?(ph==='taxi'?12:0):(f>0.85?vapp:alt<3000?(A.cruise||110)*0.8:(A.cruise||120)));
-    return { position:{lat,lon,hdg:brg,altFt:air?alt:(from.el||0), aglFt:agl}, motion:{onGround:!air, gs:ph==='parked'?0:air?ias+10:14, ias, vsFpm:vs, hdg:brg},
-      systems:{engineRunning:true, fuelLb:Math.round(600*(0.9-f*0.3))},
+    const vs=!air?0:(f<0.18?1200:f>0.78?-900:0); const agl=air?Math.max(50,alt-(from.el||0)):0; const vapp=+(((A.v||'').match(/(?:Approach|Vapp|Vref)\s*~?(\d+)/)||[])[1]) || Math.round((A.cruise||120)*0.55); const tas=!air?0:(f>0.85?vapp:alt<3000?Math.min((A.cruise||110)*0.8,250):(A.cruise||120)); const ias=Math.round(!air?(ph==='taxi'?12:0):Math.min(tas/(1+0.02*alt/1000), alt<10000?250:340));
+    return { position:{lat,lon,hdg:brg,altFt:air?alt:(from.el||0), aglFt:agl}, motion:{onGround:!air, gs:ph==='parked'?0:air?Math.round(tas+8):14, ias, vsFpm:vs, hdg:brg},
+      systems:{engineRunning:true, fuelLb:Math.round((A.burn||60)*(1.05+(est/60)*(1-f)))},
       ext:{ flaps:{handle:air&&f>0.93?1:0,left:0,right:0,overspeed:false,damaged:false}, gear:{retractable:false,down:true,overspeed:false}, warnings:{stall:false,overspeed:false}, attitude:{bank:0,pitch:air?(vs>0?6:vs<0?-2:1):0}, controls:{yokeX:0}, lights:{landing:true}, autopilot:air&&f>0.2&&f<0.75, weather:{windKt:8,windDir:Math.round(brg),visSm:10,inCloud:false}, transponder:{mode:'alt'} },
       recorder:rec, aircraft:{title:A.n||job.ac}, watch:true }; };
   const fpm=120+Math.round(Math.random()*90);
+  const tdPt=(()=>{ try{ const ends=rwyEnds(to.code||(job.local?job.from:job.to)); if(!ends.length) return {lat:to.lat,lon:to.lon,hdg:brg}; const e=ends.slice().sort((x,y)=>Math.abs(((x.hdg-brg+540)%360)-180)-Math.abs(((y.hdg-brg+540)%360)-180))[0];
+    const d=(e.disp||0)+900+Math.random()*500, h=e.hdg*Math.PI/180, kx=Math.cos(e.thr.lat*Math.PI/180)*364567; return {lat:e.thr.lat+d*Math.cos(h)/364567, lon:e.thr.lon+d*Math.sin(h)/kx, hdg:e.hdg}; }catch(_){ return {lat:to.lat,lon:to.lon,hdg:brg}; } })();
   WATCH.run={k:0, steps, timer:null, mcp0};
   const tick=()=>{ const R=WATCH.run; if(!R) return; const a2=S.st&&S.st.active;
     if(!a2 || a2.job.id!==job.id){ watchStop(true); return; }
@@ -12292,17 +12303,20 @@ function watchFlight(){ const st=S.st, a=st&&st.active; if(!a||WATCH.run||a.star
     if(ph==='air' && !rec.takeoff){ rec.takeoff={t:now, lat:from.lat, lon:from.lon}; rec.phase='airborne'; setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),60); }
     if(ph==='air' && rec.takeoff){ rec.takeoff.t = now - Math.round(f*est*60000); }
     if(rec.takeoff && a2.started && a2.started > rec.takeoff.t - 60000){ a2.started = rec.takeoff.t - 60000; }
-    if(ph==='land'){ rec.touchdown={fpm, lat:to.lat, lon:to.lon, g:1.15, t:Math.max(now,(rec.takeoff?rec.takeoff.t:now)+95000)}; if(rec.takeoff){ rec.takeoff.t=Math.min(rec.takeoff.t, now-Math.max(95000,est*60000)); if(a2.started>rec.takeoff.t-60000) a2.started=rec.takeoff.t-60000; }; rec.bounces=0; rec.phase='landed'; }
-    if(ph==='parked' && R.k===R.steps.length-1){ rec.blockIn=true; rec.blockMinutes=Math.round(est); rec.fuelNowLb=330; }
+    if(ph==='land'){ rec.touchdown={fpm, lat:tdPt.lat, lon:tdPt.lon, hdg:tdPt.hdg, g:1.15, t:Math.max(now,(rec.takeoff?rec.takeoff.t:now)+95000)}; if(rec.takeoff){ rec.takeoff.t=Math.min(rec.takeoff.t, now-Math.max(95000,est*60000)); if(a2.started>rec.takeoff.t-60000) a2.started=rec.takeoff.t-60000; }; rec.bounces=0; rec.phase='landed'; }
+    if(ph==='parked' && R.k===R.steps.length-1){ rec.blockIn=true; rec.blockMinutes=Math.round(est); rec.fuelNowLb=A.fuel==='elec'?45:Math.round((A.burn||60)*1.05); }
     S.sim=mk(f, ph==='land'?'taxi':ph); S.sim.systems.engineRunning = !(ph==='parked' && (R.k<1 || R.k===R.steps.length-1));
     try{ renderSimBits(); }catch(e){ console.error(e); }
     watchBar(); R.k++;
     if(R.k>=R.steps.length){ setTimeout(()=>watchStop(true), 1500); return; }
-    R.timer=setTimeout(tick, R.steps[R.k][1]==='air'?900:700); };
+    R.timer=setTimeout(tick, (R.steps[R.k][1]==='air'?900:700)*(WATCH.fast||1)); };
   document.body.classList.add('watching'); render(); window.scrollTo(0,0); tick(); }
-function watchStop(done){ const R=WATCH.run; if(!R) return; clearTimeout(R.timer); WATCH.run=null; S.mcp=R.mcp0; S.sim=null; S.simState=S.mcp?'waiting':'off'; if(S.mcp){ try{ simPoll(true); }catch(_){} }
+function watchStop(done){ const R=WATCH.run; if(!R) return; clearTimeout(R.timer); WATCH.run=null;
+  const a0=S.st&&S.st.active; const simKeep=(done && a0 && a0.started && !S.showResult && S.sim && S.sim.recorder && S.sim.recorder.touchdown) ? S.sim : null; if(simKeep){ delete a0._lastAir; delete a0.hold; S.view='flight'; S.debrief=true; }
+  S.mcp=R.mcp0; S.sim=null; S.simState=S.mcp?'waiting':'off'; if(S.mcp){ try{ simPoll(true); }catch(_){} }
   const st=S.st; if(!done && st && st.active && st.active.watched){ st.active.started=null; st.active.watched=false; save(); toast('Watch mode stopped. The flight is still booked.'); }
-  document.querySelectorAll('.watch-bar').forEach(e=>e.remove()); document.body.classList.remove('watching'); S.keepScroll=true; render(); }
+  document.querySelectorAll('.watch-bar').forEach(e=>e.remove()); document.body.classList.remove('watching'); if(!S.debrief) S.keepScroll=true; render();
+  if(simKeep){ const fm=document.getElementById('debrief'); if(fm){ const keep=S.sim; S.sim=simKeep; try{ simPrefill(fm); }finally{ S.sim=keep; } } window.scrollTo(0,0); } }
 function watchBar(){ const R=WATCH.run; if(!R) return; let el=document.querySelector('.watch-bar'); if(!el){ document.body.insertAdjacentHTML('beforeend', `<div class="watch-bar" role="status"><span class="wb-dot"></span><b>Watch mode</b> <span class="wb-t"></span><span class="wb-track"><span class="wb-fill"></span></span><button class="btn sm ghost" data-act="watch-stop">Stop</button></div>`); el=document.querySelector('.watch-bar'); }
   const [f,ph]=R.steps[Math.min(R.k,R.steps.length-1)]; const txt=ph==='parked'?(R.k<1?'Engine start':'Parked at the gate'):ph==='taxi'?(f<0.5?'Taxiing out':'Taxiing in'):ph==='land'?'Touchdown':(f<0.18?'Climbing out':f>0.78?'Descending':'Cruising');
   el.querySelector('.wb-t').textContent=txt; el.querySelector('.wb-fill').style.width=Math.round(100*R.k/R.steps.length)+'%'; }
@@ -12346,10 +12360,13 @@ main .watch-card .wc-txt p.small{margin:0;max-width:640px;color:#c9c2b4}
 main .watch-card .wc-go{font-size:16px;padding:12px 20px}
 main .watch-card .wc-play{display:inline-block;margin-right:6px}
 main .watch-card .wc-foot{margin:10px 0 0}
+body.watching main{padding-bottom:84px}
 body.watching main .guide-card, body.watching main .note-btn, body.watching main [data-act="debrief"], body.watching main .fo-host{display:none!important}
 @media (max-width:520px){ .watch-bar{min-width:0;left:12px;right:12px;transform:none} .watch-bar .wb-track{display:none} }
 @media (prefers-reduced-motion: reduce){ .watch-bar .wb-dot{animation:none} }
 </style>`);
+/* the game was closed or reloaded during a watched flight: back to the gate, ready to watch again (not "MSFS dropped out") */
+setTimeout(function watchRecover(){ const a=S.st&&S.st.active; if(!a||!a.watched||WATCH.run) return; a.started=null; a.watched=false; delete a._lastAir; delete a.hold; delete a._landedAt; delete a.recId; save(); if(S.view==='flight') render(); }, 300);
 /* ===================== GLASS COCKPIT THEME (0.65) =====================
    One visual system for the whole app, loaded last so it wins over the older layers:
    near-black, square corners, 1px lines, one amber accent for "do this", avionics-style numbers.
@@ -13024,6 +13041,24 @@ document.head.insertAdjacentHTML('beforeend', `<style id="tbfit">
    the player just did can change the scroll position */
 (function(){ let lastInput=0; ['pointerdown','keydown','touchstart'].forEach(t=>addEventListener(t,()=>{ lastInput=Date.now(); },true));
   const base=render; render=function(){ if(Date.now()-lastInput>700) S.keepScroll=true; return base.apply(this,arguments); }; })();
+/* phones: a job title wraps instead of hiding its "Bonus" / "Urgent" tag off the edge */
+document.head.insertAdjacentHTML('beforeend', `<style id="jrt-wrap">@media (max-width:600px){ main .jr-t{white-space:normal!important;overflow:visible!important} }</style>`);
+/* a redraw while the debrief is open (a phone message, a sim tick) keeps what the player already filled in */
+(function(){ const base=render; render=function(){ const fm=document.getElementById('debrief'); let saved=null;
+  if(fm){ saved=[...fm.elements].filter(e=>e.name||e.id).map(e=>({k:e.id?'#'+e.id:`[name="${e.name}"]`+(e.type==='radio'||e.type==='checkbox'?`[value="${e.value}"]`:''), radio:e.type==='radio'||e.type==='checkbox', v:e.value, c:e.checked})); saved.ds=Object.assign({}, fm.dataset); }
+  const r=base.apply(this, arguments);
+  if(saved){ const f2=document.getElementById('debrief'); if(f2 && f2!==fm){ for(const x of saved){ let e=null; try{ e=f2.querySelector(x.k); }catch(_){} if(!e) continue; if(x.radio) e.checked=x.c; else if(e.type!=='file') e.value=x.v; } Object.assign(f2.dataset, saved.ds); } }
+  return r; }; })();
+/* the same for every field on a page (bank amount, bring-your-own aircraft, Butter Cup friend code): a background redraw
+   keeps what's typed and where the cursor is. Not right after a click or Enter, when the player meant to submit. */
+(function(){ let lastAct=0; addEventListener('pointerdown',()=>{ lastAct=Date.now(); },true); addEventListener('keydown',e=>{ if(e.key==='Enter') lastAct=Date.now(); },true);
+  const base=render; render=function(){ const m=document.querySelector('main'); let saved=null, foc=null;
+    if(m && Date.now()-lastAct>700){ saved=[...m.querySelectorAll('input[id],select[id],textarea[id]')].filter(e=>!e.closest('#debrief') && (e.type==='checkbox'||e.type==='radio' ? e.checked!==e.defaultChecked : e.tagName==='SELECT' ? [...e.options].some(o=>o.selected!==o.defaultSelected) : e.value!==e.defaultValue)).map(e=>({id:e.id, v:e.value, c:e.checked}));
+      const a=document.activeElement; if(a && a.id && m.contains(a) && /INPUT|TEXTAREA/.test(a.tagName)) foc={id:a.id, s:a.selectionStart, e:a.selectionEnd}; }
+    const r=base.apply(this, arguments);
+    if(saved && saved.length){ for(const x of saved){ const e=document.getElementById(x.id); if(!e) continue; if(e.type==='checkbox'||e.type==='radio') e.checked=x.c; else e.value=x.v; } }
+    if(foc){ const e=document.getElementById(foc.id); if(e && document.activeElement!==e){ try{ e.focus({preventScroll:true}); if(foc.s!=null) e.setSelectionRange(foc.s, foc.e); }catch(_){} } }
+    return r; }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

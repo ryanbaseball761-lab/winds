@@ -91,7 +91,7 @@ function simPrefill(form){
   if(rec.blockMinutes){ document.getElementById('block').value = rec.blockMinutes; }
   const near = nearestAirport(rec.touchdown.lat, rec.touchdown.lon); const sel=document.getElementById('landedAt');
   if(near.d<6 && sel){ if(![...sel.options].some(o=>o.value===near.code)){ const o=document.createElement('option'); o.value=near.code; o.textContent=`${near.code} · ${AP[near.code].isl}`; sel.appendChild(o); } sel.value=near.code; }
-  form.dataset.simVerified = '1'; form.dataset.simFpm = rec.touchdown.fpm; form.dataset.simBounces = rec.bounces; form.dataset.simG = rec.touchdown.g;
+  form.dataset.simVerified = '1'; form.dataset.simWatched = (S.sim&&S.sim.watch)?'1':''; form.dataset.simFpm = rec.touchdown.fpm; form.dataset.simBounces = rec.bounces; form.dataset.simG = rec.touchdown.g;
   return true;
 }
 async function simArm(){

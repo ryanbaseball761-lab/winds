@@ -68,7 +68,7 @@ ipcMain.handle('open-save', async (e) => {
   const r = await dialog.showOpenDialog(win, { title:'Import a Calm Hands career', defaultPath: app.getPath('downloads'), filters:[{name:'Calm Hands career', extensions:['json']}], properties:['openFile'] });
   if(r.canceled || !r.filePaths[0]) return null; return fs.readFileSync(r.filePaths[0], 'utf8');
 });
-ipcMain.handle('auto-save', () => { const dirs=[]; try{ dirs.push(app.getPath('downloads')); }catch(e){} dirs.push(path.join(require('os').homedir(),'Downloads'), path.join(require('os').homedir(),'Desktop')); for(const d of dirs){ try{ const f=path.join(d,'TradeWinds-save.json'); if(fs.existsSync(f)) return fs.readFileSync(f,'utf8'); }catch(e){} } return null; });
+ipcMain.handle('auto-save', () => { const dirs=[]; try{ dirs.push(app.getPath('downloads')); }catch(e){} dirs.push(path.join(require('os').homedir(),'Downloads'), path.join(require('os').homedir(),'Desktop')); for(const d of dirs){ for(const n of ['CalmHands-save.json','TradeWinds-save.json']){ try{ const f=path.join(d,n); if(fs.existsSync(f)) return fs.readFileSync(f,'utf8'); }catch(e){} } } return null; });
 const syncCfgPath = () => path.join(app.getPath('userData'), 'save-folder.json');
 const saveDir = () => { try{ const j=JSON.parse(fs.readFileSync(syncCfgPath(),'utf8')); if(j && j.dir && fs.existsSync(j.dir)) return j.dir; }catch(e){} return path.join(app.getPath('documents'), 'Trade Winds'); };
 /* move the career to a folder of the player's choice (a OneDrive/Dropbox/iCloud folder follows them to another PC) */

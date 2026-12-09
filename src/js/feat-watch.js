@@ -19,12 +19,14 @@ function watchFlight(){ const st=S.st, a=st&&st.active; if(!a||WATCH.run||a.star
   const mk=(f,ph)=>{ const air=ph==='air'; let lat=lerp(from.lat,to.lat,f), lon=lerp(from.lon,to.lon,f);
     if(local&&air){ const r=0.06*Math.sin(Math.PI*f); lat=from.lat+r*Math.cos(2*Math.PI*f); lon=from.lon+r*Math.sin(2*Math.PI*f); }
     const prof=local?Math.min(1,f/0.25,(1-f)/0.25):Math.min(1,f/0.18,(1-f)/0.22); const alt=Math.round((local?2500:cruise)*Math.max(0,prof));
-    const vs=!air?0:(f<0.18?1200:f>0.78?-900:0); const agl=air?Math.max(50,alt-(from.el||0)):0; const vapp=+(((A.v||'').match(/Approach (\d+)/)||[])[1]) || Math.round((A.cruise||120)*0.55); const ias=Math.round(!air?(ph==='taxi'?12:0):(f>0.85?vapp:alt<3000?(A.cruise||110)*0.8:(A.cruise||120)));
-    return { position:{lat,lon,hdg:brg,altFt:air?alt:(from.el||0), aglFt:agl}, motion:{onGround:!air, gs:ph==='parked'?0:air?ias+10:14, ias, vsFpm:vs, hdg:brg},
-      systems:{engineRunning:true, fuelLb:Math.round(600*(0.9-f*0.3))},
+    const vs=!air?0:(f<0.18?1200:f>0.78?-900:0); const agl=air?Math.max(50,alt-(from.el||0)):0; const vapp=+(((A.v||'').match(/(?:Approach|Vapp|Vref)\s*~?(\d+)/)||[])[1]) || Math.round((A.cruise||120)*0.55); const tas=!air?0:(f>0.85?vapp:alt<3000?Math.min((A.cruise||110)*0.8,250):(A.cruise||120)); const ias=Math.round(!air?(ph==='taxi'?12:0):Math.min(tas/(1+0.02*alt/1000), alt<10000?250:340));
+    return { position:{lat,lon,hdg:brg,altFt:air?alt:(from.el||0), aglFt:agl}, motion:{onGround:!air, gs:ph==='parked'?0:air?Math.round(tas+8):14, ias, vsFpm:vs, hdg:brg},
+      systems:{engineRunning:true, fuelLb:Math.round((A.burn||60)*(1.05+(est/60)*(1-f)))},
       ext:{ flaps:{handle:air&&f>0.93?1:0,left:0,right:0,overspeed:false,damaged:false}, gear:{retractable:false,down:true,overspeed:false}, warnings:{stall:false,overspeed:false}, attitude:{bank:0,pitch:air?(vs>0?6:vs<0?-2:1):0}, controls:{yokeX:0}, lights:{landing:true}, autopilot:air&&f>0.2&&f<0.75, weather:{windKt:8,windDir:Math.round(brg),visSm:10,inCloud:false}, transponder:{mode:'alt'} },
       recorder:rec, aircraft:{title:A.n||job.ac}, watch:true }; };
   const fpm=120+Math.round(Math.random()*90);
+  const tdPt=(()=>{ try{ const ends=rwyEnds(to.code||(job.local?job.from:job.to)); if(!ends.length) return {lat:to.lat,lon:to.lon,hdg:brg}; const e=ends.slice().sort((x,y)=>Math.abs(((x.hdg-brg+540)%360)-180)-Math.abs(((y.hdg-brg+540)%360)-180))[0];
+    const d=(e.disp||0)+900+Math.random()*500, h=e.hdg*Math.PI/180, kx=Math.cos(e.thr.lat*Math.PI/180)*364567; return {lat:e.thr.lat+d*Math.cos(h)/364567, lon:e.thr.lon+d*Math.sin(h)/kx, hdg:e.hdg}; }catch(_){ return {lat:to.lat,lon:to.lon,hdg:brg}; } })();
   WATCH.run={k:0, steps, timer:null, mcp0};
   const tick=()=>{ const R=WATCH.run; if(!R) return; const a2=S.st&&S.st.active;
     if(!a2 || a2.job.id!==job.id){ watchStop(true); return; }
@@ -33,17 +35,20 @@ function watchFlight(){ const st=S.st, a=st&&st.active; if(!a||WATCH.run||a.star
     if(ph==='air' && !rec.takeoff){ rec.takeoff={t:now, lat:from.lat, lon:from.lon}; rec.phase='airborne'; setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),60); }
     if(ph==='air' && rec.takeoff){ rec.takeoff.t = now - Math.round(f*est*60000); }
     if(rec.takeoff && a2.started && a2.started > rec.takeoff.t - 60000){ a2.started = rec.takeoff.t - 60000; }
-    if(ph==='land'){ rec.touchdown={fpm, lat:to.lat, lon:to.lon, g:1.15, t:Math.max(now,(rec.takeoff?rec.takeoff.t:now)+95000)}; if(rec.takeoff){ rec.takeoff.t=Math.min(rec.takeoff.t, now-Math.max(95000,est*60000)); if(a2.started>rec.takeoff.t-60000) a2.started=rec.takeoff.t-60000; }; rec.bounces=0; rec.phase='landed'; }
-    if(ph==='parked' && R.k===R.steps.length-1){ rec.blockIn=true; rec.blockMinutes=Math.round(est); rec.fuelNowLb=330; }
+    if(ph==='land'){ rec.touchdown={fpm, lat:tdPt.lat, lon:tdPt.lon, hdg:tdPt.hdg, g:1.15, t:Math.max(now,(rec.takeoff?rec.takeoff.t:now)+95000)}; if(rec.takeoff){ rec.takeoff.t=Math.min(rec.takeoff.t, now-Math.max(95000,est*60000)); if(a2.started>rec.takeoff.t-60000) a2.started=rec.takeoff.t-60000; }; rec.bounces=0; rec.phase='landed'; }
+    if(ph==='parked' && R.k===R.steps.length-1){ rec.blockIn=true; rec.blockMinutes=Math.round(est); rec.fuelNowLb=A.fuel==='elec'?45:Math.round((A.burn||60)*1.05); }
     S.sim=mk(f, ph==='land'?'taxi':ph); S.sim.systems.engineRunning = !(ph==='parked' && (R.k<1 || R.k===R.steps.length-1));
     try{ renderSimBits(); }catch(e){ console.error(e); }
     watchBar(); R.k++;
     if(R.k>=R.steps.length){ setTimeout(()=>watchStop(true), 1500); return; }
-    R.timer=setTimeout(tick, R.steps[R.k][1]==='air'?900:700); };
+    R.timer=setTimeout(tick, (R.steps[R.k][1]==='air'?900:700)*(WATCH.fast||1)); };
   document.body.classList.add('watching'); render(); window.scrollTo(0,0); tick(); }
-function watchStop(done){ const R=WATCH.run; if(!R) return; clearTimeout(R.timer); WATCH.run=null; S.mcp=R.mcp0; S.sim=null; S.simState=S.mcp?'waiting':'off'; if(S.mcp){ try{ simPoll(true); }catch(_){} }
+function watchStop(done){ const R=WATCH.run; if(!R) return; clearTimeout(R.timer); WATCH.run=null;
+  const a0=S.st&&S.st.active; const simKeep=(done && a0 && a0.started && !S.showResult && S.sim && S.sim.recorder && S.sim.recorder.touchdown) ? S.sim : null; if(simKeep){ delete a0._lastAir; delete a0.hold; S.view='flight'; S.debrief=true; }
+  S.mcp=R.mcp0; S.sim=null; S.simState=S.mcp?'waiting':'off'; if(S.mcp){ try{ simPoll(true); }catch(_){} }
   const st=S.st; if(!done && st && st.active && st.active.watched){ st.active.started=null; st.active.watched=false; save(); toast('Watch mode stopped. The flight is still booked.'); }
-  document.querySelectorAll('.watch-bar').forEach(e=>e.remove()); document.body.classList.remove('watching'); S.keepScroll=true; render(); }
+  document.querySelectorAll('.watch-bar').forEach(e=>e.remove()); document.body.classList.remove('watching'); if(!S.debrief) S.keepScroll=true; render();
+  if(simKeep){ const fm=document.getElementById('debrief'); if(fm){ const keep=S.sim; S.sim=simKeep; try{ simPrefill(fm); }finally{ S.sim=keep; } } window.scrollTo(0,0); } }
 function watchBar(){ const R=WATCH.run; if(!R) return; let el=document.querySelector('.watch-bar'); if(!el){ document.body.insertAdjacentHTML('beforeend', `<div class="watch-bar" role="status"><span class="wb-dot"></span><b>Watch mode</b> <span class="wb-t"></span><span class="wb-track"><span class="wb-fill"></span></span><button class="btn sm ghost" data-act="watch-stop">Stop</button></div>`); el=document.querySelector('.watch-bar'); }
   const [f,ph]=R.steps[Math.min(R.k,R.steps.length-1)]; const txt=ph==='parked'?(R.k<1?'Engine start':'Parked at the gate'):ph==='taxi'?(f<0.5?'Taxiing out':'Taxiing in'):ph==='land'?'Touchdown':(f<0.18?'Climbing out':f>0.78?'Descending':'Cruising');
   el.querySelector('.wb-t').textContent=txt; el.querySelector('.wb-fill').style.width=Math.round(100*R.k/R.steps.length)+'%'; }
@@ -87,7 +92,10 @@ main .watch-card .wc-txt p.small{margin:0;max-width:640px;color:#c9c2b4}
 main .watch-card .wc-go{font-size:16px;padding:12px 20px}
 main .watch-card .wc-play{display:inline-block;margin-right:6px}
 main .watch-card .wc-foot{margin:10px 0 0}
+body.watching main{padding-bottom:84px}
 body.watching main .guide-card, body.watching main .note-btn, body.watching main [data-act="debrief"], body.watching main .fo-host{display:none!important}
 @media (max-width:520px){ .watch-bar{min-width:0;left:12px;right:12px;transform:none} .watch-bar .wb-track{display:none} }
 @media (prefers-reduced-motion: reduce){ .watch-bar .wb-dot{animation:none} }
 </style>`);
+/* the game was closed or reloaded during a watched flight: back to the gate, ready to watch again (not "MSFS dropped out") */
+setTimeout(function watchRecover(){ const a=S.st&&S.st.active; if(!a||!a.watched||WATCH.run) return; a.started=null; a.watched=false; delete a._lastAir; delete a.hold; delete a._landedAt; delete a.recId; save(); if(S.view==='flight') render(); }, 300);

@@ -16,7 +16,7 @@ const _destUsed={key:'', n:{}};
   if(!out.length) return null;
   const tol=Math.max(30, targetNm*0.45); let C=out.filter(x=>Math.abs(x.d-targetNm)<=tol); if(C.length<5) C=out.slice().sort((x,y)=>Math.abs(x.d-targetNm)-Math.abs(y.d-targetNm)).slice(0,6);
   const key=st.loc+'|'+st.day; if(_destUsed.key!==key){ _destUsed.key=key; _destUsed.n={}; }
-  const recent={}; (st.log||[]).slice(-12).forEach(f=>{ if(f&&f.to) recent[f.to]=(recent[f.to]||0)+1; });
+  const recent={}; (st.log||[]).slice(0,12).forEach(f=>{ if(f&&f.to) recent[f.to]=(recent[f.to]||0)+1; });
   const w=C.map(x=>{ let v=1-Math.abs(x.d-targetNm)/(tol*2.2); v=Math.max(0.15,v);
     v*= (st.visited&&st.visited[x.code]) ? 1 : 2.4; v*= recent[x.code] ? 1/(1+recent[x.code]*1.2) : 1.4; v*= _destUsed.n[x.code] ? 0.25 : 1; return v; });
   let t=Math.random()*w.reduce((s,v)=>s+v,0); let pickC=C[C.length-1].code; for(let i=0;i<C.length;i++){ t-=w[i]; if(t<=0){ pickC=C[i].code; break; } }
@@ -35,17 +35,17 @@ function ownCharterSheet(){ const st=S.st; if(!st) return; if(st.active){ toast(
   const regions=allowedRegions(st), A=AC[ac], q=(S._ownQ||'').toLowerCase();
   const L=Object.keys(AP).filter(k=>k!==st.loc && regions.includes(AP[k].r) && !AP[k].water && apOk(st,k,ac)).map(k=>({k, d:distNm(AP[st.loc],AP[k])})).filter(x=>x.d>=8 && x.d<=A.range*0.8)
     .filter(x=>!q || x.k.toLowerCase().includes(q) || String(AP[x.k].n||'').toLowerCase().includes(q) || String(islOf(x.k)||'').toLowerCase().includes(q))
-    .sort((x,y)=>((st.visited[x.k]?1:0)-(st.visited[y.k]?1:0)) || x.d-y.d).slice(0,40);
+    .sort((x,y)=>(((st.visited||{})[x.k]?1:0)-((st.visited||{})[y.k]?1:0)) || x.d-y.d).slice(0,40);
   const left=ownCharterLeft(st);
   twSheet('Pick your destination', `<p class="small muted">Once a day you can choose where you fly. Pick an airport ${esc(A.n||ac)} can reach from ${esc(st.loc)} and Mari finds a client going there. It pays a little less than the board.</p>
     ${left?'':'<p class="small" style="color:var(--amb)">You\'ve used today\'s charter. Sleep, and you can pick again tomorrow.</p>'}
     <div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap"><select id="own-ac" style="min-width:200px">${acs.map(k=>`<option value="${esc(k)}" ${k===ac?'selected':''}>${esc(AC[k].n||k)}</option>`).join('')}</select><input id="own-q" placeholder="Search airport or island" value="${esc(S._ownQ||'')}" style="flex:1;min-width:180px"></div>
-    <div class="own-list">${L.map(x=>`<button class="own-ap" data-act="own-go" data-to="${esc(x.k)}" ${left?'':'disabled'}><b class="mono">${esc(x.k)}</b><span>${esc(AP[x.k].n||'')}<small>${esc(islOf(x.k)||'')}</small></span><span class="mono small">${Math.round(x.d)} nm</span>${st.visited[x.k]?'':'<span class="chip new">New +15%</span>'}</button>`).join('')||'<p class="small muted">Nothing in range.</p>'}</div>`); }
+    <div class="own-list">${L.map(x=>`<button class="own-ap" data-act="own-go" data-to="${esc(x.k)}" ${left?'':'disabled'}><b class="mono">${esc(x.k)}</b><span>${esc(AP[x.k].n||'')}<small>${esc(islOf(x.k)||'')}</small></span><span class="mono small">${Math.round(x.d)} nm</span>${(st.visited||{})[x.k]?'':'<span class="chip new">New +15%</span>'}</button>`).join('')||'<p class="small muted">Nothing in range.</p>'}</div>`); }
 function ownCharterMake(to){ const st=S.st; const ac=S._ownAc||(document.getElementById('own-ac')||{}).value; const arches=ARCH.filter(a=>!a.network && !a.local && !a.airline && a.id!=='festival' && a.id!=='starling' && (!a.cls||a.cls.includes(AC[ac].cls)) && (typeof archOk!=='function'||archOk(st,a)));
   const order=arches.sort(()=>Math.random()-0.5); let job=null; const keep=S._forceDest; const ea=eligibleAircraft; S._forceDest=to; eligibleAircraft=()=>[ac];
   try{ for(const a of order){ for(let i=0;i<3 && !job;i++){ const j=makeJob(st, a, false); if(j && j.to===to) job=j; } if(job) break; } }catch(_){} finally{ S._forceDest=keep; eligibleAircraft=ea; }
   if(!job){ toast('Nobody is flying there today. Try another airport.'); return; }
-  job.pay=Math.round(job.pay*0.9/10)*10; job.own=1; if(!st.visited[to] && !job.firstVisit){ job.firstVisit=1; job.pay=Math.round(job.pay*1.15/10)*10; }
+  job.pay=Math.round(job.pay*0.9/10)*10; job.own=1; if(!(st.visited||{})[to] && !job.firstVisit){ job.firstVisit=1; job.pay=Math.round(job.pay*1.15/10)*10; }
   st.jobs=(st.jobs||[]).filter(j=>!j.own); st.jobs.unshift(job); twW().ownDay=st.day; save(); twSheetClose(); S.view='board'; render(); toast(`Mari found you a client to ${to}. It's at the top of the board.`); }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="own-open"],[data-act="own-go"]'); if(!b||!S.st) return; if(b.dataset.act==='own-open') ownCharterSheet(); else ownCharterMake(b.dataset.to); });
 document.addEventListener('input', e=>{ if(e.target&&e.target.id==='own-q'){ S._ownQ=e.target.value; clearTimeout(S._ownT); S._ownT=setTimeout(()=>{ const box=document.querySelector('.tw-sheet .own-list'); if(!box) return; const tmp=document.createElement('div'); const keep=twSheet; let html=''; twSheet=(t,h)=>{ html=h; }; try{ ownCharterSheet(); }finally{ twSheet=keep; } tmp.innerHTML=html; const nl=tmp.querySelector('.own-list'); if(nl) box.innerHTML=nl.innerHTML; }, 120); } });

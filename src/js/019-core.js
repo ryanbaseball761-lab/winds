@@ -11,8 +11,8 @@ document.addEventListener('click', e=>{
 });
 async function exportCareer(){
   if(!S.st) return; const text = JSON.stringify(S.st);
-  try{ const dl = window.claude && await claude.use('downloads'); if(dl){ await dl.save({filename:'TradeWinds-save.json', data:text}); toast('Career file saved. Open it in the Calm Hands app to continue there.'); return; } }catch(err){ if(err && err.code==='declined') return; }
-  try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download='TradeWinds-save.json'; document.body.appendChild(a); a.click(); a.remove(); }catch(_){ toast('Saving isn\'t available here. Use Copy instead.'); }
+  try{ const dl = window.claude && await claude.use('downloads'); if(dl){ await dl.save({filename:'CalmHands-save.json', data:text}); toast('Career file saved. Open it in the Calm Hands app to continue there.'); return; } }catch(err){ if(err && err.code==='declined') return; }
+  try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download='CalmHands-save.json'; document.body.appendChild(a); a.click(); a.remove(); }catch(_){ toast('Saving isn\'t available here. Use Copy instead.'); }
 }
 function loadCareerText(text, how){
   try{ const obj=JSON.parse(text); if(!obj || !obj.pilot || !obj.ratings) throw 0; S.st=migrate(obj); S.st.tourDone=true; save(); toast(`Career restored${how?' '+how:''}: ${S.st.pilot.name}, ${fmtH(S.st.minutes)} logged.`); go('board'); return true; }
@@ -23,5 +23,5 @@ async function importCareer(){
   const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
   inp.onchange=()=>{ const f=inp.files&&inp.files[0]; if(!f) return; f.text().then(t=>loadCareerText(t)); }; inp.click();
 }
-/* the desktop app picks up TradeWinds-save.json from Downloads automatically on first launch */
+/* the desktop app picks up CalmHands-save.json (or an older TradeWinds-save.json) from Downloads automatically on first launch */
 (async function(){ if(!window.twNative || !twNative.autoSave) return; try{ if(S.st && S.st.flights>0) return; const t = await twNative.autoSave(); if(!t) return; let o=null; try{ o=JSON.parse(t); }catch(_){ return; } if(!S.st || (S.st.flights===0 && o.flights>0)) loadCareerText(t, 'from your Downloads folder'); }catch(_){} })();

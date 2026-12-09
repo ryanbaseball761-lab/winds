@@ -216,3 +216,21 @@ document.head.insertAdjacentHTML('beforeend', `<style id="tbfit">
    the player just did can change the scroll position */
 (function(){ let lastInput=0; ['pointerdown','keydown','touchstart'].forEach(t=>addEventListener(t,()=>{ lastInput=Date.now(); },true));
   const base=render; render=function(){ if(Date.now()-lastInput>700) S.keepScroll=true; return base.apply(this,arguments); }; })();
+/* phones: a job title wraps instead of hiding its "Bonus" / "Urgent" tag off the edge */
+document.head.insertAdjacentHTML('beforeend', `<style id="jrt-wrap">@media (max-width:600px){ main .jr-t{white-space:normal!important;overflow:visible!important} }</style>`);
+/* a redraw while the debrief is open (a phone message, a sim tick) keeps what the player already filled in */
+(function(){ const base=render; render=function(){ const fm=document.getElementById('debrief'); let saved=null;
+  if(fm){ saved=[...fm.elements].filter(e=>e.name||e.id).map(e=>({k:e.id?'#'+e.id:`[name="${e.name}"]`+(e.type==='radio'||e.type==='checkbox'?`[value="${e.value}"]`:''), radio:e.type==='radio'||e.type==='checkbox', v:e.value, c:e.checked})); saved.ds=Object.assign({}, fm.dataset); }
+  const r=base.apply(this, arguments);
+  if(saved){ const f2=document.getElementById('debrief'); if(f2 && f2!==fm){ for(const x of saved){ let e=null; try{ e=f2.querySelector(x.k); }catch(_){} if(!e) continue; if(x.radio) e.checked=x.c; else if(e.type!=='file') e.value=x.v; } Object.assign(f2.dataset, saved.ds); } }
+  return r; }; })();
+/* the same for every field on a page (bank amount, bring-your-own aircraft, Butter Cup friend code): a background redraw
+   keeps what's typed and where the cursor is. Not right after a click or Enter, when the player meant to submit. */
+(function(){ let lastAct=0; addEventListener('pointerdown',()=>{ lastAct=Date.now(); },true); addEventListener('keydown',e=>{ if(e.key==='Enter') lastAct=Date.now(); },true);
+  const base=render; render=function(){ const m=document.querySelector('main'); let saved=null, foc=null;
+    if(m && Date.now()-lastAct>700){ saved=[...m.querySelectorAll('input[id],select[id],textarea[id]')].filter(e=>!e.closest('#debrief') && (e.type==='checkbox'||e.type==='radio' ? e.checked!==e.defaultChecked : e.tagName==='SELECT' ? [...e.options].some(o=>o.selected!==o.defaultSelected) : e.value!==e.defaultValue)).map(e=>({id:e.id, v:e.value, c:e.checked}));
+      const a=document.activeElement; if(a && a.id && m.contains(a) && /INPUT|TEXTAREA/.test(a.tagName)) foc={id:a.id, s:a.selectionStart, e:a.selectionEnd}; }
+    const r=base.apply(this, arguments);
+    if(saved && saved.length){ for(const x of saved){ const e=document.getElementById(x.id); if(!e) continue; if(e.type==='checkbox'||e.type==='radio') e.checked=x.c; else e.value=x.v; } }
+    if(foc){ const e=document.getElementById(foc.id); if(e && document.activeElement!==e){ try{ e.focus({preventScroll:true}); if(foc.s!=null) e.setSelectionRange(foc.s, foc.e); }catch(_){} } }
+    return r; }; })();
