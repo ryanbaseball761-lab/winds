@@ -197,7 +197,7 @@ function nightRampArt(acId, blue){ const jumbo = acId==='B748';
   <g stroke="#9fb2c8" stroke-opacity=".22" stroke-width="2">${rain}</g></svg>`; }
 (function(){ const c=document.createElement('style'); c.textContent='.cut-bg:has(.nightramp){filter:brightness(.95) saturate(.9)}'; document.head.appendChild(c); })();
 /* the old ramp painting (a jet that read as a bomber) is retired: every ramp scene is the drawn one, with the plane you're flying */
-(function(){ if(typeof SCENES==='undefined') return; SCENES.ramp=()=>{ const st=S.st, j=st&&((st.active&&st.active.job)||(st.last&&st.last.job)); const ac=(j&&j.ac)||'CJ4'; const t=j?Math.min(1439,(j.dep||600)+(j.est||0)):1200;
+(function(){ if(typeof SCENES==='undefined') return; SCENES.ramp=()=>{ const st=S.st, j=st&&((st.active&&st.active.job)||(st.last&&st.last.job)); const ac=(j&&j.ac)||'C172'; const t=j?Math.min(1439,(j.dep||600)+(j.est||0)):440;
   return (t>=420 && t<=1110 && typeof dayRampArt==='function') ? dayRampArt(ac,t) : nightRampArt(ac); }; })();
 
 /* the Auto button, and a slow continuous drift on the scene art (none if you prefer reduced motion) */

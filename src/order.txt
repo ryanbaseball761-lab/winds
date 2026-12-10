@@ -142,4 +142,5 @@ zz-cockpit.js
 zz-polish.js
 zz-handmade.js
 zz-calm.js
+zz-type.js
 zz-boot.js
