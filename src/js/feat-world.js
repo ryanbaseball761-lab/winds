@@ -38,7 +38,7 @@ const DAY_HOOKS = [];
 /* =====================================================================
    PHONE
    ===================================================================== */
-const PH_WHO = { dez:'Dez', mari:'Mari', castillo:'Castillo', tico:'Tico', reyes:'Reyes', hartwell:'Hartwell', medina:'Medina', unknown:'Unknown number', bank:'Island Credit Union', contact:'' };
+const PH_WHO = { dez:'Dez', mari:'Mari', castillo:'Castillo', tico:'Tico', reyes:'Reyes', hartwell:'Hartwell', medina:'Medina', unknown:'Unknown number', bank:'Island Credit Union', contact:'Unknown number', vivienne:'Vivienne', abe:'Abe', halcon:'Halcón', lionel:'Hartwell', ops:'Coral Wing office' };
 
 /* need: chapters that must be done; not: chapters that must NOT be done yet; crime: only once Castillo's work started */
 const PHONE_POOL = [
@@ -71,7 +71,7 @@ const PHONE_POOL = [
   {id:'c3', from:'castillo', need:['CR15'], not:['CRB'], crime:true, text:`Congratulations on the airline. I mean it. Half of it is mine, of course.`,
     opts:[{t:`We'll talk`, reply:`We will.`}, {t:`It's mine`, reply:`Enjoy it while it is.`, rep:{castillo:-4}, heat:2}]},
   {id:'t3', from:'tico', need:['CR11'], text:`im ok boss. new number. dont look for me. thank u`, gate:f=>f.ticoRan},
-  {id:'d4', from:'dez', need:['CR12'], text:`out. lawyer says i owe u. i say we're even. beer friday`, gate:f=>f.dezFree},
+  {id:'d4', from:'dez', need:['CR12'], not:['CR13'], text:`out. lawyer says i owe u. i say we're even. beer friday`, gate:f=>f.dezFree},
   {id:'m4', from:'mari', need:['CR16'], text:`Saw the 747 leave from the office window. Couldn't decide if I was proud or terrified. Both, I think.`},
   {id:'b1', from:'bank', need:[], text:`Island Credit Union: your account is now active. Savings pay 4.5% APY. Reply STOP to opt out.`},
 ];
@@ -437,7 +437,7 @@ AFTER_RESULT.push(function reactText(st, job, f, res){ if(!res || job.kind==='ch
   if(res.crash) m={from:'dez', text:`heard about ${isl}. you ok? the plane isn't. call me when you can`};
   else if(fpm!=null && fpm>=15 && fpm<90) m={from:'mari', text:`Tower at ${job.to} says you put it on at ${fpm} fpm. Don't let it go to your head. (Nice.)`};
   else if(fpm!=null && fpm>450) m={from:'dez', text:`${fpm} fpm into ${isl}?? i'm going to be checking that gear all night`};
-  else if(res.grade==='A' && story && crime_) m={from:'castillo', text:`Clean work at ${isl}. I notice clean work.`};
+  else if(res.grade==='A' && job.network && crime_ && !wDone('CR15')) m={from:'castillo', text:`Clean work at ${isl}. I notice clean work.`};
   else if(first && ap.n) m={from:'mari', text:`First time into ${ap.n}? Tell me how it was. Some of those approaches look easier on the chart.`};
   else if(job.wx && /storm|rain|squall/i.test(JSON.stringify(job.wx))) m={from:'dez', text:`flying in that weather to ${isl}. you're braver than me. or dumber. can't decide`};
   else if(res.grade==='D'||res.grade==='F') m={from:'mari', text:`That one to ${isl} wasn't your best. Happens to everyone. Once.`};

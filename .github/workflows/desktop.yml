@@ -27,7 +27,7 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v4
         with:
-          name: TradeWinds-installer
+          name: CalmHands-installer
           path: desktop/dist/*.exe
       # a tag push also publishes the installer as a public beta release (Releases page), so testers can download it
       - name: Publish the beta release
@@ -36,7 +36,7 @@ jobs:
         with:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && format('desktop-v{0}', inputs.version) || github.ref_name }}
           target_commitish: ${{ github.sha }}
-          name: Trade Winds beta ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
+          name: Calm Hands beta ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
           prerelease: false
           make_latest: true
           body_path: docs/launch/release-notes.md

@@ -210,11 +210,11 @@ const REACT = {
   CR12: [['dez',`I'll pay you back. Every cent. Maybe not in cash.`],['dez',`Tell Mari I'm sorry. Not you. Her.`]],
   CR13: [['mari',`Partners. God help us both.`],['mari',`Look after the Cessna. It deserves better than you.`],['mari',`Two sets of books. I'll need a bigger desk.`]],
   CR14: [['castillo',`Leverage. You're learning.`],['reyes',`This is enough to start. Not enough to finish.`]],
-  CR15: [['castillo',`Seventy is generous. I'm in a generous mood.`],['castillo',`Yours. Say that again. Slowly.`],['castillo',`They'll learn fast. They always do.`]],
+  CR15: [['castillo',`Thirty. You've learned to negotiate. I'm almost proud.`],['castillo',`Yours. Say that again. Slowly.`],['castillo',`They'll learn fast. They always do.`]],
   CRB:  [['castillo',`Then we'll see whose people are better.`],['castillo',`Good. We'll both pretend.`]],
   CRT:  [['medina',`Partners, then. Don't make me regret it.`],['reyes',`Medina's routes. You just made a very dangerous friend. Me.`]],
 };
-function reactShot(m, i, fx){ const r=(REACT[m.id]||[])[i]; if(!r || !CAST[r[0]]) return null; return [CAST[r[0]].n, r[0], r[1]+(fx?`\n${fx}`:'')]; }
+function reactShot(m, i, fx){ const r=(REACT[m.id]||[])[i]; if(!r || !CAST[r[0]]) return null; const REACT_HERE={CR4:['castillo'],CR8:['castillo','tico'],CR9:['reyes'],CR10:['castillo'],CR12:['dez'],CR13:['mari'],CR15:['castillo'],CRM:['medina'],CRT:['medina']}; const here=(REACT_HERE[m.id]||[]).includes(r[0]); return [here?placeName(m.to):(r[0]==='dez'||r[0]==='tico'?'Text message':'Phone call'), r[0], r[1]+(fx?`\n${fx}`:'')]; }
 
 /* recap lines ("Previously on") for the third options */
 (function(){ if(typeof CHOICE_RECAP==='undefined') return; const put=(id,t)=>{ CHOICE_RECAP[id]=CHOICE_RECAP[id]||[]; CHOICE_RECAP[id][2]=t; };

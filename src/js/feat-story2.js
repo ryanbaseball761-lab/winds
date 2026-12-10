@@ -28,7 +28,7 @@ addChoice('CR8', { q:`Castillo meets you on the ramp with an umbrella he doesn't
   {t:'Nothing now. A favor, later', out:`Castillo looks at you for a long moment. "A favor," he repeats. "Smart. Most people take the money." He doesn't look pleased.`, flag:'castilloFavor', power:2}
 ]});
 storyText('CR10', f=> f.ticoSchool ? {from:'tico', fromName:'Tico', text:`BOSS. I passed the written exam. 92%!!! The instructor says I have good hands. I told him I learned from the best 😎`} : null, 12000);
-proDyn('CR11', (f,P)=>{ if(f.informant) P.splice(1,0,['The villa',null,'You know exactly who has been talking to the DEA. You\'ve been doing it every Tuesday from a pay phone in Marigot.']);
+proDyn('CR11', (f,P)=>{ if(false && f.informant && !P.some(x=>Array.isArray(x)&&/talking to the DEA/.test(x[2]||''))) P.splice(1,0,['The villa',null,'You know exactly who has been talking to the DEA. You\'ve been doing it every Tuesday from a pay phone in Marigot.']);
   if(f.ticoSchool) P.push(['The ramp','tico','I passed my written test, boss. Ninety-two percent. You were right about me.']); return P; });
 
 /* ---------- Reyes closes in ---------- */
@@ -39,7 +39,7 @@ storyText('CRM', f=> f.informant ? {from:'reyes', fromName:'Reyes', text:`Castil
 proDyn('CR15', (f,P)=>{ P.unshift(['Juliana cargo ramp · 5:50 AM','reyes','Routine inspection. Eighteen tons of flowers. I love flowers.'], ['Cargo ramp',null,'She cuts open the first pallet. Roses. The second. Roses. She stands in front of the third one for a long time.'], ['Cargo ramp','reyes','Next time I open the third one.']); return P; });
 /* the warning nobody else gives you: Castillo is talking to Medina (sets up chapter 17) */
 storyText('CR15', f=> ({from:'reyes', fromName:'Reyes', text:`Castillo had lunch with Rafael Medina in Kingston on Tuesday. Two hours, private room. Did he mention it? I didn't think so.`}), 15000);
-storyText('CRB', f=> ({from:'reyes', fromName:'Reyes', text: f.informant ? `I heard about the trucks. I told you. Are you ready to end this now?` : `I heard you lost a whole load. Castillo's friends aren't your friends. My number hasn't changed.`}), 9000);
+storyText('CRB', f=> ({from:'reyes', fromName:'Reyes', text: f.warned ? `Three trucks at Cancún and an empty ramp. Somebody tipped you off. Castillo's friends aren't your friends. My number hasn't changed.` : f.informant ? `I heard about the trucks. I told you. Are you ready to end this now?` : `I heard you lost a whole load. Castillo's friends aren't your friends. My number hasn't changed.`}), 9000);
 storyText('CRT', f=> ({from:'reyes', fromName:'Reyes', text:`Miami. I know about Miami. I'll be on the ramp either way. What happens when the door opens is up to you.`}), 9000);
 
 /* ---------- Mari ---------- */
@@ -51,20 +51,20 @@ storyText('CR13', f=> f.mari||f.mariBooks ? null : {from:'mari', fromName:'Mari'
 storyText('CR15', f=> (!f.mari && !f.mariBooks && S.st && S.st.story.done.CR13) ? {from:'mari', fromName:'Mari', text:`Saw your airline on the news. Caribe Cargo. Nice paint. Congratulations, I guess.`} : null, 26000);
 
 /* ---------- Castillo and Medina, and Hartwell ---------- */
-proDyn('CR10', (f,P)=>{ P.unshift(['St. Croix · hotel terrace · the night before',null,'At the next table, Lionel Hartwell, the Englishman from the San Juan hangar, is reading the Financial Times. Castillo raises a glass to him. The man doesn\'t raise one back.'], ['The terrace','castillo','Lionel Hartwell. He owns half of Mustique and owes me the other half. You met him in San Juan, with the jet. He remembers you, believe me.']); return P; });
+proDyn('CR10', (f,P)=>{ P.unshift(['St. Croix · hotel terrace · that evening',null,'At the next table, Lionel Hartwell, the Englishman from the San Juan hangar, is reading the Financial Times. Castillo raises a glass to him. The man doesn\'t raise one back.'], ['The terrace','castillo','Lionel Hartwell. He owns half of Mustique and owes me the other half. You met him in San Juan, with the jet. He remembers you, believe me.']); return P; });
 
 /* ---------- new decisions ---------- */
 addChoice('CR7', { q:`Unloading at San Juan, you find Arnaud's laptop bag under the rear seat. He forgot it in the rush. Castillo's people will come looking for it.`, opts:[
-  {t:'Give it to Castillo', out:`Castillo's driver takes it without a word. That night your envelope has an extra thousand in it, and a note: "Thank you for being tidy."`, cash:1000, power:3, flag:'gaveBag'},
-  {t:'Copy the laptop, then hand it over', out:`It takes eleven minutes in a locked hangar bathroom. The bag goes to Castillo. The copy flies home with you and goes into a fuel drum nobody ever opens.`, heat:3, flag:'arnaudCopy'},
-  {t:'Throw it in the sea', out:`You drop it off the end of the fishing pier at 2 AM. Whatever Arnaud was afraid of, now nobody will ever know. You sleep surprisingly well.`, con:-1, flag:'bagSea'}
+  {t:'Give it to Castillo', out:`Castillo's driver takes it without a word. That night your envelope has an extra thousand in it, and a note: "Thank you for being tidy." Two days later, Arnaud is found floating in San Juan harbor. Castillo calls: "Loose ends. Not yours."`, cash:1000, power:3, flag:'gaveBag'},
+  {t:'Copy the laptop, then hand it over', out:`It takes eleven minutes in a locked hangar bathroom. The bag goes to Castillo. The copy flies home with you and goes into a fuel drum nobody ever opens. Two days later, Arnaud is found floating in San Juan harbor.`, heat:3, flag:'arnaudCopy'},
+  {t:'Throw it in the sea', out:`You drop it off the end of the fishing pier at 2 AM. Whatever Arnaud was afraid of, now nobody will ever know. Two days later, Arnaud is found floating in San Juan harbor, and you stop sleeping well.`, con:-1, flag:'bagSea'}
 ]});
 addChoice('CR10', { q:`Castillo slides an envelope across the table, the biggest one yet. "Don't spend it all on airplanes."`, opts:[
   {t:'Pay off Coral Wing\'s bank loan, anonymously', out:`It takes one phone call and a bank in Nevis that doesn't ask questions. Somewhere, Mari is reading a letter that says her debt is gone.`, cash:-20000, flag:'paidMari'},
   {t:'Start a stash nobody knows about', out:`A safety deposit box in Curaçao, under a name that isn't yours. The first thing in it is this envelope. It won't be the last.`, flag:'stash'},
   {t:'Put it back into the business', out:`"Good," Castillo says, and he means it. "Money that sits still is money that gets found." You're in deeper now. It feels like the right size.`, power:5}
 ]});
-addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers are on their way. For about twenty minutes, nobody is counting.`, opts:[
+addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. The buyers are on their way. For about twenty minutes, nobody is counting.`, opts:[
   {t:'Deliver every kilo', out:`The buyers count it twice and come up exact both times. Word gets around: your loads are never light. That's worth more than any one load.`, power:6},
   {t:'Take ten tons off for yourself', out:`Ten tons go to a warehouse in Ocho Rios that only you know about. If Castillo notices, he doesn't say so. Yet.`, flag:'skim2', heat:4},
   {t:'Text Reyes where the load is going', out:`Two words and an address, from a phone you throw in the bay afterwards. Three days later, the buyers' warehouse is on the news.`, flag:'tipReyes', heat:-6, power:-4}
@@ -96,7 +96,7 @@ addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers
   CR7:[['castillo','Tidy people live longer. Remember that.'],['dez','A copy? You\'re either very smart or very stupid, rookie.'],['dez','The sea keeps secrets better than anyone I know.']],
   CR8:[['castillo','Money. Good. I understand money.'],['tico','Flight school?! Boss. BOSS. I won\'t let you down.'],['castillo','A favor. I\'ll remember you asked for that.']],
   CR10:[['dez','Mari cried in the office today. Happy crying. I think.'],['castillo','Curaçao is lovely this time of year. I hear.'],['castillo','Now you\'re family.']],
-  CR16:[['castillo','Exact to the kilo. This is why I trust you.'],['dez','Ten tons, rookie? Somebody\'s going to count eventually.'],['reyes','Thank you. Delete this number.']]
+  CR16:[['dez','Exact to the kilo. Word travels, rookie. Now everybody wants your planes.'],['dez','Ten tons, rookie? Somebody\'s going to count eventually.'],['reyes','Thank you. Delete this number.']]
 }); })();
 
 /* =====================================================================
@@ -107,7 +107,7 @@ proDyn('CR4', (f,P)=>{ P.unshift(['Coral Wing Air · 7:10 AM','mari','Sit. I mad
 /* Castillo: polite, and you find out what polite costs */
 proDyn('CR5', (f,P)=>{ const i=P.findIndex(s=>s[1]==='castillo'); P.splice(i<0?P.length:i+1, 0, ['Phone call','castillo','Before you, I had a pilot called Ruben. Good hands, like yours. He counted the bags once. Just once.'], ['Phone call',null,'He lets the silence sit there. Then he asks whether you\'ve had breakfast.']); return P; });
 /* the cliffhanger closes on the cold open: you've already seen where this ends */
-(function(){ if(typeof CLIFF_SHOTS==='undefined' || CLIFF_SHOTS._ff) return; CLIFF_SHOTS.push(
+(function(){ return; if(typeof CLIFF_SHOTS==='undefined' || CLIFF_SHOTS._ff) return; CLIFF_SHOTS.push(
   {card:true, kicker:'Two years later', title:'Miami', sub:'<p>2:14 AM. Rain on the windshield of a Boeing 747.</p>', auto:2200},
   ['Miami cargo ramp · 2:14 AM',null,'Blue lights circling the ramp. A woman in a rain jacket stands by the nose gear with a badge in her hand.'],
   ['Miami cargo ramp','reyes','Two years, pilot. I told you I\'d see you soon.']); CLIFF_SHOTS._ff=1; })();

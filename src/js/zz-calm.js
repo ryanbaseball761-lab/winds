@@ -15,7 +15,7 @@ try{ if(typeof TW_AMB!=='undefined' && TW_AMB.node){ TW_AMB.node.stop(); TW_AMB.
 /* synthesized voices only when the player turns Voices on */
 (function(){ const SS=window.speechSynthesis; if(!SS) return; const sp=SS.speak.bind(SS); SS.speak=function(u){ if(!(typeof voiceOn==='function' && voiceOn())) return; return sp(u); }; })();
 /* Settings: one clear sound section */
-AFTER_RENDER.push(function soundSettings(){ if(S.view!=='hangar'||S.hangarTab!=='settings') return; const m=document.querySelector('main'); if(!m||m.querySelector('.calm-sound')) return; const p=m.querySelector('section.panel'); if(!p) return;
+AFTER_RENDER.push(function soundSettings(){ return; /* the game has no audio now: no sound settings */ if(S.view!=='hangar'||S.hangarTab!=='settings') return; const m=document.querySelector('main'); if(!m||m.querySelector('.calm-sound')) return; const p=m.querySelector('section.panel'); if(!p) return;
   const sfx=sfxOn(), mus=musicOn(), vo=voiceOn();
   p.insertAdjacentHTML('afterbegin', `<div class="calm-sound" style="margin:0 0 16px"><p class="label">Sound</p><div class="stack" style="gap:6px;margin-top:6px">
     <label class="row" style="gap:8px"><input type="checkbox" data-act="calm-snd" data-k="sfx" ${sfx?'checked':''}> Sound effects (phone, clicks)</label>
@@ -52,7 +52,7 @@ function calmReading(){ return Date.now()-CALM_IN.wheel<4000 && CALM_IN.wheel>CA
 
 /* ---------- 3. the phone, pointed out once ---------- */
 function phoneHasBadge(){ try{ const b=document.querySelector('[data-act="w-phone"]'); if(!b) return false; return [...b.querySelectorAll('b,i,span,em')].some(e=>/[1-9]/.test(e.textContent||'') && e.offsetParent!==null && getComputedStyle(e).display!=='none'); }catch(_){ return false; } }
-AFTER_RENDER.push(function phoneIntro(){ const st=S.st; if(!st||(st.ui&&st.ui.phoneTip)||!phoneHasBadge()||document.querySelector('.tour-offer,.tour-tip')) return; if(document.querySelector('.cut,.tw-sheet-bg,.title-screen,.phone-tip,.after-go')) return;
+AFTER_RENDER.push(function phoneIntro(){ return; /* the corner popup does this job now */ const st=S.st; if(!st||(st.ui&&st.ui.phoneTip)||!phoneHasBadge()||document.querySelector('.tour-offer,.tour-tip')) return; if(document.querySelector('.cut,.tw-sheet-bg,.title-screen,.phone-tip,.after-go')) return;
   const b=document.querySelector('[data-act="w-phone"]'); if(!b) return; const r=b.getBoundingClientRect(); if(!r.width) return;
   const tip=document.createElement('div'); tip.className='phone-tip'; tip.setAttribute('role','status');
   tip.innerHTML=`<b>Your phone</b><p>Mari, Dez and others text you here. Some messages ask for a reply. The number shows how many are new.</p><button class="btn sm primary" type="button">Got it</button>`;
@@ -169,3 +169,49 @@ body.has-r6pill main{padding-bottom:84px}</style>`);
 setInterval(()=>{ const on=!!document.querySelector('.r6-pill:not([hidden])') && getComputedStyle(document.querySelector('.r6-pill')).display!=='none'; document.body.classList.toggle('has-r6pill', on); }, 1000);
 /* splash: the logo text vanishes first so it never ghosts over the title page text while fading */
 document.head.insertAdjacentHTML('beforeend', `<style>#tw-splash.out .sp-in{opacity:0!important;transition:opacity .12s!important}</style>`);
+
+/* ---------- no audio anywhere: every sound, music and voice switch is off and hidden ---------- */
+try{ localStorage.setItem('tw.sfx','off'); localStorage.setItem('tw.voice','off'); }catch(_){}
+window.sfxOn=function(){ return false; }; window.voiceOn=function(){ return false; }; window.musicOn=function(){ return false; };
+try{ if(typeof MUSIC!=='undefined' && MUSIC){ ['play','start','next','resume'].forEach(k=>{ if(typeof MUSIC[k]==='function') MUSIC[k]=function(){}; }); } }catch(_){}
+document.head.insertAdjacentHTML('beforeend', `<style>.voice-btn,.cut-auto,[data-act="voice-test"],[data-act="sfx-toggle"],[data-act="voice"],[data-act="music-tog"],[data-act="mute"]{display:none!important}</style>`);
+/* desktop app: the window's minimise / maximise / close buttons sit over the top-right corner; keep the phone, search and settings clear of them */
+document.head.insertAdjacentHTML('beforeend', `<style>html.tw-app .cbar{padding-right:max(150px, calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 16px))!important}</style>`);
+
+/* ---------- phone: messages that no longer fit the story expire, and new ones are impossible to miss ---------- */
+function chDoneN(){ try{ return mainChapters().filter(m=>S.st.story.done[m.id]).length; }catch(_){ return 0; } }
+function phoneExpired(m){ if(!m || m.ans!=null) return false; const p=PHONE_POOL.find(x=>x.id===m.pid); const opts=(p&&p.opts)||m.optsFull; if(!opts) return false;
+  if(p && (p.not||[]).some(id=>wDone(id))) return true; if(m.chAt!=null && chDoneN()-m.chAt>=2) return true; if(m.chAt==null && m.day!=null && S.st && S.st.day-m.day>=4) return true; return false; }
+function phoneSweep(){ try{ if(!S.st) return; let n=0; twW().phone.msgs.forEach(m=>{ if(phoneExpired(m)){ m.ans=-1; m.ansT='No reply. That was a while ago now.'; m.reply=null; m.read=true; n++; } }); if(n) save(); }catch(_){} }
+(function(){ const base=phonePush; phonePush=function(m){ if(m && m.chAt==null) m.chAt=chDoneN(); const r=base.apply(this,arguments); setTimeout(phPop, 300); return r; }; })();
+(function(){ const base=phoneBadge; phoneBadge=function(){ phoneSweep(); return base.apply(this,arguments); }; })();
+(function(){ const base=openPhone; openPhone=function(){ phoneSweep(); document.querySelectorAll('.ph-pop').forEach(e=>e.remove()); return base.apply(this,arguments); }; })();
+(function(){ const base=toast; toast=function(t){ if(/^Your phone buzzes/.test(String(t||''))) return; return base.apply(this,arguments); }; })();
+function phPop(){ try{ const st=S.st; if(!st) return; if(document.querySelector('.cut,.title-screen,.tour-tip')){ clearTimeout(phPop._t); phPop._t=setTimeout(phPop, 1200); return; }
+  const L=twW().phone.msgs.filter(m=>!m.read); document.querySelectorAll('.ph-pop').forEach(e=>e.remove()); if(!L.length) return;
+  const who=[...new Set(L.map(m=>m.fromName||PH_WHO[m.from]||'Unknown number'))]; const top=L[0]; const tx=String(top.text||''); const more=L.length>1?`<p class="ph-pop-more">+ ${L.length-1} more from ${esc(who.slice(0,3).join(', '))}</p>`:'';
+  const d=document.createElement('div'); d.className='ph-pop'; d.setAttribute('role','status');
+  d.innerHTML=`<button class="ph-pop-x" aria-label="Dismiss" data-act="ph-pop-x">×</button><p class="ph-pop-k">New message</p><p class="ph-pop-who">${esc(top.fromName||PH_WHO[top.from]||'Unknown number')}</p><p class="ph-pop-t">${esc(tx.length>110?tx.slice(0,108)+'…':tx)}</p>${more}<button class="btn sm primary" data-act="w-phone">Open phone</button>`;
+  document.body.appendChild(d); }catch(_){} }
+document.addEventListener('click', e=>{ if(e.target.closest('[data-act="ph-pop-x"]')){ e.preventDefault(); document.querySelectorAll('.ph-pop').forEach(x=>x.remove()); try{ twW().phone.msgs.forEach(m=>{ m.read=true; }); save(); phoneBadge(); }catch(_){} } else if(e.target.closest('.ph-pop [data-act="w-phone"]')) setTimeout(()=>document.querySelectorAll('.ph-pop').forEach(x=>x.remove()),0); }, true);
+document.head.insertAdjacentHTML('beforeend', `<style>
+.ph-pop{position:fixed;bottom:84px;right:16px;z-index:9000;width:320px;max-width:calc(100vw - 32px);background:#161b20;border:1px solid #e8735a;border-radius:12px;padding:14px 16px 14px;box-shadow:0 14px 40px rgba(0,0,0,.55);-webkit-app-region:no-drag}
+.ph-pop p{margin:0}.ph-pop-k{font-size:12px;color:#e8735a;font-weight:600}.ph-pop-who{font-weight:700;margin-top:2px!important}.ph-pop-t{margin:4px 0 10px!important;color:#d6d9dc;line-height:1.4}.ph-pop-more{font-size:12px;color:#9aa3ab;margin:-4px 0 10px!important}
+.ph-pop-x{position:absolute;top:6px;right:8px;background:none;border:0;color:#9aa3ab;font-size:20px;cursor:pointer;line-height:1}
+.cb-phone b{background:#e8735a!important;color:#fff!important;font-weight:700!important;min-width:18px;height:18px;border-radius:9px!important;font-size:11px!important}
+</style>`);
+AFTER_RENDER.push(function phPopKeep(){ if(!document.querySelector('.ph-pop') && S.st && twW().phone.msgs.some(m=>!m.read) && !phPop._dismissed) phPop(); });
+
+/* ---------- after a main-story flight, the Story page is home: no separate result page to read first ---------- */
+AFTER_RENDER.push(function landToStory(){ const k=afterKeyNow(); if(!k || S.view!=='flight') return; const c=crime(S.st); c.afterSeen=c.afterSeen||{}; if(c.afterSeen[k] || S._landedTo===k) return;
+  S._landedTo=k; setTimeout(()=>{ if(S.view==='flight'){ S.view='story'; S.storyTab='chapter'; S.keepScroll=false; render(); try{ scrollTo(0,0); }catch(_){} } }, 0); });
+AFTER_RENDER.push(function storyLanded(){ if(S.view!=='story') return; const st=S.st, L=st&&st.last; const k=afterKeyNow(); if(!k) return; const m=document.querySelector('main'); if(!m || m.querySelector('.landed')) return;
+  const c=crime(st); const seen=c.afterSeen&&c.afterSeen[k]; const g=L.res&&L.res.grade, pay=L.out&&L.out.pay; const where=placeName(L.job.to);
+  const line=`<b>${esc(L.job.title)}</b> · landed at ${esc(where)}${g?` · Grade ${esc(g)}`:''}${pay?` · ${money(pay)}`:''}`;
+  m.insertAdjacentHTML('afterbegin', seen ? `<section class="panel landed done"><span class="small">Last flight: ${line}</span><button class="btn sm ghost" data-act="landed-details">Flight details</button></section>`
+    : `<section class="panel landed"><p class="label">You're on the ground</p><p style="margin:2px 0 12px">${line}</p><div class="row" style="gap:10px"><button class="btn primary" data-act="after-go">Continue the story ▶</button><button class="btn sm ghost" data-act="landed-details">Flight details</button></div></section>`);
+  if(!seen){ [...m.children].forEach(x=>{ if(!x.classList.contains('landed')) x.style.display='none'; }); } });
+document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="landed-details"]')) return; e.preventDefault(); S.view='flight'; S.showResult=true; S.keepScroll=false; render(); try{ scrollTo(0,0); }catch(_){} });
+/* the aftermath scene ends on the Story page, showing what comes next */
+(function(){ const base=playAftermath; playAftermath=function(){ if(S.view==='flight' && afterKeyNow()){ S.view='story'; } return base.apply(this,arguments); }; })();
+document.head.insertAdjacentHTML('beforeend', `<style>main .landed{border:1px solid #e8735a!important;margin-bottom:18px!important}main .landed.done{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px!important;border-color:rgba(255,255,255,.1)!important}</style>`);

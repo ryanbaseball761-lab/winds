@@ -24,7 +24,7 @@ function twitchMsg(user, text){ if(/^!tip\b/i.test(String(text)) && S.st){ const
   v.by[user.toLowerCase()]=i; voteRender(); }
 
 /* a vote over a set of buttons that are on screen right now */
-function startVote(key, buttons){ if(document.querySelector('.cut')) return; const P=streamP(); if(TWITCH.vote && TWITCH.vote.key===key) return; endVote(false);
+function startVote(key, buttons){ if(document.querySelector('.cut') && !buttons.every(b=>b.closest('.cut'))) return; const P=streamP(); if(TWITCH.vote && TWITCH.vote.key===key) return; endVote(false);
   TWITCH.vote={ key, n:buttons.length, by:{}, t0:Date.now(), sec:P.sec, buttons };
   buttons.forEach((b,i)=>{ if(!b.querySelector('.tw-n')){ const s=document.createElement('span'); s.className='tw-n'; s.textContent=String(i+1); b.prepend(s); const c=document.createElement('span'); c.className='tw-c'; b.append(c); } });
   let bar=document.getElementById('tw-vote'); if(!bar){ bar=document.createElement('div'); bar.id='tw-vote'; bar.setAttribute('role','status'); document.body.appendChild(bar); }
@@ -33,7 +33,7 @@ function voteTally(v){ const t=Array(v.n).fill(0); Object.values(v.by).forEach(i
 function voteRender(){ const v=TWITCH.vote, bar=document.getElementById('tw-vote'); if(!v||!bar) return; const t=voteTally(v), total=t.reduce((a,b)=>a+b,0), left=Math.max(0, Math.ceil(v.sec-(Date.now()-v.t0)/1000));
   v.buttons.forEach((b,i)=>{ const c=b.querySelector('.tw-c'); if(c) c.textContent = total ? ` ${Math.round(t[i]/total*100)}%` : ''; });
   bar.innerHTML=`<b>Chat is deciding</b><span>Type ${Array.from({length:v.n},(_,i)=>`<kbd>${i+1}</kbd>`).join(' ')} in chat · ${total} vote${total===1?'':'s'}</span><i class="mono">${left}s</i>`; }
-function endVote(pick){ if(pick && document.querySelector('.cut') && TWITCH.vote){ const v0=TWITCH.vote; setTimeout(()=>{ if(TWITCH.vote===v0) endVote(pick); }, 800); return; }   // the pick waits for the scene
+function endVote(pick){ if(pick && document.querySelector('.cut') && TWITCH.vote && !TWITCH.vote.buttons.every(b=>b.closest('.cut'))){ const v0=TWITCH.vote; setTimeout(()=>{ if(TWITCH.vote===v0) endVote(pick); }, 800); return; }   // the pick waits for the scene
   const v=TWITCH.vote; TWITCH.vote=null; const bar=document.getElementById('tw-vote'); if(bar) bar.remove(); if(!v) return;
   v.buttons.forEach(b=>b.querySelectorAll('.tw-n,.tw-c').forEach(x=>x.remove()));
   if(!pick) return; const t=voteTally(v); const total=t.reduce((a,b)=>a+b,0); if(!total){ toast('No votes from chat. Your call.'); return; }
@@ -44,6 +44,7 @@ setInterval(()=>{ try{ const P=streamP(); if(!P.on){ if(TWITCH.ws) twitchClose()
   const v=TWITCH.vote;
   if(v){ if(!v.buttons.every(b=>b.isConnected) ){ endVote(false); return; } if((Date.now()-v.t0)/1000 >= v.sec) endVote(true); else voteRender(); return; }
   if(TWITCH.state!=='live') return;
+  const co=[...document.querySelectorAll('.cut .cut-opt:not([disabled])')]; if(co.length>1) return startVote('cut:'+((document.querySelector('.cut .cut-q')||{}).textContent||'').slice(0,40), co);
   const ch=[...document.querySelectorAll('.choice [data-act="crime-choose"]')]; if(ch.length>1 && S.st && S.st.last) return startVote('ch:'+S.st.last.job.story, ch);
   const bt=[...document.querySelectorAll('.beat [data-act="beat-opt"]')]; if(bt.length>1){ const k=(document.querySelector('.beat .bt-t')||{}).textContent||''; return startVote('beat:'+k.slice(0,40), bt); }
 }catch(_){} }, 1000);

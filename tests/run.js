@@ -22,7 +22,7 @@ const results=[]; const ok=(n,c,info)=>{ results.push([n,!!c,info||'']); };
   ok('no script errors during the story', p._errs.length===0, p._errs.join(' | ')); await p.close();
   // 4. cutscene after a chapter offers the decision
   p=await page(); const c=await p.evaluate(async()=>{ const st=S.st; ['CW1','CR2','CR3'].forEach(i=>st.story.done[i]=1); const m=CRIME.find(x=>x.id==='CR4'); st.loc=m.from; crime(st).proSeen={CR4:1}; st.active={job:storyJob(st,m,'C172'),accepted:Date.now()}; S.view='flight'; render(); document.querySelector('[data-act="test-skip"]').click(); await new Promise(r=>setTimeout(r,600)); const go=document.querySelector('[data-act="after-go"]'); go&&go.click(); await new Promise(r=>setTimeout(r,900)); return !!document.querySelector('.cut'); });
-  await p.waitForTimeout(400); for(let i=0;i<14;i++){ const o=await p.$('.cut-opt'); if(o){ await o.click(); break; } await p.mouse.click(700,300); await p.waitForTimeout(250); }
+  await p.waitForTimeout(400); for(let i=0;i<40;i++){ const o=await p.$('.cut-opt'); if(o){ await o.click(); break; } await p.mouse.click(700,300); await p.waitForTimeout(760); }
   const ch=await p.evaluate(()=>crime().choice.CR4); ok('after-flight cutscene shows and takes the decision', c && ch!=null, `cut=${c} choice=${ch}`);
   // 5. skip gives a 100
   const sk=await p.evaluate(()=>{ const st=S.st; document.querySelectorAll('.cut').forEach(e=>e.remove()); st.jobs=genJobs(st); st.active={job:st.jobs[0],accepted:Date.now()}; S.view='flight'; S.showResult=false; render(); document.querySelector('[data-act="test-skip"]').click(); return st.last.res.score; });
@@ -101,7 +101,7 @@ const results=[]; const ok=(n,c,info)=>{ results.push([n,!!c,info||'']); };
   // 14. streamer mode: chat votes pick a story choice; the ending card draws
   { const q=await page(); const r=await q.evaluate(async()=>{ const W=ms=>new Promise(r=>setTimeout(r,ms)); const st=S.st; uiP().streamer=true; uiP().twitchChannel='testchan'; uiP().voteSec=30; TWITCH.ws={close(){},send(){}}; TWITCH.state='live';
       for(const m of mainChapters().slice(0,5)) st.story.done[m.id]=1; const m=mainChapters()[5]; st.loc=m.from; const job=storyJob(st,m,storyAircraft(st,m)[0]||m.ac[0]); st.active={job,accepted:Date.now(),started:Date.now()};
-      applyResult(st,job,{landing:'smooth',tasks:[],simFpm:150},{score:88,grade:'B',parts:[],crash:false,block:30}); S.showResult=true; S.view='flight'; render(); for(let i=0;i<12;i++){ document.querySelectorAll('.cut').forEach(e=>e.remove()); await W(250); } await W(1300);
+      applyResult(st,job,{landing:'smooth',tasks:[],simFpm:150},{score:88,grade:'B',parts:[],crash:false,block:30}); S.showResult=true; S.view='flight'; render(); for(let i=0;i<12;i++){ document.querySelectorAll('.cut').forEach(e=>e.remove()); await W(250); } await W(600); const ag=document.querySelector('[data-act="after-go"]'); if(ag) ag.click(); for(let i=0;i<60 && !document.querySelector('.cut .cut-opt'); i++){ const c=document.querySelector('.cut'); if(c) c.click(); await W(760); } await W(1300);
       const started=!!TWITCH.vote; twitchMsg('a','2'); twitchMsg('b','2'); twitchMsg('c','1'); twitchMsg('d','9'); if(TWITCH.vote) TWITCH.vote.t0-=31000; await W(1300);
       const picked=crime(st).choice[m.id]; uiP().streamer=false; TWITCH.ws=null; TWITCH.state='off';
       for(const x of mainChapters()) st.story.done[x.id]=1; crime(st).ending='ghost'; const card=drawEndingCard(st).toDataURL().length>20000; return {started, picked, card}; });

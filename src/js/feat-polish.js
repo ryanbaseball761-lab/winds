@@ -45,7 +45,7 @@ document.addEventListener('keydown', e=>{ if(e.key!=='Enter' || !S.showResult ||
   const b=document.querySelector('main .btn.action, main .btn.primary'); if(b){ e.preventDefault(); b.click(); } });
 
 /* 18. M mutes and unmutes all sound */
-document.addEventListener('keydown', e=>{ if((e.key!=='m'&&e.key!=='M')||e.ctrlKey||e.metaKey||e.altKey) return; const t=e.target; if(t && /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return; const u=uiP(); u.muted=!u.muted; save(); toast(u.muted?'Sound off (M to turn it back on).':'Sound on.'); try{ if(u.muted){ speechSynthesis.cancel(); } }catch(_){} });
+document.addEventListener('keydown', e=>{ return; if((e.key!=='m'&&e.key!=='M')||e.ctrlKey||e.metaKey||e.altKey) return; const t=e.target; if(t && /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return; const u=uiP(); u.muted=!u.muted; save(); toast(u.muted?'Sound off (M to turn it back on).':'Sound on.'); try{ if(u.muted){ speechSynthesis.cancel(); } }catch(_){} });
 
 /* 19. the command palette (Ctrl+K) knows the new places */
 

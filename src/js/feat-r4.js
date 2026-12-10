@@ -104,7 +104,7 @@ const R4_TXT=[
   ['r4m1','mari',['CW1'],['CR3'],`Dez fixed the coffee machine. It now makes tea. Nobody knows how.`,[`Amazing`,`😂`],[`Leave it, it's better`,`Agreed. Don't tell Dez.`]],
   ['r4d1','dez',['CR2'],['CR5'],`rookie you left your sunglasses in the cessna again. third pair. im keeping them`,[`Fair`,`👍`],[`Give them back!`,`come get them`]],
   ['r4m2','mari',['CR3'],['CR6'],`Rain tomorrow, they say. Fly the morning or don't fly at all.`,[`Morning it is`,`Good.`],[`I like the rain`,`You would.`]],
-  ['r4t1','tico',['CR8'],['CR11'],`I landed the Bonanza at Saba today. SABA!! I'm shaking`,[`Proud of you`,`🙏 couldn't have done it without you`],[`Show-off`,`ha. jealous`]],
+  ['r4t1','tico',['CR8'],['CR11'],`They let me sit in the left seat of the Bonanza at Saba while it fueled. SABA!! I'm shaking`,[`Proud of you`,`🙏 couldn't have done it without you`],[`Show-off`,`ha. jealous`]],
   ['r4v1','vivienne',['VJ1','CR6'],['CR10'],`Champagne on the jet next time, or is that unprofessional? Asking for myself.`,[`Unprofessional`,`Boring. Fine.`],[`After we land`,`That's the spirit.`]],
   ['r4dz2','dez',['CR7'],['CR11'],`mari's been quiet. buy her lunch or something. not from me`,[`I'll do it`,`good`],[`Why me?`,`because she likes you better. obviously`]],
   ['r4r1','reyes',['CR9'],['CR12'],`Saw your plane at Anguilla. Nice landing. I'm not following you, it's a small island.`,[`Sure`,`Fly safe.`],[`Thanks?`,`You're welcome.`]],

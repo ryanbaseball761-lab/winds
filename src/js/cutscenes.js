@@ -7,7 +7,7 @@
      {choice:true, q, opts:[{t, why}], pick:i=>shots}     a decision; pick() returns the shots that follow
    Keys: Space/Enter/→ next, ← back a line, Esc skip (never past a decision). */
 
-function cutAuto(){ return !!uiP().autoCut; }   // "play cutscenes automatically" in Settings
+function cutAuto(){ return false; }   /* nothing in a scene moves on by itself: every line waits for a click or a key   // "play cutscenes automatically" in Settings
 
 /* When a scene opens: music, rain for stormy flights, text size. */
 function cutStart(el, opt){
@@ -57,15 +57,17 @@ function cutscene(opt){
   const say=(k,t)=>{ if(!(typeof voiceOn==='function'&&voiceOn())||!window.speechSynthesis) return; const v=PRO_VOICE[k]||[false,0.95,0.9]; try{ stopVoice(); const u=new SpeechSynthesisUtterance(String(t).replace(/"/g,'')); const vv=(typeof pickCastVoice==='function'?pickCastVoice(k, v[0]):null)||pickVoice(v[0], k==='castillo'||k==='medina'?1:0); if(vv) u.voice=vv; u.rate=v[1]; u.pitch=v[2]; u.volume=voiceVol(); speechSynthesis.speak(u); }catch(_){} };
   const end=()=>{ if(ended) return; ended=true; CUT_RECENT[sig]=Date.now(); cutEnd(el, opt); clearInterval(typing); stopVoice(); document.removeEventListener('keydown', key, true); el.classList.remove('on'); setTimeout(()=>{ el.remove(); opt.onEnd&&opt.onEnd(); }, 600); };
   const bg=()=>{ el.querySelector('.cut-bg').style.transform=`scale(${1.06+Math.max(0,i)*0.025}) translate(${(i%2?-1:1)*1.2}%, ${Math.max(0,i)*0.35}%)`; };
-  const show=()=>{ i++; waiting=false; el.classList.remove('choosing','carding'); if(i>=shots.length){ end(); return; } const s=shots[i]; bg(); cutShot(s, el, i, opt); /* screen readers hear each line once, whole (not the typewriter); choices take keyboard focus */
+  const show=()=>{ i++; waiting=false; lastAct=Date.now(); el.classList.remove('choosing','carding'); if(i>=shots.length){ end(); return; } const s=shots[i]; bg(); cutShot(s, el, i, opt); /* screen readers hear each line once, whole (not the typewriter); choices take keyboard focus */
     try{ const sr=el.querySelector('.cut-sr'); const plain=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(); sr.textContent = s.card ? `${s.kicker||''}. ${s.title||''}. ${plain(s.sub)}` : s.choice ? `Choose: ${s.q||''}` : Array.isArray(s) ? `${s[1]&&CAST[s[1]]?CAST[s[1]].n+': ':''}${s[2]||''}` : ''; }catch(_){}
     if(s.choice) setTimeout(()=>{ const b=el.querySelector('.cut-stage button'); b&&b.focus(); }, 300);
     if(s.card){ el.classList.add('carding'); stage.innerHTML=`<div class="cut-title"><p>${esc(s.kicker||'')}</p><h1>${esc(s.title||'')}</h1>${s.sub?`<div class="cut-sub">${s.sub}</div>`:''}</div>`; txt=null; full=''; try{ whoosh&&whoosh(); }catch(_){} if(s.auto) setTimeout(()=>{ if(shots[i]===s) show(); }, s.auto); return; }
     if(s.choice){ el.classList.add('choosing'); waiting=true; stage.innerHTML=`<p class="cut-place">Your call</p><p class="cut-text cut-q">${esc(s.q)}</p><div class="cut-opts">${s.opts.map((o,k)=>`<button class="cut-opt" data-k="${k}" ${o.why?'disabled':''}>${esc(o.t)}${o.why?`<small>${esc(o.why)}</small>`:''}</button>`).join('')}</div>`; txt=null; full=''; return; }
     const [pl,k,t]=s; stage.innerHTML=`<p class="cut-place">${esc(pl||'')}</p><div class="cut-line in">${k&&CAST[k]?`<div class="cut-who">${avatar(k)}<b>${esc(CAST[k].n)}</b></div>`:''}<p class="cut-text ${k?'':'nar'}"></p></div>`;
     txt=stage.querySelector('.cut-text'); full=k?`“${t}”`:t; let n=0; clearInterval(typing); const me=s, box=txt; typing=setInterval(()=>{ if(!box || !box.isConnected){ clearInterval(typing); return; } n+=2; box.textContent=full.slice(0,n); if(n>=full.length){ clearInterval(typing); if(cutAuto()){ clearTimeout(el._auto); el._auto=setTimeout(()=>{ if(shots[i]===me && !waiting) show(); }, 1800+full.length*28); } } }, 22); if(k) say(k,t); };
-  const next=()=>{ if(waiting) return; if(txt && txt.textContent.length<full.length){ clearInterval(typing); txt.textContent=full; return; } show(); };
-  const key=e=>{ if(!document.body.contains(el)){ document.removeEventListener('keydown',key,true); return; } if(e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return; if((e.key==='a'||e.key==='A') && !e.ctrlKey && !e.metaKey && !(e.target.closest&&e.target.closest('input,textarea'))){ e.preventDefault(); e.stopPropagation(); toggleAuto(); return; } if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){ e.preventDefault(); e.stopPropagation(); next(); } else if(e.key==='ArrowLeft'){ e.preventDefault(); e.stopPropagation(); if(!waiting){ let j=i-1; while(j>=0 && shots[j].card) j--; if(j>=0 && !shots.slice(j,i+1).some(x=>x.choice)){ clearInterval(typing); i=j-1; show(); } } } else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); skip(); } };
+  /* a fast double click (or a held key) must never skip a line the player hasn't read: each click does one thing, and a line stays up at least 700 ms */
+  let lastAct=0;
+  const next=()=>{ if(waiting) return; const now=Date.now(); if(now-lastAct<700) return; lastAct=now; if(txt && txt.textContent.length<full.length){ clearInterval(typing); txt.textContent=full; return; } show(); };
+  const key=e=>{ if(!document.body.contains(el)){ document.removeEventListener('keydown',key,true); return; } if(e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return; if(e.repeat) return; if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){ e.preventDefault(); e.stopPropagation(); next(); } else if(e.key==='ArrowLeft'){ e.preventDefault(); e.stopPropagation(); if(!waiting){ let j=i-1; while(j>=0 && shots[j].card) j--; if(j>=0 && !shots.slice(j,i+1).some(x=>x.choice)){ clearInterval(typing); i=j-1; show(); } } } else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); skip(); } };
   /* Skip jumps to the next decision (decisions can't be skipped), or to the end */
   const skip=()=>{ clearInterval(typing); const j=shots.findIndex((s,k)=>k>i && s.choice); if(shots[i]&&shots[i].choice) return; if(j>=0){ i=j-1; show(); } else end(); };
   document.addEventListener('keydown', key, true);
@@ -134,7 +136,7 @@ function proFor(id){
 function playPrologue(m, done){
   if(uiP().skipCuts){ done(); return; }
   const MC=mainChapters(); const act=CRIME_ACTS.find(a=>a.arc===m.arc)||CRIME_ACTS[0]; const ai=CRIME_ACTS.indexOf(act); const shots=[];
-  const firstOfAct = MC.filter(x=>x.arc===m.arc)[0]===m;
+  const firstOfAct = MC.filter(x=>x.arc===m.arc)[0]===m && !MC.some(x=>x.arc===m.arc && x!==m && S.st && S.st.story.done[x.id]) && !(S.st && S.st.story.done[m.id]);
   if(firstOfAct) shots.push({card:true, kicker:`Act ${ai+1} of ${CRIME_ACTS.length}`, title:act.arc, sub:`<p>${esc(act.tag)}</p><p class="cut-nerve-line">${esc(act.nerve)}</p>`});
   (proFor(m.id)||[]).forEach(s=>shots.push(s));
   shots.push({card:true, kicker:`Chapter ${MC.indexOf(m)+1} of ${MC.length}`, title:m.title, sub:`<p>${esc((CH_GOAL[m.id]||[])[0]||'')}</p>`, auto:2600});

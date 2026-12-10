@@ -12,7 +12,7 @@ const gotLock = app.requestSingleInstanceLock();
 if(!gotLock){ L('another instance is running; handing over'); app.quit(); }
 app.on('second-instance', ()=>{ L('second-instance: focusing'); if(mainWin){ if(mainWin.isMinimized()) mainWin.restore(); mainWin.show(); mainWin.center(); mainWin.focus(); } else createWindow(); });
 function createWindow(){
-  L('creating window');
+  L('creating window'); renameOldShortcuts();
   const win = new BrowserWindow({ show: false, width: 1440, height: 920, minWidth: 380, minHeight: 600, title: 'Calm Hands', backgroundColor: '#08171c', icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true, titleBarStyle: 'hidden', titleBarOverlay: { color: '#08171c', symbolColor: '#e6f0ef', height: 38 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, autoplayPolicy: 'no-user-gesture-required', backgroundThrottling: false } });
   win.setMenuBarVisibility(false);
@@ -48,6 +48,11 @@ async function checkGameUpdate(){ try{ const cfg=updateCfg(); const { net } = re
     if(mainWin) mainWin.webContents.send('game-updated', v.version); L('Game updated to '+v.version);
   }catch(e){} }
 ipcMain.handle('restart-game', () => { if(mainWin) mainWin.loadFile(gamePath()); return true; });
+/* an old Trade Winds shortcut on the desktop or Start menu becomes a Calm Hands one (same target), so the name matches the game */
+function renameOldShortcuts(){ if(process.platform!=='win32') return; try{ const { shell } = require('electron');
+  const dirs=[app.getPath('desktop'), path.join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs')];
+  for(const d of dirs){ const old=path.join(d,'Trade Winds.lnk'), nu=path.join(d,'Calm Hands.lnk'); if(!fs.existsSync(old)) continue;
+    try{ const o=shell.readShortcutLink(old); if(!fs.existsSync(nu)) shell.writeShortcutLink(nu,'create',Object.assign({},o,{description:'Calm Hands'})); fs.unlinkSync(old); L('renamed shortcut in '+d); }catch(e){ L('shortcut rename', e); } } }catch(e){} }
 ipcMain.handle('sim', (_e, tool, input) => {
   if(tool === 'sim_status') return sim.snapshot();
   if(tool === 'flight_recorder_reset') return sim.reset(input && input.label);

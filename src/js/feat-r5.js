@@ -21,7 +21,7 @@ DAY_HOOKS.push(function schoolPay(st){ if(!invOwned('school') || st.day%7!==0) r
 
 /* ---- 3. Halcón walks onto the ramp at the start of Act 2 ---- */
 AFTER_RESULT.push(function halconIntro(st, job, f, res){ if(job.story!=='CR5' || res.crash || r5().halIntro) return; r5().halIntro=1;
-  setTimeout(()=>{ try{ cutscene({col:'#2f6fa8', art:(typeof dayRampArt==='function'?dayRampArt('SF50'):''), shots:[{card:true,kicker:'Act 2',title:'Halcón',sub:'<p>Every fast pilot has a faster one waiting.</p>',auto:2000},
+  setTimeout(()=>{ try{ cutscene({col:'#2f6fa8', art:(typeof dayRampArt==='function'?dayRampArt('SF50'):''), shots:[{card:true,kicker:'A new rival',title:'Halcón',sub:'<p>Every fast pilot has a faster one waiting.</p>'},
     [`Ramp · ${job.to}`, null, `A pilot in mirrored sunglasses is leaning on your wingtip. He's younger than you, and he's already looked inside your cockpit.`],
     [`Ramp · ${job.to}`, null, `"They call me Halcón. The falcon." He taps the Vision Jet's nose. "Nice toy. I fly for people who pay better than Castillo. When they want your routes, I'll take them."`],
     [`Ramp · ${job.to}`, null, `He walks off before you can answer. His jet is gone before you finish the shutdown checklist.`]], onEnd:()=>{} }); }catch(_){} }, 1200); });
