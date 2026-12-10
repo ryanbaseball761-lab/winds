@@ -20,7 +20,7 @@ document.addEventListener('click', e=>{ if(e.target.closest('[data-act="help"]')
 DAY_HOOKS.push(function weekly(st){ const R=r6(); const c=crime(st); if(R.wkHeat==null) R.wkHeat=c.heat||0; if(st.day%7!==0 || R.wkDay===st.day) return; R.wkDay=st.day;
   const L=st.log.filter(l=>l.day>st.day-7); const earned=L.reduce((s,l)=>s+(l.pay||0),0), A=L.filter(l=>l.grade==='A').length; const dh=(c.heat||0)-R.wkHeat; R.wkHeat=c.heat||0;
   const t=L.length ? `Week ${Math.round(st.day/7)} report: ${L.length} flight${L.length>1?'s':''}, ${money(earned)} earned, ${A} A grade${A===1?'':'s'}.${c.on?` Heat ${dh>0?'up '+dh:dh<0?'down '+(-dh):'unchanged'}.`:''}` : `Week ${Math.round(st.day/7)} report: no flights this week. The planes miss you.`;
-  try{ phonePush({from:'contact', fromName:'Coral Wing office', text:t}); }catch(_){} });
+  try{ phonePush({from:'contact', fromName:(S.st.story&&S.st.story.done&&S.st.story.done.CR15)?'Caribe Cargo office':'Coral Wing office', text:t}); }catch(_){} });
 
 /* ---- 3. you vs Halcón ---- */
 function rivalHTML(st){ const w=twW(); const hw=(w.halcon&&w.halcon.w)||0, hl=(w.halcon&&w.halcon.l)||0, stolen=(w.r4&&w.r4.halN)||0; if(!(w.r5&&w.r5.halIntro) && !hw && !hl) return '';
@@ -89,6 +89,7 @@ GEN_JOB_STEPS.push(function dealsAndCarnival(st, L){ if(!L) return L; if(carniva
 /* ---- 17. Castillo's mood (Story, People tab) ---- */
 function castilloMood(st){ const c=crime(st), f=c.flags||{}; if(!st.story.done.CR4) return null; if(st.story.done.CR17) return ['Gone','Whatever happened in Miami, he isn\'t calling anymore.'];
   if(f.war) return ['At war','He knows. You know he knows.']; if(f.defied) return ['Smiling too much','Since Caribe Cargo he\'s been very warm. That\'s the dangerous kind.']; if(f.warned) return ['Grateful','You warned him about Reyes. He hasn\'t forgotten.'];
+  if(st.story.done.CRB) return f.patient ? ['Smug','He sold you out at Cancún and thinks you never noticed.'] : ['Cold','After Cancún, he only calls about business.']; if(f.ticoRan||f.ticoHidden) return ['Suspicious','Somebody let Tico get away. He keeps asking who.']; if(f.boy && !st.story.done.CR8) return ['Annoyed','You called an ambulance against his orders. He hasn\'t let it go.'];
   if((c.heat||0)>=70) return ['Nervous','Your Heat is making him nervous. He\'s sending other pilots.']; if(f.skim) return ['Watching you','He counts your cash twice now.']; if((c.power||0)>=40) return ['Impressed','You\'re becoming important to him.']; return ['Pleased','You fly, you don\'t ask questions. He likes that.']; }
 
 /* ---- 19. endings you've seen, across every career ---- */

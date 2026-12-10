@@ -1,7 +1,7 @@
 /* ===================== DECLUTTER, ACCESSIBILITY, FLIGHT LOGS ===================== */
 /* ---- tabs unlock as you need them ---- */
 const TAB_UNLOCK = {
-  log:     {t:st=>st.flights>=1, why:'after your first flight'},
+  log:     {t:st=>(st.log||[]).length>=1, why:'after your first flight'},
   profile: {t:st=>st.flights>=3, why:'after 3 flights'},
   money:   {t:st=>st.flights>=3, why:'after 3 flights'},
   cup:     {t:st=>st.flights>=5, why:'after 5 flights'},
@@ -10,7 +10,7 @@ const TAB_UNLOCK = {
 function uiPrefs(){ const st=S.st; st.ui = st.ui || {}; return st.ui; }
 
 function checkUnlocks(){ const st=S.st; if(!st) return; const ui=uiPrefs(); ui.seen = ui.seen || {}; const label=Object.fromEntries(VIEWS);
-  for(const k in TAB_UNLOCK){ if(ui.seen[k]) continue; if(TAB_UNLOCK[k].t(st)){ ui.seen[k]=1; if(st.flights>0) setTimeout(()=>toast(`New tab unlocked: ${label[k]||k}`), 1200); } } }
+  for(const k in TAB_UNLOCK){ if(ui.seen[k]) continue; if(TAB_UNLOCK[k].t(st)){ ui.seen[k]=1; if(st.flights>0){ const where={log:'Logbook, on the Pilot page: every flight you\'ve flown',profile:'Profile, on the Pilot page: your hours, landings and airports',money:'Money: your cash, savings and daily costs',cup:'Butter Cup, on the Learn page: a landing contest. The softest landing at each airport wins',company:(st.story&&st.story.done&&st.story.done.CR15)?'Airline, on the Pilot page: hire pilots and run your charter fleet':'Airline, on the Pilot page: start your own charter outfit'}[k]; setTimeout(()=>toast(`New: ${where||label[k]||k}.`), 1200); } } } }
 
 /* ---- fewer interruptions ---- */
 

@@ -167,7 +167,7 @@ AFTER_RESULT.push(function storyNoteWords(st, job){ if(job.kind!=='story' || !CR
 /* chapter 18: why you're flying a load for the man who just sold you out */
 proDyn('CR16', (f,P)=>{ const line = f.war
     ? ['Phone call','castillo','You stole my pilots. Fine. But my buyers in Jamaica want eighty tons, and only you can fly the big airplane. Business is business.']
-    : ['Phone call','castillo','No hard feelings about Cancún, eh? The Medinas got lucky. Make it up to me: eighty tons, the biggest run we ever did.'];
+    : (f.warned ? ['Phone call','castillo','Cancún was a misunderstanding. The Medinas went home with nothing, and so did I. Make it up to me: eighty tons, the biggest run we ever did.'] : ['Phone call','castillo','No hard feelings about Cancún, eh? The Medinas got lucky. Make it up to me: eighty tons, the biggest run we ever did.']);
   const after = f.war ? ['The ramp',null,'He needs you. For the first time, you both know it.'] : ['The ramp',null,'You smile into the phone and say yes. You\'re still writing everything down.'];
   P.splice(1, 0, line, after); return P; });
 /* briefings and landing lines that follow what you actually chose */

@@ -74,7 +74,7 @@ function airframeHealthSection(st){
   const all=Object.keys(st.airframes||{}).filter(k=>AC[k]); if(!all.length) return '';
   const list=all.filter(k=>st.airframes[k].h<100 || isGrounded(st,k));   // only the ones that need attention
   if(!list.length) return `<section class="panel"><div class="row between"><h3>Airframe health</h3><span class="small muted">All ${all.length} aircraft you've flown are in perfect shape.</span></div></section>`;
-  return `<section class="panel stack"><div class="row between"><h3>Airframe health</h3><span class="small muted">Gentle flying keeps them healthy. Dez repairs a little every night.</span></div>
+  return `<section class="panel stack"><div class="row between"><h3>Airframe health</h3><span class="small muted">Gentle flying keeps them healthy. ${(typeof castGone==='function'&&castGone(S.st,'dez'))?'The night crew':'Dez'} repairs a little every night.</span></div>
     <div class="cards">${list.map(k=>{ const A=st.airframes[k]; const g=isGrounded(st,k); const cost=Math.round((100-A.h)*22/10)*10; return `<div class="cell stack" style="gap:6px"><div class="row between"><b>${esc(AC[k].n)}</b><span class="mono">${A.h}%</span></div>${healthBar(A.h)}<span class="tiny muted">${g?`Grounded until day ${A.grounded}`:A.log[0]?`Last flight: ${esc(A.log[0].why)}`:''}</span>${A.h<100?`<button class="btn sm" data-act="rush-repair" data-id="${k}" ${st.cash<cost?'disabled':''}>Rush repair · ${money(cost)}</button>`:''}</div>`; }).join('')}</div></section>`;
 }
 /* The tick list of every aircraft, by class, folded away under one heading. */

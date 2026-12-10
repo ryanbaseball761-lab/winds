@@ -75,9 +75,9 @@ const HEADLINES = [
 function newDayBrief(st){
   const storm = maybeStorm(st); const fest = festivalOn(st);
   const msgs = []; const pool = Object.keys(MSGS).filter(k=>{
-    if(k==='celeste') return !!st.story.done.SB1; if(k==='amara') return !!st.story.done.HW2; if(k==='hartwell') return !!st.story.done.HW1; if(k==='rosa') return !!st.visited.TJCP || AP[st.loc].r==='VI'; return true; });
+    if(k==='celeste') return !!st.story.done.SB1; if(k==='amara') return !!st.story.done.HW2; if(k==='hartwell') return !!st.story.done.HW1; if(k==='rosa') return !!st.visited.TJCP || AP[st.loc].r==='VI'; if(typeof castGone==='function' && castGone(st,k)) return false; return true; });
   const picks = [...pool].sort(()=>Math.random()-0.5).slice(0, 2);
-  for(const k of picks) msgs.push({ from:k, text: pick(MSGS[k]) });
+  const dezGone=typeof castGone==='function'&&castGone(st,'dez'); for(const k of picks){ const L=MSGS[k].filter(t=>!(dezGone && /\bDez\b/.test(t))); msgs.push({ from:k, text: pick(L.length?L:MSGS[k]) }); }
   let headline = pick(HEADLINES);
   if(storm) headline = `Hurricane ${storm.name} strengthens to Category ${storm.cat} near the ${REGIONS[storm.region].name}`;
   else if(fest.length) headline = `${fest[0].n} begins: ${fest[0].blurb}`;
@@ -131,7 +131,7 @@ function makeReview(st, job, f, res){
 
 /* ---------- achievements ---------- */
 const ACH = [
-  {id:'first',n:`Wheels Up`,d:`Complete your first flight.`,t:s=>s.flights>=1},
+  {id:'first',n:`Wheels Up`,d:`Complete your first flight.`,t:s=>(s.log||[]).length>=1},
   {id:'butter1',n:`Butter Club`,d:`Land under 100 fpm.`,t:s=>s.stats.butter>=1},
   {id:'butter5',n:`Silk`,d:`Five butter landings.`,t:s=>s.stats.butter>=5},
   {id:'streak5',n:`Hot Streak`,d:`Five A grades in a row.`,t:s=>(s.stats.aStreak||0)>=5},

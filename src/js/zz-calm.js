@@ -149,7 +149,7 @@ document.addEventListener('keydown', e=>{ if(!document.querySelector('.tour-tip'
 addEventListener('resize', ()=>{ const t=document.querySelector('.tour-tip'); if(t) tourShow(+t.dataset.i); });
 /* offer it the first time a story flight page is open and quiet (no scene, sheet or result on screen) */
 AFTER_RENDER.push(function tourOffer(){ try{
-  if(tourDone() || (S.st&&S.st.flights>0) || S.view!=='flight' || !S.st || !S.st.active || S.st.active.started || S.showResult) return;
+  if(tourDone() || (S.st&&(S.st.log||[]).length>0) || S.view!=='flight' || !S.st || !S.st.active || S.st.active.started || S.showResult) return;
   if(document.querySelector('.tour-offer,.tour-tip,.cut,.title-screen,.tw-sheet')) return;
   const main=document.querySelector('main'); const hero=main&&main.querySelector('.chapter-hero'); if(!hero) return;
   const d=document.createElement('section'); d.className='tour-offer';
@@ -217,3 +217,7 @@ document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="landed-
 document.head.insertAdjacentHTML('beforeend', `<style>main .landed{border:1px solid #e8735a!important;margin-bottom:18px!important}main .landed.done{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px!important;border-color:rgba(255,255,255,.1)!important}</style>`);
 /* with "Skip all cutscenes" on, Continue opens the result screen where the choice is made, instead of a scene */
 (function(){ const base=playAftermath; playAftermath=function(){ if(uiP().skipCuts){ S.view='flight'; S.showResult=true; S.keepScroll=false; render(); try{ scrollTo(0,0); }catch(_){} return; } return base.apply(this,arguments); }; })();
+/* a story chapter whose departure time has already passed today flies tomorrow: the clock never runs backwards */
+AFTER_RENDER.push(function storyClock(){ const st=S.st, a=st&&st.active; if(!a || a.started || a._clockOk || !a.job || a.job.kind!=='story' || a.job.dep==null) return; a._clockOk=1;
+  if(a.job.dep >= st.clock-20){ save(); return; } const keep=a; try{ rest(st); }catch(_){} st.active=keep; st.clock=Math.max(st.clock, a.job.dep-30); save();
+  setTimeout(()=>{ toast(`That time has passed today, so this chapter flies tomorrow. It's now day ${st.day}, ${hhmm(st.clock)}.`); render(); }, 50); });

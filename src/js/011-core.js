@@ -23,7 +23,8 @@ function unlockHintBase(st, m){
   return miss;
 }
 /* the license a chapter's aircraft need that you don't have yet (the real blocker, not the hangar) */
-function storyRatingNeed(st, m){ for(const k of m.ac||[]){ const need=((AC[k]||{}).req||[]).find(r=>!st.ratings[r]); if(need) return need; } return null; }
+/* the rating that stands between you and this chapter: none if any of its aircraft is already yours to fly */
+function storyRatingNeed(st, m){ const L=(m.ac||[]).filter(k=>AC[k]); if(L.some(k=>(AC[k].req||[]).every(r=>st.ratings[r]))) return null; for(const k of L){ const need=(AC[k].req||[]).find(r=>!st.ratings[r]); if(need) return need; } return null; }
 /* Where a chapter stands right now: done | ready | travel | aircraft | locked */
 function chapterStatus(st, m, availSet){
   if(st.story.done[m.id]) return {k:'done'};

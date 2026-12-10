@@ -31,7 +31,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="lau
 /* ---- 11 + 12. your fleet and your crew ---- */
 const FLEET = [['CR5','SF50','Cirrus Vision Jet','N505HT','Registered to the Hartwell Reef Trust'],['CR10','CJ4','Citation CJ4','N88MC','Castillo bought it for you'],['CR14','B38M','Boeing 737','HP-1471CC','Leased under a fake name'],['CR16','B748','Boeing 747-8F','HP-747CC','Caribe Cargo flagship']];
 const CREW = [ {id:'loaders',n:'Loading crew',cost:3000,need:'CR10',perk:'Network runs add 2 less Heat',lost:f=>false},
-  {id:'tico',n:'Tico (loader)',cost:0,need:'CR10',perk:'Network runs pay +5%',lost:(f,d)=>d.CR11 && !f.ticoRan},
+  {id:'tico',n:'Tico (loader)',cost:0,need:'CR10',perk:'Network runs pay +5%',lost:(f,d)=>!!d.CR11},
   {id:'dez',n:'Dez (fixer)',cost:0,need:'CR12',perk:'Customs payoffs cost half',lost:f=>!f.dezFree},
   {id:'fo',n:'First officer',cost:8000,need:'CR14',perk:'Airliner network runs pay +10%',lost:()=>false} ];
 function crewHas(st,id){ const c=crime(st); const k=CREW.find(x=>x.id===id); return !!(c.crew&&c.crew[id]) && k && !k.lost(c.flags, st.story.done); }

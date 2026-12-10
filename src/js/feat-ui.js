@@ -84,7 +84,7 @@ SIM_TICK.push(function flightExtrasTick(){ const a=S.st&&S.st.active; const d=do
    ===================================================================== */
 function homeHTML(){ const st=S.st; const F=fin(st); const w=st.w||{}; const props=(typeof PROPS!=='undefined'?PROPS:[]).filter(p=>w.props&&w.props[p.id]);
   const H={bunk:'A cot behind the parts shelves. Dez snores.', room:'A rented room above a bakery. It always smells of bread.', flat:'An apartment with a balcony over the harbor.', house:'A house of your own. The neighbors think you fly for an airline.', villa:'A villa. The pool is the only thing that\'s quiet.'};
-  const lines=[H[F.housing]||H.bunk].concat(props.map(p=>p.home));
+  const dezGone=typeof castGone==='function'&&castGone(st,'dez'); const lines=[(F.housing==='bunk'||!F.housing)&&dezGone?'A cot behind the parts shelves. It\'s too quiet without Dez snoring.':(H[F.housing]||H.bunk)].concat(props.map(p=>p.home));
   const c=crime(st); if(c.dirty>20000) lines.push('There is a gym bag of cash under the bed. You should do something about that.');
   if(st._loanCollected && st.day-st._loanCollected<7) lines.push('The dent in the hangar door is still there.');
   return `<section class="panel home-strip"><p class="label">Home</p><p>${lines.map(esc).join(' ')}</p></section>`; }
@@ -98,12 +98,12 @@ function caseBoardHTML(){ const st=S.st, c=crime(st); if(!c.on) return ''; const
   if(done.CR4) pin('Mateo Castillo','Seen boarding your aircraft in St. Martin.');
   if(done.CR5) pin('N505HT','Vision Jet, Hartwell Reef Trust. Flies at odd hours.');
   if(done.CR10) pin('N88MC','Citation CJ4. Paid in cash.');
-  if(done.CR12) pin('Desmond Richardson','In custody. Not talking.', true);
+  if(done.CR12) pin('Desmond Richardson', F.dezJail?'Serving eight years. Never said your name.':F.dezFree?'Out on bail. Not talking.':'In custody. Not talking.', !F.dezFree);
   if(done.CR15) pin('Caribe Cargo','Your airline. Shares a lawyer with Castillo.');
   for(const k in (c.hot||{})) pin(k, 'Searched here recently.', true);
-  if(F.ticoRan) pin('Tico Alvarez','Disappeared. Last seen with you.');
+  if(F.ticoRan||F.ticoHidden) pin('Tico Alvarez','Disappeared. Last seen with you.'); else if(done.CR11) pin('Tico Alvarez','Missing since a night flight to Grand Cayman. Your flight.', true);
   if(c.laundered>50000 || (st.w&&st.w.props&&Object.keys(st.w.props).length)) pin('Your businesses','Too much cash for a beach bar.');
-  const level = c.heat>=80?'They are close.':c.heat>=60?'Reyes has a file with your name on it.':c.heat>=30?'A few photos. Nothing that holds up.':'One blurry photo of a tail number.';
+  const level = F.informant ? (c.heat>=60?'Reyes is protecting you, for now. Her bosses aren\'t.':'You work for Reyes. This is the file she shows her bosses.') : c.heat>=80?'They are close.':c.heat>=60?'Reyes has a file with your name on it.':c.heat>=30?'A few photos. Nothing that holds up.':'One blurry photo of a tail number.';
   return `<section class="panel case-board"><div class="section-title"><h2>What they have on you</h2><span class="small muted">Heat ${c.heat}</span></div><p class="small muted">${esc(level)}</p><ul class="cb-pins">${pins.slice(0, Math.max(2, Math.ceil(pins.length*c.heat/70))).join('')}</ul></section>`; }
 
 AFTER_RENDER.push(function storyExtras(){ if(S.view!=='story'||!S.st||(S.storyTab||'chapter')!=='case') return; const main=document.querySelector('main'); if(!main || main.querySelector('.home-strip')) return;

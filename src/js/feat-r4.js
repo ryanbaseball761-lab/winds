@@ -12,10 +12,10 @@ function invOwned(k){ return !!(S.st && r4().inv[k]); }
 const BACKSTORY = {
   school:{n:'Fresh out of flight school', d:'The usual start: $1,200, 62 hours from flight school in your logbook, and a lot to prove.', fx:st=>{}},
   bush:{n:'Bush pilot from Guyana', d:'Less money ($600), but 5 hours already flown here and the islanders trust you sooner.', fx:st=>{ st.cash=600; st.minutes+=300; st.flights+=2; st.reputation=26; }},
-  airline:{n:'Let go by an airline', d:'Savings of $4,000, but your name is mud: reputation starts at 12.', fx:st=>{ st.cash=4000; st.reputation=12; }},
+  airline:{n:'Dropped by an airline cadet program', d:'Savings of $4,000, but your name is mud: reputation starts at 12.', fx:st=>{ st.cash=4000; st.reputation=12; }},
   local:{n:'Island kid, back home', d:'$800 and family on every island: Mari and Dez like you from day one.', fx:st=>{ st.cash=800; st.rep.mari=(st.rep.mari||10)+15; st.rep.dez=(st.rep.dez||10)+15; st.reputation=24; ['TFFG','TNCS','TQPF'].forEach(k=>{ if(AP[k]) st.visited[k]=true; }); }},
 };
-const BACKSTORY_LINE = { bush:`Six years of dirt strips in the Rupununi. The Caribbean feels like a holiday.`, airline:`The airline let you go after one bad night in Miami. Nobody here asks about it. Yet.`, local:`You grew up watching the planes at Princess Juliana from the beach. Now you're flying them.` };
+const BACKSTORY_LINE = { bush:`Six years of dirt strips in the Rupununi. The Caribbean feels like a holiday.`, airline:`The airline's cadet program dropped you after one bad night in Miami. Nobody here asks about it. Yet.`, local:`You grew up watching the planes at Princess Juliana from the beach. Now you're flying them.` };
 function backstoryField(){ return `<fieldset class="field setup-back"><legend>Your story so far</legend><div class="diff">${Object.keys(BACKSTORY).map(k=>`<label><input type="radio" name="pback" value="${k}" ${k==='school'?'checked':''}> ${BACKSTORY[k].n}</label>`).join('')}</div><p class="small muted setup-back-d" style="margin:8px 0 0">${esc(BACKSTORY.school.d)}</p></fieldset>`; }
 function applyBackstory(st, k){ const b=BACKSTORY[k]; if(!b || k==='school') return; b.fx(st); st.backstory=k; if(BACKSTORY_LINE[k] && st.journal[0]) st.journal[0].text += ' ' + BACKSTORY_LINE[k]; }
 document.addEventListener('change', e=>{ if(e.target.name!=='pback') return; const d=document.querySelector('.setup-back-d'); if(d) d.textContent=(BACKSTORY[e.target.value]||{}).d||''; });
@@ -107,7 +107,7 @@ const R4_TXT=[
   ['r4t1','tico',['CR8'],['CR11'],`They let me sit in the left seat of the Bonanza at Saba while it fueled. SABA!! I'm shaking`,[`Proud of you`,`🙏 couldn't have done it without you`],[`Show-off`,`ha. jealous`]],
   ['r4v1','vivienne',['VJ1','CR6'],['CR10'],`Champagne on the jet next time, or is that unprofessional? Asking for myself.`,[`Unprofessional`,`Boring. Fine.`],[`After we land`,`That's the spirit.`]],
   ['r4dz2','dez',['CR7'],['CR11'],`mari's been quiet. buy her lunch or something. not from me`,[`I'll do it`,`good`],[`Why me?`,`because she likes you better. obviously`]],
-  ['r4r1','reyes',['CR10'],['CR12'],`Saw your plane at Anguilla. Nice landing. I'm not following you, it's a small island.`,[`Sure`,`Fly safe.`],[`Thanks?`,`You're welcome.`]],
+  ['r4r1','reyes',['CR10'],['CR12'],`Saw your jet at Montego Bay. Nice landing. I'm not following you, the Caribbean is small.`,[`Sure`,`Fly safe.`],[`Thanks?`,`You're welcome.`]],
   ['r4t2','tico',['CRM'],['CR11'],`can I ask you something about Medina? not on the phone. never mind`,[`Call me`,`later. its fine`],[`Be careful`,`always`]],
   ['r4m3','mari',['CR10'],['CR13'],`Found your first logbook entry from Coral Wing. 0.9 hours. You were so nervous.`,[`I wasn't!`,`You checked the fuel four times.`],[`Still am`,`Good. Stay that way.`]],
   ['r4me1','medina',['CRM'],['CR13'],`My niece wants to be a pilot. I told her to ask you. Be nice.`,[`Happy to`,`Good.`],[`Tell her to go to school`,`Ha. She will.`]],
@@ -115,7 +115,7 @@ const R4_TXT=[
   ['r4v2','vivienne',['VJ1','CR13'],['CR16'],`I sold the Florida house. Islands are home now. Don't make me regret it.`,[`You won't`,`Promise?`],[`Too late`,`Rude. Accurate.`]],
   ['r4m4','mari',['CR15'],['CRT'],`Whatever happens, the Cessna still has your seat set. Nobody touches it.`,[`Thank you`,`❤️`],[`Keep it that way`,`I will.`]],
 ];
-const R4_GATE={r4m4:f=>f.mari||f.mariBooks, r4dz3:f=>!f.dezJail};
+const R4_GATE={r4r1:f=>!f.informant, r4m4:f=>f.mari||f.mariBooks, r4dz3:f=>!f.dezJail};
 R4_TXT.forEach(([id,from,need,not,text,a,b])=>PHONE_POOL.push({id, from, need, not, text, gate:R4_GATE[id], opts:[{t:a[0],reply:a[1],rep:{[from]:2}},{t:b[0],reply:b[1],rep:{[from]:1}}]}));
 
 /* ---- 11. a one-time tour of the Money page ---- */
@@ -155,11 +155,11 @@ AFTER_RENDER.push(function nextAch(){ const st=S.st; if(!st || S.view!=='profile
 /* ---- 19. the epilogue says where everyone ended up ---- */
 (function(){ const o=epilogueExtra; epilogueExtra=function(st, L){ const r=o(st,L); const out=Array.isArray(r)?r:L; const f=flagsOf(st), end=crime(st).ending; const has=n=>out.some(x=>x.includes(n));
   if(!has('Reyes')) out.push(end==='walk'||end==='ghost' ? `Reyes closed her file on you without a word. She keeps a copy at home.` : `Reyes made deputy director. She still has your photo on a whiteboard, with a question mark.`);
-  if(!has('Vivienne') && st.story.done.VJ1) out.push(`Vivienne flies the Starling II herself now. She calls when she needs a second pilot, and sometimes when she doesn't.`);
-  if(!has('Dez')&&!f.dezJail) out.push(`Dez never left the hangar. Someone has to keep the coffee machine making tea.`);
+  if(!has('Vivienne') && st.story.done.VJ1) out.push(end==='witness' ? `Vivienne still flies the Starling. She sends you photos from the cockpit, since you're not allowed in one anymore.` : st.story.done.VJ8 ? `Vivienne flies the Starling II herself now. She calls when she needs a second pilot, and sometimes when she doesn't.` : `Vivienne still calls whenever the Vision Jet needs a pilot.`);
+  if(!has('Dez')&&!f.dezJail) out.push(`Dez never left the hangar. The coffee is still terrible, and he still won't let anyone else touch the machine.`);
   if(!has('Medina')) out.push(end==='kingpin' ? `Medina works for you now. Neither of you says it out loud.` : `Medina moved to Panama. He sends a bottle of rum every Christmas, with no card.`);
   if(!has('Castillo')) out.push(r4().inv.buyout ? `You bought Castillo out and shut it all down. He lives in Miami and plays golf badly.` : end==='kingpin' ? `Castillo is a name people use to scare new pilots now. Nobody has seen him in years.` : `Castillo is in a federal prison in Florida. He still gets letters from people who owe him.`);
-  if(st.backstory==='airline') out.push(`The airline that let you go offered you a job. You said no, politely.`);
+  if(st.backstory==='airline') out.push(`The airline cadet program that dropped you offered you a job. You said no, politely.`);
   return r; }; })();
 
 /* where the forecast and investments show up */

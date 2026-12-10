@@ -28,3 +28,26 @@ fxLine=function(o){ const s=fxSub(o); return s?`<p class="small muted fx-line" s
 /* The Rat: if you're the one talking to Reyes, Tico has done nothing, and he says so */
 (function(){ const r=CRIME.find(x=>x.id==='CR11'); if(!r || !r.choice || r.choice._inf) return; const base=r.choice.q; r.choice._inf=1;
   Object.defineProperty(r.choice,'q',{configurable:true, get(){ const f=(S.st&&typeof flagsOf==='function')?flagsOf(S.st):{}; return f.informant ? `Castillo's driver steps off the jet to call the men in the car. Tico grabs your sleeve and whispers: "I never talked to anybody. You know I didn't. I have a daughter. Please."` : base; }}); })();
+/* achievements that pointed at chapters from an older story, or shared a name with another one */
+(function(){ const A=id=>ACH.find(a=>a.id===id);
+  const co=A('coral'); if(co){ co.d='Finish Act 1, Clean Hands.'; co.t=s=>!!(s.story&&s.story.done.CR4); }
+  const hw=A('hartwell'); if(hw){ hw.d='Finish Hartwell\'s Secret.'; hw.t=s=>!!(s.story&&s.story.done.CR14); }
+  const my=A('mystery5'); if(my) my.n='Sealed Lips';
+  const hv=A('cx_heavy'); if(hv) hv.n='Tons, Not Pounds';
+  const tr=A('r8_allac'); if(tr){ tr.d='Fly 18 different aircraft types.'; tr.t=s=>new Set((s.log||[]).map(l=>l.ac)).size>=18; }
+  if(!A('starling')) ACH.push({id:'starling', n:'Starling Crew', d:'Finish the Starling side story.', t:s=>!!(s.story&&s.story.done.VJ8)});
+})();
+/* once Mari has left, checkouts and lessons are with another instructor, not her */
+GEN_JOB_STEPS.push(function noMariCheckouts(st, L){ if(!L || typeof castGone!=='function' || !castGone(st,'mari')) return L;
+  L.forEach(j=>{ if(j.arch==='checkout'){ j.label='Type checkout · with an instructor'; j.client='Island Aero Training'; j.paras=[`Your insurer wants you checked out before you fly this type on your own. An instructor from Island Aero Training rides in the right seat. Fly it to ${AP[j.to].isl} to their standards, and they'll sign your logbook.`].concat((j.paras||[]).slice(1).map(t=>String(t).replace(/Mari's rule/g,'The rule').replace(/\bMari\b/g,'the instructor'))); } }); return L; });
+AFTER_RENDER.push(function academyName(){ if(S.view!=='academy' || !S.st || typeof castGone!=='function' || !castGone(S.st,'mari')) return; const h=document.querySelector('main .ac-hero h1'); if(h && /Mari/.test(h.textContent)) h.textContent='Island Aero flight school'; document.querySelectorAll('main .ac-hero p').forEach(p=>{ if(/paid to Mari/.test(p.innerHTML)) p.innerHTML=p.innerHTML.replace(/paid to Mari/g,'paid to the school'); }); });
+/* promises the story remembers */
+(function(){ const r=CRIME.find(x=>x.id==='CR3'); if(!r || !r.choice || r.choice._pm) return; const base=Object.getOwnPropertyDescriptor(r.choice,'q'); const get=base&&base.get?base.get:(()=>base.value); r.choice._pm=1;
+  Object.defineProperty(r.choice,'q',{configurable:true, get(){ const q=get.call(r.choice); const f=(S.st&&typeof flagsOf==='function')?flagsOf(S.st):{}; return f.promisedMari ? q.replace('Is there something you need to tell me?"','You said you\'d tell me later. It\'s later."') : q; }}); })();
+if(typeof storyText==='function') storyText('CRB', f=> f.castilloFavor ? {from:'castillo', fromName:'Castillo', text:`You never collected that favor I owed you. Consider it collected: you walked off that ramp in Cancún.`} : null, 14000);
+/* once Castillo has sold you out you aren't his Lieutenant or Partner any more */
+(function(){ const base=crimeRank; crimeRank=function(c){ const r=base(c); try{ if(!c.ending && S.st && S.st.story.done.CRB && (r==='Lieutenant'||r==='Partner'||r==='Runner'||r==='Courier')) return (c.power||0)>=65 ? 'Boss' : 'Independent'; }catch(_){} return r; }; })();
+/* the Setup recap matches what happened at Cancún */
+(function(){ const m=CRIME.find(x=>x.id==='CRB'); if(!m || m._rc) return; const base=m.recap; m._rc=1; Object.defineProperty(m,'recap',{configurable:true, get(){ const f=(S.st&&typeof flagsOf==='function')?flagsOf(S.st):{}; return f.warned ? `Castillo sold you out to the Medinas at Cancún. You'd been warned: you parked at the passenger terminal, and Medina's trucks circled an empty ramp.` : base; }}); })();
+/* The Table: Medina only got your load if you didn't see the trap coming */
+if(typeof proDyn==='function') proDyn('CRT', (f,P)=>{ if(!f.warned) return P; P.forEach((s,i)=>{ if(Array.isArray(s) && s[1]==='medina' && /sold me your load/.test(s[2]||'')) P[i]=[s[0],'medina','No hard feelings about Cancún, amigo. Castillo sold me your load for half price, and you never showed up with it. I like that.']; }); return P; });

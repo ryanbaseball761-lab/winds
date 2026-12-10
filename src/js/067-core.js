@@ -82,7 +82,7 @@ const CRIME = [
   recap:`You volunteered to fly twenty bags through a tropical wave to Punta Cana while the Coast Guard sat on the ground.`,
   brief:[`A tropical wave is rolling across the islands: low cloud, heavy rain, gusts. The Coast Guard has grounded everything, and Castillo's other pilots won't go.`,`You call him before he can call you. "I'll fly it. What does it pay?" He doubles the number before you finish the sentence. Tico, the young loader from the Tortola night, rides in the back with the bags. He never stops talking, and he still wants to be a pilot, like you.`],
   teach:[`This one is on instruments. File IFR, stay ahead of the jet, slow down in the turbulence and fly the ILS all the way down at Punta Cana.`],
-  out:{good:`You break out at 600 feet with the runway dead ahead. Castillo's people are waiting with umbrellas. "Nobody else would fly it," Castillo says. "Remember that. I will."`,ok:`A long, ugly flight, but the bags are in Punta Cana. Castillo is impressed.`,bad:`It was close. Too close. But the bags are in Punta Cana.`},rep:{castillo:8}},
+  out:{good:`You break out at 600 feet with the runway dead ahead. Castillo's people are waiting on the ramp, soaked, staring at you like you walked on water.`,ok:`A long, ugly flight, but the bags are in Punta Cana. Castillo is impressed.`,bad:`It was close. Too close. But the bags are in Punta Cana.`},rep:{castillo:8}},
 
  /* ---------- ACT 3: BIGGER WINGS (Citation CJ4) ---------- */
  {id:'CR9',arc:'Bigger Wings',title:`Reyes`,chars:['reyes','castillo'],req:{after:'CR8'},from:'MDPC',to:'TISX',ac:BIZJ,pax:0,cargo:40,cargoLabel:`a sealed case for Castillo's contact`,time:'day',dep:600,wx:'trades',
