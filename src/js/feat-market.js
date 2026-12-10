@@ -116,3 +116,5 @@ document.addEventListener('click', async e=>{ const b=e.target.closest('[data-ac
 document.head.insertAdjacentHTML('beforeend', `<style>
 .mk-side h3{margin:2px 0 4px;font-size:22px}.mk-au{padding:10px 0;border-top:1px solid var(--line)}.mk-au:first-of-type{border-top:0}
 </style>`);
+/* no Market server yet: don't show a tab that only says it isn't open */
+AFTER_RENDER.push(function mktHideTab(){ try{ if(mktBase()) return; document.querySelectorAll('[data-v="market"]').forEach(b=>b.remove()); if(S.view==='market'){ S.view='board'; render(); } }catch(_){} });

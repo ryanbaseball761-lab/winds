@@ -43,7 +43,7 @@ function simStatusLine(){
 function simPanelHTML(){
   const st=S.st; const a = st && st.active; const s=S.sim;
   if(!S.mcp || S.simState==='nobridge' || S.simState==='off'){
-    return `<div class="row between"><h3>Live from MSFS</h3>${simStatusLine()}</div><p class="small muted">Connect the MSFS Bridge to record your takeoff, touchdown rate, fuel and block time automatically. It works when this page is open in the Claude desktop app on the PC running MSFS. Setup is on the Hangar tab.</p>${S.mcp?`<button class="btn sm" data-act="sim-retry">Check again</button>`:''}`;
+    return `<div class="row between"><h3>Live from MSFS</h3>${simStatusLine()}</div><p class="small muted">Connect the MSFS Bridge to record your takeoff, touchdown rate, fuel and block time automatically. It works in the Calm Hands desktop app on the PC running MSFS. Setup is on the Hangar tab.</p>${S.mcp?`<button class="btn sm" data-act="sim-retry">Check again</button>`:''}`;
   }
   if(S.simState!=='live'){ return `<div class="row between"><h3>Live from MSFS</h3>${simStatusLine()}</div><p class="small muted">${esc(s && s.note || 'Start MSFS and load into a flight. The bridge connects automatically.')}</p><button class="btn sm" data-act="sim-retry">Check again</button>`; }
   const job = a && a.job; const rec = simRecFor(a);
@@ -73,9 +73,8 @@ function simHangarHTML(){
   <ol class="tight small"><li>Start MSFS and load into a flight (on the runway or at a gate, not the main menu).</li><li>This page turns <b>live</b> within a few seconds. The status dot in the sidebar turns green.</li><li>Still off? Make sure MSFS has finished loading, then press Check connection.</li></ol>
   ${S.mcp?`<button class="btn sm" data-act="sim-retry">Check connection</button>`:''}`;
   return `<div class="row between"><h3>Live MSFS connection</h3>${simStatusLine()}</div>
-  <p class="small">The MSFS Bridge is a small program on your PC that reads MSFS 2020 or 2024 through SimConnect and hands this page your position, fuel and an automatic flight recording: block out, takeoff, touchdown rate, landing spot and block in. The debrief fills itself in from it.</p>
-  <ol class="tight small"><li>Install Node.js (LTS) if you don't have it.</li><li>Unzip the <b>msfs-bridge</b> folder somewhere permanent, for example <span class="mono">C:\\Users\\you\\msfs-bridge</span>, and double-click <span class="mono">install.bat</span>.</li><li>In the Claude desktop app: Settings → Developer → Edit Config, and add the <span class="mono">msfs-bridge</span> entry from the README. Restart the Claude app.</li><li>Open this page in the Claude desktop app on the same PC, start MSFS, and load into a flight.</li></ol>
-  <p class="small muted">It only works in the Claude desktop app on the PC running MSFS. In a browser or on your phone the career still works; you just log landings by hand.</p>
+  <p class="small">Automatic flight recording (block out, takeoff, touchdown rate, landing spot, block in) needs the Calm Hands desktop app on the PC running MSFS 2020 or 2024. Install it, start MSFS, and this page goes live by itself.</p>
+  <p class="small muted">In a browser the whole career still works: you fly in MSFS and log each landing by hand on the flight page.</p>
   ${S.mcp?`<button class="btn sm" data-act="sim-retry">Check connection</button>`:''}`;
 }
 function simDebriefHTML(job){

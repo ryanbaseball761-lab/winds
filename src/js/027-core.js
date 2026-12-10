@@ -1,5 +1,5 @@
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.35';
+const TW_VERSION = '0.99.36';
 
 /* ---------- live map ---------- */
 
@@ -79,7 +79,7 @@ function pickVoice(female, slot){
   const pool = (nat.length?nat:en).filter(v=> female?isF(v):isM(v)); const fall = en.filter(v=> female?isF(v):isM(v));
   const list = pool.length?pool:fall.length?fall:en; return list[slot % list.length];
 }
-function voiceSettingsHTML(){
+function voiceSettingsHTML(){ return ""; /* no audio in the game, so no voice settings */
   if(!window.speechSynthesis) return ''; loadVoices(); const en=_voices.filter(v=>/^en/i.test(v.lang));
   const sel=(role,label)=>`<label class="field"><span>${label}</span><select data-voice-role="${role}"><option value="">Automatic</option>${en.map(v=>`<option ${voicePref(role)===v.name?'selected':''}>${esc(v.name)}</option>`).join('')}</select></label>`;
   return `<section class="panel stack" style="max-width:760px"><h3>Voices</h3><p class="small muted">${en.length} English voices found on this computer. Voices marked "Natural" or "Online" sound the most human. Windows 11 users can add more in Settings → Time &amp; language → Speech.</p><div class="form-grid">${sel('female','Women (Mari, Vivienne…)')}${sel('male','Men (Abe, Dez…)')}${sel('atc','ATC and ground')}<label class="field"><span>Volume</span><input type="range" min="0.2" max="1" step="0.1" value="${voiceVol()}" data-voice-vol></label></div><div class="row"><button class="btn sm" data-act="voice-test">Test voices</button></div></section>`;

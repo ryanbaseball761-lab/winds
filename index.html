@@ -1645,7 +1645,7 @@ function simStatusLine(){
 function simPanelHTML(){
   const st=S.st; const a = st && st.active; const s=S.sim;
   if(!S.mcp || S.simState==='nobridge' || S.simState==='off'){
-    return `<div class="row between"><h3>Live from MSFS</h3>${simStatusLine()}</div><p class="small muted">Connect the MSFS Bridge to record your takeoff, touchdown rate, fuel and block time automatically. It works when this page is open in the Claude desktop app on the PC running MSFS. Setup is on the Hangar tab.</p>${S.mcp?`<button class="btn sm" data-act="sim-retry">Check again</button>`:''}`;
+    return `<div class="row between"><h3>Live from MSFS</h3>${simStatusLine()}</div><p class="small muted">Connect the MSFS Bridge to record your takeoff, touchdown rate, fuel and block time automatically. It works in the Calm Hands desktop app on the PC running MSFS. Setup is on the Hangar tab.</p>${S.mcp?`<button class="btn sm" data-act="sim-retry">Check again</button>`:''}`;
   }
   if(S.simState!=='live'){ return `<div class="row between"><h3>Live from MSFS</h3>${simStatusLine()}</div><p class="small muted">${esc(s && s.note || 'Start MSFS and load into a flight. The bridge connects automatically.')}</p><button class="btn sm" data-act="sim-retry">Check again</button>`; }
   const job = a && a.job; const rec = simRecFor(a);
@@ -1675,9 +1675,8 @@ function simHangarHTML(){
   <ol class="tight small"><li>Start MSFS and load into a flight (on the runway or at a gate, not the main menu).</li><li>This page turns <b>live</b> within a few seconds. The status dot in the sidebar turns green.</li><li>Still off? Make sure MSFS has finished loading, then press Check connection.</li></ol>
   ${S.mcp?`<button class="btn sm" data-act="sim-retry">Check connection</button>`:''}`;
   return `<div class="row between"><h3>Live MSFS connection</h3>${simStatusLine()}</div>
-  <p class="small">The MSFS Bridge is a small program on your PC that reads MSFS 2020 or 2024 through SimConnect and hands this page your position, fuel and an automatic flight recording: block out, takeoff, touchdown rate, landing spot and block in. The debrief fills itself in from it.</p>
-  <ol class="tight small"><li>Install Node.js (LTS) if you don't have it.</li><li>Unzip the <b>msfs-bridge</b> folder somewhere permanent, for example <span class="mono">C:\\Users\\you\\msfs-bridge</span>, and double-click <span class="mono">install.bat</span>.</li><li>In the Claude desktop app: Settings → Developer → Edit Config, and add the <span class="mono">msfs-bridge</span> entry from the README. Restart the Claude app.</li><li>Open this page in the Claude desktop app on the same PC, start MSFS, and load into a flight.</li></ol>
-  <p class="small muted">It only works in the Claude desktop app on the PC running MSFS. In a browser or on your phone the career still works; you just log landings by hand.</p>
+  <p class="small">Automatic flight recording (block out, takeoff, touchdown rate, landing spot, block in) needs the Calm Hands desktop app on the PC running MSFS 2020 or 2024. Install it, start MSFS, and this page goes live by itself.</p>
+  <p class="small muted">In a browser the whole career still works: you fly in MSFS and log each landing by hand on the flight page.</p>
   ${S.mcp?`<button class="btn sm" data-act="sim-retry">Check connection</button>`:''}`;
 }
 function simDebriefHTML(job){
@@ -3066,7 +3065,7 @@ function cabinInner(){
   const C=a.cab; const pax=a.job.pax>0; const live=S.simState==='live'; const coach=shortName(coachFor(a.job));
   const meter = pax ? `<div class="row between small"><span>Passenger comfort</span><b class="mono">${C?Math.round(C.comfort):100}/100</b></div><div class="meter ${C&&C.comfort<50?'bad':C&&C.comfort<80?'warn':''}"><i style="width:${C?C.comfort:100}%"></i></div>` : '';
   const feed = C && C.log.length ? `<ol class="feed">${C.log.slice(0,4).map(m=>`<li class="${m.kind||''}"><span class="who">${esc(m.who)}</span><span>${esc(m.text)}</span><time class="mono">${new Date(m.t).toTimeString().slice(0,5)}</time></li>`).join('')}</ol>`
-    : `<p class="small muted">${live ? `${esc(coach)} is listening on the radio. Passengers, ATC and ${esc(coach)} react here as you taxi, take off, hit turbulence and land.` : `Connect the MSFS Bridge and the cabin comes alive: ${esc(coach)} coaches you live, and passengers and ATC react to what you actually do.`}</p>`;
+    : `<p class="small muted">${live ? `${esc(coach)} is listening on the radio. Passengers, ATC and ${esc(coach)} react here as you taxi, take off, hit turbulence and land.` : `With MSFS connected (desktop app), the cabin comes alive: ${esc(coach)} coaches you live, and passengers and ATC react to what you actually do.`}</p>`;
   const voice = window.speechSynthesis ? `<button class="btn sm ghost voice-btn" data-act="sfx-toggle">${sfxOn()?'Sound on':'Sound off'}</button><button class="btn sm ghost voice-btn" data-act="voice">${voiceOn()?'Voices on':'Voices off'}</button>` : '';
   return `<div class="row between"><h3>Cabin</h3><span class="chip ${live?'sea':''}">${live?'● Live':'Offline'}</span></div><p class="tiny muted">${(a.job.kind==='story' ? (typeof coachAboard!=='function' || coachAboard(a.job)) : a.job.arch==='checkout')?`${esc(coach)} is riding along today.`:`${esc(coach)} is on the radio today.`}</p>${liveWxLine()}${meter}${feed}${pax?`<p class="tiny muted">Smooth flying keeps passengers happy. 90+ comfort earns a bonus tip.</p>`:''}`;
 }
@@ -3732,7 +3731,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.35';
+const TW_VERSION = '0.99.36';
 
 /* ---------- live map ---------- */
 
@@ -3812,7 +3811,7 @@ function pickVoice(female, slot){
   const pool = (nat.length?nat:en).filter(v=> female?isF(v):isM(v)); const fall = en.filter(v=> female?isF(v):isM(v));
   const list = pool.length?pool:fall.length?fall:en; return list[slot % list.length];
 }
-function voiceSettingsHTML(){
+function voiceSettingsHTML(){ return ""; /* no audio in the game, so no voice settings */
   if(!window.speechSynthesis) return ''; loadVoices(); const en=_voices.filter(v=>/^en/i.test(v.lang));
   const sel=(role,label)=>`<label class="field"><span>${label}</span><select data-voice-role="${role}"><option value="">Automatic</option>${en.map(v=>`<option ${voicePref(role)===v.name?'selected':''}>${esc(v.name)}</option>`).join('')}</select></label>`;
   return `<section class="panel stack" style="max-width:760px"><h3>Voices</h3><p class="small muted">${en.length} English voices found on this computer. Voices marked "Natural" or "Online" sound the most human. Windows 11 users can add more in Settings → Time &amp; language → Speech.</p><div class="form-grid">${sel('female','Women (Mari, Vivienne…)')}${sel('male','Men (Abe, Dez…)')}${sel('atc','ATC and ground')}<label class="field"><span>Volume</span><input type="range" min="0.2" max="1" step="0.1" value="${voiceVol()}" data-voice-vol></label></div><div class="row"><button class="btn sm" data-act="voice-test">Test voices</button></div></section>`;
@@ -5281,7 +5280,7 @@ const LINER = ['B38M','A320','A321'];
 const CRIME = [
  /* ---------- ACT 1: CLEAN HANDS ---------- */
  {id:'CW1',arc:'Clean Hands',title:`The Extra Box`,chars:['dez','mari'],req:{},from:'TNCM',to:'TQPF',ac:['C172','DA40','C152','G36'],pax:1,cargo:40,cargoLabel:`a taped box with no label`,time:'day',dep:540,wx:'trades',
-  hook:`A ten-minute hop to Anguilla, and a box that isn't on the manifest.`,
+  hook:`A short hop to Anguilla, and a box that isn't on the manifest.`,
   recap:`You flew Dez's unlabeled box to Anguilla. A man in a white pickup took it without a word, and Dez tried to pay you for it.`,
   brief:[`Coral Wing Air is behind on its bills, and Mari has been sleeping in her office. Your job today is simple: fly Dez to Anguilla in the Skyhawk.`,`At the plane, Dez slides a taped-up box behind the rear seat. "Favor for a friend," he says. "It's not on the manifest. Don't make it weird." Your hands are slick on the yoke before you've even started the engine.`],
   teach:[`Anguilla is about 10 nm north of Juliana. Climb to 2,500 ft and you'll see it straight ahead.`],
@@ -6959,6 +6958,7 @@ WHATS_NEW.unshift(['0.99.32','50 story fixes: characters who are gone stay gone 
 WHATS_NEW.unshift(['0.99.33','Bug fixes: the Starling jet now needs your jet rating like every other jet, the story says exactly what you still need for a checkride, texts no longer arrive before you make the choice they depend on, Dez stays quiet while he is in custody, and many lines that contradicted your choices now match them.']);
 WHATS_NEW.unshift(['0.99.34','Bug fixes from a new-player playthrough: phone popups shrink out of the way after a few seconds, the phone opens on the tab with your new message, the badge no longer covers the phone icon, hours are labelled as hours flown here (not your whole logbook), daily costs include your rent, and the story card names who is speaking.']);
 WHATS_NEW.unshift(['0.99.35','Bug fixes: the People tab matches what happened (Dez arrested, Mari on the books, Tico in hiding), Castillo no longer knows your secrets, Reyes stops interviewing you late in the story, legit jobs are Coral Wing again, scenes set in the morning are drawn in daylight, broken emoji in texts, the airline licence waits for chapter 10, and more.']);
+WHATS_NEW.unshift(['0.99.36','Bug fixes: no more empty Market tab or "opens at launch" cloud panel, the MSFS page no longer talks about the Claude app, no voice settings in a game without audio, the debrief fills in your fuel estimate, accepting a job while a decision is waiting takes you to it, shorter black pause after scenes, aircraft list tags no longer overlap names, and smaller text fixes.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -8087,7 +8087,7 @@ function hudHTML(a){
       if(togo<20 && !dest.water){ const w=s.ext&&s.ext.weather; const wx=w?Object.assign({},job.wx,{dir:w.windDir,spd:w.windKt,gust:0}):job.wx; let r=null; try{ r=rwyAnalysis(to,wx,job.ac); }catch(_){} if(r&&!r.water) cells.push(`<div class="hud-c hud-rw"><span>Land runway</span><b>${esc(r.rw)}</b><small>${pad3(wx.dir)}°/${wx.spd} kt</small></div>`); } }
     const g = job.kind==='story' && typeof CH_GOAL!=='undefined' && CH_GOAL[job.story] ? `<p class="hud-goal"><span>Goal</span> ${esc(CH_GOAL[job.story][0])}</p>` : job.kind==='check' ? `<p class="hud-goal"><span>Checkride</span> ${esc((job.tasks||[]).join(' · '))}</p>` : job.network ? `<p class="hud-goal"><span>Network run</span> ${job.lowLevel?'Stay under 1,000 ft for the bonus. ':''}${job.drop?'Night drop at a closed strip. ':''}Heat +5 when you land.</p>` : '';
     extra=cells.join(''); goal=g; }catch(_){}
-  return `<section class="fhud"><div class="fhud-route"><b>${esc(job.from)}</b><i></i><b>${esc(to)}</b><span>${esc(job.title)}</span></div>${prog}<div class="fhud-cells">${airCell}${extra}${cell('To go',togo!=null?Math.round(togo):null,' nm')}${cell('ETA',eta,' min')}${cell('Ground speed',gs,' kt')}${cell('Altitude',alt!=null?alt.toLocaleString():null,' ft')}${cell('Fuel',fuel!=null?fuel.toLocaleString():null,' lb')}</div>${live?'':'<p class="small muted" style="margin:8px 0 0">MSFS isn\'t connected, so live numbers are off. The flight still finishes with the Finish button.</p>'}${goal}</section>`;
+  return `<section class="fhud"><div class="fhud-route"><b>${esc(job.from)}</b><i></i><b>${esc(to)}</b><span>${esc(job.title)}</span></div>${prog}<div class="fhud-cells">${airCell}${extra}${cell('To go',togo!=null?Math.round(togo):null,' nm')}${cell('ETA',eta,' min')}${cell('Ground speed',gs,' kt')}${cell('Altitude',alt!=null?alt.toLocaleString():null,' ft')}${cell('Fuel',fuel!=null?fuel.toLocaleString():null,' lb')}</div>${live?'':'<p class="small muted" style="margin:8px 0 0">MSFS isn\'t connected, so live numbers are off. Fly it in MSFS, then press Log the landing.</p>'}${goal}</section>`;
 }
 
 /* The banner at the top of a story chapter's pre-flight page. `lead` is extra HTML placed first inside it. */
@@ -8186,7 +8186,7 @@ function inflightView(){
   const st=S.st, a=st.active, job=a.job, ac=AC[job.ac];
   const mins = flightMinutes(a);
   const rec=S.sim&&S.sim.recorder; const airborne = S.simState==='live' && ((S.sim.motion&&!S.sim.motion.onGround) || (rec && rec.takeoff && simRecFor(a)));
-  let runways=''; try{ const R=runwayPlan(job); if(R.dep) runways=`<p class="if-rw">Take off <b class="mono">${esc(R.dep.water?'into wind':R.dep.rw)}</b>${R.arr?` · Land <b class="mono">${esc(R.arr.water?'into wind':R.arr.rw)}</b>`:''} · wind ${pad3(job.wx.dir)}°/${job.wx.spd} kt</p>`; }catch(_){}
+  let runways=''; try{ const R=runwayPlan(job); if(R.dep) runways=`<p class="if-rw">Take off <b class="mono">${esc(R.dep.water?'into wind':R.dep.rw)}</b>${R.arr?` · Land <b class="mono">${esc(R.arr.water?'into wind':R.arr.rw)}</b>`:''} · wind ${pad3(job.wx.dir)}°/${job.wx.spd}${job.wx.gust?'G'+job.wx.gust:''} kt</p>`; }catch(_){}
   const orders = job.scen && a.opened && a.scenPlan ? ordersHTML(a,!!S.ordersPop) : job.scen ? `<div class="notice small">📩 Sealed orders aboard. They open automatically ${TRIG_LABEL[SCEN_TRIGGER[job.scen]||'mid']}.</div>` : '';
   return `<main class="wrap stack fade inflight">${testSkipBar()}<div class="fm-bar"><span class="fm-dot"></span> Flight mode <button class="btn sm ghost" data-act="fm-menu">${S.fmMenu?'Hide menu':'Show menu'}</button></div>${hudHTML(a)}<div class="fo-host">${orderChipHTML(a)}</div>${guideActive()?guideHTML(a):''}
     <section class="if-head">
@@ -9233,7 +9233,7 @@ const PHONE_POOL = [
   {id:'m3', from:'mari', need:['CR11'], not:['CR12'], text:`They took Dez. I don't understand any of this. Please call me.`,
     opts:[{t:`I'm coming over`, reply:`Thank you.`, rep:{mari:4}}, {t:`I can't talk right now`, reply:`...`, rep:{mari:-3}}]},
   {id:'r2', from:'reyes', need:['CR12'], not:['CR14'], crime:true, text:`Dez still isn't talking. Loyalty like that should go both ways.`},
-  {id:'h2', from:'hartwell', need:['CR13'], not:['CR14'], text:`Might I borrow you and an airliner next week? I have some papers that need a quiet trip.`},
+  {id:'h2', from:'hartwell', need:['CR13'], not:['CR14'], text:`I'm told you'll be flying airliners soon. When you are, might I borrow you for a day? I have some papers that need a quiet trip.`},
   {id:'c3', from:'castillo', need:['CR15'], not:['CRB'], crime:true, text:`Congratulations on the airline. I mean it. Let's see how long you keep it.`,
     opts:[{t:`We'll talk`, reply:`We will.`}, {t:`It's mine`, reply:`Enjoy it while it is.`, rep:{castillo:-4}, heat:2}]},
   {id:'t3', from:'tico', need:['CR11'], text:`im ok boss. new number. dont look for me. thank u`, gate:f=>f.ticoRan},
@@ -9495,7 +9495,7 @@ function acHistHTML(){ const w=twW(); const ids=Object.keys(w.ac).filter(k=>AC[k
 function foHTML(){ const t=foTrait(); if(!t) return ''; return `<section class="panel"><p class="label">Your first officer</p><h3>${esc(t.n)}</h3><p class="small muted">${esc(t.d)}</p></section>`; }
 
 AFTER_RENDER.push(function worldPanels(){ if(!S.st) return; const main=document.querySelector('main'); if(!main || main.querySelector('.w-added')) return;
-  let html=''; if(S.view==='profile') html=islandsHTML()+foHTML(); else if(S.view==='money') html=moneyWorldHTML(); else if(S.view==='hangar') html=acHistHTML();
+  let html=''; if(S.view==='profile') html=islandsHTML()+foHTML(); else if(S.view==='money') html=moneyWorldHTML(); else if(S.view==='hangar' && (!S.hangarTab || S.hangarTab==='fleet')) html=acHistHTML();
   if(!html) return; const d=document.createElement('div'); d.className='w-added stack'; d.innerHTML=html;
   // on the Money page the things you act on (property, insurance, the loan, customs) go above the records
   let at=null; if(S.view==='money'){ const h=[...main.querySelectorAll('h2')].find(x=>x.textContent.trim()==='Income statement'); at=h&&h.closest('section'); while(at && at.parentElement && at.parentElement!==main && at.parentElement.children.length===1) at=at.parentElement; if(at && at.parentElement && at.parentElement.classList.contains('grid-2')) at=at.parentElement; }
@@ -10976,7 +10976,7 @@ document.addEventListener('change', e=>{ if(!e.target.closest('[data-act="ui-eas
 
 /* ---- 12. your first week ---- */
 AFTER_RENDER.push(function firstWeek(){ const st=S.st; if(!st) return; const u=st.ui=st.ui||{}; u.seen=u.seen||{}; if(S.view && !u.seen[S.view]){ u.seen[S.view]=1; }
-  if(S.view!=='board' || u.fwDone || document.querySelector('.r6-fw')) return; if((st.day||0)>14 || (st.flights||0)>=25){ u.fwDone=1; save(); return; } const T=[[`Fly three jobs`,st.flights>=3],[`Look at the Money page`,!!u.seen.money],[`Read the Story page`,!!u.seen.story],[`Check your Pilot page`,!!u.seen.pilot]]; if(T.every(x=>x[1])){ u.fwDone=1; save(); toast('First week done. You\'re a Coral Wing pilot now.'); return; }
+  if(S.view!=='board' || u.fwDone || document.querySelector('.r6-fw')) return; if((st.day||0)>7 || (st.flights||0)>=25 || (st.story&&st.story.done&&st.story.done.CR4)){ u.fwDone=1; save(); return; } const T=[[`Fly three jobs`,st.flights>=3],[`Look at the Money page`,!!u.seen.money],[`Read the Story page`,!!u.seen.story],[`Check your Pilot page`,!!u.seen.pilot]]; if(T.every(x=>x[1])){ u.fwDone=1; save(); toast('First week done. You\'re a Coral Wing pilot now.'); return; }
   const h=document.querySelector('.b2-head'); if(h) h.insertAdjacentHTML('afterend', `<section class="panel r6-fw"><p class="label">Your first week</p><ul style="list-style:none;padding:0;margin:6px 0 0">${T.map(([t,d])=>`<li class="small" style="margin:3px 0">${d?'✓':'○'} ${d?`<s class="muted">${t}</s>`:t}</li>`).join('')}</ul></section>`); });
 
 /* ---- 13. career stats (Pilot page) ---- */
@@ -11446,7 +11446,7 @@ typeLesson('TB748','B748','The 747: the flare from up high',45,`The 747 lands li
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 .tg-grid{display:grid;grid-template-columns:260px 1fr;gap:18px;align-items:start}@media (max-width:760px){.tg-grid{grid-template-columns:1fr}}
-.tg-list{display:flex;flex-direction:column;gap:4px}.tg-list button{text-align:left;border:1px solid var(--line);background:none;color:inherit;padding:10px 12px;border-radius:6px;cursor:pointer;display:grid;gap:2px;position:relative}.tg-list button span{font-size:12px;color:var(--muted)}.tg-list button i{position:absolute;right:10px;top:10px;font-style:normal;font-size:11px;color:var(--muted)}.tg-list button.on{border-color:var(--amb,#c8962a);background:rgba(200,150,42,.08)}
+.tg-list{display:flex;flex-direction:column;gap:4px}.tg-list button{text-align:left;border:1px solid var(--line);background:none;color:inherit;padding:10px 12px;border-radius:6px;cursor:pointer;display:grid;gap:2px;position:relative}.tg-list button span{font-size:12px;color:var(--muted)}.tg-list button i{position:static;justify-self:start;font-style:normal;font-size:11px;color:var(--muted)}.tg-list button i::before{content:'✓ '}.tg-list button.on{border-color:var(--amb,#c8962a);background:rgba(200,150,42,.08)}
 .tg header h3{margin:2px 0 6px;font-size:26px}.tg-who{margin:0;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .tg dl{margin:14px 0}.tg-row{display:grid;grid-template-columns:140px 1fr;gap:14px;padding:9px 0;border-top:1px solid var(--line)}.tg-row dt{font-weight:700}.tg-row dd{margin:0}@media (max-width:560px){.tg-row{grid-template-columns:1fr;gap:2px}}
 .tg-oops{background:rgba(200,80,60,.08);border-left:3px solid #c8503c;padding:10px 14px;margin:12px 0}.tg-oops ul{margin:6px 0 0;padding-left:18px}
@@ -11669,6 +11669,8 @@ document.addEventListener('click', async e=>{ const b=e.target.closest('[data-ac
 document.head.insertAdjacentHTML('beforeend', `<style>
 .mk-side h3{margin:2px 0 4px;font-size:22px}.mk-au{padding:10px 0;border-top:1px solid var(--line)}.mk-au:first-of-type{border-top:0}
 </style>`);
+/* no Market server yet: don't show a tab that only says it isn't open */
+AFTER_RENDER.push(function mktHideTab(){ try{ if(mktBase()) return; document.querySelectorAll('[data-v="market"]').forEach(b=>b.remove()); if(S.view==='market'){ S.view='board'; render(); } }catch(_){} });
 /* =====================================================================
    0.97: story seams and a calmer, easier, warmer UI
    ===================================================================== */
@@ -11870,7 +11872,7 @@ document.addEventListener('click', async e=>{ const b=e.target.closest('[data-ac
   if(a==='cloud-code'){ const me=await cloudAccount(); if(!me) return toast('Couldn\'t reach the cloud.'); const r=await mktCall('/v1/link/new',{}); if(r.json&&r.json.code) twSheet('Link another PC', `<p>On your other PC, open Hangar, Saves &amp; help, and enter this code within 15 minutes:</p><p class="mono" style="font-size:34px;letter-spacing:.12em;margin:12px 0">${esc(r.json.code)}</p>`); }
   if(a==='cloud-link'){ const code=(document.getElementById('cloud-code-in')||{}).value||''; const r=await mktCall('/v1/link',{code, deviceId:mktDevice()}); if(r.json&&r.json.token){ mktSetMe({token:r.json.token, id:r.json.id, color:r.json.color, company:r.json.company||'', hidden:/^pilot-/.test(r.json.company||''), joined:Date.now(), lastEvt:Date.now()}); toast('Linked. Loading your cloud save…'); await cloudDown(); } else toast((r.json&&r.json.error)||'That code didn\'t work.'); } });
 AFTER_RESULT.push(function cloudAutoUp(st){ if(st.ui&&st.ui.cloudAuto&&mktBase()) setTimeout(()=>cloudUp(true), 3000); });
-AFTER_RENDER.push(function cloudPanel(){ if(S.view!=='hangar'||S.hangarTab!=='save') return; const m=document.querySelector('main'); if(!m||m.querySelector('.cloud')) return; const st=S.st, u=st.ui||{}; const on=!!mktBase();
+AFTER_RENDER.push(function cloudPanel(){ if(S.view!=='hangar'||S.hangarTab!=='save'||!mktBase()) return; const m=document.querySelector('main'); if(!m||m.querySelector('.cloud')) return; const st=S.st, u=st.ui||{}; const on=!!mktBase();
   const h=`<section class="panel cloud"><p class="label">Cloud save</p><h2>${on?'Keep your career on more than one PC':'Cloud saves switch on at launch'}</h2>${on?`<p class="small muted">${u.cloudAt?`Last saved to the cloud ${new Date(u.cloudAt).toLocaleString()}.`:'Not saved to the cloud yet.'}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm primary" data-act="cloud-up">Save to the cloud now</button><button class="btn sm" data-act="cloud-down">Load the cloud save</button><label class="row small" style="gap:6px"><input type="checkbox" data-act="cloud-auto" ${u.cloudAuto?'checked':''}> Save after every flight</label></div>
     <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn sm ghost" data-act="cloud-code">Link another PC</button><input id="cloud-code-in" placeholder="Code from your other PC" maxlength="9" style="width:200px"><button class="btn sm ghost" data-act="cloud-link">Use code</button></div>`:`<p class="small muted">Until then, Careers on the title screen can export a file to move a career by hand.</p>`}</section>`;
@@ -12320,7 +12322,7 @@ setTimeout(function choiceRecover(){ const st=S.st; if(!st||!choicePending(st)||
 AFTER_RENDER.push(function choiceWaiting(){ const st=S.st; if(!st||S.showResult||!['story','board'].includes(S.view)) return; const m=choicePending(st); if(!m) return; const main=document.querySelector('main'); if(!main||main.querySelector('.choice-waiting')) return; const L=st.last; const ak=L&&L.job?L.job.id+':'+(L.job.accepted||'')+':'+(L.res&&L.res.score):''; const seen=!!((crime(st).afterSeen||{})[ak]); const h=seen?crimeChoiceHTML(st):`<section class="panel"><p>The chapter isn't over yet.</p><button class="btn primary" data-act="see-result">Continue the story ▶</button></section>`; if(!h) return;
   main.insertAdjacentHTML('afterbegin', `<div class="choice-waiting"><p class="label" style="color:var(--amb)">Unfinished business · ${esc(m.title)}</p>${h}</div>`); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="accept"],[data-act="accept-story"],[data-act="story-go"],[data-act="own-go"],[data-act="fly-practice"]'); if(!b||!S.st) return; const m=choicePending(S.st); if(!m) return;
-  e.preventDefault(); e.stopImmediatePropagation(); toast(`Make your call on “${m.title}” first.`); S.view='flight'; S.showResult=true; render(); window.scrollTo(0,0); }, true);
+  e.preventDefault(); e.stopImmediatePropagation(); toast(`Finish “${m.title}” first: there's a decision waiting.`); const skip=typeof uiP==='function'&&uiP().skipCuts; if(skip){ S.view='flight'; S.showResult=true; } else { S.view='story'; S.showResult=false; } render(); window.scrollTo(0,0); }, true);
 
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="see-result"]')||!S.st) return; S.view='flight'; S.showResult=true; S.keepScroll=false; render(); window.scrollTo(0,0); });
 /* =====================================================================
@@ -13487,8 +13489,8 @@ document.addEventListener('change', e=>{ const i=e.target.closest&&e.target.clos
 (function(){ const base=cutscene; cutscene=function(opt){ try{ if(opt && opt.shots && !(typeof cutAuto==='function' && cutAuto())) opt.shots=opt.shots.map(s=> (s && !Array.isArray(s) && s.card && s.auto) ? Object.assign({}, s, {auto:0}) : s); }catch(_){} return base.apply(this, arguments); }; })();
 /* between two scenes the screen stays dark instead of flashing the game for a moment */
 const CUT_VEIL={el:null, t:null};
-function cutVeil(on){ if(on){ if(!CUT_VEIL.el){ const v=document.createElement('div'); v.className='cut-veil'; document.body.appendChild(v); CUT_VEIL.el=v; } clearTimeout(CUT_VEIL.t); CUT_VEIL.t=setTimeout(()=>cutVeil(false), 900); }
-  else { if(document.querySelector('.cut')){ CUT_VEIL.t=setTimeout(()=>cutVeil(false), 800); return; } if(CUT_VEIL.el){ CUT_VEIL.el.classList.add('off'); const v=CUT_VEIL.el; CUT_VEIL.el=null; setTimeout(()=>v.remove(), 400); } } }
+function cutVeil(on){ if(on){ if(!CUT_VEIL.el){ const v=document.createElement('div'); v.className='cut-veil'; document.body.appendChild(v); CUT_VEIL.el=v; } clearTimeout(CUT_VEIL.t); CUT_VEIL.t=setTimeout(()=>cutVeil(false), 350); }
+  else { if(document.querySelector('.cut')){ CUT_VEIL.t=setTimeout(()=>cutVeil(false), 300); return; } if(CUT_VEIL.el){ CUT_VEIL.el.classList.add('off'); const v=CUT_VEIL.el; CUT_VEIL.el=null; setTimeout(()=>v.remove(), 260); } } }
 new MutationObserver(muts=>{ for(const m of muts){ for(const n of m.removedNodes){ if(n.classList && n.classList.contains('cut')){ cutVeil(true); return; } } } }).observe(document.body, {childList:true});
 /* a scene that's ending keeps the veil up while it fades, so the next one can take over */
 (function(){ const o=cutEnd; if(typeof o!=='function') return; cutEnd=function(el, opt){ try{ cutVeil(true); }catch(_){} return o.apply(this, arguments); }; })();
@@ -13516,7 +13518,7 @@ AFTER_RENDER.push(function phoneIntro(){ return; /* the corner popup does this j
   b.addEventListener('click', ()=>{ st.ui=st.ui||{}; st.ui.phoneTip=1; save(); tip.remove(); }, {once:true}); });
 
 document.head.insertAdjacentHTML('beforeend', `<style id="calm">
-.cut-veil{position:fixed;inset:0;background:#000;z-index:9999;transition:opacity .4s;pointer-events:none}
+.cut-veil{position:fixed;inset:0;background:#000;z-index:9999;transition:opacity .25s;pointer-events:none}
 .cut-veil.off{opacity:0}
 .phone-tip{position:fixed;z-index:9500;width:260px;padding:12px 14px;background:#1b1f24;border:1px solid var(--amb,#e0a43a);border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.5);font-size:14px}
 .phone-tip p{margin:4px 0 10px;color:#c9c2b4;line-height:1.45}
@@ -13656,6 +13658,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .cb-phone b{background:#e8735a!important;color:#fff!important;font-weight:700!important;min-width:16px;height:16px;line-height:16px!important;border-radius:8px!important;font-size:10px!important;top:6px!important;right:2px!important;padding:0 4px!important}
 .lic-overlay .lic-front h2{color:#1d2a33!important}.lic-overlay .lic-front .label{color:#5b6670!important}
 .r8-phq{background:#0f1418!important;border:1px solid #2a323a!important;border-radius:8px!important;padding:8px 10px!important;color:#e6e8ea!important;font:inherit!important;font-size:14px!important;outline:none}.r8-phq:focus{border-color:#e8735a!important}
+label.check{display:flex!important;align-items:center!important;gap:10px}label.check input{margin:0!important;flex:none}
 .ph-pop.ph-mini{width:auto;padding:8px 14px;cursor:pointer}.ph-pop.ph-mini .ph-pop-t,.ph-pop.ph-mini .ph-pop-more,.ph-pop.ph-mini .btn,.ph-pop.ph-mini .ph-pop-x{display:none}.ph-pop.ph-mini .ph-pop-who{display:inline;margin:0 0 0 6px!important}.ph-pop.ph-mini .ph-pop-k{display:inline}
 </style>`);
 AFTER_RENDER.push(function phPopKeep(){ if(document.querySelector('.lic-overlay,.cut')){ document.querySelectorAll('.ph-pop').forEach(e=>e.remove()); return; } if(!document.querySelector('.ph-pop') && S.st && twW().phone.msgs.some(m=>!m.read) && !phPop._dismissed) phPop(); });
@@ -13742,6 +13745,8 @@ try{ Object.defineProperty(RATINGS.PPL,'blurb',{configurable:true, get(){ const 
 (function(){ if(typeof cutscene!=='function') return; const base=cutscene; cutscene=function(opt){ try{ if(opt && typeof opt.art==='string' && /class="(nightramp|dayramp)"/.test(opt.art) && Array.isArray(opt.shots)){
   let t=null; for(const s of opt.shots){ const p=Array.isArray(s)?s[0]:(s&&s.kicker); const m=typeof p==='string' && p.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i); if(m){ let h=+m[1]%12; if(/pm/i.test(m[3])) h+=12; t=h*60+(+m[2]); break; } if(typeof p==='string' && /that evening|tonight|night/i.test(p)){ t=1290; break; } }
   if(t!=null){ const st=S.st, j=st&&((st.active&&st.active.job)||(st.last&&st.last.job)); const ac=(j&&j.ac)||'C172'; opt=Object.assign({}, opt, {art: (t>=420 && t<=1110 && typeof dayRampArt==='function') ? dayRampArt(ac,t) : nightRampArt(ac)}); } } }catch(_){} return base.call(this, opt); }; })();
+/* the debrief's fuel box starts with what should be left (planned fuel minus the trip), so nobody is stuck on a required field */
+AFTER_RENDER.push(function fuelPrefill(){ try{ const f=document.getElementById('fuel'); if(!f || f.value!=='' || f.dataset.pre) return; const a=S.st&&S.st.active; if(!a) return; const u=(document.getElementById('fuelUnit')||{}).value; if(!u || u==='pct') return; const p=plan(a.job); const leftLb=Math.max(0,(p.fuelLb||0)-(p.tripLb||0)); const v={gal:leftLb/(p.density||6), lb:leftLb, kg:leftLb*0.4536, l:leftLb/(p.density||6)*3.785, L:leftLb/(p.density||6)*3.785}[u]; if(v==null) return; f.value=String(Math.round(v)); f.dataset.pre='1'; const lab=f.closest('label'); if(lab && !lab.querySelector('.fuel-est')) lab.insertAdjacentHTML('beforeend','<small class="tiny muted fuel-est">Estimated from the plan. Change it to what your gauges showed.</small>'); }catch(_){} });
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

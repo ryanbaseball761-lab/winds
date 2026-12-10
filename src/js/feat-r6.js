@@ -68,7 +68,7 @@ document.addEventListener('change', e=>{ if(!e.target.closest('[data-act="ui-eas
 
 /* ---- 12. your first week ---- */
 AFTER_RENDER.push(function firstWeek(){ const st=S.st; if(!st) return; const u=st.ui=st.ui||{}; u.seen=u.seen||{}; if(S.view && !u.seen[S.view]){ u.seen[S.view]=1; }
-  if(S.view!=='board' || u.fwDone || document.querySelector('.r6-fw')) return; if((st.day||0)>14 || (st.flights||0)>=25){ u.fwDone=1; save(); return; } const T=[[`Fly three jobs`,st.flights>=3],[`Look at the Money page`,!!u.seen.money],[`Read the Story page`,!!u.seen.story],[`Check your Pilot page`,!!u.seen.pilot]]; if(T.every(x=>x[1])){ u.fwDone=1; save(); toast('First week done. You\'re a Coral Wing pilot now.'); return; }
+  if(S.view!=='board' || u.fwDone || document.querySelector('.r6-fw')) return; if((st.day||0)>7 || (st.flights||0)>=25 || (st.story&&st.story.done&&st.story.done.CR4)){ u.fwDone=1; save(); return; } const T=[[`Fly three jobs`,st.flights>=3],[`Look at the Money page`,!!u.seen.money],[`Read the Story page`,!!u.seen.story],[`Check your Pilot page`,!!u.seen.pilot]]; if(T.every(x=>x[1])){ u.fwDone=1; save(); toast('First week done. You\'re a Coral Wing pilot now.'); return; }
   const h=document.querySelector('.b2-head'); if(h) h.insertAdjacentHTML('afterend', `<section class="panel r6-fw"><p class="label">Your first week</p><ul style="list-style:none;padding:0;margin:6px 0 0">${T.map(([t,d])=>`<li class="small" style="margin:3px 0">${d?'✓':'○'} ${d?`<s class="muted">${t}</s>`:t}</li>`).join('')}</ul></section>`); });
 
 /* ---- 13. career stats (Pilot page) ---- */

@@ -67,7 +67,7 @@ const PHONE_POOL = [
   {id:'m3', from:'mari', need:['CR11'], not:['CR12'], text:`They took Dez. I don't understand any of this. Please call me.`,
     opts:[{t:`I'm coming over`, reply:`Thank you.`, rep:{mari:4}}, {t:`I can't talk right now`, reply:`...`, rep:{mari:-3}}]},
   {id:'r2', from:'reyes', need:['CR12'], not:['CR14'], crime:true, text:`Dez still isn't talking. Loyalty like that should go both ways.`},
-  {id:'h2', from:'hartwell', need:['CR13'], not:['CR14'], text:`Might I borrow you and an airliner next week? I have some papers that need a quiet trip.`},
+  {id:'h2', from:'hartwell', need:['CR13'], not:['CR14'], text:`I'm told you'll be flying airliners soon. When you are, might I borrow you for a day? I have some papers that need a quiet trip.`},
   {id:'c3', from:'castillo', need:['CR15'], not:['CRB'], crime:true, text:`Congratulations on the airline. I mean it. Let's see how long you keep it.`,
     opts:[{t:`We'll talk`, reply:`We will.`}, {t:`It's mine`, reply:`Enjoy it while it is.`, rep:{castillo:-4}, heat:2}]},
   {id:'t3', from:'tico', need:['CR11'], text:`im ok boss. new number. dont look for me. thank u`, gate:f=>f.ticoRan},
@@ -329,7 +329,7 @@ function acHistHTML(){ const w=twW(); const ids=Object.keys(w.ac).filter(k=>AC[k
 function foHTML(){ const t=foTrait(); if(!t) return ''; return `<section class="panel"><p class="label">Your first officer</p><h3>${esc(t.n)}</h3><p class="small muted">${esc(t.d)}</p></section>`; }
 
 AFTER_RENDER.push(function worldPanels(){ if(!S.st) return; const main=document.querySelector('main'); if(!main || main.querySelector('.w-added')) return;
-  let html=''; if(S.view==='profile') html=islandsHTML()+foHTML(); else if(S.view==='money') html=moneyWorldHTML(); else if(S.view==='hangar') html=acHistHTML();
+  let html=''; if(S.view==='profile') html=islandsHTML()+foHTML(); else if(S.view==='money') html=moneyWorldHTML(); else if(S.view==='hangar' && (!S.hangarTab || S.hangarTab==='fleet')) html=acHistHTML();
   if(!html) return; const d=document.createElement('div'); d.className='w-added stack'; d.innerHTML=html;
   // on the Money page the things you act on (property, insurance, the loan, customs) go above the records
   let at=null; if(S.view==='money'){ const h=[...main.querySelectorAll('h2')].find(x=>x.textContent.trim()==='Income statement'); at=h&&h.closest('section'); while(at && at.parentElement && at.parentElement!==main && at.parentElement.children.length===1) at=at.parentElement; if(at && at.parentElement && at.parentElement.classList.contains('grid-2')) at=at.parentElement; }

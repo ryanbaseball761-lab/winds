@@ -32,8 +32,8 @@ document.addEventListener('change', e=>{ const i=e.target.closest&&e.target.clos
 (function(){ const base=cutscene; cutscene=function(opt){ try{ if(opt && opt.shots && !(typeof cutAuto==='function' && cutAuto())) opt.shots=opt.shots.map(s=> (s && !Array.isArray(s) && s.card && s.auto) ? Object.assign({}, s, {auto:0}) : s); }catch(_){} return base.apply(this, arguments); }; })();
 /* between two scenes the screen stays dark instead of flashing the game for a moment */
 const CUT_VEIL={el:null, t:null};
-function cutVeil(on){ if(on){ if(!CUT_VEIL.el){ const v=document.createElement('div'); v.className='cut-veil'; document.body.appendChild(v); CUT_VEIL.el=v; } clearTimeout(CUT_VEIL.t); CUT_VEIL.t=setTimeout(()=>cutVeil(false), 900); }
-  else { if(document.querySelector('.cut')){ CUT_VEIL.t=setTimeout(()=>cutVeil(false), 800); return; } if(CUT_VEIL.el){ CUT_VEIL.el.classList.add('off'); const v=CUT_VEIL.el; CUT_VEIL.el=null; setTimeout(()=>v.remove(), 400); } } }
+function cutVeil(on){ if(on){ if(!CUT_VEIL.el){ const v=document.createElement('div'); v.className='cut-veil'; document.body.appendChild(v); CUT_VEIL.el=v; } clearTimeout(CUT_VEIL.t); CUT_VEIL.t=setTimeout(()=>cutVeil(false), 350); }
+  else { if(document.querySelector('.cut')){ CUT_VEIL.t=setTimeout(()=>cutVeil(false), 300); return; } if(CUT_VEIL.el){ CUT_VEIL.el.classList.add('off'); const v=CUT_VEIL.el; CUT_VEIL.el=null; setTimeout(()=>v.remove(), 260); } } }
 new MutationObserver(muts=>{ for(const m of muts){ for(const n of m.removedNodes){ if(n.classList && n.classList.contains('cut')){ cutVeil(true); return; } } } }).observe(document.body, {childList:true});
 /* a scene that's ending keeps the veil up while it fades, so the next one can take over */
 (function(){ const o=cutEnd; if(typeof o!=='function') return; cutEnd=function(el, opt){ try{ cutVeil(true); }catch(_){} return o.apply(this, arguments); }; })();
@@ -61,7 +61,7 @@ AFTER_RENDER.push(function phoneIntro(){ return; /* the corner popup does this j
   b.addEventListener('click', ()=>{ st.ui=st.ui||{}; st.ui.phoneTip=1; save(); tip.remove(); }, {once:true}); });
 
 document.head.insertAdjacentHTML('beforeend', `<style id="calm">
-.cut-veil{position:fixed;inset:0;background:#000;z-index:9999;transition:opacity .4s;pointer-events:none}
+.cut-veil{position:fixed;inset:0;background:#000;z-index:9999;transition:opacity .25s;pointer-events:none}
 .cut-veil.off{opacity:0}
 .phone-tip{position:fixed;z-index:9500;width:260px;padding:12px 14px;background:#1b1f24;border:1px solid var(--amb,#e0a43a);border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.5);font-size:14px}
 .phone-tip p{margin:4px 0 10px;color:#c9c2b4;line-height:1.45}
@@ -201,6 +201,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .cb-phone b{background:#e8735a!important;color:#fff!important;font-weight:700!important;min-width:16px;height:16px;line-height:16px!important;border-radius:8px!important;font-size:10px!important;top:6px!important;right:2px!important;padding:0 4px!important}
 .lic-overlay .lic-front h2{color:#1d2a33!important}.lic-overlay .lic-front .label{color:#5b6670!important}
 .r8-phq{background:#0f1418!important;border:1px solid #2a323a!important;border-radius:8px!important;padding:8px 10px!important;color:#e6e8ea!important;font:inherit!important;font-size:14px!important;outline:none}.r8-phq:focus{border-color:#e8735a!important}
+label.check{display:flex!important;align-items:center!important;gap:10px}label.check input{margin:0!important;flex:none}
 .ph-pop.ph-mini{width:auto;padding:8px 14px;cursor:pointer}.ph-pop.ph-mini .ph-pop-t,.ph-pop.ph-mini .ph-pop-more,.ph-pop.ph-mini .btn,.ph-pop.ph-mini .ph-pop-x{display:none}.ph-pop.ph-mini .ph-pop-who{display:inline;margin:0 0 0 6px!important}.ph-pop.ph-mini .ph-pop-k{display:inline}
 </style>`);
 AFTER_RENDER.push(function phPopKeep(){ if(document.querySelector('.lic-overlay,.cut')){ document.querySelectorAll('.ph-pop').forEach(e=>e.remove()); return; } if(!document.querySelector('.ph-pop') && S.st && twW().phone.msgs.some(m=>!m.read) && !phPop._dismissed) phPop(); });
