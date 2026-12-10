@@ -43,4 +43,4 @@
 })();
 
 /* game update downloaded in the background: offer a quick reload */
-(function(){ if(!window.twNative || !twNative.onGameUpdated) return; twNative.onGameUpdated(v=>{ try{ save(); }catch(_){} const d=document.createElement('div'); d.className='upd-bar'; d.innerHTML=`<b>Calm Hands ${v} is ready.</b> <span>Your career is saved.</span><button class="btn sm primary">Reload now</button>`; d.querySelector('button').onclick=()=>{ try{ save(); }catch(_){} twNative.restartGame(); }; document.body.appendChild(d); }); })();
+(function(){ if(!window.twNative || !twNative.onGameUpdated) return; twNative.onGameUpdated(v=>{ try{ save(); }catch(_){} const d=document.createElement('div'); d.className='upd-bar'; d.innerHTML=`<b>Calm Hands ${v} is ready.</b> <span>Your career is saved.</span><button class="btn sm primary">Reload now</button>`; d.querySelector('button').onclick=()=>{ try{ save(); }catch(_){} d.querySelector('button').textContent='Reloading…'; Promise.resolve(twNative.restartGame()).catch(()=>{}); setTimeout(()=>location.reload(), 2500); }; document.body.appendChild(d); }); })();

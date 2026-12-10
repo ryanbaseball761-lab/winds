@@ -6,7 +6,7 @@
    Watched flights are marked in the logbook and never count for The Market, the landing league or records.
    ===================================================================== */
 const WATCH={run:null};
-function watchOn(){ return !S.st || uiP().watch!==false; }
+function watchOn(){ return true; } /* always offered on the flight page: Ryan tests without flying, and players can skip a flight */
 function watchFlight(){ const st=S.st, a=st&&st.active; if(!a||WATCH.run||a.started) return; const job=a.job, from=AP[job.from], to=AP[job.local?job.from:job.to]; if(!from||!to) return;
   const local=!!job.local || job.from===to.code; const A=AC[job.ac]||{};
   const CR={ga:5500,stol:4500,bush:4500,amph:3500,hp:8500,twin:9500,turbo:14000,regional:21000,jet:33000,airliner:35000,widebody:37000};
@@ -58,9 +58,9 @@ document.addEventListener('click', e=>{
   else if(e.target.closest('[data-act="watch-tog"]')){ uiP().watch=!watchOn(); save(); toast(watchOn()?'Watch mode is on.':'Watch mode is off.'); S.keepScroll=true; render(); } });
 
 /* the offer on the flight page */
-AFTER_RENDER.push(function watchOffer(){ if(S.view!=='flight' || !S.st || !S.st.active || S.st.active.started || S.showResult || S.simState==='live' || WATCH.run || !watchOn()) return; const m=document.querySelector('main'); if(!m||m.querySelector('.watch-card')) return;
+AFTER_RENDER.push(function watchOffer(){ if(S.view!=='flight' || !S.st || !S.st.active || S.st.active.started || S.showResult || WATCH.run) return; const m=document.querySelector('main'); if(!m||m.querySelector('.watch-card')) return;
   const pass=m.querySelector('section.pass'); if(!pass) return;
-  const html = `<section class="watch-card wc-slim"><span class="small"><b>No simulator?</b> Watch the game fly this one for you in about a minute.</span><button class="btn sm" data-act="watch-go">▶ Watch the flight</button></section>`;
+  const html = `<section class="watch-card wc-slim"><span class="small"><b>${S.simState==='live'?'Rather not fly this one?':'No simulator?'}</b> Watch the game fly it for you in about a minute.</span><button class="btn sm" data-act="watch-go">▶ Watch the flight</button></section>`;
   pass.insertAdjacentHTML('afterend', html);
   const id=S.st.active.job.id+':'+S.st.day; if(S._wcSeen!==id){ S._wcSeen=id; const c=m.querySelector('.watch-card'); setTimeout(()=>{ const r=c.isConnected&&c.getBoundingClientRect(); if(r && !document.querySelector('.cut') && (r.top<60 || r.top>window.innerHeight-120)) c.scrollIntoView({block:'center',behavior:'smooth'}); else if(r && document.querySelector('.cut')) S._wcSeen=null; },350); } });
 /* the Settings switch */

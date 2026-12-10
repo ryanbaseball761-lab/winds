@@ -619,7 +619,7 @@ html.tw-app .side{padding-top:14px}
 .big-count{font-size:26px;font-weight:700}
 .urg-pulse{width:14px;height:14px;border-radius:50%;background:#fff;flex:none}
 @media (prefers-reduced-motion:no-preference){.urg-pulse{animation:urgp 1s ease-in-out infinite}@keyframes urgp{50%{opacity:.25;transform:scale(.7)}}}
-html.tw-app .urgent-host{-webkit-app-region:no-drag}
+html.tw-app .urgent-host,html.tw-app .upd-bar,html.tw-app .upd-bar *,html.tw-app .phone-tip,html.tw-app .tour-tip,html.tw-app .tw-sheet,html.tw-app .tw-sheet-bg,html.tw-app .cut,html.tw-app .toast,html.tw-app .title-screen{-webkit-app-region:no-drag}
 
 /* art */
 .art{display:block;width:100%;height:100%}
@@ -919,7 +919,7 @@ html[data-view="result"] body{background:radial-gradient(1100px 620px at 85% -8%
 .hg-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;width:max-content;max-width:100%}
 .hg-tabs button{border:0;background:transparent;color:var(--muted);font-weight:700;padding:8px 14px;border-radius:9px;cursor:pointer;font:inherit;font-weight:700}
 .hg-tabs button.on{background:var(--ink);color:var(--bg)}
-.upd-bar{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:98;display:flex;gap:12px;align-items:center;background:#1f9d55;color:#fff;padding:10px 12px 10px 18px;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.35);animation:toastIn .35s ease}
+.upd-bar{position:fixed;left:50%;transform:translateX(-50%);top:70px;-webkit-app-region:no-drag;z-index:98;display:flex;gap:12px;align-items:center;background:#1f9d55;color:#fff;padding:10px 12px 10px 18px;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.35);animation:toastIn .35s ease}
 
 /* ---- v0.19.4: calm headers. No moving or blinking parts in the hero, story and chapter headers ---- */
 .today *, .today, .chapter-hero, .chapter-hero *, .story-hero, .story-hero *, .main-next, .main-next *{animation:none!important;transition:none!important}

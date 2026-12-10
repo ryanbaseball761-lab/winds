@@ -632,7 +632,7 @@ html.tw-app .side{padding-top:14px}
 .big-count{font-size:26px;font-weight:700}
 .urg-pulse{width:14px;height:14px;border-radius:50%;background:#fff;flex:none}
 @media (prefers-reduced-motion:no-preference){.urg-pulse{animation:urgp 1s ease-in-out infinite}@keyframes urgp{50%{opacity:.25;transform:scale(.7)}}}
-html.tw-app .urgent-host{-webkit-app-region:no-drag}
+html.tw-app .urgent-host,html.tw-app .upd-bar,html.tw-app .upd-bar *,html.tw-app .phone-tip,html.tw-app .tour-tip,html.tw-app .tw-sheet,html.tw-app .tw-sheet-bg,html.tw-app .cut,html.tw-app .toast,html.tw-app .title-screen{-webkit-app-region:no-drag}
 
 /* art */
 .art{display:block;width:100%;height:100%}
@@ -932,7 +932,7 @@ html[data-view="result"] body{background:radial-gradient(1100px 620px at 85% -8%
 .hg-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;width:max-content;max-width:100%}
 .hg-tabs button{border:0;background:transparent;color:var(--muted);font-weight:700;padding:8px 14px;border-radius:9px;cursor:pointer;font:inherit;font-weight:700}
 .hg-tabs button.on{background:var(--ink);color:var(--bg)}
-.upd-bar{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:98;display:flex;gap:12px;align-items:center;background:#1f9d55;color:#fff;padding:10px 12px 10px 18px;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.35);animation:toastIn .35s ease}
+.upd-bar{position:fixed;left:50%;transform:translateX(-50%);top:70px;-webkit-app-region:no-drag;z-index:98;display:flex;gap:12px;align-items:center;background:#1f9d55;color:#fff;padding:10px 12px 10px 18px;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.35);animation:toastIn .35s ease}
 
 /* ---- v0.19.4: calm headers. No moving or blinking parts in the hero, story and chapter headers ---- */
 .today *, .today, .chapter-hero, .chapter-hero *, .story-hero, .story-hero *, .main-next, .main-next *{animation:none!important;transition:none!important}
@@ -3731,7 +3731,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.24';
+const TW_VERSION = '0.99.25';
 
 /* ---------- live map ---------- */
 
@@ -6939,6 +6939,7 @@ WHATS_NEW.unshift(['0.99.21','31 fixes. A chapter decision is never skipped if t
 WHATS_NEW.unshift(['0.99.22','A proper start: the game now opens by introducing you, Coral Wing, Mari and Dez, then explains how chapters and money work. Quiet by default: no background music, no static, no computer voices (each can be turned on in Settings). Scenes only move on when you click, and the game no longer flashes between scenes. After landing, the result waits for you: press Continue to see what happens next. The page no longer jumps while you scroll. The flight page is less cluttered, the route map is a proper chart, and the phone is pointed out the first time. Story fixes: no peeking in the bag before takeoff, Castillo introduces himself, quotes are never cut in half, place names read naturally, choices explain what Power and Heat mean.']);
 WHATS_NEW.unshift(['0.99.23','Fixed the page jumping to the top while you scroll and screens changing by themselves: yokes, throttles and rudder pedals no longer count as a game controller. A quick tour of the flight page before your first flight. The phone no longer shows a dot when nothing is new. Watch the flight is back on every flight page. Checklists now use each aircraft own takeoff flaps, run-up and speeds (the Cessna 172 takes off with flaps 0 to 10 degrees, as the handbook says). The extra briefing button and the separate dispatch panel are folded into one optional details drawer.']);
 WHATS_NEW.unshift(['0.99.24','First-hour clean-up. Story flights no longer list random strangers as passengers. The chapter you are booked on says Go to this flight instead of Finish your current flight first, and the Story tab stops showing a 1 while you are booked. The phone tip only appears when a message is really new, and never on top of the tour. Fuel and load numbers now match between the setup boxes and the checklist. Lesson fixes: the Caravan lesson no longer asks you to raise fixed gear (it could never finish), correct mixture key and flap speeds for the 172, DA62 speeds corrected. The Money tour no longer talks about dirty money before the story gets there. The chapter card no longer leaks onto the Jobs page, the instructor badge no longer covers job pay, and the floating Back to your flight button no longer covers the last cards.']);
+WHATS_NEW.unshift(['0.99.25','The Reload now button on the update bar works again (it sat on the window drag area). Watch the flight now shows on every flight page, even with MSFS connected.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -12367,7 +12368,7 @@ AFTER_RENDER.push(function wrongDepBanner(){ const a=S.st&&S.st.active; if(S.vie
    Watched flights are marked in the logbook and never count for The Market, the landing league or records.
    ===================================================================== */
 const WATCH={run:null};
-function watchOn(){ return !S.st || uiP().watch!==false; }
+function watchOn(){ return true; } /* always offered on the flight page: Ryan tests without flying, and players can skip a flight */
 function watchFlight(){ const st=S.st, a=st&&st.active; if(!a||WATCH.run||a.started) return; const job=a.job, from=AP[job.from], to=AP[job.local?job.from:job.to]; if(!from||!to) return;
   const local=!!job.local || job.from===to.code; const A=AC[job.ac]||{};
   const CR={ga:5500,stol:4500,bush:4500,amph:3500,hp:8500,twin:9500,turbo:14000,regional:21000,jet:33000,airliner:35000,widebody:37000};
@@ -12419,9 +12420,9 @@ document.addEventListener('click', e=>{
   else if(e.target.closest('[data-act="watch-tog"]')){ uiP().watch=!watchOn(); save(); toast(watchOn()?'Watch mode is on.':'Watch mode is off.'); S.keepScroll=true; render(); } });
 
 /* the offer on the flight page */
-AFTER_RENDER.push(function watchOffer(){ if(S.view!=='flight' || !S.st || !S.st.active || S.st.active.started || S.showResult || S.simState==='live' || WATCH.run || !watchOn()) return; const m=document.querySelector('main'); if(!m||m.querySelector('.watch-card')) return;
+AFTER_RENDER.push(function watchOffer(){ if(S.view!=='flight' || !S.st || !S.st.active || S.st.active.started || S.showResult || WATCH.run) return; const m=document.querySelector('main'); if(!m||m.querySelector('.watch-card')) return;
   const pass=m.querySelector('section.pass'); if(!pass) return;
-  const html = `<section class="watch-card wc-slim"><span class="small"><b>No simulator?</b> Watch the game fly this one for you in about a minute.</span><button class="btn sm" data-act="watch-go">▶ Watch the flight</button></section>`;
+  const html = `<section class="watch-card wc-slim"><span class="small"><b>${S.simState==='live'?'Rather not fly this one?':'No simulator?'}</b> Watch the game fly it for you in about a minute.</span><button class="btn sm" data-act="watch-go">▶ Watch the flight</button></section>`;
   pass.insertAdjacentHTML('afterend', html);
   const id=S.st.active.job.id+':'+S.st.day; if(S._wcSeen!==id){ S._wcSeen=id; const c=m.querySelector('.watch-card'); setTimeout(()=>{ const r=c.isConnected&&c.getBoundingClientRect(); if(r && !document.querySelector('.cut') && (r.top<60 || r.top>window.innerHeight-120)) c.scrollIntoView({block:'center',behavior:'smooth'}); else if(r && document.querySelector('.cut')) S._wcSeen=null; },350); } });
 /* the Settings switch */
@@ -13641,5 +13642,5 @@ boot();
 })();
 
 /* game update downloaded in the background: offer a quick reload */
-(function(){ if(!window.twNative || !twNative.onGameUpdated) return; twNative.onGameUpdated(v=>{ try{ save(); }catch(_){} const d=document.createElement('div'); d.className='upd-bar'; d.innerHTML=`<b>Calm Hands ${v} is ready.</b> <span>Your career is saved.</span><button class="btn sm primary">Reload now</button>`; d.querySelector('button').onclick=()=>{ try{ save(); }catch(_){} twNative.restartGame(); }; document.body.appendChild(d); }); })();
+(function(){ if(!window.twNative || !twNative.onGameUpdated) return; twNative.onGameUpdated(v=>{ try{ save(); }catch(_){} const d=document.createElement('div'); d.className='upd-bar'; d.innerHTML=`<b>Calm Hands ${v} is ready.</b> <span>Your career is saved.</span><button class="btn sm primary">Reload now</button>`; d.querySelector('button').onclick=()=>{ try{ save(); }catch(_){} d.querySelector('button').textContent='Reloading…'; Promise.resolve(twNative.restartGame()).catch(()=>{}); setTimeout(()=>location.reload(), 2500); }; document.body.appendChild(d); }); })();
 </script></body></html>
