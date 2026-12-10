@@ -27,7 +27,7 @@ const LESSONS = [
   steps:[
    {t:`Line up on the centerline. Full throttle (F4), and keep it straight with the rudder.`, check:s=>s.motion.onGround && s.motion.ias>20, live:`Rolling`},
    {t:`At about 55 knots, gently pull back to lift off (that's "rotate").`, check:s=>!s.motion.onGround && s.motion.ias>=45, live:`Airborne`},
-   {t:`Climb at about 74 knots (best rate of climb, "Vy") for 30 seconds. Use pitch to control speed.`, check:(s,x,m)=>hold(m,'vy', !s.motion.onGround && s.motion.ias>=66 && s.motion.ias<=84 && s.motion.vsFpm>200, 30), live:`Holding Vy`},
+   {t:`Climb at about 74 knots (best rate of climb, "Vy") for 30 seconds. Use pitch to control speed.`, check:(s,x,m)=>hold(m,'vy', !s.motion.onGround && s.motion.ias>=66 && s.motion.ias<=84 && s.motion.vsFpm>200, 30), live:`Holding the climb speed`},
    {t:`Keep climbing through 1,500 feet above the ground.`, check:s=>!s.motion.onGround && s.position.aglFt>1500, live:`Above 1,500 ft`}],
   tips:[`Pitch controls speed, power controls climb. Too fast? Raise the nose a little. Too slow? Lower it.`,`The 172 wants to pull left on takeoff. A little right rudder keeps it straight (auto-rudder does this for you).`],
   real:`In a real 172 you'd feel the plane "get light" near 50 knots. Most instructors let students fly their first takeoff with hands hovering nearby.`},

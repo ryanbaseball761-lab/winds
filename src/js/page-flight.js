@@ -70,7 +70,7 @@ function boardingPass(st, job, p, a, started, mins, ai){
       </div>
       <div class="pass-fields">
         <div><span>Flight</span><b class="mono">${esc(flightNo(job))}</b></div>
-        <div><span>Departs</span><b class="mono">${hhmm(job.dep)}</b></div>
+        <div><span>Departs</span><b class="mono">${job.kind==="story" ? ({day:"Daylight",dusk:"At dusk",night:"At night"}[(STORY.find(x=>x.id===job.story)||{}).time]||"When ready") : (job.dep<=(st.clock||0) ? "Now" : hhmm(job.dep))}</b></div>
         <div><span>Block</span><b class="mono">${durTxt(p.est)}</b></div>
         <div><span>Aircraft</span><b>${esc(a.n.replace(/^(Cessna|Beechcraft|Diamond|CubCrafters|Zlin|ICON|de Havilland Canada|Grumman|Pilatus|Daher|Douglas|Cirrus|Airbus|Boeing|Heart Aerospace)\s/,''))}</b></div>
         <div><span>Distance</span><b class="mono">${p.dist} nm</b></div>

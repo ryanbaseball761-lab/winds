@@ -53,8 +53,7 @@ function restoreJobListPrefs(){ if(!RENDER_ONCE.jobPrefs && S.st){ RENDER_ONCE.j
 /* first run: the cold open, then one card that jumps back to the start of the story */
 function maybeStartWalkthrough(){ if(RENDER_ONCE.walkthrough || !S.st || S._title) return; RENDER_ONCE.walkthrough=true; const st=S.st; st.ui=st.ui||{};
   if(!st.ui.walk3 && !(st.active&&st.active.started)){ S._walk=true; st.ui.walk3=1; save();
-    setTimeout(()=>cutscene({col:'#c8962a', art:(typeof nightRampArt==='function'?nightRampArt('B748',true):(typeof SCENES!=='undefined'?SCENES.ramp():'')), shots:[...(typeof coldOpenShots==='function'?coldOpenShots():[]),
-      {card:true,kicker:'How it works',title:'You fly every chapter',sub:`<p>Each chapter is a real flight in MSFS, with a scene before it and a choice after it. The game follows your flight and grades the landing by itself.</p>`}], onEnd:()=>{ S._walk=false; if(S._goCh1 && !S.st.active && !S.st.story.done.CW1){ S._goCh1=false; setTimeout(()=>{ const bt=document.createElement('button'); bt.dataset.act='accept-story'; bt.dataset.id='CW1'; bt.style.display='none'; document.body.appendChild(bt); bt.click(); bt.remove(); }, 300); } }}), 700); } }
+    setTimeout(()=>cutscene({col:'#c8962a', art:(typeof dayRampArt==='function'?dayRampArt('C172',440):(typeof SCENES!=='undefined'?SCENES.ramp():'')), shots:[...(typeof coldOpenShots==='function'?coldOpenShots():[])], onEnd:()=>{ S._walk=false; if(S._goCh1 && !S.st.active && !S.st.story.done.CW1){ S._goCh1=false; setTimeout(()=>{ const bt=document.createElement('button'); bt.dataset.act='accept-story'; bt.dataset.id='CW1'; bt.style.display='none'; document.body.appendChild(bt); bt.click(); bt.remove(); }, 300); } }}), 700); } }
 /* aircraft specs you measured in MSFS replace the built-in ones (once per app start) */
 function applyMeasuredAircraft(){ try{ if(!S._acReal && S.st){ S._acReal=true; for(const k in (S.st.acReal||{})) if(AC[k]) Object.assign(AC[k], S.st.acReal[k]); } }catch(_){} }
 /* an old save with no record of which tabs it has seen: mark the ones already unlocked */
@@ -95,7 +94,7 @@ const AFTER_RENDER = [
   function fixRoleText(){ fixText(document.body); },
   /* the after-flight scene plays once, as soon as the result screen for a main-story chapter appears */
   function playAftermathOnce(){ const st=S.st, L=st&&st.last; if(S.showResult && L && L.job && L.job.kind==='story' && CRIME_IDS.has(L.job.story) && !document.querySelector('.cut')){ const c=crime(st); c.afterSeen=c.afterSeen||{}; const key=L.job.id+':'+(L.job.accepted||'')+':'+(L.res&&L.res.score);
-    if(!c.afterSeen[key]){ c.afterSeen[key]=1; const ks=Object.keys(c.afterSeen); if(ks.length>40) delete c.afterSeen[ks[0]]; save(); setTimeout(playAftermath, 350); } } },
+    S._afterKey=key; /* the scene waits for the player: the result screen shows a Continue button (zz-calm.js) */ } },
   /* "Previously on Calm Hands" when you open the app mid-story without the title screen (same rules as Continue:
      only after 3+ hours away, never twice) */
   function previouslyOn(){ if(RENDER_ONCE.recap || !S.st) return; RENDER_ONCE.recap=true; if(S._walk || S._title || S.showResult) return; setTimeout(()=>{ if(!S._title) playRecapNow(); }, 900); },

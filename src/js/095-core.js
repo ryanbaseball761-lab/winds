@@ -41,11 +41,16 @@ function playRecapNow(){ try{ const st=S.st; if(!st || uiP().noRecap || uiP().sk
 
 /* ---- cold open for a brand-new career: a flash-forward, then "two years earlier" ---- */
 function coldOpenShots(){ const st=S.st; if(!st || (st.flights||0)>0 || st.story.done.CW1) return [];
-  return [{card:true,kicker:'Two years from now',title:'Miami',sub:'<p>2:14 in the morning.</p>',auto:2200},
-    ['Miami cargo ramp · 2:14 AM', null, `Rain on the windshield of a Boeing 747. A hundred tons in the hold. Blue lights circling the ramp.`],
-    ['Phone call', 'reyes', `We're in position. Whatever you're planning, don't.`],
-    ['The jump seat', 'castillo', `You always had calm hands. That's why I picked you.`],
-    {card:true,kicker:'Two years earlier',title:'Sint Maarten',sub:'<p>A fresh license, a cheap job, and a Cessna with a cracked seat.</p>',auto:2600}]; }
+  const nm=(st.pilot&&st.pilot.name)||'Rookie'; const back={school:`fresh out of flight school with 62 hours in your logbook`, bush:`six years of dirt strips in Guyana behind you`, airline:`let go by an airline after one bad night in Miami`, local:`back on the island you grew up on`}[st.backstory||'school']||`fresh out of flight school`;
+  return [{card:true,kicker:'Sint Maarten · the Caribbean',title:'Calm Hands',sub:'<p>One pilot. One small favor. And how far it goes.</p>'},
+    ['Princess Juliana Airport · 7:15 AM', null, `You're ${nm}, a new commercial pilot, ${back}. Three weeks ago you answered an ad: "Charter pilot wanted. Low pay. Great views."`],
+    ['Coral Wing Air', null, `Coral Wing Air is one hangar, two old Cessnas and a stack of unpaid bills. It flies mail, tourists and anything else that pays between the islands.`],
+    ['Coral Wing Air', 'mari', `Morning. I'm Mari. I own this place, I fly the seven o'clock mail run, and I'm the reason the lights are still on. Mostly.`],
+    ['Coral Wing Air', null, `Mari took over the airline when her father died. The bank wants it back. Every flight you fly helps keep it alive.`],
+    ['The hangar', 'dez', `Dez. I fix the planes, I fuel the planes, and I know everybody on this island. You need something, you ask me first.`],
+    ['The hangar', null, `Dez has been Coral Wing's mechanic for twelve years. He always seems to have a little extra cash. You haven't asked why. Yet.`],
+    {card:true,kicker:'How it works',title:'Every chapter is a real flight',sub:'<p>Each chapter is a flight you fly in Microsoft Flight Simulator. A short scene sets it up. Load the plane at the airport shown, start the engine, and the game follows you, then grades your landing.</p><p>After some flights you make a choice that changes the story.</p>'},
+    {card:true,kicker:'How money works',title:'Keep Coral Wing flying',sub:'<p>Every job pays. Rent and upkeep come out every day. Between story chapters you can fly ordinary charter jobs from the Jobs page to earn more.</p><p>Your phone (top right) is where Mari, Dez and others text you.</p>'}]; }
 
 
 /* ---- units: imperial or metric everywhere ---- */

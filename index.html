@@ -3039,7 +3039,7 @@ const COACH = {
   noLight:[`Landing light on for takeoff, please. Island traffic loves a light they can see.`],
   stickOff:[`Before you go: your stick is reading {p}% roll input while you're parked. That'll pull you sideways all flight. Recalibrate it or add a dead zone in MSFS controls.`],
   rollNoInput:[`You're banking {b}° with the stick centered. Check your aileron trim and flaps; something is pulling you over.`],
-  goodTakeoff:[`Nice rotation. Positive rate, now climb at Vy.`,`Clean departure. Keep it coordinated.`],
+  goodTakeoff:[`Nice rotation. You're climbing. Keep the nose steady and let her settle into the climb.`,`Clean departure. Keep it coordinated.`],
   stableApp:[`Stable approach. On speed, nice and steady. Keep it there.`],
   butter:[`Now THAT is how you land an airplane.`,`Greaser. I'm telling everyone.`]
 };
@@ -3495,7 +3495,7 @@ const LESSONS = [
   steps:[
    {t:`Line up on the centerline. Full throttle (F4), and keep it straight with the rudder.`, check:s=>s.motion.onGround && s.motion.ias>20, live:`Rolling`},
    {t:`At about 55 knots, gently pull back to lift off (that's "rotate").`, check:s=>!s.motion.onGround && s.motion.ias>=45, live:`Airborne`},
-   {t:`Climb at about 74 knots (best rate of climb, "Vy") for 30 seconds. Use pitch to control speed.`, check:(s,x,m)=>hold(m,'vy', !s.motion.onGround && s.motion.ias>=66 && s.motion.ias<=84 && s.motion.vsFpm>200, 30), live:`Holding Vy`},
+   {t:`Climb at about 74 knots (best rate of climb, "Vy") for 30 seconds. Use pitch to control speed.`, check:(s,x,m)=>hold(m,'vy', !s.motion.onGround && s.motion.ias>=66 && s.motion.ias<=84 && s.motion.vsFpm>200, 30), live:`Holding the climb speed`},
    {t:`Keep climbing through 1,500 feet above the ground.`, check:s=>!s.motion.onGround && s.position.aglFt>1500, live:`Above 1,500 ft`}],
   tips:[`Pitch controls speed, power controls climb. Too fast? Raise the nose a little. Too slow? Lower it.`,`The 172 wants to pull left on takeoff. A little right rudder keeps it straight (auto-rudder does this for you).`],
   real:`In a real 172 you'd feel the plane "get light" near 50 knots. Most instructors let students fly their first takeoff with hands hovering nearby.`},
@@ -3723,7 +3723,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.21';
+const TW_VERSION = '0.99.22';
 
 /* ---------- live map ---------- */
 
@@ -5294,7 +5294,7 @@ const CRIME = [
  {id:'CR4',arc:'Clean Hands',title:`The Offer`,chars:['castillo','dez'],req:{after:'CR3'},from:'TNCM',to:'TAPA',ac:['C172','DA40','G36','DA62','C208'],pax:2,cargo:30,cargoLabel:`two leather briefcases`,time:'dusk',dep:1020,wx:'trades',
   hook:`A charter to Antigua for a polite man in a linen suit, who has a jet with no pilot.`,
   recap:`Mateo Castillo, the man behind Dez's "friend", offered you a place in his network, and a Vision Jet if you get your jet rating. Whatever you told him, he paid for the rating anyway.`,
-  brief:[`Dez books you a charter to Antigua: two passengers and two leather briefcases. One talks on his phone the whole way. The quiet one sits up front in a linen suit, asks good questions about flying, and seems to know a lot about you already: where you trained, where you live, how far behind Coral Wing is on its loans.`,`When you ask his name, he smiles. "Castillo. Mateo Castillo. The rest of it after we land. Let's see how you fly first."`],
+  brief:[`Dez books you a charter to Antigua: two passengers and two leather briefcases. One never gets off his phone. The quiet one, in a linen suit, asks for the right seat. He seems to know a lot about you already: where you trained, where you live, how far behind Coral Wing is on its loans.`,`When you ask his name, he smiles. "Castillo. Mateo Castillo. The rest of it after we land. Let's see how you fly first."`],
   teach:[`Antigua is a big international field. Expect a long straight-in at dusk, and turn on your landing light early.`],
   out:{good:`Castillo watched you fly the whole way. "Smooth," he says. "Calm hands. That's rare." At the Antigua FBO he buys you a coffee. "Dez works for me. Now and then, so does Coral Wing. I'd like you to work for me too. Not as a favor. As a career." He lets that sit. "I have a Vision Jet in San Juan with no pilot. Get your jet rating, and I'll pay for every hour of it."`,ok:`"Good enough," Castillo says. "We'll make it better." At the Antigua FBO he buys you a coffee. "Dez works for me. I'd like you to work for me too. Not as a favor. As a career. I have a Vision Jet in San Juan with no pilot. Get your jet rating, and I'll pay for every hour of it."`,bad:`Castillo straightens his cuffs after the landing. "We'll work on that." Then, at the FBO, he buys you a coffee anyway. "Dez works for me. I'd like you to work for me too. I have a Vision Jet in San Juan with no pilot. Get your jet rating, and I'll pay for every hour of it."`},rep:{castillo:8},
   choice:{q:`Castillo slides an envelope across the table. "Ten thousand. A welcome. Fly for me, and one day you won't need me at all."`,opts:[
@@ -5468,7 +5468,7 @@ function crimeChoiceHTMLBase(st){ const L=st.last; const j=L&&L.job; if(!j || j.
   return `<section class="panel choice" style="--arc:${arcMeta(m.arc).col}"><p class="label">Your call</p><p class="brief" style="margin:6px 0 12px">${esc(m.choice.q)}</p><div class="choice-btns">${m.choice.opts.map((o,i)=>`<button class="btn ${i===0?'primary':''}" data-act="crime-choose" data-i="${i}">${esc(o.t)}</button>`).join('')}</div><p class="tiny muted" style="margin-top:8px"></p></section>`; }
 /* what a choice did, said the way the story would say it, with the number quietly after */
 function fxLine(o){ const b=[];
-  if(o.power) b.push(o.power>=100?`You run things now <span class="mono">(Power max)</span>` : o.power>0?`Your name carries further <span class="mono">(Power +${o.power})</span>`:`You lose some standing <span class="mono">(Power ${o.power})</span>`);
+  if(o.power) b.push(o.power>=100?`You run things now <span class="mono">(Power max)</span>` : o.power>0?`${(S.st&&S.st.story.done.CR4)?'Castillo\'s people trust you more':'The people Dez works for trust you more'} <span class="mono">(Power +${o.power})</span>`:`The network trusts you less <span class="mono">(Power ${o.power})</span>`);
   if(o.heat) b.push(o.heat<=-100?`The heat is gone <span class="mono">(Heat cleared)</span>` : o.heat>0?`Someone noticed <span class="mono">(Heat +${o.heat})</span>`:`The heat comes off you a little <span class="mono">(Heat ${o.heat})</span>`);
   if(o.cash) b.push(`${o.cash>0?'+':'−'}${money(Math.abs(o.cash))}`);
   return b.length?`<p class="small muted fx-line" style="margin-top:8px">${b.join(' · ')}</p>`:''; }
@@ -5830,8 +5830,13 @@ const SKIP_BTN = `<button class="btn sm test-skip" data-act="test-skip" title="T
 
 
 /* ---- after a chapter: what happened, your decision, and what it led to, all as one scene ---- */
-function fxSub(o){ if(o.ending) return `Ending: ${({kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',home:'Coming Home'})[o.ending]||o.ending}`; const b=[]; if(o.power) b.push(`Power ${o.power>0?'+':''}${o.power>=100?'max':o.power}`); if(o.heat) b.push(`Heat ${o.heat>0?'+':''}${o.heat<=-100?'cleared':o.heat}`); if(o.cash) b.push(`${o.cash>0?'+':'−'}${money(Math.abs(o.cash))}`); return b.join(' · '); }
-function splitOut(text){ return String(text||'').split(/(?<=[.!?”"])\s+(?=[A-Z"“])/).reduce((acc,s)=>{ const last=acc[acc.length-1]; if(last && (last+' '+s).length<170) acc[acc.length-1]=last+' '+s; else acc.push(s); return acc; }, []); }
+function fxSub(o){ if(o.ending) return `Ending: ${({kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',home:'Coming Home'})[o.ending]||o.ending}`; const b=[]; if(o.power) b.push(o.power>0?`${(S.st&&S.st.story.done.CR4)?'Castillo\'s people trust you more':'The people Dez works for trust you more'} (Power +${o.power>=100?'max':o.power})`:`The network trusts you less (Power ${o.power})`); if(o.heat) b.push(o.heat<=-100?`The police lose interest (Heat cleared)`:o.heat>0?`The police notice (Heat +${o.heat})`:`The heat comes off you a little (Heat ${o.heat})`); if(o.cash) b.push(`${o.cash>0?'+':'−'}${money(Math.abs(o.cash))}`); return b.join(' · '); }
+function splitOut(text){ /* sentences, grouped into screens of about two lines, never splitting inside a quotation */
+  const t=String(text||''); const parts=[]; let cur='', inQ=false;
+  for(let k=0;k<t.length;k++){ const ch=t[k]; cur+=ch; if(ch==='"') inQ=!inQ; else if(ch==='“') inQ=true; else if(ch==='”') inQ=false;
+    const endQ=(ch==='"'&&!inQ)||ch==='”'; if(!inQ && (/[.!?]/.test(ch) || (endQ && /[.!?,]/.test(t[k-1]||''))) && /\s/.test(t[k+1]||'') && /[A-Z"“]/.test((t.slice(k+1).trimStart()[0])||'')){ parts.push(cur.trim()); cur=''; } }
+  if(cur.trim()) parts.push(cur.trim());
+  return parts.reduce((acc,x)=>{ const last=acc[acc.length-1]; if(last && (last+' '+x).length<170) acc[acc.length-1]=last+' '+x; else acc.push(x); return acc; }, []); }
 /* the result screen gets a button to watch it again */
 document.addEventListener('click', e=>{ if(e.target.closest('[data-act="after-replay"]')){ S._cutReplay=true; playAftermath(); } });
 
@@ -6481,11 +6486,16 @@ function playRecapNow(){ try{ const st=S.st; if(!st || uiP().noRecap || uiP().sk
 
 /* ---- cold open for a brand-new career: a flash-forward, then "two years earlier" ---- */
 function coldOpenShots(){ const st=S.st; if(!st || (st.flights||0)>0 || st.story.done.CW1) return [];
-  return [{card:true,kicker:'Two years from now',title:'Miami',sub:'<p>2:14 in the morning.</p>',auto:2200},
-    ['Miami cargo ramp · 2:14 AM', null, `Rain on the windshield of a Boeing 747. A hundred tons in the hold. Blue lights circling the ramp.`],
-    ['Phone call', 'reyes', `We're in position. Whatever you're planning, don't.`],
-    ['The jump seat', 'castillo', `You always had calm hands. That's why I picked you.`],
-    {card:true,kicker:'Two years earlier',title:'Sint Maarten',sub:'<p>A fresh license, a cheap job, and a Cessna with a cracked seat.</p>',auto:2600}]; }
+  const nm=(st.pilot&&st.pilot.name)||'Rookie'; const back={school:`fresh out of flight school with 62 hours in your logbook`, bush:`six years of dirt strips in Guyana behind you`, airline:`let go by an airline after one bad night in Miami`, local:`back on the island you grew up on`}[st.backstory||'school']||`fresh out of flight school`;
+  return [{card:true,kicker:'Sint Maarten · the Caribbean',title:'Calm Hands',sub:'<p>One pilot. One small favor. And how far it goes.</p>'},
+    ['Princess Juliana Airport · 7:15 AM', null, `You're ${nm}, a new commercial pilot, ${back}. Three weeks ago you answered an ad: "Charter pilot wanted. Low pay. Great views."`],
+    ['Coral Wing Air', null, `Coral Wing Air is one hangar, two old Cessnas and a stack of unpaid bills. It flies mail, tourists and anything else that pays between the islands.`],
+    ['Coral Wing Air', 'mari', `Morning. I'm Mari. I own this place, I fly the seven o'clock mail run, and I'm the reason the lights are still on. Mostly.`],
+    ['Coral Wing Air', null, `Mari took over the airline when her father died. The bank wants it back. Every flight you fly helps keep it alive.`],
+    ['The hangar', 'dez', `Dez. I fix the planes, I fuel the planes, and I know everybody on this island. You need something, you ask me first.`],
+    ['The hangar', null, `Dez has been Coral Wing's mechanic for twelve years. He always seems to have a little extra cash. You haven't asked why. Yet.`],
+    {card:true,kicker:'How it works',title:'Every chapter is a real flight',sub:'<p>Each chapter is a flight you fly in Microsoft Flight Simulator. A short scene sets it up. Load the plane at the airport shown, start the engine, and the game follows you, then grades your landing.</p><p>After some flights you make a choice that changes the story.</p>'},
+    {card:true,kicker:'How money works',title:'Keep Coral Wing flying',sub:'<p>Every job pays. Rent and upkeep come out every day. Between story chapters you can fly ordinary charter jobs from the Jobs page to earn more.</p><p>Your phone (top right) is where Mari, Dez and others text you.</p>'}]; }
 
 
 /* ---- units: imperial or metric everywhere ---- */
@@ -6917,6 +6927,7 @@ WHATS_NEW.unshift(['0.99.18','Fixes: anything you type (the debrief, bank amount
 WHATS_NEW.unshift(['0.99.19','You decide what goes on board. Before every ordinary flight there is a load sheet: fish on ice that has to arrive cold, a crate of glass that has to land soft, a full hold of machine parts or the island mail; champagne service for passengers; and on night runs, the extra package nobody wrote down, or only what you saw packed. A printed waybill, moments in the air, a text from whoever gets it, and the logbook remembers. Every mission has its own look: each story act, night runs, medical flights, VIP charters, storm days, with a mission banner and fitting music before the flight. Story continuity: Tico and Hartwell remember you, the Citation stays yours through Act 3, Mari flies with you in the old Cessna, Medina explains Cancún, and Castillo explains the 747 run. Creator codes unlock the full game for streamers.']);
 WHATS_NEW.unshift(['0.99.20','The Island Gazette: a headline on the Jobs page every day, following the story and your choices. Come back after a few hours and a card reminds you where you left off. Deliver the same kind of load well three times and that shipper makes you their regular, for a little extra. Passengers can ask for the scenic way round. Mari or Dez gives you a line before each flight, and every kind of charter has its own moment at the ramp. Old choices come back: the boy from Tortola, Medina\'s money, the bundle from Nevis. Story continuity: San Juan, not Juliana, in chapter 7; Tico from the Tortola night; Castillo\'s villa is in Montego Bay; Mari only sits in the right seat if she\'s your partner; the ledgers are only yours if you kept them. Story missions show their chapter in the banner, and the result screen keeps the mission\'s look. Fix: island reputation from the mail sack.']);
 WHATS_NEW.unshift(['0.99.21','31 fixes. A chapter decision is never skipped if the game closes on it, and you can\'t book past it. Chapter-end texts now follow the choice you just made. Dez in prison and Mari once she has left no longer text or coach you; island news comes from the ops desk instead. The chapter 5 ending plays first and is never dropped. Story continuity: Castillo gives his name in chapter 4, a consistent two-year timeline, chapter 6 leaves on time, no repeated lines in chapters 14 and 15, place names read naturally. Castillo\'s loan is no longer counted as income. The scenic route is in the flight plan, "Fill the hold" stays selected, load outcomes show near the top of the result, regulars are paid what they\'re promised. The unused light theme setting is gone. Safer loading of damaged saves.']);
+WHATS_NEW.unshift(['0.99.22','A proper start: the game now opens by introducing you, Coral Wing, Mari and Dez, then explains how chapters and money work. Quiet by default: no background music, no static, no computer voices (each can be turned on in Settings). Scenes only move on when you click, and the game no longer flashes between scenes. After landing, the result waits for you: press Continue to see what happens next. The page no longer jumps while you scroll. The flight page is less cluttered, the route map is a proper chart, and the phone is pointed out the first time. Story fixes: no peeking in the bag before takeoff, Castillo introduces himself, quotes are never cut in half, place names read naturally, choices explain what Power and Heat mean.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -8079,7 +8090,7 @@ function boardingPass(st, job, p, a, started, mins, ai){
       </div>
       <div class="pass-fields">
         <div><span>Flight</span><b class="mono">${esc(flightNo(job))}</b></div>
-        <div><span>Departs</span><b class="mono">${hhmm(job.dep)}</b></div>
+        <div><span>Departs</span><b class="mono">${job.kind==="story" ? ({day:"Daylight",dusk:"At dusk",night:"At night"}[(STORY.find(x=>x.id===job.story)||{}).time]||"When ready") : (job.dep<=(st.clock||0) ? "Now" : hhmm(job.dep))}</b></div>
         <div><span>Block</span><b class="mono">${durTxt(p.est)}</b></div>
         <div><span>Aircraft</span><b>${esc(a.n.replace(/^(Cessna|Beechcraft|Diamond|CubCrafters|Zlin|ICON|de Havilland Canada|Grumman|Pilatus|Daher|Douglas|Cirrus|Airbus|Boeing|Heart Aerospace)\s/,''))}</b></div>
         <div><span>Distance</span><b class="mono">${p.dist} nm</b></div>
@@ -8824,7 +8835,7 @@ function prevChapter(m){ const MC=mainChapters(); const i=MC.indexOf(m); return 
 
 /* Which briefing paragraphs are read out after each prologue (by index). The rest repeat what the
    scene already showed, or would give away something that happens in flight. Chapters not listed read all. */
-const PRO_BRIEF = { CW1:[1], CR2:[1], CR3:[], CR4:[0], CR5:[0], CR6:[], CR7:[], CR8:[0], CR9:[], CR10:[0], CRM:[0], CR11:[], CR12:[0], CR13:[], CR14:[0], CR15:[0], CRB:[], CR16:[], CRT:[0], CR17:[1] };
+const PRO_BRIEF = { CW1:[1], CR2:[], CR3:[], CR4:[0], CR5:[0], CR6:[], CR7:[], CR8:[0], CR9:[], CR10:[0], CRM:[0], CR11:[], CR12:[0], CR13:[], CR14:[0], CR15:[0], CRB:[], CR16:[], CRT:[0], CR17:[1] };
 
 /* The lines of a chapter's prologue: an echo of your last mid-flight choice, the scripted prologue
    (which can change with earlier choices), then the briefing as narration. */
@@ -8855,7 +8866,7 @@ function playAftermath(){
   const st=S.st, L=st&&st.last; if(!L||!L.job) return; const job=L.job, m=CRIME.find(x=>x.id===job.story); if(!m) return; const c=crime(st); const MC=mainChapters(); const act=CRIME_ACTS.find(a=>a.arc===m.arc)||CRIME_ACTS[0];
   /* a failed chapter: a phone call, then try again */
   if(L.failed){ const boss=c.on?'castillo':'dez'; cutscene({col:act.col, art:SCENES.ramp(), shots:[{card:true,kicker:m.title,title:'It went wrong',auto:1800},[`Phone call`, boss, boss==='castillo'?`I don't pay for wreckage. Pull yourself together and do it again. Properly this time.`:`Rookie, what happened out there? Breathe. We'll try it again.`],{card:true,kicker:'Chapter failed',title:'Try again',sub:`<p>Power −5, Heat +8. Play the chapter again from the Main story page.</p>`}], onEnd:()=>render()}); return; }
-  const here=AP[job.to]?AP[job.to].n:''; const shots=[];
+  const here=AP[job.to]?(typeof placeName==='function'?placeName(job.to):AP[job.to].n):''; const hereAfter=({CW1:'Back at Juliana'})[m&&m.id]||here; const shots=[];
   shots.push({card:true, kicker:`${m.title} · ${here}`, title:`Grade ${L.res.grade}`, sub:`<p>${esc(L.out.pay?`You earned ${money(L.out.pay)}`:'')}</p>`, auto:1800});
   splitOut(L.out.story).forEach(t=>shots.push([here, null, t]));
   const nextCard=()=>{ const nx=MC.find(x=>!st.story.done[x.id]); const cc=crime(st); const out=[];
@@ -8866,7 +8877,7 @@ function playAftermath(){
   if(m.choice && c.choice[m.id]==null && !L.res.crash){
     const opts=m.choice.opts.map(o=>({t:o.t, why: (m.id==='CR17' && o.ending && typeof ENDING_REQ!=='undefined') ? ENDING_REQ[o.ending](c) : null}));
     shots.push({choice:true, q:m.choice.q, opts, pick:i=>{ const btn=document.createElement('button'); btn.dataset.act='crime-choose'; btn.dataset.i=i; btn.style.display='none'; document.body.appendChild(btn); btn.click(); btn.remove();
-      const o=m.choice.opts[i]; const after=splitOut(o.out).map(t=>[here, null, t]); const fx=fxSub(o); const rs=(typeof reactShot==='function')?reactShot(m,i,null):null; if(rs) after.push(rs); if(fx) after.push({card:true, kicker:'Your choice', title:o.t, sub:`<p class="small">${esc(fx)}</p>`, auto:1600}); return after.concat(nextCard()); }});
+      const o=m.choice.opts[i]; const after=splitOut(o.out).map(t=>[hereAfter, null, t]); const fx=fxSub(o); const rs=(typeof reactShot==='function')?reactShot(m,i,null):null; if(rs) after.push(rs); if(fx) after.push({card:true, kicker:'Your choice', title:o.t, sub:`<p class="small">${esc(fx)}</p>`, auto:1600}); return after.concat(nextCard()); }});
   } else nextCard().forEach(s=>shots.push(s));
   cutscene({shots, col:act.col, art:(()=>{ const arr=Math.min(1439,(job.dep||600)+(job.est||60)); return (arr>=420 && arr<=1110) ? dayRampArt(job.ac, arr) : paintedArt([], 'cockpit', job.to, arr, job.ac); })(), onEnd:()=>{ S.keepScroll=false; render(); }});
 }
@@ -9027,8 +9038,7 @@ function restoreJobListPrefs(){ if(!RENDER_ONCE.jobPrefs && S.st){ RENDER_ONCE.j
 /* first run: the cold open, then one card that jumps back to the start of the story */
 function maybeStartWalkthrough(){ if(RENDER_ONCE.walkthrough || !S.st || S._title) return; RENDER_ONCE.walkthrough=true; const st=S.st; st.ui=st.ui||{};
   if(!st.ui.walk3 && !(st.active&&st.active.started)){ S._walk=true; st.ui.walk3=1; save();
-    setTimeout(()=>cutscene({col:'#c8962a', art:(typeof nightRampArt==='function'?nightRampArt('B748',true):(typeof SCENES!=='undefined'?SCENES.ramp():'')), shots:[...(typeof coldOpenShots==='function'?coldOpenShots():[]),
-      {card:true,kicker:'How it works',title:'You fly every chapter',sub:`<p>Each chapter is a real flight in MSFS, with a scene before it and a choice after it. The game follows your flight and grades the landing by itself.</p>`}], onEnd:()=>{ S._walk=false; if(S._goCh1 && !S.st.active && !S.st.story.done.CW1){ S._goCh1=false; setTimeout(()=>{ const bt=document.createElement('button'); bt.dataset.act='accept-story'; bt.dataset.id='CW1'; bt.style.display='none'; document.body.appendChild(bt); bt.click(); bt.remove(); }, 300); } }}), 700); } }
+    setTimeout(()=>cutscene({col:'#c8962a', art:(typeof dayRampArt==='function'?dayRampArt('C172',440):(typeof SCENES!=='undefined'?SCENES.ramp():'')), shots:[...(typeof coldOpenShots==='function'?coldOpenShots():[])], onEnd:()=>{ S._walk=false; if(S._goCh1 && !S.st.active && !S.st.story.done.CW1){ S._goCh1=false; setTimeout(()=>{ const bt=document.createElement('button'); bt.dataset.act='accept-story'; bt.dataset.id='CW1'; bt.style.display='none'; document.body.appendChild(bt); bt.click(); bt.remove(); }, 300); } }}), 700); } }
 /* aircraft specs you measured in MSFS replace the built-in ones (once per app start) */
 function applyMeasuredAircraft(){ try{ if(!S._acReal && S.st){ S._acReal=true; for(const k in (S.st.acReal||{})) if(AC[k]) Object.assign(AC[k], S.st.acReal[k]); } }catch(_){} }
 /* an old save with no record of which tabs it has seen: mark the ones already unlocked */
@@ -9069,7 +9079,7 @@ const AFTER_RENDER = [
   function fixRoleText(){ fixText(document.body); },
   /* the after-flight scene plays once, as soon as the result screen for a main-story chapter appears */
   function playAftermathOnce(){ const st=S.st, L=st&&st.last; if(S.showResult && L && L.job && L.job.kind==='story' && CRIME_IDS.has(L.job.story) && !document.querySelector('.cut')){ const c=crime(st); c.afterSeen=c.afterSeen||{}; const key=L.job.id+':'+(L.job.accepted||'')+':'+(L.res&&L.res.score);
-    if(!c.afterSeen[key]){ c.afterSeen[key]=1; const ks=Object.keys(c.afterSeen); if(ks.length>40) delete c.afterSeen[ks[0]]; save(); setTimeout(playAftermath, 350); } } },
+    S._afterKey=key; /* the scene waits for the player: the result screen shows a Continue button (zz-calm.js) */ } },
   /* "Previously on Calm Hands" when you open the app mid-story without the title screen (same rules as Continue:
      only after 3+ hours away, never twice) */
   function previouslyOn(){ if(RENDER_ONCE.recap || !S.st) return; RENDER_ONCE.recap=true; if(S._walk || S._title || S.showResult) return; setTimeout(()=>{ if(!S._title) playRecapNow(); }, 900); },
@@ -10153,12 +10163,12 @@ AFTER_RENDER.push(function dueChip(){ if(S.view!=='story' || !S.st) return; cons
 /* ===================== a reaction after every choice =====================
    Instead of a stats card, someone answers you: one line, with their face. The numbers stay small underneath. */
 const REACT = {
-  CR2:  [['dez',`Good. You didn't count it, right? Right.`],['dez',`Broker says the count was light. I told him you're new. Don't make me say it twice.`],['dez',`Next time just fly. Phones are for people who want to get caught.`]],
+  CR2:  [['dez',`Good. Whatever you saw in that bag, you didn't see it. Right? Right.`],['dez',`Broker says the count was light. I told him you're new. Don't make me say it twice.`],['dez',`Next time just fly. Phones are for people who want to get caught.`]],
   CR4:  [['castillo',`Spend some of it. A pilot who looks poor makes people nervous.`],['castillo',`Five percent. Earn it, and we'll talk about ten.`],['castillo',`You'll come back for it. Everyone does.`]],
-  CR6:  [['dez',`You did the right thing. That's what scares me.`],['castillo',`Clean. Quiet. Thank you.`],['mari',`Why is there blood on your flight bag? No. Don't answer that.`]],
+  CR6:  [['dez',`You did the right thing. That's what scares me.`],['castillo',`Clean. Quiet. Thank you.`],['mari',`Your flight bag smells like a hospital. No. Don't tell me.`]],
   CR9:  [['reyes',`Smart. Now act normal. Normal is the hardest part.`],['reyes',`Lawyers are expensive. So is prison. Think about the rate.`],['castillo',`I won't forget this. Neither will she.`]],
   CRM:  [['medina',`Loyal. How old-fashioned.`],['medina',`Two doors. Just remember which one locks.`]],
-  CR11: [['castillo',`My driver says Tico ran fast. For a man with a limp.`],['castillo',`Loyalty. It's the only currency I trust.`],['castillo',`Jumped at the fuel stop. Of course he did.`]],
+  CR11: [['castillo',`My driver says Tico ran fast. Faster than he ever loaded a plane.`],['castillo',`Loyalty. It's the only currency I trust.`],['castillo',`Jumped at the fuel stop. Of course he did.`]],
   CR12: [['dez',`I'll pay you back. Every cent. Maybe not in cash.`],['dez',`Tell Mari I'm sorry. Not you. Her.`]],
   CR13: [['mari',`Partners. God help us both.`],['mari',`Look after the Cessna. It deserves better than you.`],['mari',`Two sets of books. I'll need a bigger desk.`]],
   CR14: [['castillo',`Leverage. You're learning.`],['reyes',`This is enough to start. Not enough to finish.`]],
@@ -10170,7 +10180,7 @@ function reactShot(m, i, fx){ const r=(REACT[m.id]||[])[i]; if(!r || !CAST[r[0]]
 
 /* recap lines ("Previously on") for the third options */
 (function(){ if(typeof CHOICE_RECAP==='undefined') return; const put=(id,t)=>{ CHOICE_RECAP[id]=CHOICE_RECAP[id]||[]; CHOICE_RECAP[id][2]=t; };
-  put('CR2',`You called Dez before handing it over.`); put('CR4',`You turned Castillo's envelope down.`); put('CR6',`You drove the injured men to the clinic yourself.`);
+  put('CR2',`You called Dez before handing it over.`); put('CR4',`You turned Castillo's envelope down.`); put('CR6',`You drove the boy and his family to the clinic yourself.`);
   put('CR9',`You lied to Reyes and warned Castillo.`); put('CR11',`You hid Tico on Cayman Brac and lied to Castillo.`); put('CR13',`Mari runs the books now, not the flying.`);
   put('CR15',`You split it 50/50 and took on three of Castillo's pilots.`); })();
 
@@ -12258,10 +12268,12 @@ AFTER_RENDER.push(function coachWhere(){ const a=S.st&&S.st.active; if(!a||coach
 /* a chapter's decision is never skipped: if the game closed while it was on screen, it waits for you */
 function choicePending(st){ try{ const L=st&&st.last, j=L&&L.job; if(!j||j.kind!=='story'||(L.res&&L.res.crash)) return null; const m=CRIME.find(x=>x.id===j.story); if(!m||!m.choice) return null; return crime(st).choice[m.id]==null ? m : null; }catch(_){ return null; } }
 setTimeout(function choiceRecover(){ const st=S.st; if(!st||!choicePending(st)||S.showResult) return; if(document.querySelector('.title-screen')){ setTimeout(choiceRecover, 1500); return; } S.view='flight'; S.showResult=true; S.keepScroll=false; render(); window.scrollTo(0,0); }, 1200);
-AFTER_RENDER.push(function choiceWaiting(){ const st=S.st; if(!st||S.showResult||!['story','board'].includes(S.view)) return; const m=choicePending(st); if(!m) return; const main=document.querySelector('main'); if(!main||main.querySelector('.choice-waiting')) return; const h=crimeChoiceHTML(st); if(!h) return;
+AFTER_RENDER.push(function choiceWaiting(){ const st=S.st; if(!st||S.showResult||!['story','board'].includes(S.view)) return; const m=choicePending(st); if(!m) return; const main=document.querySelector('main'); if(!main||main.querySelector('.choice-waiting')) return; const L=st.last; const ak=L&&L.job?L.job.id+':'+(L.job.accepted||'')+':'+(L.res&&L.res.score):''; const seen=!!((crime(st).afterSeen||{})[ak]); const h=seen?crimeChoiceHTML(st):`<section class="panel"><p>The chapter isn't over yet.</p><button class="btn primary" data-act="see-result">Continue the story ▶</button></section>`; if(!h) return;
   main.insertAdjacentHTML('afterbegin', `<div class="choice-waiting"><p class="label" style="color:var(--amb)">Unfinished business · ${esc(m.title)}</p>${h}</div>`); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="accept"],[data-act="accept-story"],[data-act="story-go"],[data-act="own-go"],[data-act="fly-practice"]'); if(!b||!S.st) return; const m=choicePending(S.st); if(!m) return;
   e.preventDefault(); e.stopImmediatePropagation(); toast(`Make your call on “${m.title}” first.`); S.view='flight'; S.showResult=true; render(); window.scrollTo(0,0); }, true);
+
+document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="see-result"]')||!S.st) return; S.view='flight'; S.showResult=true; S.keepScroll=false; render(); window.scrollTo(0,0); });
 /* =====================================================================
    feat-routes.js: more of the Caribbean, and you choose where to go
    1. Destinations spread out: places you haven't been, or haven't been lately, come up more.
@@ -12339,7 +12351,7 @@ AFTER_RENDER.push(function wrongDepBanner(){ const a=S.st&&S.st.active; if(S.vie
    Watched flights are marked in the logbook and never count for The Market, the landing league or records.
    ===================================================================== */
 const WATCH={run:null};
-function watchOn(){ return !S.st || uiP().watch!==false; }
+function watchOn(){ return !!(S.st && uiP().watch===true); }
 function watchFlight(){ const st=S.st, a=st&&st.active; if(!a||WATCH.run||a.started) return; const job=a.job, from=AP[job.from], to=AP[job.local?job.from:job.to]; if(!from||!to) return;
   const local=!!job.local || job.from===to.code; const A=AC[job.ac]||{};
   const CR={ga:5500,stol:4500,bush:4500,amph:3500,hp:8500,twin:9500,turbo:14000,regional:21000,jet:33000,airliner:35000,widebody:37000};
@@ -12576,7 +12588,7 @@ AFTER_RENDER.push(function missionLook(){ const st=S.st; const root=document.doc
   else if(st && S.view==='story' && (!S.storyTab||S.storyTab==='chapter')) k=missionTheme((st.active&&st.active.job&&st.active.job.story)?st.active.job:nextStoryJob());
   if(k) root.dataset.mission=k; else delete root.dataset.mission;
   /* the banner */
-  if(S.view==='flight' && k && st.active && !S.showResult && !S.debrief){ const m=document.querySelector('main'); let T=MISSION_THEMES[k]; const j=st.active.job; if(j.kind==='story'){ const MC=mainChapters(), ch=MC.find(x=>x.id===j.story); if(ch) T={n:`Chapter ${MC.indexOf(ch)+1} · ${ch.title}`, line:ch.hook||T.line}; } if(m && T && !m.querySelector('.mission-band')){ const sub=j.kind==='story'?(MISSION_THEMES[k]||{}).n||'':(j.title||j.label||'');
+  if(S.view==='flight' && k && st.active && st.active.job.kind!=='story' && !S.showResult && !S.debrief){   /* story chapters have their own header */ const m=document.querySelector('main'); let T=MISSION_THEMES[k]; const j=st.active.job; if(j.kind==='story'){ const MC=mainChapters(), ch=MC.find(x=>x.id===j.story); if(ch) T={n:`Chapter ${MC.indexOf(ch)+1} · ${ch.title}`, line:ch.hook||T.line}; } if(m && T && !m.querySelector('.mission-band')){ const sub=j.kind==='story'?(MISSION_THEMES[k]||{}).n||'':(j.title||j.label||'');
       m.insertAdjacentHTML('afterbegin', `<div class="mission-band" role="note"><span class="mb-dot"></span><b>${esc(T.n)}</b><span class="mb-line">${esc(T.line)}</span>${sub?`<span class="mb-job">${esc(sub)}</span>`:''}</div>`); } } });
 /* the music before the flight follows the mission: the act's theme for a chapter, tension for a night run */
 AFTER_RENDER.push(function missionMusic(){ try{ const st=S.st; if(typeof MUSIC==='undefined'||!st) return; const a=st.active; const want = (S.view==='flight' && a && !a.started && typeof menuMusicOK==='function' && menuMusicOK()) ? (a.job.kind==='story' ? actTheme() : a.job.network ? 'tension' : null) : null;
@@ -13391,6 +13403,118 @@ document.head.insertAdjacentHTML('beforeend', `<style id="jrt-wrap">@media (max-
     if(saved && saved.length){ for(const x of saved){ const e=document.getElementById(x.id); if(!e) continue; if(e.type==='checkbox'||e.type==='radio') e.checked=x.c; else e.value=x.v; } }
     if(foc){ const e=document.getElementById(foc.id); if(e && document.activeElement!==e){ try{ e.focus({preventScroll:true}); if(foc.s!=null) e.setSelectionRange(foc.s, foc.e); }catch(_){} } }
     return r; }; })();
+/* =====================================================================
+   zz-calm.js: a calmer, clearer game (loaded last)
+   1. Quiet by default: no music, no ambient noise, no radio static, no synthesized voices. Each can be turned on in Settings.
+   2. Scenes never move on by themselves (unless you turn Auto on), and the game doesn't flash through between two scenes.
+   3. The phone is pointed out the first time a message arrives.
+   ===================================================================== */
+
+/* ---------- 1. sound ---------- */
+(function(){ try{ if(!localStorage.getItem('tw.quiet1')){ localStorage.setItem('tw.quiet1','1'); localStorage.setItem('tw.sfx','off'); localStorage.setItem('tw.voice','off'); } }catch(_){} })();
+function musicOn(){ try{ return !!(S.st && uiP().music===true); }catch(_){ return false; } }
+(function(){ const play=MUSIC.play.bind(MUSIC); MUSIC.play=function(k){ if(!musicOn()) return; return play(k); }; })();
+/* the ambient beds (rain, jet idle, ramp noise) and radio crackle are gone for good */
+ambStart=function(){}; ambSync=function(){}; crackle=function(){};
+try{ if(typeof TW_AMB!=='undefined' && TW_AMB.node){ TW_AMB.node.stop(); TW_AMB.node=null; } }catch(_){}
+/* synthesized voices only when the player turns Voices on */
+(function(){ const SS=window.speechSynthesis; if(!SS) return; const sp=SS.speak.bind(SS); SS.speak=function(u){ if(!(typeof voiceOn==='function' && voiceOn())) return; return sp(u); }; })();
+/* Settings: one clear sound section */
+AFTER_RENDER.push(function soundSettings(){ if(S.view!=='hangar'||S.hangarTab!=='settings') return; const m=document.querySelector('main'); if(!m||m.querySelector('.calm-sound')) return; const p=m.querySelector('section.panel'); if(!p) return;
+  const sfx=sfxOn(), mus=musicOn(), vo=voiceOn();
+  p.insertAdjacentHTML('afterbegin', `<div class="calm-sound" style="margin:0 0 16px"><p class="label">Sound</p><div class="stack" style="gap:6px;margin-top:6px">
+    <label class="row" style="gap:8px"><input type="checkbox" data-act="calm-snd" data-k="sfx" ${sfx?'checked':''}> Sound effects (phone, clicks)</label>
+    <label class="row" style="gap:8px"><input type="checkbox" data-act="calm-snd" data-k="music" ${mus?'checked':''} ${sfx?'':'disabled'}> Music ${sfx?'':'<span class="small muted">(turn sound effects on first)</span>'}</label>
+    <label class="row" style="gap:8px"><input type="checkbox" data-act="calm-snd" data-k="voice" ${vo?'checked':''}> Read lines aloud (computer voice)</label></div></div>`); });
+document.addEventListener('change', e=>{ const i=e.target.closest&&e.target.closest('[data-act="calm-snd"]'); if(!i||!S.st) return; const k=i.dataset.k;
+  try{ if(k==='sfx') localStorage.setItem('tw.sfx', i.checked?'on':'off'); if(k==='voice') localStorage.setItem('tw.voice', i.checked?'on':'off'); }catch(_){}
+  if(k==='music'){ uiP().music=i.checked; if(!i.checked){ try{ MUSIC.stop(); }catch(_){} } }
+  if(k==='sfx' && !i.checked){ try{ MUSIC.stop(); }catch(_){} }
+  save(); S.keepScroll=true; render(); });
+
+/* ---------- 2. scenes ---------- */
+/* timed cards (grade, Heat, "Chapter complete") wait for a click like everything else, unless Auto is on */
+(function(){ const base=cutscene; cutscene=function(opt){ try{ if(opt && opt.shots && !(typeof cutAuto==='function' && cutAuto())) opt.shots=opt.shots.map(s=> (s && !Array.isArray(s) && s.card && s.auto) ? Object.assign({}, s, {auto:0}) : s); }catch(_){} return base.apply(this, arguments); }; })();
+/* between two scenes the screen stays dark instead of flashing the game for a moment */
+const CUT_VEIL={el:null, t:null};
+function cutVeil(on){ if(on){ if(!CUT_VEIL.el){ const v=document.createElement('div'); v.className='cut-veil'; document.body.appendChild(v); CUT_VEIL.el=v; } clearTimeout(CUT_VEIL.t); CUT_VEIL.t=setTimeout(()=>cutVeil(false), 900); }
+  else { if(document.querySelector('.cut')){ CUT_VEIL.t=setTimeout(()=>cutVeil(false), 800); return; } if(CUT_VEIL.el){ CUT_VEIL.el.classList.add('off'); const v=CUT_VEIL.el; CUT_VEIL.el=null; setTimeout(()=>v.remove(), 400); } } }
+new MutationObserver(muts=>{ for(const m of muts){ for(const n of m.removedNodes){ if(n.classList && n.classList.contains('cut')){ cutVeil(true); return; } } } }).observe(document.body, {childList:true});
+/* a scene that's ending keeps the veil up while it fades, so the next one can take over */
+(function(){ const o=cutEnd; if(typeof o!=='function') return; cutEnd=function(el, opt){ try{ cutVeil(true); }catch(_){} return o.apply(this, arguments); }; })();
+
+/* ---------- 2b. the page never jumps while you're reading or scrolling ----------
+   Background redraws (MSFS checks, phone messages, timers) keep your place, and nothing the game does on its own
+   can scroll the page while you've scrolled in the last few seconds without clicking anything. */
+const CALM_IN={wheel:0, act:0};
+['wheel','touchmove'].forEach(t=>addEventListener(t,()=>{ CALM_IN.wheel=Date.now(); },{passive:true,capture:true}));
+addEventListener('keydown',e=>{ if(/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key) && !(e.target&&e.target.closest&&e.target.closest('input,textarea,select'))) CALM_IN.wheel=Date.now(); else CALM_IN.act=Date.now(); },true);
+addEventListener('pointerdown',e=>{ if(e.clientX>=document.documentElement.clientWidth) CALM_IN.wheel=Date.now(); else CALM_IN.act=Date.now(); },true);
+function calmReading(){ return Date.now()-CALM_IN.wheel<4000 && CALM_IN.wheel>CALM_IN.act; }
+(function(){ const so=window.scrollTo.bind(window); window.scrollTo=function(a,b){ try{ const y=typeof a==='object'&&a?a.top:b; if(calmReading() && y!=null && Math.abs(y-window.scrollY)>40 && Date.now()-CALM_IN.act>1500) return; }catch(_){} return so.apply(window, arguments); };
+  const si=Element.prototype.scrollIntoView; Element.prototype.scrollIntoView=function(){ if(calmReading() && Date.now()-CALM_IN.act>1500) return; return si.apply(this, arguments); };
+  const base=render; render=function(){ if(calmReading()) S.keepScroll=true; return base.apply(this, arguments); }; })();
+
+/* ---------- 3. the phone, pointed out once ---------- */
+function phoneUnread(){ try{ const b=document.querySelector('[data-act="w-phone"]'); return b && /\d/.test(b.textContent||''); }catch(_){ return false; } }
+AFTER_RENDER.push(function phoneIntro(){ const st=S.st; if(!st||(st.ui&&st.ui.phoneTip)||!phoneUnread()) return; if(document.querySelector('.cut,.tw-sheet-bg,.title-screen,.phone-tip,.after-go')) return;
+  const b=document.querySelector('[data-act="w-phone"]'); if(!b) return; const r=b.getBoundingClientRect(); if(!r.width) return;
+  const tip=document.createElement('div'); tip.className='phone-tip'; tip.setAttribute('role','status');
+  tip.innerHTML=`<b>Your phone</b><p>Mari, Dez and others text you here. Some messages ask for a reply. The number shows how many are new.</p><button class="btn sm primary" type="button">Got it</button>`;
+  tip.style.top=(r.bottom+10)+'px'; tip.style.right=Math.max(12, window.innerWidth-r.right-8)+'px'; document.body.appendChild(tip);
+  tip.querySelector('button').addEventListener('click', ()=>{ st.ui=st.ui||{}; st.ui.phoneTip=1; save(); tip.remove(); }); setTimeout(()=>{ if(tip.isConnected){ st.ui=st.ui||{}; st.ui.phoneTip=1; save(); tip.remove(); } }, 15000);
+  b.addEventListener('click', ()=>{ st.ui=st.ui||{}; st.ui.phoneTip=1; save(); tip.remove(); }, {once:true}); });
+
+document.head.insertAdjacentHTML('beforeend', `<style id="calm">
+.cut-veil{position:fixed;inset:0;background:#000;z-index:9999;transition:opacity .4s;pointer-events:none}
+.cut-veil.off{opacity:0}
+.phone-tip{position:fixed;z-index:9500;width:260px;padding:12px 14px;background:#1b1f24;border:1px solid var(--amb,#e0a43a);border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.5);font-size:14px}
+.phone-tip p{margin:4px 0 10px;color:#c9c2b4;line-height:1.45}
+.phone-tip::before{content:"";position:absolute;top:-7px;right:16px;width:12px;height:12px;background:#1b1f24;border-left:1px solid var(--amb,#e0a43a);border-top:1px solid var(--amb,#e0a43a);transform:rotate(45deg)}
+</style>`);
+
+/* ---------- 4. after a chapter: the result stays until you choose to continue ---------- */
+function afterKeyNow(){ const st=S.st, L=st&&st.last; if(!S.showResult||!L||!L.job||L.job.kind!=='story'||!CRIME_IDS.has(L.job.story)) return null; return L.job.id+':'+(L.job.accepted||'')+':'+(L.res&&L.res.score); }
+AFTER_RENDER.push(function afterContinue(){ const k=afterKeyNow(); if(!k||S.view!=='flight') return; const c=crime(S.st); c.afterSeen=c.afterSeen||{}; if(c.afterSeen[k]) return; const m=document.querySelector('main'); if(!m) return; m.querySelectorAll('section.choice:not(.made)').forEach(x=>x.style.display='none'); m.querySelectorAll('[data-act="accept-story"],[data-act="story-go"],[data-act="after-replay"]').forEach(b=>{ const r=b.closest('.row')||b; r.style.display='none'; }); if(m.querySelector('.after-go')) return;
+  m.insertAdjacentHTML('afterbegin', `<section class="panel after-go"><p class="label">You're on the ground</p><h3 style="margin:2px 0 10px">See what happens next</h3><button class="btn primary" data-act="after-go">Continue the story ▶</button></section>`); });
+document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="after-go"]')||!S.st) return; const k=afterKeyNow(); const c=crime(S.st); c.afterSeen=c.afterSeen||{}; if(k){ c.afterSeen[k]=1; const ks=Object.keys(c.afterSeen); if(ks.length>40) delete c.afterSeen[ks[0]]; } save(); playAftermath(); });
+document.head.insertAdjacentHTML('beforeend', `<style>main .after-go{border:1px solid var(--amb,#e0a43a)!important;background:rgba(224,164,58,.06)!important} main .after-go h3{font-size:22px}</style>`);
+
+/* ---------- 5. maps look like a chart: ocean, a grid, a compass, and the islands ----------
+   The game has no coastline data, so each island is drawn as a soft shape at the middle of its airports,
+   sized roughly like the real island. Works on the flight-page map and the big Map page. */
+const ISLE_SIZE=[ // [match in the island name, width nm, height nm, tilt degrees]
+  ['cuba',380,50,-12],['dominican',150,70,-5],['haiti',160,60,0],['jamaica',120,35,-8],['puerto rico',95,32,0],['trinidad',45,40,0],['bahamas',22,10,30],['turks',20,10,0],
+  ['guadeloupe',35,28,0],['martinique',30,16,-60],['dominica',12,25,-10],['lucia',12,23,-10],['vincent',10,17,-10],['grenada',10,17,-20],['barbados',12,18,-10],['tobago',22,7,-30],
+  ['antigua',12,10,0],['barbuda',10,8,0],['kitts',14,5,-40],['nevis',6,6,0],['montserrat',6,9,-10],['anguilla',14,4,-30],['saint-martin',8,7,0],['sint maarten',8,7,0],['barth',6,3,0],
+  ['saba',3,3,0],['eustatius',4,4,-30],['tortola',11,4,-10],['virgin gorda',8,4,-30],['anegada',9,3,0],['thomas',12,4,0],['john',7,3,0],['croix',20,6,0],['vieques',18,4,0],['culebra',6,3,0],
+  ['aruba',18,6,-40],['bonaire',22,7,-60],['curaçao',35,10,-40],['curacao',35,10,-40],['cayman',22,6,0],['providenciales',14,6,0],['grenadines',5,3,-20],['bequia',4,2,0],['mustique',3,2,0],['canouan',3,2,0],['carriacou',5,3,0],['margarita',35,15,0]];
+function isleSize(name){ const n=String(name||'').toLowerCase(); for(const [k,w,h,r] of ISLE_SIZE) if(n.includes(k)) return [w,h,r]; return [5,4,0]; }
+function isleGroups(){ if(isleGroups.c) return isleGroups.c; const g={}; for(const k in AP){ const a=AP[k]; if(a.water) continue; const nm=String(a.isl||k).replace(/\s*\(.*\)/,'').trim(); (g[nm]=g[nm]||{n:nm,lat:0,lon:0,c:0}); g[nm].lat+=a.lat; g[nm].lon+=a.lon; g[nm].c++; }
+  return (isleGroups.c=Object.values(g).map(x=>({n:x.n, lat:x.lat/x.c, lon:x.lon/x.c}))); }
+function chartFit(svg, pts){ /* two known airports on the map -> lat/lon to x/y */ if(pts.length<2) return null; const [p1,p2]=pts; const latm=(p1.lat+p2.lat)/2, k=Math.cos(latm*Math.PI/180); let sx,sy;
+  if(Math.abs(p2.lat-p1.lat)>0.02 && Math.abs(p2.lat-p1.lat)>=Math.abs(p2.lon-p1.lon)*k){ sy=(p2.y-p1.y)/(p2.lat-p1.lat); sx=-sy*k; } else if(Math.abs(p2.lon-p1.lon)>0.02){ sx=(p2.x-p1.x)/(p2.lon-p1.lon); sy=-sx/k; } else return null;
+  if(!isFinite(sx)||!isFinite(sy)||sx<=0) return null; return {X:lon=>p1.x+(lon-p1.lon)*sx, Y:lat=>p1.y+(lat-p1.lat)*sy, nm:sy<0?-sy/60:sy/60}; }
+function chartLayer(svg, fit){ const vb=(svg.getAttribute('viewBox')||'0 0 400 260').split(/[\s,]+/).map(Number); const [x0,y0,W,H]=vb; const id='ch'+Math.random().toString(36).slice(2,7);
+  let land=''; for(const g of isleGroups()){ const x=fit.X(g.lon), y=fit.Y(g.lat); const [w,h,r]=isleSize(g.n); const rx=Math.max(2.5,w*fit.nm/2), ry=Math.max(2,h*fit.nm/2); if(x<x0-rx*2||x>x0+W+rx*2||y<y0-ry*2||y>y0+H+ry*2) continue;
+    land+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r})"><ellipse rx="${(rx*1.08).toFixed(1)}" ry="${(ry*1.15).toFixed(1)}" class="ch-reef"/><ellipse rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" class="ch-land"/><ellipse cx="${(-rx*0.25).toFixed(1)}" cy="${(ry*0.1).toFixed(1)}" rx="${(rx*0.55).toFixed(1)}" ry="${(ry*0.6).toFixed(1)}" class="ch-hill"/></g>`; }
+  let grid=''; const step=fit.nm*30; if(step>18){ for(let gx=x0+((fit.X(Math.ceil(0))%step)+step)%step; gx<x0+W; gx+=step) grid+=`<line x1="${gx.toFixed(1)}" y1="${y0}" x2="${gx.toFixed(1)}" y2="${y0+H}"/>`; for(let gy=y0+step/2; gy<y0+H; gy+=step) grid+=`<line x1="${x0}" y1="${gy.toFixed(1)}" x2="${x0+W}" y2="${gy.toFixed(1)}"/>`; }
+  const cr=Math.min(W,H)*0.07, cx=x0+W-cr-10, cy=y0+H-cr-10;
+  return `<g class="chart-bg" aria-hidden="true"><defs><radialGradient id="${id}" cx="40%" cy="35%" r="80%"><stop offset="0" stop-color="#16384a"/><stop offset="1" stop-color="#0b1c26"/></radialGradient></defs><rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="url(#${id})"/><g class="ch-grid">${grid}</g>${land}
+    <g class="ch-rose" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})"><circle r="${cr.toFixed(1)}"/><path d="M0 ${-cr} L${cr*0.18} 0 L0 ${cr} L${-cr*0.18} 0Z"/><text y="${(-cr-3).toFixed(1)}">N</text></g></g>`; }
+AFTER_RENDER.push(function chartMaps(){ try{
+  document.querySelectorAll('svg.if-map:not([data-chart])').forEach(svg=>{ svg.dataset.chart=1; const a=S.st&&S.st.active; if(!a) return; const j=a.job, A=AP[j.from], B=AP[j.local?j.from:j.to]; const s1=svg.querySelector('.r-start'), s2=svg.querySelector('.r-end'); if(!s1||!s2||!A||!B||A===B) return;
+    const fit=chartFit(svg,[{lat:A.lat,lon:A.lon,x:+s1.getAttribute('cx'),y:+s1.getAttribute('cy')},{lat:B.lat,lon:B.lon,x:+s2.getAttribute('cx'),y:+s2.getAttribute('cy')}]); if(fit) svg.insertAdjacentHTML('afterbegin', chartLayer(svg, fit)); });
+}catch(_){} });
+document.head.insertAdjacentHTML('beforeend', `<style id="chart">
+svg .chart-bg .ch-land{fill:#2f4a3a;stroke:#c9b98a;stroke-opacity:.55;stroke-width:.8}
+svg .chart-bg .ch-hill{fill:#3d5a44;opacity:.8}
+svg .chart-bg .ch-reef{fill:#1f5a68;opacity:.55}
+svg .chart-bg .ch-grid line{stroke:#8fb4c8;stroke-opacity:.08;stroke-width:1}
+svg .chart-bg .ch-rose circle{fill:none;stroke:#c9b98a;stroke-opacity:.35}
+svg .chart-bg .ch-rose path{fill:#c9b98a;opacity:.45}
+svg .chart-bg .ch-rose text{fill:#c9b98a;opacity:.6;font-size:10px;text-anchor:middle;font-family:var(--f-mono,monospace)}
+</style>`);
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

@@ -22,7 +22,7 @@ const COACH = {
   noLight:[`Landing light on for takeoff, please. Island traffic loves a light they can see.`],
   stickOff:[`Before you go: your stick is reading {p}% roll input while you're parked. That'll pull you sideways all flight. Recalibrate it or add a dead zone in MSFS controls.`],
   rollNoInput:[`You're banking {b}° with the stick centered. Check your aileron trim and flaps; something is pulling you over.`],
-  goodTakeoff:[`Nice rotation. Positive rate, now climb at Vy.`,`Clean departure. Keep it coordinated.`],
+  goodTakeoff:[`Nice rotation. You're climbing. Keep the nose steady and let her settle into the climb.`,`Clean departure. Keep it coordinated.`],
   stableApp:[`Stable approach. On speed, nice and steady. Keep it there.`],
   butter:[`Now THAT is how you land an airplane.`,`Greaser. I'm telling everyone.`]
 };

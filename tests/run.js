@@ -21,7 +21,7 @@ const results=[]; const ok=(n,c,info)=>{ results.push([n,!!c,info||'']); };
   ok('main story plays through (all chapters, choices, ending)', s.L.length===0 && s.n>=20 && !!s.ending, JSON.stringify(s));
   ok('no script errors during the story', p._errs.length===0, p._errs.join(' | ')); await p.close();
   // 4. cutscene after a chapter offers the decision
-  p=await page(); const c=await p.evaluate(async()=>{ const st=S.st; ['CW1','CR2','CR3'].forEach(i=>st.story.done[i]=1); const m=CRIME.find(x=>x.id==='CR4'); st.loc=m.from; crime(st).proSeen={CR4:1}; st.active={job:storyJob(st,m,'C172'),accepted:Date.now()}; S.view='flight'; render(); document.querySelector('[data-act="test-skip"]').click(); await new Promise(r=>setTimeout(r,900)); return !!document.querySelector('.cut'); });
+  p=await page(); const c=await p.evaluate(async()=>{ const st=S.st; ['CW1','CR2','CR3'].forEach(i=>st.story.done[i]=1); const m=CRIME.find(x=>x.id==='CR4'); st.loc=m.from; crime(st).proSeen={CR4:1}; st.active={job:storyJob(st,m,'C172'),accepted:Date.now()}; S.view='flight'; render(); document.querySelector('[data-act="test-skip"]').click(); await new Promise(r=>setTimeout(r,600)); const go=document.querySelector('[data-act="after-go"]'); go&&go.click(); await new Promise(r=>setTimeout(r,900)); return !!document.querySelector('.cut'); });
   await p.waitForTimeout(400); for(let i=0;i<14;i++){ const o=await p.$('.cut-opt'); if(o){ await o.click(); break; } await p.mouse.click(700,300); await p.waitForTimeout(250); }
   const ch=await p.evaluate(()=>crime().choice.CR4); ok('after-flight cutscene shows and takes the decision', c && ch!=null, `cut=${c} choice=${ch}`);
   // 5. skip gives a 100

@@ -9,8 +9,13 @@
 
 
 /* ---- after a chapter: what happened, your decision, and what it led to, all as one scene ---- */
-function fxSub(o){ if(o.ending) return `Ending: ${({kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',home:'Coming Home'})[o.ending]||o.ending}`; const b=[]; if(o.power) b.push(`Power ${o.power>0?'+':''}${o.power>=100?'max':o.power}`); if(o.heat) b.push(`Heat ${o.heat>0?'+':''}${o.heat<=-100?'cleared':o.heat}`); if(o.cash) b.push(`${o.cash>0?'+':'−'}${money(Math.abs(o.cash))}`); return b.join(' · '); }
-function splitOut(text){ return String(text||'').split(/(?<=[.!?”"])\s+(?=[A-Z"“])/).reduce((acc,s)=>{ const last=acc[acc.length-1]; if(last && (last+' '+s).length<170) acc[acc.length-1]=last+' '+s; else acc.push(s); return acc; }, []); }
+function fxSub(o){ if(o.ending) return `Ending: ${({kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',home:'Coming Home'})[o.ending]||o.ending}`; const b=[]; if(o.power) b.push(o.power>0?`${(S.st&&S.st.story.done.CR4)?'Castillo\'s people trust you more':'The people Dez works for trust you more'} (Power +${o.power>=100?'max':o.power})`:`The network trusts you less (Power ${o.power})`); if(o.heat) b.push(o.heat<=-100?`The police lose interest (Heat cleared)`:o.heat>0?`The police notice (Heat +${o.heat})`:`The heat comes off you a little (Heat ${o.heat})`); if(o.cash) b.push(`${o.cash>0?'+':'−'}${money(Math.abs(o.cash))}`); return b.join(' · '); }
+function splitOut(text){ /* sentences, grouped into screens of about two lines, never splitting inside a quotation */
+  const t=String(text||''); const parts=[]; let cur='', inQ=false;
+  for(let k=0;k<t.length;k++){ const ch=t[k]; cur+=ch; if(ch==='"') inQ=!inQ; else if(ch==='“') inQ=true; else if(ch==='”') inQ=false;
+    const endQ=(ch==='"'&&!inQ)||ch==='”'; if(!inQ && (/[.!?]/.test(ch) || (endQ && /[.!?,]/.test(t[k-1]||''))) && /\s/.test(t[k+1]||'') && /[A-Z"“]/.test((t.slice(k+1).trimStart()[0])||'')){ parts.push(cur.trim()); cur=''; } }
+  if(cur.trim()) parts.push(cur.trim());
+  return parts.reduce((acc,x)=>{ const last=acc[acc.length-1]; if(last && (last+' '+x).length<170) acc[acc.length-1]=last+' '+x; else acc.push(x); return acc; }, []); }
 /* the result screen gets a button to watch it again */
 document.addEventListener('click', e=>{ if(e.target.closest('[data-act="after-replay"]')){ S._cutReplay=true; playAftermath(); } });
 

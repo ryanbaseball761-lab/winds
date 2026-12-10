@@ -117,7 +117,7 @@ function prevChapter(m){ const MC=mainChapters(); const i=MC.indexOf(m); return 
 
 /* Which briefing paragraphs are read out after each prologue (by index). The rest repeat what the
    scene already showed, or would give away something that happens in flight. Chapters not listed read all. */
-const PRO_BRIEF = { CW1:[1], CR2:[1], CR3:[], CR4:[0], CR5:[0], CR6:[], CR7:[], CR8:[0], CR9:[], CR10:[0], CRM:[0], CR11:[], CR12:[0], CR13:[], CR14:[0], CR15:[0], CRB:[], CR16:[], CRT:[0], CR17:[1] };
+const PRO_BRIEF = { CW1:[1], CR2:[], CR3:[], CR4:[0], CR5:[0], CR6:[], CR7:[], CR8:[0], CR9:[], CR10:[0], CRM:[0], CR11:[], CR12:[0], CR13:[], CR14:[0], CR15:[0], CRB:[], CR16:[], CRT:[0], CR17:[1] };
 
 /* The lines of a chapter's prologue: an echo of your last mid-flight choice, the scripted prologue
    (which can change with earlier choices), then the briefing as narration. */
@@ -148,7 +148,7 @@ function playAftermath(){
   const st=S.st, L=st&&st.last; if(!L||!L.job) return; const job=L.job, m=CRIME.find(x=>x.id===job.story); if(!m) return; const c=crime(st); const MC=mainChapters(); const act=CRIME_ACTS.find(a=>a.arc===m.arc)||CRIME_ACTS[0];
   /* a failed chapter: a phone call, then try again */
   if(L.failed){ const boss=c.on?'castillo':'dez'; cutscene({col:act.col, art:SCENES.ramp(), shots:[{card:true,kicker:m.title,title:'It went wrong',auto:1800},[`Phone call`, boss, boss==='castillo'?`I don't pay for wreckage. Pull yourself together and do it again. Properly this time.`:`Rookie, what happened out there? Breathe. We'll try it again.`],{card:true,kicker:'Chapter failed',title:'Try again',sub:`<p>Power −5, Heat +8. Play the chapter again from the Main story page.</p>`}], onEnd:()=>render()}); return; }
-  const here=AP[job.to]?AP[job.to].n:''; const shots=[];
+  const here=AP[job.to]?(typeof placeName==='function'?placeName(job.to):AP[job.to].n):''; const hereAfter=({CW1:'Back at Juliana'})[m&&m.id]||here; const shots=[];
   shots.push({card:true, kicker:`${m.title} · ${here}`, title:`Grade ${L.res.grade}`, sub:`<p>${esc(L.out.pay?`You earned ${money(L.out.pay)}`:'')}</p>`, auto:1800});
   splitOut(L.out.story).forEach(t=>shots.push([here, null, t]));
   const nextCard=()=>{ const nx=MC.find(x=>!st.story.done[x.id]); const cc=crime(st); const out=[];
@@ -159,7 +159,7 @@ function playAftermath(){
   if(m.choice && c.choice[m.id]==null && !L.res.crash){
     const opts=m.choice.opts.map(o=>({t:o.t, why: (m.id==='CR17' && o.ending && typeof ENDING_REQ!=='undefined') ? ENDING_REQ[o.ending](c) : null}));
     shots.push({choice:true, q:m.choice.q, opts, pick:i=>{ const btn=document.createElement('button'); btn.dataset.act='crime-choose'; btn.dataset.i=i; btn.style.display='none'; document.body.appendChild(btn); btn.click(); btn.remove();
-      const o=m.choice.opts[i]; const after=splitOut(o.out).map(t=>[here, null, t]); const fx=fxSub(o); const rs=(typeof reactShot==='function')?reactShot(m,i,null):null; if(rs) after.push(rs); if(fx) after.push({card:true, kicker:'Your choice', title:o.t, sub:`<p class="small">${esc(fx)}</p>`, auto:1600}); return after.concat(nextCard()); }});
+      const o=m.choice.opts[i]; const after=splitOut(o.out).map(t=>[hereAfter, null, t]); const fx=fxSub(o); const rs=(typeof reactShot==='function')?reactShot(m,i,null):null; if(rs) after.push(rs); if(fx) after.push({card:true, kicker:'Your choice', title:o.t, sub:`<p class="small">${esc(fx)}</p>`, auto:1600}); return after.concat(nextCard()); }});
   } else nextCard().forEach(s=>shots.push(s));
   cutscene({shots, col:act.col, art:(()=>{ const arr=Math.min(1439,(job.dep||600)+(job.est||60)); return (arr>=420 && arr<=1110) ? dayRampArt(job.ac, arr) : paintedArt([], 'cockpit', job.to, arr, job.ac); })(), onEnd:()=>{ S.keepScroll=false; render(); }});
 }

@@ -201,12 +201,12 @@ AFTER_RENDER.push(function dueChip(){ if(S.view!=='story' || !S.st) return; cons
 /* ===================== a reaction after every choice =====================
    Instead of a stats card, someone answers you: one line, with their face. The numbers stay small underneath. */
 const REACT = {
-  CR2:  [['dez',`Good. You didn't count it, right? Right.`],['dez',`Broker says the count was light. I told him you're new. Don't make me say it twice.`],['dez',`Next time just fly. Phones are for people who want to get caught.`]],
+  CR2:  [['dez',`Good. Whatever you saw in that bag, you didn't see it. Right? Right.`],['dez',`Broker says the count was light. I told him you're new. Don't make me say it twice.`],['dez',`Next time just fly. Phones are for people who want to get caught.`]],
   CR4:  [['castillo',`Spend some of it. A pilot who looks poor makes people nervous.`],['castillo',`Five percent. Earn it, and we'll talk about ten.`],['castillo',`You'll come back for it. Everyone does.`]],
-  CR6:  [['dez',`You did the right thing. That's what scares me.`],['castillo',`Clean. Quiet. Thank you.`],['mari',`Why is there blood on your flight bag? No. Don't answer that.`]],
+  CR6:  [['dez',`You did the right thing. That's what scares me.`],['castillo',`Clean. Quiet. Thank you.`],['mari',`Your flight bag smells like a hospital. No. Don't tell me.`]],
   CR9:  [['reyes',`Smart. Now act normal. Normal is the hardest part.`],['reyes',`Lawyers are expensive. So is prison. Think about the rate.`],['castillo',`I won't forget this. Neither will she.`]],
   CRM:  [['medina',`Loyal. How old-fashioned.`],['medina',`Two doors. Just remember which one locks.`]],
-  CR11: [['castillo',`My driver says Tico ran fast. For a man with a limp.`],['castillo',`Loyalty. It's the only currency I trust.`],['castillo',`Jumped at the fuel stop. Of course he did.`]],
+  CR11: [['castillo',`My driver says Tico ran fast. Faster than he ever loaded a plane.`],['castillo',`Loyalty. It's the only currency I trust.`],['castillo',`Jumped at the fuel stop. Of course he did.`]],
   CR12: [['dez',`I'll pay you back. Every cent. Maybe not in cash.`],['dez',`Tell Mari I'm sorry. Not you. Her.`]],
   CR13: [['mari',`Partners. God help us both.`],['mari',`Look after the Cessna. It deserves better than you.`],['mari',`Two sets of books. I'll need a bigger desk.`]],
   CR14: [['castillo',`Leverage. You're learning.`],['reyes',`This is enough to start. Not enough to finish.`]],
@@ -218,7 +218,7 @@ function reactShot(m, i, fx){ const r=(REACT[m.id]||[])[i]; if(!r || !CAST[r[0]]
 
 /* recap lines ("Previously on") for the third options */
 (function(){ if(typeof CHOICE_RECAP==='undefined') return; const put=(id,t)=>{ CHOICE_RECAP[id]=CHOICE_RECAP[id]||[]; CHOICE_RECAP[id][2]=t; };
-  put('CR2',`You called Dez before handing it over.`); put('CR4',`You turned Castillo's envelope down.`); put('CR6',`You drove the injured men to the clinic yourself.`);
+  put('CR2',`You called Dez before handing it over.`); put('CR4',`You turned Castillo's envelope down.`); put('CR6',`You drove the boy and his family to the clinic yourself.`);
   put('CR9',`You lied to Reyes and warned Castillo.`); put('CR11',`You hid Tico on Cayman Brac and lied to Castillo.`); put('CR13',`Mari runs the books now, not the flying.`);
   put('CR15',`You split it 50/50 and took on three of Castillo's pilots.`); })();
 
