@@ -11,11 +11,11 @@ function settingsHTML(){
   const slider=(k,n)=>`<label class="vol"><span>${n}</span><input type="range" min="0" max="100" step="5" value="${v[k]==null?80:v[k]}" data-act="vol" data-k="${k}"><b>${v[k]==null?80:v[k]}</b></label>`;
   return `<section class="panel stack" id="settings"><div class="row between"><h3>Settings</h3><span class="small muted">Saved with your career</span></div>
   <div class="set-grid">
-    <div><p class="label">Volume</p>${slider('voice','Voices')}${slider('music','Music')}${slider('fx','Effects')}</div>
+
     <div><p class="label">Units</p><div class="diff"><button class="${u.metric?'':'on'}" data-act="units" data-v="imp">Imperial (lb, gal)</button><button class="${u.metric?'on':''}" data-act="units" data-v="met">Metric (kg, L)</button></div><p class="tiny muted" style="margin-top:4px">Altitudes stay in feet and distances in nautical miles, as in aviation.</p></div>
     <div><p class="label">Cutscenes</p><p class="tiny muted" style="margin:0 0 4px">Cutscene text size</p><div class="diff" style="margin-bottom:8px">${[['s','Small'],['m','Normal'],['l','Large']].map(([k,n])=>`<button class="${cutSize===k?'on':''}" data-act="cut-size" data-v="${k}">${n}</button>`).join('')}</div>
-      <label class="row"><input type="checkbox" data-act="ui-tog2" data-k="skipCuts" ${u.skipCuts?'checked':''}> Skip all cutscenes (choices still appear on the result screen)</label>
-      <label class="row"><input type="checkbox" data-act="ui-tog2" data-k="autoCut" ${u.autoCut?'checked':''}> Play cutscenes automatically (no clicking between lines)</label></div>
+      <label class="row"><input type="checkbox" data-act="ui-tog2" data-k="skipCuts" ${u.skipCuts?'checked':''}> Skip all cutscenes (you still make every choice, on the flight result screen)</label>
+</div>
     <div><p class="label">Story</p><label class="row"><input type="checkbox" data-act="ui-tog" data-k="noRecap" ${story.noRecap?'':'checked'}> "Previously on" recap when the app opens</label>
       ${(localStorage.getItem('tw.dev')==='1'||u.testSkip)?`<label class="row"><input type="checkbox" data-act="ui-tog2" data-k="testSkip" ${u.testSkip?'checked':''}> Testing shortcut: a "Skip flight" button that finishes any flight with an A</label>`:''}
       <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" data-act="cold-again">Replay the opening scene</button><button class="btn sm" data-act="walk-again">Show the welcome walkthrough</button></div></div>
@@ -34,7 +34,6 @@ function hangarSettingsTab(st){
   const p=syncPrefs(); const P=proPrefs();
   return `${settingsHTML()}
     <section class="panel stack"><h3>Flight setup</h3><label class="row"><input type="checkbox" data-act="pro-flag" data-k="fullChecklist" ${P.fullChecklist?'checked':''}> Detailed checklists (9 phases instead of 5)</label><label class="row"><input type="checkbox" data-act="pro-flag2" data-k="autoTime" ${P.autoTime!==false?'checked':''}> Set the MSFS clock to the flight's departure time automatically (app only)</label></section>
-    <section class="panel stack"><h3>Voices &amp; copilot</h3><label class="row"><input type="checkbox" data-act="pro-flag" data-k="copilot" ${P.copilot!==false?'checked':''}> Copilot callouts: "Airspeed alive", "Rotate", "Positive rate", and 1000 / 500 / 100 / 50 / 30 / 10 on landing</label>${premiumVoiceHTML()}</section>
     <section class="panel stack"><h3>Match MSFS</h3><label class="row"><input type="checkbox" data-act="sync-wx" ${p.wx?'checked':''}> Use live MSFS weather in briefings when you're at the departure airport</label><label class="row"><input type="checkbox" data-act="sync-time" ${p.time?'checked':''}> Check that the MSFS clock matches the flight</label></section>
     <section class="panel row between"><div><h3>Urgent dispatch calls</h3><p class="small muted">Real-time 2× pay jobs pop up while the game is open. You get ${URG_ACCEPT_MIN} minutes to accept and ${URG_TAKEOFF_MIN} to get wheels up.</p></div><div class="row"><button class="btn sm" data-act="urg-toggle">${urgentOn()?'Turn off':'Turn on'}</button><button class="btn sm ghost" data-act="urg-test">Send one now</button></div></section>
     ${voiceSettingsHTML()}

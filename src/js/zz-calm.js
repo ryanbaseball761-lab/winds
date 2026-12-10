@@ -215,3 +215,5 @@ document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="landed-
 /* the aftermath scene ends on the Story page, showing what comes next */
 (function(){ const base=playAftermath; playAftermath=function(){ if(S.view==='flight' && afterKeyNow()){ S.view='story'; } return base.apply(this,arguments); }; })();
 document.head.insertAdjacentHTML('beforeend', `<style>main .landed{border:1px solid #e8735a!important;margin-bottom:18px!important}main .landed.done{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px!important;border-color:rgba(255,255,255,.1)!important}</style>`);
+/* with "Skip all cutscenes" on, Continue opens the result screen where the choice is made, instead of a scene */
+(function(){ const base=playAftermath; playAftermath=function(){ if(uiP().skipCuts){ S.view='flight'; S.showResult=true; S.keepScroll=false; render(); try{ scrollTo(0,0); }catch(_){} return; } return base.apply(this,arguments); }; })();

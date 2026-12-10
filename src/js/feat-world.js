@@ -169,7 +169,7 @@ function contactLevel(id){ return twW().contacts[id]||0; }
 function contactsMet(){ return CONTACTS.filter(k=>islRep(islOf(k.ap))>=8 || contactLevel(k.id)>0); }
 /* a contact's job: paid 25% over the board, and the contact likes you more each time */
 function contactJob(st, k){ const archs=ARCH.filter(a=>k.arch.includes(a.id) && archOk(st,a)); if(!archs.length) return null;
-  for(let t=0;t<6;t++){ const j=makeJob(st, pick(archs), false); if(j){ j.contact=k.id; j.pay=Math.round(j.pay*1.25/10)*10; j.title=`${k.n.split(' ')[0]}: ${j.title}`; j.paras=[k.line].concat(j.paras||[]); return j; } } return null; }
+  for(let t=0;t<6;t++){ const j=makeJob(st, pick(archs), false); if(j){ j.contact=k.id; j.pay=Math.round(j.pay*1.25/10)*10; j.title=`For ${k.n.split(' ')[0]}: ${j.title}`; j.paras=[k.line].concat(j.paras||[]); return j; } } return null; }
 
 /* =====================================================================
    BRIBES

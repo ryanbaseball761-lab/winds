@@ -47,7 +47,7 @@ storyText('CR7', f=> ({from:'mari', fromName:'Mari', text:`Police came by. They 
 proDyn('CR8', (f,P)=>{ P.unshift(['Phone call','mari','Nobody is flying in this. The Coast Guard isn\'t flying in this. Tell me you\'re not flying in this.'], ['Phone call',null,'You tell her you\'re at home. Rain is hammering the hangar roof so hard she can probably hear it.']); return P; });
 storyText('CR10', f=> f.paidMari ? {from:'mari', fromName:'Mari', text:`Someone paid off the bank. All of it. The bank won't say who. I'm not stupid, you know. Thank you. And please stop.`} : {from:'mari', fromName:'Mari', text:`Dez says you're doing charters "for a friend." Your friend pays very well. We should talk.`}, 30000);
 proDyn('CR12', (f,P)=>{ P.unshift(['Grand Cayman · hotel bar · 7:55 AM',null,'On your way out, you see Castillo in the hotel bar with a man in a white guayabera. You only see his back. When you look again, they\'re both gone.']); const i=P.findIndex(s=>s[0]==='Phone call'); P.splice(i<0?1:i+1,0,['Phone call','mari','He\'s been my mechanic for twelve years. Whatever you two are into, you get him out.'],['Phone call',null,'She hangs up before you can answer.']); return P; });
-storyText('CR13', f=> f.mari||f.mariBooks ? null : {from:'mari', fromName:'Mari', text:`I sold my half of Coral Wing to the bank. Don't call. I'll know if you're okay. I always do.`}, 14000);
+storyText('CR13', f=> f.mari||f.mariBooks ? null : {from:'mari', fromName:'Mari', text:`It's all yours now, the hangar and the debts. Don't call. I'll know if you're okay. I always do.`}, 14000);
 storyText('CR15', f=> (!f.mari && !f.mariBooks && S.st && S.st.story.done.CR13) ? {from:'mari', fromName:'Mari', text:`Saw your airline on the news. Caribe Cargo. Nice paint. Congratulations, I guess.`} : null, 26000);
 
 /* ---------- Castillo and Medina, and Hartwell ---------- */
@@ -64,7 +64,7 @@ addChoice('CR10', { q:`Castillo slides an envelope across the table, the biggest
   {t:'Start a stash nobody knows about', out:`A safety deposit box in Curaçao, under a name that isn't yours. The first thing in it is this envelope. It won't be the last.`, flag:'stash'},
   {t:'Put it back into the business', out:`"Good," Castillo says, and he means it. "Money that sits still is money that gets found." You're in deeper now. It feels like the right size.`, power:5}
 ]});
-addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. The buyers are on their way. For about twenty minutes, nobody is counting.`, opts:[
+addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers are on their way. For about twenty minutes, nobody is counting.`, opts:[
   {t:'Deliver every kilo', out:`The buyers count it twice and come up exact both times. Word gets around: your loads are never light. That's worth more than any one load.`, power:6},
   {t:'Take ten tons off for yourself', out:`Ten tons go to a warehouse in Ocho Rios that only you know about. If Castillo notices, he doesn't say so. Yet.`, flag:'skim2', heat:4},
   {t:'Text Reyes where the load is going', out:`Two words and an address, from a phone you throw in the bay afterwards. Three days later, the buyers' warehouse is on the news.`, flag:'tipReyes', heat:-6, power:-4}
@@ -166,8 +166,8 @@ AFTER_RESULT.push(function storyNoteWords(st, job){ if(job.kind!=='story' || !CR
 /* ---------- continuity (1.0) ---------- */
 /* chapter 18: why you're flying a load for the man who just sold you out */
 proDyn('CR16', (f,P)=>{ const line = f.war
-    ? ['Tocumen cargo ramp','castillo','Phone call. "You stole my pilots. Fine. But my buyers in Jamaica want eighty tons, and only you can fly the big airplane. Business is business."']
-    : ['Tocumen cargo ramp','castillo','Phone call. "No hard feelings about Cancún, eh? The Medinas got lucky. Make it up to me: eighty tons, the biggest run we ever did."'];
+    ? ['Phone call','castillo','You stole my pilots. Fine. But my buyers in Jamaica want eighty tons, and only you can fly the big airplane. Business is business.']
+    : ['Phone call','castillo','No hard feelings about Cancún, eh? The Medinas got lucky. Make it up to me: eighty tons, the biggest run we ever did.'];
   const after = f.war ? ['The ramp',null,'He needs you. For the first time, you both know it.'] : ['The ramp',null,'You smile into the phone and say yes. You\'re still writing everything down.'];
   P.splice(1, 0, line, after); return P; });
 /* briefings and landing lines that follow what you actually chose */

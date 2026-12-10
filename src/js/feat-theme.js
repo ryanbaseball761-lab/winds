@@ -20,10 +20,10 @@ const MISSION_THEMES={
 function missionTheme(job){ if(!job) return null; const st=S.st;
   if(job.kind==='story'||job.story){ const m=mainChapters().find(x=>x.id===job.story); const i=m?CRIME_ACTS.findIndex(a=>a.arc===m.arc):-1; return i>=0?'act'+(i+1):null; }
   if(job.network) return 'night';
-  if(/medical|medevac|doctor|vet|relief|aog/.test(job.arch||'')) return 'medical';
+  if(/medical|medevac|doctor|relief/.test(job.arch||'')) return 'medical';
   if(job.vip || /vip|celeb|honeymoon|wedding|proposal|band|film/.test(job.arch||'')) return 'luxe';
   if((job.wx&&job.wx.ifr) || (typeof stormOn==='function' && st && stormOn(st.day||0))) return 'storm';
-  if(job.cat==='cargo') return 'cargo';
+  if(job.cat==='cargo' && /mail|freight|parts|cargo|catch|market|luggage|aog|bush|supply|supplies|generator|ferry/i.test((job.arch||'')+' '+(job.label||'')+' '+(job.title||''))) return 'cargo';
   return 'trade'; }
 function nextStoryJob(){ const st=S.st; if(!st) return null; const m=mainChapters().find(x=>!st.story.done[x.id]); return m?{kind:'story', story:m.id}:null; }
 AFTER_RENDER.push(function missionLook(){ const st=S.st; const root=document.documentElement; let k=null;

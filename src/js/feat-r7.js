@@ -27,7 +27,7 @@ function cheapFuelHTML(st,k){ try{ const near=Object.keys(AP).filter(x=>!AP[x].w
 /* ---- 7. your history with each person (People tab) ---- */
 function historyHTML(st){ const done=mainChapters().filter(m=>st.story.done[m.id]); const ch=(st.story.choice||{}); const lines=[];
   for(const m of done){ const R=CHOICE_RECAP[m.id]; const i=(crime(st).choice||{})[m.id]; if(!R || i==null || !R[i]) continue; lines.push([m.id, R[i]]); }
-  if(!lines.length) return ''; const who=Object.keys(CAST).filter(k=>CAST[k].n); const by={}; for(const [id,t] of lines){ const hit=who.filter(k=>t.includes(CAST[k].n.split(' ')[0])); (hit.length?hit:['castillo']).forEach(k=>{ (by[k]=by[k]||[]).push(t); }); }
+  if(!lines.length) return ''; const who=Object.keys(CAST).filter(k=>CAST[k].n); const by={}; for(const [id,t] of lines){ const NM={dez:/\bDez\b/,mari:/\bMari\b/,castillo:/Castillo/,reyes:/Reyes|DEA/,tico:/Tico/,medina:/Medina/,hartwell:/Hartwell/,vivienne:/Vivienne/}; const mm=CRIME.find(x=>x.id===id)||{}; const hit=who.filter(k=>NM[k]&&NM[k].test(t)); (hit.length?hit:[(mm.chars||[]).find(k=>CAST[k])||'dez']).forEach(k=>{ (by[k]=by[k]||[]).push(t); }); }
   return `<section class="panel r7-hist"><div class="section-title"><h2>Your history</h2><span class="small muted">The choices each person remembers</span></div>${Object.keys(by).map(k=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(CAST[k].n)}</b><ul class="small" style="margin:4px 0 0;padding-left:18px">${by[k].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</section>`; }
 
 /* ---- 8. sitting on dirty cash draws attention ---- */

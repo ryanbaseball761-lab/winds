@@ -43,7 +43,7 @@ function playRecapNow(){ try{ const st=S.st; if(!st || uiP().noRecap || uiP().sk
 function coldOpenShots(){ const st=S.st; if(!st || (st.flights||0)>0 || st.story.done.CW1) return [];
   const nm=(st.pilot&&st.pilot.name)||'Rookie'; const back={school:`fresh out of flight school with 62 hours in your logbook`, bush:`six years of dirt strips in Guyana behind you`, airline:`let go by an airline after one bad night in Miami`, local:`back on the island you grew up on`}[st.backstory||'school']||`fresh out of flight school`;
   return [{card:true,kicker:'Sint Maarten · the Caribbean',title:'Calm Hands',sub:'<p>One pilot. One small favor. And how far it goes.</p>'},
-    ['Princess Juliana Airport · 7:15 AM', null, `You're ${nm}, a new commercial pilot, ${back}. Three weeks ago you answered an ad: "Charter pilot wanted. Low pay. Great views."`],
+    ['Princess Juliana Airport · 7:15 AM', null, `You're ${nm}, ${(st.backstory||'school')==='school'?'a newly licensed pilot':'a pilot'}, ${back}. Three weeks ago you answered an ad: "Charter pilot wanted. Low pay. Great views."`],
     ['Coral Wing Air', null, `Coral Wing Air is one hangar, two old Cessnas and a stack of unpaid bills. It flies mail, tourists and anything else that pays between the islands.`],
     ['Coral Wing Air', 'mari', `Morning. I'm Mari. I own this place, I fly the seven o'clock mail run, and I'm the reason the lights are still on. Mostly.`],
     ['Coral Wing Air', null, `Mari took over the airline when her father died. The bank wants it back. Every flight you fly helps keep it alive.`],

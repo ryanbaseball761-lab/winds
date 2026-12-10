@@ -71,7 +71,7 @@ AFTER_RESULT.push(function scenicTips(st, job, f, res){ if(job.load!=='scenic'||
 LOAD_AIR.scenic=[['self','You bank gently over the reef. Every phone in the cabin is pressed to a window.']];
 
 /* ---------- 5. old choices come back ---------- */
-storyText('CR12', f=> f.boy||f.clinic ? {from:'contact', fromName:'Unknown number', text:`This is the mother from the Tortola night. My son is well. He drew you a picture of an airplane. I don't know your name, so I wrote "the pilot" on it. Thank you.`} : null, 30000);
+storyText('CR12', f=> f.boy||f.clinic ? {from:'contact', fromName:'Unknown number', text:`This is the mother from the Tortola night. My son is well. He still draws airplanes, every single day. Thank you.`} : null, 30000);
 storyText('CR14', f=> f.medinaDeal ? {from:'contact', fromName:'Rafael Medina', text:`I paid you fifty thousand to keep a door open, amigo. Doors swing both ways. Don't forget whose money that was.`} : null, 20000);
 storyText('CR5', f=> f.skim ? {from:'dez', fromName:'Dez', text:`The broker in Nevis says his count came up short once. Just once. He didn't say anything to Castillo. Yet. Be careful, rookie.`} : null, 25000);
 
