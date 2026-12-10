@@ -53,12 +53,12 @@ if(typeof ENDING_TITLE!=='undefined'){ ENDING_TITLE.walk='Walk Away'; ENDING_TIT
 /* more "years later" lines; epilogue() (073-core.js) calls this */
 function epilogueExtra(st, L){ const c=crime(st), f=flagsOf(st), w=st.w||{};
   if(c.ending==='walk') L.push(`Castillo was arrested two years later for something else entirely. Your name never came up.`, `You still fly. Mostly sunsets over Saba, for honeymooners who think you're just a pilot.`);
-  if(c.ending==='home') L.push(`Coral Wing Air has two Cessnas now and a third on order. Mari says it's your fault.`, `Castillo sent one message, the day you quit: "A waste." You had it framed.`);
+  if(c.ending==='home') L.push((f.mari||f.mariBooks)?`Coral Wing Air has two Cessnas now and a third on order. Mari says it's your fault.`:`Coral Wing Air has two Cessnas now and a third on order. Nobody calls it your airline. You like that.`, `Castillo sent one message, the day you quit: "A waste." You had it framed.`);
   // Halcón
   const hw=(w.halcon&&w.halcon.w)||0, hl=(w.halcon&&w.halcon.l)||0; if(hw+hl>0) L.push(hw>hl ? `Halcón flies for an air ambulance company in Colombia now. He still says he let you win.` : `Halcón got Medina's best routes. He sends you a photo of every new airplane.`);
   // the islands and your businesses
   const best=Object.entries(w.isl||{}).sort((a,b)=>b[1]-a[1])[0]; if(best && best[1]>=20) L.push(`On ${best[0]}, they still tell stories about the pilot who always landed soft.`);
-  if(w.props && w.props.bar) L.push(`The beach bar on Anguilla is still open. Dez still drinks for free.`);
+  if(w.props && w.props.bar) L.push(f.dezJail?`The beach bar on Anguilla is still open. There's a stool nobody sits on, for Dez.`:`The beach bar on Anguilla is still open. Dez still drinks for free.`);
   if(f.reyesTalked && c.ending!=='witness') L.push(`Reyes kept your interview tape. She has never played it for anyone.`);
   }
 

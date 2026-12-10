@@ -18,8 +18,15 @@ function crimeChoiceHTML(st){ const h=crimeChoiceHTMLBase(st); if(!h || !st.last
   t.content.querySelectorAll('[data-act="crime-choose"]').forEach(b=>{ const o=m.choice.opts[Number(b.dataset.i)]; const why=o.ending && ENDING_REQ[o.ending](c); if(why){ b.disabled=true; b.title=why; b.insertAdjacentHTML('beforeend', ` <small>(${esc(why)})</small>`); } }); return t.innerHTML; }
 window.addEventListener('click', e=>{ const b=e.target.closest('[data-act="crime-choose"]'); if(b && b.disabled){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 function epilogue(st){ const f=flagsOf(st), L=[]; const end=crime(st).ending;
-  if(f.mari) L.push(`Mari runs the logistics, and she never lets anyone put a kid in the back again.`); else if(st.story.done.CR13) L.push(`Mari sends a postcard once a year from somewhere cold. It never has a return address.`);
-  if(f.dezFree) L.push(`Dez runs your hangar and still calls you "rookie".`); if(f.dezJail) L.push(`Dez is still in prison. He has never said your name.`);
+  const partner=f.mari||f.mariBooks;
+  if(partner) L.push(end==='kingpin' ? `Mari runs the logistics, and she never lets anyone put a kid in the back again.`
+    : end==='witness' ? `Mari testified too. She runs a flight school in Florida now, under a name you're not allowed to know.`
+    : end==='ghost' ? `Mari found the airline's books balanced to the cent the morning you vanished, and a note that just said "Sorry."`
+    : end==='home' ? `Mari runs Coral Wing again, and she makes you fly the mail run on Mondays.`
+    : `Mari went back to flying the Juliana mail run. She never asks where you went that night.`);
+  else if(st.story.done.CR13) L.push(`Mari sends a postcard once a year from somewhere cold. It never has a return address.`);
+  if(f.dezFree) L.push(end==='kingpin'||end==='home' ? `Dez runs your hangar and still calls you "rookie".` : end==='witness' ? `Dez says he's never heard of you. When the agents leave, he raises a beer to the sky.` : `Dez still fixes Coral Wing's Cessnas. He keeps your old headset on a hook, in case.`);
+  if(f.dezJail) L.push(`Dez is still in prison. He has never said your name.`);
   if(f.ticoRan) L.push(`Tico flies crop dusters in Belize now. He wrote once, to say thank you.`); else if(st.story.done.CR11) L.push(f.ticoSeat?`Sometimes you still see Tico in the right seat, grinning at the sky. Then you remember the car at Grand Cayman.`:`Nobody ever found out what happened to Tico. You stopped asking.`);
   if(f.boy) L.push(`Somewhere in Tortola, a boy who once couldn't breathe is learning to swim.`); else if(f.oxygen) L.push(`You never found out what happened to the boy from Tortola. You gave him oxygen. You tell yourself that counts.`);
   if(f.hartwellSafe) L.push(`Lionel Hartwell dives the reefs off Mustique again. He keeps a seat on every one of your planes, just in case.`); else if(st.story.done.CR14) L.push(`Hartwell's foundation closed the next year. Nobody has seen him on Mustique since.`);

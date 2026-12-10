@@ -93,7 +93,7 @@ AFTER_RESULT.push(function flightAftermath(st, job, f, res){ if(job.practice) re
   if(a && a.order && a.order.k==='landwithin'){ if(a.order.state==='ok'){ const b=R10(job.pay*0.3); txn(st,b,'Tips & bonuses','Handled an in-flight failure'); o.pay+=b; o.notes.push(`You handled the failure and got her down in time: ${money(b)} from the owner, who'd rather pay you than an insurer.`); }
     else if(a.order.state==='fail'){ const cost=Math.max(800, R10(job.pay*0.5)); txn(st,-cost,'Repairs','Engine damage after a failure'); o.costs+=cost; o.notes.push(`You pushed a sick airplane too far. Repairs: ${money(cost)}.`); } }
   // fuel
-  if(job.fuelLie){ if(a && a.fuelChecked){ if(c.on) crBump(c,'power',1); o.notes.push(`You caught the short fuel load before engine start. Castillo's man swore it was a mistake. Power +1.`); }
+  if(job.fuelLie){ if(a && a.fuelChecked){ if(c.on) crBump(c,'power',1); o.notes.push(`You caught the short fuel load before engine start. The loader swore it was a mistake. Power +1.`); }
     else o.notes.push(`Someone shorted your fuel and you flew it anyway. Next time, read the slip.`); }
   // night
   if(job.network && job.night && a && a.toMin!=null){ const m=a.toMin; const dark = m>=1170 || m<330; if(dark){ crBump(c,'heat',-2); o.notes.push('You flew it in the dark like you were told. Heat −2.'); } else { crBump(c,'heat',4); o.notes.push('A night run, flown in broad daylight. Anyone could have seen you. Heat +4.'); } }

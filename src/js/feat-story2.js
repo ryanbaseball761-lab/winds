@@ -183,7 +183,7 @@ briefDyn('CR17', (f,B)=> f.ledgers ? B.map(x=>x.replace('you hold the airline, t
 /* who is still around to text you: Dez is in prison if you let him take the fall, Mari has left the island if you let her go.
    Only messages the story wrote for that moment come from them after that. */
 function castGone(st, who){ if(!st) return false; const d=(st.story&&st.story.done)||{}, f=flagsOf(st);
-  if(who==='dez') return !!(d.CR12 && f.dezJail); if(who==='mari') return !!(d.CR13 && !f.mari && !f.mariBooks); return false; }
+  if(who==='dez') return !!(d.CR12 && f.dezJail); if(who==='mari') return !!(d.CR13 && !f.mari && !f.mariBooks); if(who==='tico') return !!(d.CR11 && !f.ticoRan && !f.ticoHidden); return false; }
 (function(){ const base=phonePush; phonePush=function(m){ try{ if(m && !m._story && !m.pid && castGone(S.st, m.from)){ if(!m.generic) return; const d=(S.st.story&&S.st.story.done)||{}; m=Object.assign({}, m, {from:'contact', fromName: d.CR15 ? 'Caribe Cargo ops' : 'Coral Wing ops'}); return base.call(this, m); } }catch(_){} return base.apply(this, arguments); }; })();
 /* the coach on the radio has to be someone who's actually around: not Dez the day he's arrested or once he's in prison,
    not Mari once she's left. In a story chapter they're on the radio unless they're really aboard. */

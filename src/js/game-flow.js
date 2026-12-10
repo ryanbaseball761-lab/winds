@@ -379,7 +379,7 @@ function rest(st){
   // Heat cools by 1 every day on its own
   try{ const c=crime(st); if(c.on) crBump(c,'heat',-1); }catch(_){}
   // daily costs never push cash below zero: what you can't pay costs Heat instead
-  try{ if(st.cash<0 && cashBefore>=0){ const short=-st.cash; txn(st, short, 'Owed to Castillo', 'Costs you couldn\'t cover (owed to Castillo\'s people)'); const c=crime(st); if(c.on) crBump(c,'heat',2); setTimeout(()=>toast(`You couldn't cover ${money(short)} of today's costs. People talk: Heat +2.`), 600); } }catch(_){}
+  try{ if(st.cash<0 && cashBefore>=0){ const short=-st.cash; const c=crime(st); const who=!c.on?'Mari':st.story.done.CRB?'the network':'Castillo\'s people'; txn(st, short, c.on?'Owed to the network':'Owed to Coral Wing', `Costs you couldn't cover (owed to ${who})`); if(c.on) crBump(c,'heat',2); setTimeout(()=>toast(c.on?`You couldn't cover ${money(short)} of today's costs. People talk: Heat +2.`:`You couldn't cover ${money(short)} of today's costs. Mari covered it, and she noticed.`), 600); } }catch(_){}
   if(typeof DAY_HOOKS!=='undefined') for(const h of DAY_HOOKS){ try{ h(st); }catch(_){} }   // the systems that tick once a day (feat-world.js and later)
   return net;
 }

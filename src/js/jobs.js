@@ -56,7 +56,7 @@ const GEN_JOB_STEPS = [
   function gentleStart(st, L){ L.forEach(j=>{ if(j.scen && ((j.est||plan(j).est) < 20 || st.flights < 3)) j.scen=null; }); if(st.flights<3) L.forEach(j=>{ j.scen=null; }); L.forEach(j=>{ delete j.ask; }); },
   /* once you work for Castillo: one to three cargo jobs become network runs (more pay, more Heat) */
   function networkRuns(st, L){ const c=crime(st); if(!c.on) return; const n=1+(c.power>=45?1:0)+(c.power>=70?1:0); let k=0;
-    L.forEach(j=>{ if(k<n && j.kind==='gen' && j.cargo>0 && !j.special && !j.story){ k++; j.network=true; j.label='Network run'; j.title=`${pick(NET_TITLES)} for the network`; j.client='The network'; j.pay=Math.round(j.pay*(2.4+c.power/100)/10)*10; j.scen=null; } }); },
+    L.forEach(j=>{ if(k<n && j.kind==='gen' && j.cargo>0 && !j.special && !j.story){ k++; j.network=true; j.label='Network run'; j.title=`${pick(NET_TITLES)} for the network`; j.client='The network'; j.pay=Math.round(j.pay*(2.4+c.power/100)/10)*10; j.scen=null; netBrief(st,j); } }); },
   /* network runs: rank pay, night drops at closed strips, low-level runs, hot airports */
   function networkVariety(st, L){ const c=crime(st); if(!c.on) return; c.hot=c.hot||{};
     L.forEach(j=>{ if(!j.network) return; j.pay=Math.round(j.pay*rankMul(c)/10)*10;
@@ -229,3 +229,10 @@ function migrate(st){
   if(r && !r._cabFix){ r._cabFix=true; if(r.active && r.active.cab) delete r.active.cab; if(r.active) delete r.active.recId; }
   return r;
 }
+
+/* a network run is its own job: no honeymooners or mail sacks from the job it was made from */
+function netBrief(st, j){ const d=st.story.done||{}; const own=d.CRB; const to=placeName(j.to);
+  j.pax=0; j.cat='cargo'; j.manifest=null; j.arch='network'; j.cargoLabel='taped bundles';
+  const A=own ? [`Your dispatcher texts a tail number and a time. ${j.cargo} lb of taped bundles, no paperwork, delivered to a man at the ${to} fence who already knows your name.`, `This one is yours now, not Castillo's. Keep it quiet, keep it on time, and nobody at ${to} will look twice.`]
+    : [`Castillo's dispatcher texts a tail number and a time. ${j.cargo} lb of taped bundles, no paperwork, delivered to a man at the ${to} fence.`, `Fly it like any other job. Customs is more likely to look at night and when your Heat is high.`];
+  j.paras=A; j.brief=A; j.desc=A[0]; j.blurb=A[0]; }

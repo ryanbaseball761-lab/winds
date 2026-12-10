@@ -25,3 +25,6 @@ function fxNums(o){ const b=[]; if(o.power) b.push(o.power>=100?'Power max':`Pow
 function choiceMOf(o){ try{ return CRIME.find(m=>m.choice && m.choice.opts && m.choice.opts.includes(o)); }catch(_){ return null; } }
 fxSub=function(o){ if(o.ending) return `Ending: ${({kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',home:'Coming Home'})[o.ending]||o.ending}`; const m=choiceMOf(o); const why=m?choiceWhy(m,o):''; const n=fxNums(o); return why ? `${why}${n?` (${n})`:''}` : n; };
 fxLine=function(o){ const s=fxSub(o); return s?`<p class="small muted fx-line" style="margin-top:8px">${esc(s)}</p>`:''; };
+/* The Rat: if you're the one talking to Reyes, Tico has done nothing, and he says so */
+(function(){ const r=CRIME.find(x=>x.id==='CR11'); if(!r || !r.choice || r.choice._inf) return; const base=r.choice.q; r.choice._inf=1;
+  Object.defineProperty(r.choice,'q',{configurable:true, get(){ const f=(S.st&&typeof flagsOf==='function')?flagsOf(S.st):{}; return f.informant ? `Castillo's driver steps off the jet to call the men in the car. Tico grabs your sleeve and whispers: "I never talked to anybody. You know I didn't. I have a daughter. Please."` : base; }}); })();
