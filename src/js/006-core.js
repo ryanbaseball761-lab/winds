@@ -1,8 +1,8 @@
 /* ===================== SURPRISES: fictional celebrities, mystery charters, twists, requests, souvenirs ===================== */
 // Every celebrity here is invented. None is based on a real person.
 const CELEBS = {
-  nova:{n:`Nova Reyes`,what:`pop superstar`,col:'#c2410c',gift:`a signed platinum record of "Salt & Starlight"`,
-    meet:[`Your passenger boards in a floppy hat and enormous sunglasses, carrying a hairless cat in a velvet carrier. "This is Duchess," she says. "She gets airsick, so please be gentle." Two songs into the flight you realize she's humming the chorus that has been on every radio in the islands all summer. It's Nova Reyes.`,
+  nova:{n:`Nova Rae`,what:`pop superstar`,col:'#c2410c',gift:`a signed platinum record of "Salt & Starlight"`,
+    meet:[`Your passenger boards in a floppy hat and enormous sunglasses, carrying a hairless cat in a velvet carrier. "This is Duchess," she says. "She gets airsick, so please be gentle." Two songs into the flight you realize she's humming the chorus that has been on every radio in the islands all summer. It's Nova Rae.`,
           `Nova asked for you by name. "Duchess only flies with you now," she announces, as the cat glares at you from her carrier. She spends the flight writing lyrics on a napkin and asking what the instruments are called. One of them, she says, is going in a song.`,
           `Nova's world tour ends in the islands, and she wants her final flight with "the pilot who never made Duchess throw up." At the bottom of the stairs she presses a frame into your hands.`]},
   theo:{n:`Theo Blackwood`,what:`action movie star`,col:'#334155',gift:`the prop cutlass from "Blackwater Tide III"`,

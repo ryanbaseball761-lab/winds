@@ -248,9 +248,9 @@ const SCEN = {
 };
 const NAMES = {
   first:[`Kelsey`,`Marcus`,`Priya`,`Jonah`,`Aaliyah`,`Tomás`,`Ingrid`,`Malik`,`Sofia`,`Declan`,`Naomi`,`Viktor`,`Chloé`,`Andre`,`Yuki`,`Rafael`,`Maeve`,`Kwame`,`Lucía`,`Owen`,`Zara`,`Henrik`,`Imani`,`Bastien`,`Leila`,`Callum`,`Gabriela`,`Theo`,`Simone`,`Jamal`],
-  last:[`Lindqvist`,`Okonkwo`,`Bergström`,`Delacroix`,`Fitzgerald`,`Haddad`,`Moreno`,`Van Dijk`,`Abernathy`,`Nakamura`,`Mensah`,`O'Sullivan`,`Castellanos`,`Petrov`,`Duval`,`Achebe`,`Whitlock`,`Reyes`,`Schäfer`,`Baptiste`,`Quintero`,`Holloway`,`Ferreira`,`Lindgren`],
+  last:[`Lindqvist`,`Okonkwo`,`Bergström`,`Delacroix`,`Fitzgerald`,`Haddad`,`Moreno`,`Van Dijk`,`Nakamura`,`Mensah`,`O'Sullivan`,`Castellanos`,`Petrov`,`Duval`,`Achebe`,`Whitlock`,`Schäfer`,`Baptiste`,`Quintero`,`Holloway`,`Ferreira`,`Lindgren`],
   home:[`Minneapolis`,`Toronto`,`Stockholm`,`Lyon`,`Chicago`,`Manchester`,`Rotterdam`,`São Paulo`,`Denver`,`Dublin`,`Atlanta`,`Montreal`,`Munich`,`Austin`,`Glasgow`,`Seoul`,`Boston`,`Milan`],
-  local:[`Winston`,`Marlene`,`Errol`,`Cheryl`,`Desmond`,`Yvette`,`Clifton`,`Josephine`,`Rawle`,`Annette`,`Kareem`,`Bernadette`,`Garfield`,`Shanice`],
-  celeb:[[`Nova Reyes`,`pop star`],[`Theo Blackwood`,`film actor`],[`DJ Kairo`,`superstar DJ`],[`Marguerite Lacroix`,`fashion designer`],[`Rex Tanaka`,`Formula 1 driver`],[`Isabella Chen`,`tennis champion`],[`Dante Okoro`,`NBA point guard`]],
+  local:[`Winston`,`Marlene`,`Errol`,`Cheryl`,`Yvette`,`Clifton`,`Josephine`,`Rawle`,`Annette`,`Kareem`,`Bernadette`,`Garfield`,`Shanice`],
+  celeb:[[`Nova Rae`,`pop star`],[`Theo Blackwood`,`film actor`],[`DJ Kairo`,`superstar DJ`],[`Marguerite Lacroix`,`fashion designer`],[`Rex Tanaka`,`Formula 1 driver`],[`Isabella Chen`,`tennis champion`],[`Dante Okoro`,`NBA point guard`]],
   ceo:[[`Victoria Ashcombe`,`a hotel group`],[`Gideon Marsh`,`a shipping line`],[`Rania Haddad`,`a solar energy company`],[`Conrad Velde`,`a private equity fund`],[`Helena Strand`,`a cruise line`]]
 };
