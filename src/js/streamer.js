@@ -84,6 +84,6 @@ function drawEndingCard(st){ const c=crime(st), f=flagsOf(st); const cv=document
   return cv; }
 function endingCardHTML(st){ if(!crime(st).ending) return ''; return `<section class="panel row between" style="gap:12px;flex-wrap:wrap"><div><p class="label">Your ending</p><h3>Share how it ended</h3><p class="small muted">A picture of your ending, the people's fates and your numbers. No spoilers beyond your own story.</p></div><div class="row" style="gap:6px"><button class="btn primary sm" data-act="end-card" data-v="save">Save image</button><button class="btn sm" data-act="end-card" data-v="copy">Copy</button></div></section>`; }
 document.addEventListener('click', async e=>{ const b=e.target.closest('[data-act="end-card"]'); if(!b||!S.st||!crime(S.st).ending) return;
-  const blob=await new Promise(r=>drawEndingCard(S.st).toBlob(r,'image/png')); const name=`trade-winds-ending-${crime(S.st).ending}.png`;
+  const blob=await new Promise(r=>drawEndingCard(S.st).toBlob(r,'image/png')); const name=`calm-hands-ending-${crime(S.st).ending}.png`;
   if(b.dataset.v==='copy'){ try{ await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]); toast('Ending card copied. Paste it anywhere.'); }catch(_){ toast('Copy isn\'t allowed here. Use Save image instead.'); } return; }
   try{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }catch(_){ toast('Saving isn\'t available in this view.'); } });

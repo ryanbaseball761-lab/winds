@@ -83,7 +83,7 @@ AFTER_RENDER.push(function chapterCardButton(){ const st=S.st, L=st&&st.last; if
   const d=document.createElement('section'); d.className='panel row between ch-card'; d.innerHTML=`<div><p class="label">Chapter card</p><p class="small muted">A picture of this chapter: route, grade and what you chose.</p></div><div class="row" style="gap:6px"><button class="btn sm" data-act="share-discord" data-what="chapter">Share to Discord</button><button class="btn sm ghost" data-act="ch-card">Save image</button></div>`;
   const anchor=main.querySelector('.beta-fb')||main.lastElementChild; anchor.after(d); });
 document.addEventListener('click', async e=>{ const b=e.target.closest('[data-act="ch-card"]'); if(!b||!S.st||!S.st.last) return; const blob=await new Promise(r=>drawChapterCard(S.st).toBlob(r,'image/png'));
-  try{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`trade-winds-${S.st.last.job.story}.png`; document.body.appendChild(a); a.click(); a.remove(); toast('Chapter card saved.'); }catch(_){ toast('Saving isn\'t available in this view.'); } });
+  try{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`calm-hands-${S.st.last.job.story}.png`; document.body.appendChild(a); a.click(); a.remove(); toast('Chapter card saved.'); }catch(_){ toast('Saving isn\'t available in this view.'); } });
 
 /* ---------- 6. Halcón, Medina's pilot ---------- */
 function halcon(){ const w=twW(); w.halcon=w.halcon||{w:0,l:0}; return w.halcon; }

@@ -66,7 +66,7 @@ function paintCard(){ const img=document.getElementById('flight-card'); if(!img 
 document.addEventListener('click', async e=>{
   const b=e.target.closest('[data-act="card-save"],[data-act="card-copy"]'); if(!b || !S.st || !S.st.last) return;
   const cv=drawFlightCard(S.st); const blob = await new Promise(r=>cv.toBlob(r,'image/png'));
-  const name = `trade-winds-${S.st.last.job.from}-${S.st.log[0]?.to||S.st.last.job.to}-${S.st.last.res.grade}.png`;
+  const name = `calm-hands-${S.st.last.job.from}-${S.st.log[0]?.to||S.st.last.job.to}-${S.st.last.res.grade}.png`;
   if(b.dataset.act==='card-copy'){
     try{ await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]); toast('Card copied. Paste it anywhere.'); }catch(_){ toast('Copy isn\'t allowed here. Use Save image instead.'); }
     return;

@@ -48,14 +48,14 @@ GEN_JOB_STEPS.push(function netKinds(st, L){ if(!L) return L; for(const j of L){
 AFTER_RESULT.push(function netKindHeat(st, job){ if(!job.network) return; const c=crime(st); if(job.netKind==='rush') crBump(c,'heat',3); if(job.netKind==='quiet') crBump(c,'heat',-3); });
 
 /* ---- 7. after the story: a clean airline career ---- */
-const CW_LADDER=[[0,'First Officer'],[10,'Captain'],[30,'Senior Captain'],[60,'Chief Pilot'],[100,'Director of Flight Operations']];
+const CW_LADDER=[[0,'Starting over'],[10,'A regular again'],[30,'A known name'],[60,'Island legend'],[100,'The pilot everyone asks for']];
 function storyDone(st){ return mainChapters().every(m=>st.story.done[m.id]); }
 function ladderRank(n){ let r=CW_LADDER[0]; for(const x of CW_LADDER) if(n>=x[0]) r=x; return r; }
 AFTER_RESULT.push(function ladderStep(st, job, f, res){ if(!storyDone(st) || job.network || job.kind==='story' || res.crash) return; const R=r5(); const before=ladderRank(R.post||0); R.post=(R.post||0)+1; const now=ladderRank(R.post);
-  if(now!==before){ const o=st.last&&st.last.out; if(o) o.notes.push(`Promoted: ${now[1]} at Coral Wing Airlines. Clean jobs now pay ${CW_LADDER.indexOf(now)*10}% more.`); addJournal(st,`Promoted to ${now[1]}`,`Coral Wing Airlines, the clean way.`,['mari'],'milestone'); } });
+  if(now!==before){ const o=st.last&&st.last.out; if(o) o.notes.push(`Your clean reputation: ${now[1]}. Clean jobs now pay ${CW_LADDER.indexOf(now)*10}% more.`); addJournal(st,`Clean reputation: ${now[1]}`,`Built the honest way, after the story.`,[],'milestone'); } });
 GEN_JOB_STEPS.push(function ladderPay(st, L){ if(!L || !storyDone(st)) return L; const i=CW_LADDER.indexOf(ladderRank(r5().post||0)); if(!i) return L; for(const j of L){ if(!j.network && j.kind!=='story' && !j.ladder){ j.ladder=1; j.pay=Math.round(j.pay*(1+i*0.1)/10)*10; } } return L; });
 function ladderHTML(st){ if(!storyDone(st)) return ''; const n=r5().post||0, r=ladderRank(n), nx=CW_LADDER[CW_LADDER.indexOf(r)+1];
-  return `<section class="panel r5-ladder"><p class="label">After the story</p><h3>Coral Wing Airlines · ${esc(r[1])}</h3><p class="small muted">${n} clean flight${n===1?'':'s'} since the ending.${nx?` ${nx[0]-n} more to ${esc(nx[1])}.`:' The top of the ladder.'} Each step adds 10% to clean pay.</p></section>`; }
+  return `<section class="panel r5-ladder"><p class="label">After the story</p><h3>Clean reputation · ${esc(r[1])}</h3><p class="small muted">${n} clean flight${n===1?'':'s'} since the ending.${nx?` ${nx[0]-n} more to ${esc(nx[1])}.`:' The top of the ladder.'} Each step adds 10% to clean pay.</p></section>`; }
 
 /* ---- 8. cash over the last 30 days ---- */
 DAY_HOOKS.push(function cashHist(st){ const R=r5(); R.cash.push([st.day, Math.round(st.cash)]); if(R.cash.length>30) R.cash.splice(0,R.cash.length-30); });
@@ -107,10 +107,11 @@ const GROUP=[
   {id:'g4', need:'CR5', not:'CR8', L:[['mari','Saw a Vision Jet on the ramp at Juliana. Very shiny.'],['dez','👀'],['mari','Whose is it?']]},
   {id:'g5', need:'CR8', not:'CR11', L:[['tico','is this the pilot chat?? can I be in the pilot chat'],['dez','no'],['mari','Welcome, Tico.']]},
   {id:'g6', need:'CR9', not:'CR11', L:[['tico','landed the sim at Saba 3 times today'],['dez','sim doesnt count'],['tico','it counts to ME']]},
-  {id:'g7', need:'CR10', not:'CR12', L:[['mari','Hangar three is locked. Who has the key?'],['dez','dont worry about hangar three'],['mari','I worry about everything, Dez.']]},
+  {id:'g7', need:'CR10', not:'CR11', L:[['mari','Hangar three is locked. Who has the key?'],['dez','dont worry about hangar three'],['mari','I worry about everything, Dez.']]},
   {id:'g8', need:'CR12', not:'CR14', gate:f=>f.dezFree, L:[['dez','im out. dont make it weird'],['mari',"We're making it weird. Dinner Friday."],['dez','fine. 🙏']]},
   {id:'g8b', need:'CR12', not:'CR14', gate:f=>f.dezJail, L:[['mari','Visiting day at Pointe Blanche is Thursday.'],['mari',"I'll take him the newspaper. He asked about you."],['mari',"He didn't say anything else."]]},
-  {id:'g9', need:'CR13', not:'CR16', gate:f=>f.mari||f.mariBooks, L:[['mari',"I'm not leaving this chat. Just so everyone knows."],['dez',"good"],['mari','Somebody has to keep you all honest. Ish.']]},
+  {id:'g9', need:'CR13', not:'CR16', gate:f=>(f.mari||f.mariBooks)&&!f.dezJail, L:[['mari',"I'm not leaving this chat. Just so everyone knows."],['dez',"good"],['mari','Somebody has to keep you all honest. Ish.']]},
+  {id:'g9c', need:'CR13', not:'CR16', gate:f=>(f.mari||f.mariBooks)&&f.dezJail, L:[['mari',"It's just us in here now."],['mari','I kept his name in the chat. I know.'],['mari','Fly safe tonight.']]},
   {id:'g9b', need:'CR13', not:'CR16', gate:f=>!(f.mari||f.mariBooks)&&!f.dezJail, L:[['dez','mari left the chat'],['dez','just you and me rookie'],['dez','this is sad. im adding the coffee machine']]},
   {id:'g10', need:'CR16', not:'CR17', gate:f=>!f.dezJail, L:[['dez','saw a 747 with caribe cargo on it. on the news'],['dez','turn off the news dez. thats what mari would say'],['dez','proud of you rookie. scared too']]},
 ];
@@ -120,7 +121,7 @@ function groupHTML(){ const R=r5(); R.gUnread=0; if(!R.group.length) return `<p 
   return `<ol class="ph-list r5-group">${R.group.map(m=>`<li><small class="mono muted">Day ${m.day}</small>${m.L.map(([w,t])=>`<p style="margin:4px 0"><b>${esc(GROUP_WHO[w]||w)}:</b> ${esc(t.replace('@you',(S.st.pilot&&S.st.pilot.name)||'you'))}</p>`).join('')}</li>`).join('')}</ol>`; }
 
 /* ---- 17. photo mode (desktop app): a picture of your screen, MSFS and all ---- */
-async function photoShot(){ const n=window.twNative; if(!n||!n.shot){ toast('Photo mode works in the desktop app.'); return; } const a=S.st&&S.st.active; const f=await n.shot(a?`${a.job.from}-${a.job.local?a.job.from:a.job.to}`:'trade-winds'); toast(f?'Photo saved in your Calm Hands photos folder.':'Couldn\'t take the photo.'); if(f) try{ twSfx&&twSfx('stamp'); }catch(_){} }
+async function photoShot(){ const n=window.twNative; if(!n||!n.shot){ toast('Photo mode works in the desktop app.'); return; } const a=S.st&&S.st.active; const f=await n.shot(a?`${a.job.from}-${a.job.local?a.job.from:a.job.to}`:'calm-hands'); toast(f?'Photo saved in your Calm Hands photos folder.':'Couldn\'t take the photo.'); if(f) try{ twSfx&&twSfx('stamp'); }catch(_){} }
 AFTER_RENDER.push(function photoBtn(){ if(S.view!=='flight' || !window.twNative || !window.twNative.shot) return; const m=document.querySelector('main'); if(!m || m.querySelector('[data-act="photo"]')) return; m.insertAdjacentHTML('beforeend', `<div class="row" style="justify-content:flex-end;margin-top:10px;gap:6px"><button class="btn sm ghost" data-act="photo">Take a photo</button><button class="btn sm ghost" data-act="photo-dir">Photos folder</button></div>`); });
 document.addEventListener('click', e=>{ if(e.target.closest('[data-act="photo"]')) photoShot(); if(e.target.closest('[data-act="photo-dir"]') && window.twNative && window.twNative.openFolder) window.twNative.openFolder('photos'); });
 
