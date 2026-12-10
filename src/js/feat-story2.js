@@ -96,7 +96,7 @@ addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers
   CR7:[['castillo','Tidy people live longer. Remember that.'],['dez','You look like you haven\'t slept, rookie. Whatever it is, don\'t tell me.'],['dez','Castillo\'s people are tearing San Juan apart looking for a laptop. Glad it isn\'t us, rookie.']],
   CR8:[['castillo','Money. Good. I understand money.'],['tico','Flight school?! Boss. BOSS. I won\'t let you down.'],['castillo','A favor. I\'ll remember you asked for that.']],
   CR10:[['dez','Mari cried in the office today. Happy crying. I think.'],['castillo','Curaçao is lovely this time of year. I hear.'],['castillo','Now you\'re family.']],
-  CR16:[['dez','Exact to the kilo. Word travels, rookie. Now everybody wants your planes.'],['dez','Ten tons, rookie? Somebody\'s going to count eventually.'],['reyes','Thank you. Delete this number.']]
+  CR16:[['dez','Exact to the kilo. Word travels, rookie. Now everybody wants your planes.'],null,['reyes','Thank you. Delete this number.']]
 }); })();
 
 /* =====================================================================

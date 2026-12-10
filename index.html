@@ -3732,7 +3732,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.34';
+const TW_VERSION = '0.99.35';
 
 /* ---------- live map ---------- */
 
@@ -5329,7 +5329,7 @@ const CRIME = [
     {t:`Put them in the van`,out:`The van pulls away into the dark. Castillo calls an hour later: "That's the job." You sleep badly, then less badly the next night.`,power:6,con:-1}]}},
  {id:'CR7',arc:'Fast Money',title:`The Files`,chars:['castillo'],req:{after:'CR6'},from:'TUPJ',to:'TJSJ',ac:BIZJ,pax:1,cargo:10,cargoLabel:`a hard drive in a sandwich bag`,time:'day',dep:690,wx:'trades',
   hook:`A nervous lawyer has to beat the police to San Juan.`,
-  recap:`You flew Castillo's lawyer and his hard drive out of Tortola. Two days later he was found in the harbor.`,
+  recap:`You flew Castillo's lawyer out of Tortola, and he left his laptop on your plane. Two days later he was found in San Juan harbor.`,
   brief:[`Philippe Arnaud does Castillo's paperwork, and the police are searching his Tortola office at noon. He's on your jet at eleven, sweating through his shirt, with a hard drive in a sandwich bag.`,`He talks the whole way: about his daughter, about how he only ever did the paperwork. You catch yourself thinking about your cut instead of listening.`],
   teach:[`San Juan is busy airspace. Expect vectors, keep your speed up until they slow you, and brief the ILS early.`],
   out:{good:`Arnaud shakes your hand twice on the ramp and runs for a taxi.`,ok:`Arnaud hurries into the terminal without looking back.`,bad:`Arnaud is shaking when he climbs out, and runs for a taxi.`},rep:{castillo:4}},
@@ -5679,16 +5679,16 @@ function showBeatBase(a, b, idx){
 /* ================= 5. who you are: the sidebar and profile follow the story ================= */
 const TEXT_FIX = [[/Coral Wing ops board/g,'Island ops board'],[/Ana Reyes \(Winair\)/g,'Ana Ruiz (Winair)'],[/(Tip: )?Coral Wing's story has a chapter called[^.]*\./g,'Your own airline, Caribe Cargo, comes later in the main story.']];
 function fixText(root){ if(!root||!S.st) return; const role=storyRole(S.st); const w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
-  nodes.forEach(n=>{ let t=n.nodeValue, o=t; if(t.indexOf('Coral Wing Air')>=0 && role!=='Coral Wing Air' && !(n.parentElement&&n.parentElement.closest('.story-body,.brief,.choice,.hq-prev,.sh-time'))) t=t.replace(/Coral Wing Air/g, role); TEXT_FIX.forEach(([re,r])=>{ t=t.replace(re,r); }); if(t!==o) n.nodeValue=t; }); }
+  nodes.forEach(n=>{ let t=n.nodeValue, o=t; if(t.indexOf('Coral Wing Air')>=0 && role!=='Coral Wing Air' && role!=="Castillo's crew" && !(n.parentElement&&n.parentElement.closest('.story-body,.brief,.choice,.hq-prev,.sh-time'))) t=t.replace(/Coral Wing Air/g, role); TEXT_FIX.forEach(([re,r])=>{ t=t.replace(re,r); }); if(t!==o) n.nodeValue=t; }); }
 /* ================= 6. the story is the home screen ================= */
 const PEOPLE = ['dez','mari','castillo','hartwell','tico','reyes','medina'];
 function personStatus(st, k){ const f=flagsOf(st), c=crime(st), d=st.story.done;
-  return ({ dez: f.dezFree?'Out on bail, and loyal to you.':f.dezJail?'Serving eight years. Never said your name.':'Coral Wing mechanic. Your fixer.',
-    mari: f.mari?'Your partner.':d.CR13?'Gone. Left on the morning ferry.':d.CR3?'Owner of Coral Wing. Suspects something.':'Owner of Coral Wing Air. Your boss.',
+  return ({ dez: f.dezFree?'Out on bail, and loyal to you.':f.dezJail?'Serving eight years. Never said your name.':d.CR11?'Arrested at Juliana. Waiting on a bail hearing.':'Coral Wing mechanic. Your fixer.',
+    mari: f.mari?'Your partner.':f.mariBooks?'Runs your books. Not the flying.':d.CR13?'Gone. Left on the morning ferry.':d.CR3?'Owner of Coral Wing. Suspects something.':'Owner of Coral Wing Air. Your boss.',
     castillo: c.ending==='kingpin'?'Gone. Put on a flight to nowhere.':c.ending==='witness'?'In federal prison.':d.CRB?'Sold you out. Your enemy now.':f.defied?'You told him no. He remembers.':d.CR4?'Your boss.':'A polite man in a linen suit.',
     hartwell: d.CR14?(f.ledgers?'Gave you the ledgers. You gave them to Reyes.':'Gave you the ledgers that hold Castillo.'):'Billionaire on Mustique. His charity owns the jet.',
-    tico: f.ticoRan?'Ran. Alive, somewhere.':d.CR11?'Never seen again.':'Your loader. Wants to be a pilot.',
-    reyes: f.informant?'Your handler. You wear her wire.':d.CR9?'Watching you. Patiently.':'DEA. You haven\'t met yet.',
+    tico: f.ticoRan?'Ran. Alive, somewhere.':f.ticoHidden?'Hiding on Cayman Brac under another name.':d.CR11?'Never seen again.':'Your loader. Wants to be a pilot.',
+    reyes: f.informant?'Your handler. You wear her wire.':d.CR9?'Watching you. Patiently.':'Left a card on your desk: "See you soon, pilot."',
     medina: f.medinaBurned?'Arrested by the DEA, thanks to you.':f.medinaAlly?'Your partner, for now.':f.medinaDeal?'Thinks you work for him.':'Castillo\'s rival.' })[k]||''; }
 function metPeople(st){ const seen=new Set(); mainChapters().forEach(m=>{ if(st.story.done[m.id]) dynM(st,m).chars.forEach(k=>seen.add(k)); }); const next=mainChapters().find(m=>!st.story.done[m.id]); if(next) dynM(st,next).chars.forEach(k=>seen.add(k)); return PEOPLE.filter(k=>seen.has(k)); }
 /* the story card uses the right cast, and the nerve line */
@@ -6958,6 +6958,7 @@ WHATS_NEW.unshift(['0.99.31','Mari only asks about hull insurance once you own a
 WHATS_NEW.unshift(['0.99.32','50 story fixes: characters who are gone stay gone (phone, home, case board, daily messages, dispatch), Reyes and Castillo lines match your choices, achievements fixed, endings match what you did, and clearer messages when a chapter flies tomorrow.']);
 WHATS_NEW.unshift(['0.99.33','Bug fixes: the Starling jet now needs your jet rating like every other jet, the story says exactly what you still need for a checkride, texts no longer arrive before you make the choice they depend on, Dez stays quiet while he is in custody, and many lines that contradicted your choices now match them.']);
 WHATS_NEW.unshift(['0.99.34','Bug fixes from a new-player playthrough: phone popups shrink out of the way after a few seconds, the phone opens on the tab with your new message, the badge no longer covers the phone icon, hours are labelled as hours flown here (not your whole logbook), daily costs include your rent, and the story card names who is speaking.']);
+WHATS_NEW.unshift(['0.99.35','Bug fixes: the People tab matches what happened (Dez arrested, Mari on the books, Tico in hiding), Castillo no longer knows your secrets, Reyes stops interviewing you late in the story, legit jobs are Coral Wing again, scenes set in the morning are drawn in daylight, broken emoji in texts, the airline licence waits for chapter 10, and more.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9245,7 +9246,7 @@ function phoneEligible(p){ const st=S.st, w=twW(); if(w.phone.seen[p.id]) return
   if(p.crime && !c.on) return false; if((p.need||[]).some(id=>!wDone(id))) return false; if((p.not||[]).some(id=>wDone(id))) return false; if(typeof choicePending==='function'){ const pend=choicePending(st); if(pend && (p.need||[]).includes(pend.id)) return false; } if(p.gate && !p.gate(wFlags())) return false; if(typeof castGone==='function' && castGone(st, p.from)) return false; return true; }
 /* a new text: the sender's display name comes from the pool; someone you've upset drops the friendly emoji */
 function phonePush(m){ const w=twW(); const p=m.pid&&PHONE_POOL.find(x=>x.id===m.pid); if(p&&p.fromName&&!m.fromName) m.fromName=p.fromName;
-  const r=S.st.rep&&S.st.rep[m.from]; if(r!=null && r<25 && typeof m.text==='string') m.text=m.text.replace(/\s*[👍😴🙏❤️😂]+/g,'');
+  const r=S.st.rep&&S.st.rep[m.from]; if(r!=null && r<25 && typeof m.text==='string') m.text=m.text.replace(/\s*(?:👍|😴|🙏|❤️|❤|😂)+/gu,'');
   m.id=m.id||('x'+Date.now().toString(36)+Math.floor(Math.random()*999)); m.day=S.st.day; m.t=S.st.clock; m.read=false;
   w.phone.msgs.unshift(m); w.phone.seen[m.pid||m.id]=1; if(w.phone.msgs.length>60) w.phone.msgs.length=60; phoneBadge(); try{ twSfx && twSfx('buzz'); }catch(_){} }
 function phoneDeliver(max){ const st=S.st; if(!st) return 0; const L=PHONE_POOL.filter(phoneEligible); let n=0;
@@ -10115,8 +10116,8 @@ function interviewHTML(st){ const w=twW(), iv=w.iv; const qs=interviewQs(st); if
 function interviewAnswer(i){ const st=S.st, w=twW(), iv=w.iv; const q=interviewQs(st)[iv.i]; const kind=q.a[i][1]; const c=crime(st); let dh=0;
   if(kind==='truth'){ dh=2; iv.res.truth++; wRep('reyes',3); } else if(kind==='lie'){ iv.res.lie++; if(q.has){ dh=6; iv.res.caught++; wRep('reyes',-4); } else dh=-2; } else { dh=1; }
   crBump(c,'heat',dh); iv.res.heat+=dh; iv.i++; if(iv.i>=interviewQs(st).length){ c.flags.interviewed=1; if(iv.res.truth===interviewQs(st).length) c.flags.reyesTalked=1; } save(); }
-DAY_HOOKS.push(st=>{ const c=crime(st); if(c.on && st.story.done.CR9 && !c.flags.interviewed && !c.flags.informant && !twW().ivDue && c.heat>=40){ twW().ivDue=st.day; phonePush({from:'reyes', text:`You'll come in and talk to me today. Voluntarily. That's the nice version.`}); } });
-AFTER_RENDER.push(function interviewOpen(){ const st=S.st; if(!st||S.view!=='story'||document.querySelector('.tw-sheet,.cut')) return; const w=twW(); const c=crime(st); if(!w.ivDue || c.flags.interviewed || w.ivOpened===st.day) return;
+DAY_HOOKS.push(st=>{ const c=crime(st); if(c.on && st.story.done.CR9 && !st.story.done.CR14 && !c.flags.interviewed && !c.flags.informant && !twW().ivDue && c.heat>=40){ twW().ivDue=st.day; phonePush({from:'reyes', text:`You'll come in and talk to me today. Voluntarily. That's the nice version.`}); } });
+AFTER_RENDER.push(function interviewOpen(){ const st=S.st; if(!st||S.view!=='story'||document.querySelector('.tw-sheet,.cut')) return; const w=twW(); const c=crime(st); if(!w.ivDue || c.flags.interviewed || w.ivOpened===st.day || st.story.done.CR14) return;
   w.ivOpened=st.day; w.iv=w.iv||{i:0,res:{truth:0,lie:0,caught:0,heat:0}}; save(); setTimeout(()=>twSheet('Interview: Agent Reyes', interviewHTML(st), 'wide'), 600); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="iv-ans"]'); if(!b||!S.st) return; interviewAnswer(+b.dataset.i); twSheetBody(interviewHTML(S.st)); render(); });
 
@@ -10434,11 +10435,13 @@ AFTER_RENDER.push(function focusGate(){ if(!S.st) return; const hide=(sel)=>docu
 
 /* the story timeline shows the last three chapters (and their act heading) until you ask for all of them */
 AFTER_RENDER.push(function clipTimeline(){ const ol=document.querySelector('.sh-time.clip'); if(!ol) return; const items=[...ol.children]; const ch=items.filter(e=>!e.classList.contains('sh-act-h')); const keep=new Set(ch.slice(-3));
-  let headKeep=null; items.forEach(e=>{ if(e.classList.contains('sh-act-h')){ headKeep=e; e.classList.add('cl-h'); } else if(keep.has(e)){ e.classList.remove('cl-h'); if(headKeep) headKeep.classList.remove('cl-h'); } else e.classList.add('cl-h'); }); });
+  let headKeep=null; items.forEach(e=>{ if(e.classList.contains('sh-act-h')){ headKeep=e; e.classList.add('cl-h'); } else if(keep.has(e)){ e.classList.remove('cl-h'); if(headKeep) headKeep.classList.remove('cl-h'); } else e.classList.add('cl-h'); });
+  /* an act heading with none of its chapters showing is hidden too */
+  items.forEach((e,i)=>{ if(!e.classList.contains('sh-act-h') && !/^(H\d|P)$/.test(e.tagName)) return; if(!/Act \d/.test(e.textContent)||e.querySelector('h4,b.sh-t')) return; let j=i+1, vis=false; while(j<items.length && !/^Act \d/.test((items[j].textContent||'').trim())){ if(!items[j].classList.contains('cl-h')) vis=true; j++; } if(!vis) e.classList.add('cl-h'); }); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="sh-more"]'); if(!b) return; const ol=b.previousElementSibling; if(ol){ ol.classList.toggle('clip'); b.textContent = ol.classList.contains('clip') ? b.textContent.replace('Show fewer','Show all') : 'Show fewer'; if(ol.classList.contains('clip')) b.textContent=`Show all ${ol.querySelectorAll('li').length} chapters`; } });
 
 (function(){ const s=document.createElement('style'); s.textContent=`
-.sh-time.clip>li.cl-h{display:none}
+.sh-time.clip>li.cl-h,.sh-time.clip>li.sh-act-h.cl-h{display:none!important}
 .sh-more{margin-top:6px}
 .sh-acts-d>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:12px}.sh-acts-d>summary::-webkit-details-marker{display:none}
 .sh-acts-d>summary h3{margin:0}.sh-acts-d>summary::after{content:"Show";margin-left:auto;font-size:13px;color:var(--muted);border:1px solid var(--line-2);padding:3px 10px}
@@ -10933,7 +10936,7 @@ function rivalHTML(st){ const w=twW(); const hw=(w.halcon&&w.halcon.w)||0, hl=(w
 
 /* ---- 4. trophy shelf (hangar) ---- */
 function shelfHTML(st){ const ms=(twW().r5&&twW().r5.ms)||{}; const items=[]; (typeof MILESTONES!=='undefined'?MILESTONES:[]).forEach(m=>{ if(ms[m[0]]) items.push(['M',m[2]]); }); const got=ACH.filter(a=>st.ach&&st.ach[a.id]); got.slice(-6).forEach(a=>items.push(['A',a.n])); endsSeen().forEach(k=>items.push(['E',`Ending: ${END_N[k]||k}`]));
-  return `<section class="panel r6-shelf"><div class="section-title"><h2>Trophy shelf</h2><span class="small muted">${got.length} achievement${got.length===1?'':'s'}</span></div>${items.length?`<ul class="r6-tro">${items.map(([i,n])=>`<li><span aria-hidden="true">${i}</span>${esc(n)}</li>`).join('')}</ul>`:'<p class="small muted">Empty for now. Milestones and achievements end up here.</p>'}</section>`; }
+  return `<section class="panel r6-shelf"><div class="section-title"><h2>Trophy shelf</h2><span class="small muted">${got.length>6?`Your latest 6 of ${got.length} achievements`:`${got.length} achievement${got.length===1?'':'s'}`}</span></div>${items.length?`<ul class="r6-tro">${items.map(([i,n])=>`<li><span aria-hidden="true">${i}</span>${esc(n)}</li>`).join('')}</ul>`:'<p class="small muted">Empty for now. Milestones and achievements end up here.</p>'}</section>`; }
 
 /* ---- 5 + 20. texts that react to big choices ---- */
 [ {id:'r6rey1', from:'reyes', need:['CR10'], not:['CR12'], gate:f=>f.informant, text:`Got your last report. Keep your head down this week. Castillo's people are counting pilots.`, opts:[{t:`Understood`,reply:`Good.`},{t:`I want out`,reply:`Not yet. Soon.`}]},
@@ -11045,9 +11048,9 @@ function cheapFuelHTML(st,k){ try{ const near=Object.keys(AP).filter(x=>!AP[x].w
 
 /* ---- 7. your history with each person (People tab) ---- */
 function historyHTML(st){ const done=mainChapters().filter(m=>st.story.done[m.id]); const ch=(st.story.choice||{}); const lines=[];
-  for(const m of done){ const R=CHOICE_RECAP[m.id]; const i=(crime(st).choice||{})[m.id]; if(!R || i==null || !R[i]) continue; lines.push([m.id, R[i]]); }
-  if(!lines.length) return ''; const who=Object.keys(CAST).filter(k=>CAST[k].n); const by={}; for(const [id,t] of lines){ const NM={dez:/\bDez\b/,mari:/\bMari\b/,castillo:/Castillo/,reyes:/Reyes|DEA/,tico:/Tico/,medina:/Medina/,hartwell:/Hartwell/,vivienne:/Vivienne/}; const mm=CRIME.find(x=>x.id===id)||{}; const hit=who.filter(k=>NM[k]&&NM[k].test(t)); (hit.length?hit:[(mm.chars||[]).find(k=>CAST[k])||'dez']).forEach(k=>{ (by[k]=by[k]||[]).push(t); }); }
-  return `<section class="panel r7-hist"><div class="section-title"><h2>Your history</h2><span class="small muted">The choices each person remembers</span></div>${Object.keys(by).map(k=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(CAST[k].n)}</b><ul class="small" style="margin:4px 0 0;padding-left:18px">${by[k].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</section>`; }
+  const SECRET={CR7:1, CR10:1, CR16:1}; const secret=[]; for(const m of done){ const R=CHOICE_RECAP[m.id]; const i=(crime(st).choice||{})[m.id]; if(!R || i==null || !R[i]) continue; if(SECRET[m.id]===i){ secret.push(R[i]); continue; } lines.push([m.id, R[i]]); }
+  if(!lines.length && !secret.length) return ''; const who=Object.keys(CAST).filter(k=>CAST[k].n); const by={}; for(const [id,t] of lines){ const NM={dez:/\bDez\b/,mari:/\bMari\b/,castillo:/Castillo/,reyes:/Reyes|DEA/,tico:/Tico/,medina:/Medina/,hartwell:/Hartwell/,vivienne:/Vivienne/}; const mm=CRIME.find(x=>x.id===id)||{}; const hit=who.filter(k=>NM[k]&&NM[k].test(t) && !new RegExp('lied to '+NM[k].source.replace(/\\b/g,'')).test(t)); (hit.length?hit:[(mm.chars||[]).find(k=>CAST[k])||'dez']).forEach(k=>{ (by[k]=by[k]||[]).push(t); }); }
+  return `<section class="panel r7-hist"><div class="section-title"><h2>Your history</h2><span class="small muted">The choices each person remembers</span></div>${Object.keys(by).map(k=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(CAST[k].n)}</b><ul class="small" style="margin:4px 0 0;padding-left:18px">${by[k].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}${secret.length?`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>Only you know</b><ul class="small" style="margin:4px 0 0;padding-left:18px">${secret.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}</section>`; }
 
 /* ---- 8. sitting on dirty cash draws attention ---- */
 DAY_HOOKS.push(function dirtyHeat(st){ const c=crime(st); if(!c.on) return; const d=c.dirty||0; if(d<25000) return; const add=Math.min(3, 1+Math.floor(d/50000)); crBump(c,'heat',add); const R=r7(); if(R.dirtyWarn!==st.day && (!R.dirtyWarnAt || st.day-R.dirtyWarnAt>=5)){ R.dirtyWarn=st.day; R.dirtyWarnAt=st.day; toast(`${money(d)} in dirty cash is drawing attention: Heat +${add} a day until you clean it.`); } });
@@ -12213,7 +12216,7 @@ addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers
   CR7:[['castillo','Tidy people live longer. Remember that.'],['dez','You look like you haven\'t slept, rookie. Whatever it is, don\'t tell me.'],['dez','Castillo\'s people are tearing San Juan apart looking for a laptop. Glad it isn\'t us, rookie.']],
   CR8:[['castillo','Money. Good. I understand money.'],['tico','Flight school?! Boss. BOSS. I won\'t let you down.'],['castillo','A favor. I\'ll remember you asked for that.']],
   CR10:[['dez','Mari cried in the office today. Happy crying. I think.'],['castillo','Curaçao is lovely this time of year. I hear.'],['castillo','Now you\'re family.']],
-  CR16:[['dez','Exact to the kilo. Word travels, rookie. Now everybody wants your planes.'],['dez','Ten tons, rookie? Somebody\'s going to count eventually.'],['reyes','Thank you. Delete this number.']]
+  CR16:[['dez','Exact to the kilo. Word travels, rookie. Now everybody wants your planes.'],null,['reyes','Thank you. Delete this number.']]
 }); })();
 
 /* =====================================================================
@@ -12905,7 +12908,7 @@ html.ckp body.flying .cb-sub{display:none}
   .cb-hud{height:44px}
   .cb-tabs{order:3;flex-basis:100%;margin:0 -12px;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
   .cb-tab{flex:1;justify-content:center;height:42px;padding:0 10px;font-size:12px}
-  .cb-ro{padding:0 10px}.cb-time{display:none!important}
+  .cb-ro{padding:0 10px}
   .cb-sub{height:auto;min-height:34px;padding:6px 12px;flex-wrap:wrap;gap:8px 12px}
   html.ckp .cbar .now-pill{max-width:100%;margin-left:0;flex:1 1 100%;justify-content:space-between}
   html.ckp main,html.ckp main.wrap{padding:16px 16px 72px!important}
@@ -13639,7 +13642,7 @@ function phoneSweep(){ try{ if(!S.st) return; let n=0; twW().phone.msgs.forEach(
 (function(){ const base=phoneBadge; phoneBadge=function(){ phoneSweep(); return base.apply(this,arguments); }; })();
 (function(){ const base=openPhone; openPhone=function(tab){ phoneSweep(); document.querySelectorAll('.ph-pop').forEach(e=>e.remove()); if(!tab){ try{ const M=twW().phone.msgs.filter(m=>!m.read||phoneNeedsAnswer(m)); const nB=M.filter(phoneBiz).length, nP=M.length-nB, nG=(r5().gUnread||0); const pick = nP ? 'msgs' : nB ? 'biz' : nG ? 'group' : null; if(pick){ S._phTab=pick; S.phTab=pick; return base.call(this, pick); } }catch(_){} } return base.apply(this,arguments); }; })();
 (function(){ const base=toast; toast=function(t){ if(/^Your phone buzzes/.test(String(t||''))) return; return base.apply(this,arguments); }; })();
-function phPop(){ try{ const st=S.st; if(!st) return; if(document.querySelector('.cut,.title-screen,.tour-tip')){ clearTimeout(phPop._t); phPop._t=setTimeout(phPop, 1200); return; }
+function phPop(){ try{ const st=S.st; if(!st) return; if(document.querySelector('.cut,.title-screen,.tour-tip,.lic-overlay')){ clearTimeout(phPop._t); phPop._t=setTimeout(phPop, 1200); return; }
   const L=twW().phone.msgs.filter(m=>!m.read); document.querySelectorAll('.ph-pop').forEach(e=>e.remove()); if(!L.length) return;
   const who=[...new Set(L.map(m=>m.fromName||PH_WHO[m.from]||'Unknown number'))]; const top=L[0]; const tx=String(top.text||''); const more=L.length>1?`<p class="ph-pop-more">+ ${L.length-1} more from ${esc(who.slice(0,3).join(', '))}</p>`:'';
   const d=document.createElement('div'); d.className='ph-pop'; d.setAttribute('role','status');
@@ -13651,9 +13654,11 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .ph-pop p{margin:0}.ph-pop-k{font-size:12px;color:#e8735a;font-weight:600}.ph-pop-who{font-weight:700;margin-top:2px!important}.ph-pop-t{margin:4px 0 10px!important;color:#d6d9dc;line-height:1.4}.ph-pop-more{font-size:12px;color:#9aa3ab;margin:-4px 0 10px!important}
 .ph-pop-x{position:absolute;top:6px;right:8px;background:none;border:0;color:#9aa3ab;font-size:20px;cursor:pointer;line-height:1}
 .cb-phone b{background:#e8735a!important;color:#fff!important;font-weight:700!important;min-width:16px;height:16px;line-height:16px!important;border-radius:8px!important;font-size:10px!important;top:6px!important;right:2px!important;padding:0 4px!important}
+.lic-overlay .lic-front h2{color:#1d2a33!important}.lic-overlay .lic-front .label{color:#5b6670!important}
+.r8-phq{background:#0f1418!important;border:1px solid #2a323a!important;border-radius:8px!important;padding:8px 10px!important;color:#e6e8ea!important;font:inherit!important;font-size:14px!important;outline:none}.r8-phq:focus{border-color:#e8735a!important}
 .ph-pop.ph-mini{width:auto;padding:8px 14px;cursor:pointer}.ph-pop.ph-mini .ph-pop-t,.ph-pop.ph-mini .ph-pop-more,.ph-pop.ph-mini .btn,.ph-pop.ph-mini .ph-pop-x{display:none}.ph-pop.ph-mini .ph-pop-who{display:inline;margin:0 0 0 6px!important}.ph-pop.ph-mini .ph-pop-k{display:inline}
 </style>`);
-AFTER_RENDER.push(function phPopKeep(){ if(!document.querySelector('.ph-pop') && S.st && twW().phone.msgs.some(m=>!m.read) && !phPop._dismissed) phPop(); });
+AFTER_RENDER.push(function phPopKeep(){ if(document.querySelector('.lic-overlay,.cut')){ document.querySelectorAll('.ph-pop').forEach(e=>e.remove()); return; } if(!document.querySelector('.ph-pop') && S.st && twW().phone.msgs.some(m=>!m.read) && !phPop._dismissed) phPop(); });
 
 /* ---------- after a main-story flight, the Story page is home: no separate result page to read first ---------- */
 AFTER_RENDER.push(function landToStory(){ const k=afterKeyNow(); if(!k || S.view!=='flight') return; const c=crime(S.st); c.afterSeen=c.afterSeen||{}; if(c.afterSeen[k] || S._landedTo===k) return;
@@ -13729,6 +13734,14 @@ if(typeof storyText==='function') storyText('CRB', f=> f.castilloFavor ? {from:'
 (function(){ const m=CRIME.find(x=>x.id==='CRB'); if(!m || m._rc) return; const base=m.recap; m._rc=1; Object.defineProperty(m,'recap',{configurable:true, get(){ const f=(S.st&&typeof flagsOf==='function')?flagsOf(S.st):{}; return f.warned ? `Castillo sold you out to the Medinas at Cancún. You'd been warned: you parked at the passenger terminal, and Medina's trucks circled an empty ramp.` : base; }}); })();
 /* The Table: Medina only got your load if you didn't see the trap coming */
 if(typeof proDyn==='function') proDyn('CRT', (f,P)=>{ if(!f.warned) return P; P.forEach((s,i)=>{ if(Array.isArray(s) && s[1]==='medina' && /sold me your load/.test(s[2]||'')) P[i]=[s[0],'medina','No hard feelings about Cancún, amigo. Castillo sold me your load for half price, and you never showed up with it. I like that.']; }); return P; });
+/* the airline licence comes when the story gets there: Castillo sends you for it after The Citation */
+(function(){ const base=checkrideReady; checkrideReady=function(st, rid){ const r=base.apply(this, arguments); try{ if(rid==='ATP' && !st.ratings.ATP && !(st.story&&st.story.done&&st.story.done.CR10)){ r.ok=false; r.miss=(r.miss||[]).concat(['chapter 10 (The Citation) finished first']); } }catch(_){} return r; }; })();
+/* the Private Pilot line stops calling you a trainee once you're past it */
+try{ Object.defineProperty(RATINGS.PPL,'blurb',{configurable:true, get(){ const st=S.st; const n=st&&st.ratings?Object.keys(st.ratings).length:1; return n>1 ? 'Where you started: the Cessna, the mail runs and a trainee\'s pay.' : 'Where you start. You can fly, but for now Coral Wing pays you a trainee rate while you build time.'; }}); }catch(_){}
+/* a scene set at "8:30 AM" isn't drawn at night: the ramp art follows the first clock time in the scene */
+(function(){ if(typeof cutscene!=='function') return; const base=cutscene; cutscene=function(opt){ try{ if(opt && typeof opt.art==='string' && /class="(nightramp|dayramp)"/.test(opt.art) && Array.isArray(opt.shots)){
+  let t=null; for(const s of opt.shots){ const p=Array.isArray(s)?s[0]:(s&&s.kicker); const m=typeof p==='string' && p.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i); if(m){ let h=+m[1]%12; if(/pm/i.test(m[3])) h+=12; t=h*60+(+m[2]); break; } if(typeof p==='string' && /that evening|tonight|night/i.test(p)){ t=1290; break; } }
+  if(t!=null){ const st=S.st, j=st&&((st.active&&st.active.job)||(st.last&&st.last.job)); const ac=(j&&j.ac)||'C172'; opt=Object.assign({}, opt, {art: (t>=420 && t<=1110 && typeof dayRampArt==='function') ? dayRampArt(ac,t) : nightRampArt(ac)}); } } }catch(_){} return base.call(this, opt); }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

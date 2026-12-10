@@ -113,8 +113,8 @@ function interviewHTML(st){ const w=twW(), iv=w.iv; const qs=interviewQs(st); if
 function interviewAnswer(i){ const st=S.st, w=twW(), iv=w.iv; const q=interviewQs(st)[iv.i]; const kind=q.a[i][1]; const c=crime(st); let dh=0;
   if(kind==='truth'){ dh=2; iv.res.truth++; wRep('reyes',3); } else if(kind==='lie'){ iv.res.lie++; if(q.has){ dh=6; iv.res.caught++; wRep('reyes',-4); } else dh=-2; } else { dh=1; }
   crBump(c,'heat',dh); iv.res.heat+=dh; iv.i++; if(iv.i>=interviewQs(st).length){ c.flags.interviewed=1; if(iv.res.truth===interviewQs(st).length) c.flags.reyesTalked=1; } save(); }
-DAY_HOOKS.push(st=>{ const c=crime(st); if(c.on && st.story.done.CR9 && !c.flags.interviewed && !c.flags.informant && !twW().ivDue && c.heat>=40){ twW().ivDue=st.day; phonePush({from:'reyes', text:`You'll come in and talk to me today. Voluntarily. That's the nice version.`}); } });
-AFTER_RENDER.push(function interviewOpen(){ const st=S.st; if(!st||S.view!=='story'||document.querySelector('.tw-sheet,.cut')) return; const w=twW(); const c=crime(st); if(!w.ivDue || c.flags.interviewed || w.ivOpened===st.day) return;
+DAY_HOOKS.push(st=>{ const c=crime(st); if(c.on && st.story.done.CR9 && !st.story.done.CR14 && !c.flags.interviewed && !c.flags.informant && !twW().ivDue && c.heat>=40){ twW().ivDue=st.day; phonePush({from:'reyes', text:`You'll come in and talk to me today. Voluntarily. That's the nice version.`}); } });
+AFTER_RENDER.push(function interviewOpen(){ const st=S.st; if(!st||S.view!=='story'||document.querySelector('.tw-sheet,.cut')) return; const w=twW(); const c=crime(st); if(!w.ivDue || c.flags.interviewed || w.ivOpened===st.day || st.story.done.CR14) return;
   w.ivOpened=st.day; w.iv=w.iv||{i:0,res:{truth:0,lie:0,caught:0,heat:0}}; save(); setTimeout(()=>twSheet('Interview: Agent Reyes', interviewHTML(st), 'wide'), 600); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="iv-ans"]'); if(!b||!S.st) return; interviewAnswer(+b.dataset.i); twSheetBody(interviewHTML(S.st)); render(); });
 

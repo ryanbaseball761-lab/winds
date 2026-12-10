@@ -28,7 +28,7 @@ function rivalHTML(st){ const w=twW(); const hw=(w.halcon&&w.halcon.w)||0, hl=(w
 
 /* ---- 4. trophy shelf (hangar) ---- */
 function shelfHTML(st){ const ms=(twW().r5&&twW().r5.ms)||{}; const items=[]; (typeof MILESTONES!=='undefined'?MILESTONES:[]).forEach(m=>{ if(ms[m[0]]) items.push(['M',m[2]]); }); const got=ACH.filter(a=>st.ach&&st.ach[a.id]); got.slice(-6).forEach(a=>items.push(['A',a.n])); endsSeen().forEach(k=>items.push(['E',`Ending: ${END_N[k]||k}`]));
-  return `<section class="panel r6-shelf"><div class="section-title"><h2>Trophy shelf</h2><span class="small muted">${got.length} achievement${got.length===1?'':'s'}</span></div>${items.length?`<ul class="r6-tro">${items.map(([i,n])=>`<li><span aria-hidden="true">${i}</span>${esc(n)}</li>`).join('')}</ul>`:'<p class="small muted">Empty for now. Milestones and achievements end up here.</p>'}</section>`; }
+  return `<section class="panel r6-shelf"><div class="section-title"><h2>Trophy shelf</h2><span class="small muted">${got.length>6?`Your latest 6 of ${got.length} achievements`:`${got.length} achievement${got.length===1?'':'s'}`}</span></div>${items.length?`<ul class="r6-tro">${items.map(([i,n])=>`<li><span aria-hidden="true">${i}</span>${esc(n)}</li>`).join('')}</ul>`:'<p class="small muted">Empty for now. Milestones and achievements end up here.</p>'}</section>`; }
 
 /* ---- 5 + 20. texts that react to big choices ---- */
 [ {id:'r6rey1', from:'reyes', need:['CR10'], not:['CR12'], gate:f=>f.informant, text:`Got your last report. Keep your head down this week. Castillo's people are counting pilots.`, opts:[{t:`Understood`,reply:`Good.`},{t:`I want out`,reply:`Not yet. Soon.`}]},

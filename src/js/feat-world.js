@@ -80,7 +80,7 @@ function phoneEligible(p){ const st=S.st, w=twW(); if(w.phone.seen[p.id]) return
   if(p.crime && !c.on) return false; if((p.need||[]).some(id=>!wDone(id))) return false; if((p.not||[]).some(id=>wDone(id))) return false; if(typeof choicePending==='function'){ const pend=choicePending(st); if(pend && (p.need||[]).includes(pend.id)) return false; } if(p.gate && !p.gate(wFlags())) return false; if(typeof castGone==='function' && castGone(st, p.from)) return false; return true; }
 /* a new text: the sender's display name comes from the pool; someone you've upset drops the friendly emoji */
 function phonePush(m){ const w=twW(); const p=m.pid&&PHONE_POOL.find(x=>x.id===m.pid); if(p&&p.fromName&&!m.fromName) m.fromName=p.fromName;
-  const r=S.st.rep&&S.st.rep[m.from]; if(r!=null && r<25 && typeof m.text==='string') m.text=m.text.replace(/\s*[👍😴🙏❤️😂]+/g,'');
+  const r=S.st.rep&&S.st.rep[m.from]; if(r!=null && r<25 && typeof m.text==='string') m.text=m.text.replace(/\s*(?:👍|😴|🙏|❤️|❤|😂)+/gu,'');
   m.id=m.id||('x'+Date.now().toString(36)+Math.floor(Math.random()*999)); m.day=S.st.day; m.t=S.st.clock; m.read=false;
   w.phone.msgs.unshift(m); w.phone.seen[m.pid||m.id]=1; if(w.phone.msgs.length>60) w.phone.msgs.length=60; phoneBadge(); try{ twSfx && twSfx('buzz'); }catch(_){} }
 function phoneDeliver(max){ const st=S.st; if(!st) return 0; const L=PHONE_POOL.filter(phoneEligible); let n=0;

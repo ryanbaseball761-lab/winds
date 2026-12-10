@@ -73,7 +73,7 @@ const CRIME = [
     {t:`Put them in the van`,out:`The van pulls away into the dark. Castillo calls an hour later: "That's the job." You sleep badly, then less badly the next night.`,power:6,con:-1}]}},
  {id:'CR7',arc:'Fast Money',title:`The Files`,chars:['castillo'],req:{after:'CR6'},from:'TUPJ',to:'TJSJ',ac:BIZJ,pax:1,cargo:10,cargoLabel:`a hard drive in a sandwich bag`,time:'day',dep:690,wx:'trades',
   hook:`A nervous lawyer has to beat the police to San Juan.`,
-  recap:`You flew Castillo's lawyer and his hard drive out of Tortola. Two days later he was found in the harbor.`,
+  recap:`You flew Castillo's lawyer out of Tortola, and he left his laptop on your plane. Two days later he was found in San Juan harbor.`,
   brief:[`Philippe Arnaud does Castillo's paperwork, and the police are searching his Tortola office at noon. He's on your jet at eleven, sweating through his shirt, with a hard drive in a sandwich bag.`,`He talks the whole way: about his daughter, about how he only ever did the paperwork. You catch yourself thinking about your cut instead of listening.`],
   teach:[`San Juan is busy airspace. Expect vectors, keep your speed up until they slow you, and brief the ILS early.`],
   out:{good:`Arnaud shakes your hand twice on the ramp and runs for a taxi.`,ok:`Arnaud hurries into the terminal without looking back.`,bad:`Arnaud is shaking when he climbs out, and runs for a taxi.`},rep:{castillo:4}},

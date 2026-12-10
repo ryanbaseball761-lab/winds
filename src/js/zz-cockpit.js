@@ -145,7 +145,7 @@ html.ckp body.flying .cb-sub{display:none}
   .cb-hud{height:44px}
   .cb-tabs{order:3;flex-basis:100%;margin:0 -12px;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
   .cb-tab{flex:1;justify-content:center;height:42px;padding:0 10px;font-size:12px}
-  .cb-ro{padding:0 10px}.cb-time{display:none!important}
+  .cb-ro{padding:0 10px}
   .cb-sub{height:auto;min-height:34px;padding:6px 12px;flex-wrap:wrap;gap:8px 12px}
   html.ckp .cbar .now-pill{max-width:100%;margin-left:0;flex:1 1 100%;justify-content:space-between}
   html.ckp main,html.ckp main.wrap{padding:16px 16px 72px!important}

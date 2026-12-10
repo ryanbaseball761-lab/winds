@@ -53,11 +53,13 @@ AFTER_RENDER.push(function focusGate(){ if(!S.st) return; const hide=(sel)=>docu
 
 /* the story timeline shows the last three chapters (and their act heading) until you ask for all of them */
 AFTER_RENDER.push(function clipTimeline(){ const ol=document.querySelector('.sh-time.clip'); if(!ol) return; const items=[...ol.children]; const ch=items.filter(e=>!e.classList.contains('sh-act-h')); const keep=new Set(ch.slice(-3));
-  let headKeep=null; items.forEach(e=>{ if(e.classList.contains('sh-act-h')){ headKeep=e; e.classList.add('cl-h'); } else if(keep.has(e)){ e.classList.remove('cl-h'); if(headKeep) headKeep.classList.remove('cl-h'); } else e.classList.add('cl-h'); }); });
+  let headKeep=null; items.forEach(e=>{ if(e.classList.contains('sh-act-h')){ headKeep=e; e.classList.add('cl-h'); } else if(keep.has(e)){ e.classList.remove('cl-h'); if(headKeep) headKeep.classList.remove('cl-h'); } else e.classList.add('cl-h'); });
+  /* an act heading with none of its chapters showing is hidden too */
+  items.forEach((e,i)=>{ if(!e.classList.contains('sh-act-h') && !/^(H\d|P)$/.test(e.tagName)) return; if(!/Act \d/.test(e.textContent)||e.querySelector('h4,b.sh-t')) return; let j=i+1, vis=false; while(j<items.length && !/^Act \d/.test((items[j].textContent||'').trim())){ if(!items[j].classList.contains('cl-h')) vis=true; j++; } if(!vis) e.classList.add('cl-h'); }); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="sh-more"]'); if(!b) return; const ol=b.previousElementSibling; if(ol){ ol.classList.toggle('clip'); b.textContent = ol.classList.contains('clip') ? b.textContent.replace('Show fewer','Show all') : 'Show fewer'; if(ol.classList.contains('clip')) b.textContent=`Show all ${ol.querySelectorAll('li').length} chapters`; } });
 
 (function(){ const s=document.createElement('style'); s.textContent=`
-.sh-time.clip>li.cl-h{display:none}
+.sh-time.clip>li.cl-h,.sh-time.clip>li.sh-act-h.cl-h{display:none!important}
 .sh-more{margin-top:6px}
 .sh-acts-d>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:12px}.sh-acts-d>summary::-webkit-details-marker{display:none}
 .sh-acts-d>summary h3{margin:0}.sh-acts-d>summary::after{content:"Show";margin-left:auto;font-size:13px;color:var(--muted);border:1px solid var(--line-2);padding:3px 10px}
