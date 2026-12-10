@@ -3731,7 +3731,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.30';
+const TW_VERSION = '0.99.31';
 
 /* ---------- live map ---------- */
 
@@ -6951,6 +6951,7 @@ WHATS_NEW.unshift(['0.99.26','New look: one clean font (Inter) across the whole 
 WHATS_NEW.unshift(['0.99.27','Story pass. After a story flight you land on the Story page, with Continue the story at the top. Every choice now says why your Power and Heat changed, in plain words. Nothing in a scene moves on by itself, and a fast double click can no longer skip a line. New texts pop up in the corner until you open or dismiss them, and replies that no longer fit the story expire. No more sound settings, since the game has no audio. The phone button is no longer hidden under the window buttons in the desktop app. Story fixes: the Nevis broker card leads to Castillo, no Act card for an act you have already started, no jump to the 747 in the middle of Act 2, Arnaud dies after the laptop choice, St. Croix timeline, no repeated villa line, Castillo stops texting compliments after he sells you out, and a few lines that contradicted your choices.']);
 WHATS_NEW.unshift(['0.99.28','Checklists: no APU step on the Vision Jet or CJ4, and turboprops no longer get a mixture step. More story and screen fixes: Castillo\'s deadlines only on his own jobs (not Mari\'s flight, and never after he sells you out), the Story page no longer names characters you haven\'t met yet, the People tab files each choice under the right person, Mari\'s goodbye text matches what she did, Castillo\'s 747 call reads as a call, the intro no longer calls a 62-hour pilot "commercial", side jobs read "For Mari: ..." and repeat clients get the right grammar, mission banners fit the job (a turtle release is not freight), a clearer note on how to cool Heat, the Starling side story shows from the start with the right description, and Settings lost the volume, voice, music, ambience, auto-play and Watch mode switches that no longer do anything. With Skip all cutscenes on, Continue takes you to the choice.']);
 WHATS_NEW.unshift(['0.99.30','Story sense pass. Network runs now have their own briefing instead of the honeymoon couple or mail sacks from the job they were made from. The endings match how you ended it: Mari and Dez no longer run your empire in the Witness, Ghost or Walk Away endings. Texts arrive when they make sense: Mari\'s customs worry comes before the stairs, not after; "They took Dez" before his bail, not after; no Mari watching the 747 leave when she is in the right seat; Tico doesn\'t mention Medina before you meet him; nobody you have lost keeps texting. If you are the one talking to Reyes, Tico no longer confesses to it. Castillo\'s loan, his people loading your plane and the debt line stop naming him after he sells you out, and before chapter 4 Mari covers what you can\'t pay. Newspaper fixes for the Cancún trap and the last chapter.']);
+WHATS_NEW.unshift(['0.99.31','Mari only asks about hull insurance once you own an airplane, Halcón no longer texts like you have never met, and Reyes no longer summons you for an interview when you already work for her.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -10090,7 +10091,7 @@ SIM_TICK.push(function halconTick(){ const a=S.st&&S.st.active; if(!a || !a.job.
   startOrder(a,{k:'landwithin', min, label:`Beat Halcón: land within ${min} min`, race:true, ok:{text:`You're shut down before Halcón even calls final. He buys the drinks. Medina hears about it.`, power:3}, fail:{text:`Halcón is already on the ramp, leaning on his wing, when you taxi in.`, power:-2}}); });
 AFTER_RESULT.push(function halconResult(st, job){ if(!job.rival) return; const a=S._lastActive; const o=a&&a.order; if(!o||!o.race) return; const h=halcon(); if(o.state==='ok') h.w++; else h.l++; });
 const HALCON_MSGS = [
-  {id:'hal1', from:'unknown', fromName:'Halcón', need:['CRM'], not:['CRT'], crime:true, text:`So you're Castillo's famous pilot. You fly like an old man. Next time, we race.`},
+  {id:'hal1', from:'unknown', fromName:'Halcón', need:['CRM'], not:['CRT'], crime:true, text:`Saw you at Kingston. Still flying like an old man. Next time, we race.`},
   {id:'hal2', from:'unknown', fromName:'Halcón', need:['CRT'], crime:true, gate:()=>halcon().w>halcon().l, text:`Medina fired me. Because of you, amigo. If you ever need a pilot who's fast, I'm free now.`},
   {id:'hal3', from:'unknown', fromName:'Halcón', need:['CRT'], crime:true, gate:()=>halcon().w<=halcon().l, text:`Medina gave me your routes. No hard feelings. Actually, a few.`},
 ];
@@ -10108,7 +10109,7 @@ function interviewHTML(st){ const w=twW(), iv=w.iv; const qs=interviewQs(st); if
 function interviewAnswer(i){ const st=S.st, w=twW(), iv=w.iv; const q=interviewQs(st)[iv.i]; const kind=q.a[i][1]; const c=crime(st); let dh=0;
   if(kind==='truth'){ dh=2; iv.res.truth++; wRep('reyes',3); } else if(kind==='lie'){ iv.res.lie++; if(q.has){ dh=6; iv.res.caught++; wRep('reyes',-4); } else dh=-2; } else { dh=1; }
   crBump(c,'heat',dh); iv.res.heat+=dh; iv.i++; if(iv.i>=interviewQs(st).length){ c.flags.interviewed=1; if(iv.res.truth===interviewQs(st).length) c.flags.reyesTalked=1; } save(); }
-DAY_HOOKS.push(st=>{ const c=crime(st); if(c.on && st.story.done.CR9 && !c.flags.interviewed && !twW().ivDue && c.heat>=40){ twW().ivDue=st.day; phonePush({from:'reyes', text:`You'll come in and talk to me today. Voluntarily. That's the nice version.`}); } });
+DAY_HOOKS.push(st=>{ const c=crime(st); if(c.on && st.story.done.CR9 && !c.flags.interviewed && !c.flags.informant && !twW().ivDue && c.heat>=40){ twW().ivDue=st.day; phonePush({from:'reyes', text:`You'll come in and talk to me today. Voluntarily. That's the nice version.`}); } });
 AFTER_RENDER.push(function interviewOpen(){ const st=S.st; if(!st||S.view!=='story'||document.querySelector('.tw-sheet,.cut')) return; const w=twW(); const c=crime(st); if(!w.ivDue || c.flags.interviewed || w.ivOpened===st.day) return;
   w.ivOpened=st.day; w.iv=w.iv||{i:0,res:{truth:0,lie:0,caught:0,heat:0}}; save(); setTimeout(()=>twSheet('Interview: Agent Reyes', interviewHTML(st), 'wide'), 600); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="iv-ans"]'); if(!b||!S.st) return; interviewAnswer(+b.dataset.i); twSheetBody(interviewHTML(S.st)); render(); });
@@ -10391,7 +10392,7 @@ function unlocked(k){ const st=S.st; if(!st) return false; const c=crime(st), w=
     case 'phone': return !!(w.phone && w.phone.msgs.length);
     case 'home': return n>=3;
     case 'market': return n>=5;
-    case 'insurance': return n>=5 || Object.keys(st.hangar||{}).length>0 || !!w.ins;
+    case 'insurance': return Object.keys(st.owned||{}).length>0 || !!w.ins;
     case 'islands': return n>=3;
     case 'props': return st.cash>=15000 || Object.keys(w.props||{}).length>0 || !!(w.seenUnlock&&w.seenUnlock.props);
     case 'loan': return c.on && !!d.CR4;
@@ -10402,7 +10403,7 @@ function unlocked(k){ const st=S.st; if(!st) return false; const c=crime(st), w=
 /* the text that introduces each system, once */
 const UNLOCK_TEXT = {
   props: st=> crime(st).on ? {from:'dez', text:`dive shop on saba is for sale. nice little earner. good for washing money too, if u know what i mean. money page`} : {from:'mari', text:`The office next to ours is for rent. You've got the money now. Have a look on the Money page.`},
-  insurance: ()=>({from:'mari', text:`Please tell me you've got hull insurance. Money page. I'm not asking twice.`}),
+  insurance: ()=>({from:'mari', text:`Your own airplane! Now please tell me you've got hull insurance. Money page. I'm not asking twice.`}),
   bribe: ()=>({from:'dez', text:`heat's getting up there rookie. i know a customs guy at most of these airports. money page. careful tho`}),
   loan: ()=>({from:'castillo', text:`If you ever need money quickly, ask me. I'm a reasonable lender. Mostly.`}),
   market: ()=>({from:'mari', text:`Keep an eye on the board. Every week something happens somewhere, and somebody pays extra for it.`}),
