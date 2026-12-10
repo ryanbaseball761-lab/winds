@@ -108,7 +108,7 @@ function preflightHTML(job){
   const rwBig = R.dep && !R.dep.water ? `<div class="su-rw"><span><small>Take off</small><b class="mono">${esc(R.dep.rw)}</b></span>${R.arr?`<i>→</i><span><small>Land</small><b class="mono">${landRw}</b></span>`:''}</div>` : `<div class="su-rw"><span><b>Into the wind</b></span></div>`;
   const tiles = [
     tile('', '🅿','1. Spawn here', `<b>${esc(park.spot?park.spot.name:'GA ramp')}</b><p class="tiny">${esc(park.text)}</p>`, park.spot && live && S.sim.position && distNm({lat:S.sim.position.lat,lon:S.sim.position.lon},AP[job.from])<3 && S.sim.motion && S.sim.motion.gs<1 ? `<button class="btn" data-act="park-move">Move me there</button>`:''),
-    tile(fuel&&fuel.ok?'ok':'todo','⛽','2. Fuel &amp; weight', `<b>${fuelGal} gal · ${payload} lb</b><p class="tiny">${fuel?esc(fuel.t):'Plan '+p.gal+' gal plus reserve'}</p>`, live?`<button class="btn primary" data-act="pf-load" ${S.loading?'disabled':''}>${S.loading?'Loading…':'Load into MSFS'}</button>`:`<span class="tiny muted">Set in the MSFS fuel &amp; payload menu</span>`),
+    tile(fuel&&fuel.ok?'ok':'todo','⛽','2. Fuel &amp; weight', `<b>${fuelGal} gal of fuel</b><p class="tiny">${fuel?esc(fuel.t):(fuelGal>p.gal?p.gal+' gal for the trip + '+(fuelGal-p.gal)+' gal reserve':'Enough for the trip plus reserve')}. Load: ${payload} lb (people and bags).</p>`, live?`<button class="btn primary" data-act="pf-load" ${S.loading?'disabled':''}>${S.loading?'Loading…':'Load into MSFS'}</button>`:`<span class="tiny muted">Set in the MSFS fuel &amp; payload menu</span>`),
     tile(time? (time.ok?'ok':'todo') : '', '🕙','3. Time of day', `<b>${hhmm(job.dep)} local</b><p class="tiny">${time?esc(time.t):'Set this time in MSFS before you load in.'}</p>`, time&&!time.ok&&time.act?`<button class="btn primary" data-act="${time.act}">${esc(time.actLabel)}</button>`:''),
     tile('rw','🛫','4. Runways', `${rwBig}<p class="tiny">Wind ${pad3(wx.dir)}° at ${wx.spd}${wx.gust?'G'+wx.gust:''} kt · ${esc(windTxt(R.dep))}${R.dep&&R.dep.over?' · <b class="bad-t">over this aircraft\'s crosswind limit</b>':''}</p>${ils?`<p class="small" style="margin-top:6px"><b>Approach: ILS ${ils}</b>, RNAV ${ils} as backup</p>`:''}`, ''),
     tile(wxc&&wxc.ok?'ok':'', '☁','5. Weather', `<b>${esc(wx.n)}</b><p class="tiny">${wxc?esc(wxc.ok?wxc.t:'MSFS can\'t be changed by add-ons. Use Live weather in MSFS and the briefing matches it.'):'Generated for this flight.'}</p>`, wxc&&wxc.act?`<button class="btn" data-act="${wxc.act}">${esc(wxc.actLabel)}</button>`:'')
@@ -135,7 +135,7 @@ function inflightView(){
     <section class="if-head">
       <div style="min-width:0"><p class="label">In flight · ${esc(flightNo(job))} · ${esc(ac.n)}</p>${runways}<h1>${esc(job.title)}</h1></div>
       ${NOTE_BTN}<div class="row"><span class="if-timer mono" id="if-timer" data-start="${a.started}">${durTxt(mins)}</span>
-        <button class="btn sm ghost" data-act="big-open">⛶ Big display</button><button class="btn sm ghost" data-act="if-brief">Briefing</button><button class="btn sm ghost" data-act="nav" data-v="cockpit">Full checklist</button>
+        <button class="btn sm ghost" data-act="big-open">⛶ Big display</button><button class="btn sm ghost" data-act="nav" data-v="cockpit">Full checklist</button>
         <button class="btn action" data-act="debrief">${S.simState==='live'?'Finish flight':'Log the landing'}</button></div>
     </section>${approachCard(a)||''}${airborne?'':`<section class="panel stack preflight fsetup" id="preflight" data-x="1">${preflightHTML(job)}</section>`}
     <div class="callout-host" aria-live="assertive">${typeof calloutHTML==='function'?calloutHTML():''}</div>
@@ -272,6 +272,6 @@ function flightView(){
   const setup = `<section class="panel stack preflight fsetup" id="preflight">${preflightHTML(job)}</section>`;
   const briefing = isStory ? '' : `<details class="calm-more"><summary>${job.kind==='check'?'About this checkride':'Client briefing'}</summary><div class="calm-more-in">${briefingSection(job)}</div></details>`;
   /* the flight details drawer (a checkride already lists its tasks above, so they are left out here) */
-  const details = `<details class="calm-more flight-more"><summary>Flight details: conditions, weights, route, aircraft and passengers</summary><div class="calm-more-in">${job.manifest?manifestHTML(job):''}${briefingGrid(st, job, p, false, isCheck)}</div></details>`;
+  const details = `<details class="calm-more flight-more"><summary>More details: weights, fuel, notices, route and aircraft (optional)</summary><div class="calm-more-in">${job.manifest?manifestHTML(job):''}${briefingGrid(st, job, p, false, isCheck)}</div></details>`;
   return `<main class="wrap stack fade">${skipBar}${hero}${pass}${how}${tasks}${setup}${briefing}${guide}${details}</main>`;
 }

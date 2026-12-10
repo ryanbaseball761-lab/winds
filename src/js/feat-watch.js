@@ -6,7 +6,7 @@
    Watched flights are marked in the logbook and never count for The Market, the landing league or records.
    ===================================================================== */
 const WATCH={run:null};
-function watchOn(){ return !!(S.st && uiP().watch===true); }
+function watchOn(){ return !S.st || uiP().watch!==false; }
 function watchFlight(){ const st=S.st, a=st&&st.active; if(!a||WATCH.run||a.started) return; const job=a.job, from=AP[job.from], to=AP[job.local?job.from:job.to]; if(!from||!to) return;
   const local=!!job.local || job.from===to.code; const A=AC[job.ac]||{};
   const CR={ga:5500,stol:4500,bush:4500,amph:3500,hp:8500,twin:9500,turbo:14000,regional:21000,jet:33000,airliner:35000,widebody:37000};
@@ -59,9 +59,9 @@ document.addEventListener('click', e=>{
 
 /* the offer on the flight page */
 AFTER_RENDER.push(function watchOffer(){ if(S.view!=='flight' || !S.st || !S.st.active || S.st.active.started || S.showResult || S.simState==='live' || WATCH.run || !watchOn()) return; const m=document.querySelector('main'); if(!m||m.querySelector('.watch-card')) return;
-  const steps=[...m.children].find(e=>/Set up MSFS/.test(e.textContent||'') && e.offsetHeight<260); const pass=m.querySelector('section.pass'); const host=steps||pass; if(!host) return;
-  const html = `<section class="watch-card"><div class="wc-in"><div class="wc-txt"><p class="label">No simulator connected</p><h3>Watch this flight</h3><p class="small">The game flies it for you in about a minute: the takeoff, the radio, what happens in the air, the landing. Then the story goes on.</p></div><button class="btn action wc-go" data-act="watch-go"><span class="wc-play">▶</span> Watch the flight</button></div><p class="tiny muted wc-foot">Have MSFS? Load the flight and it connects by itself. Watched flights are marked in your logbook and don't count in The Market.</p></section>`;
-  host.insertAdjacentHTML('beforebegin', html);
+  const pass=m.querySelector('section.pass'); if(!pass) return;
+  const html = `<section class="watch-card wc-slim"><span class="small"><b>No simulator?</b> Watch the game fly this one for you in about a minute.</span><button class="btn sm" data-act="watch-go">▶ Watch the flight</button></section>`;
+  pass.insertAdjacentHTML('afterend', html);
   const id=S.st.active.job.id+':'+S.st.day; if(S._wcSeen!==id){ S._wcSeen=id; const c=m.querySelector('.watch-card'); setTimeout(()=>{ const r=c.isConnected&&c.getBoundingClientRect(); if(r && !document.querySelector('.cut') && (r.top<60 || r.top>window.innerHeight-120)) c.scrollIntoView({block:'center',behavior:'smooth'}); else if(r && document.querySelector('.cut')) S._wcSeen=null; },350); } });
 /* the Settings switch */
 AFTER_RENDER.push(function watchSetting(){ if(S.view!=='hangar'||S.hangarTab!=='settings') return; const m=document.querySelector('main'); if(!m||m.querySelector('.watch-row')) return; const p=m.querySelector('section.panel'); if(!p) return;
@@ -85,6 +85,7 @@ document.head.insertAdjacentHTML('beforeend', `<style id="watch">
 .watch-bar .wb-t{color:#c9c2b4;min-width:110px}
 .watch-bar .wb-track{flex:1;height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;min-width:80px}
 .watch-bar .wb-fill{display:block;height:100%;background:#e0705a;transition:width .6s linear}
+main .watch-card.wc-slim{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px!important}
 main .watch-card{margin:0 0 18px;padding:18px 22px;border:1px solid rgba(224,112,90,.35);border-radius:6px;background:linear-gradient(100deg,rgba(224,112,90,.10),rgba(224,112,90,.02) 60%)}
 main .watch-card .wc-in{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
 main section.watch-card h3{font-size:24px!important;margin:2px 0 6px;letter-spacing:0}

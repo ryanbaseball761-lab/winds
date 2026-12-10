@@ -22,7 +22,7 @@ const TYPE_GUIDES = {
   check:`Commercial checkride: gear up within a few seconds of liftoff and down before 1,000 ft.`, lessons:['TG36'] },
  DA62:{ k:'DA62', who:'Multi-Engine rating', sum:`Two diesel engines, two sets of everything. Smooth, quiet and easy, until one engine quits.`,
   setup:`Both engine masters on, both ECU tests done, flaps T/O (takeoff).`,
-  to:`Both power levers forward together. Rotate around 75 kt. Gear up once you can't land on what's left of the runway.`, climb:`Around 100 kt. Watch the blue line on the airspeed tape: that's the best speed with one engine out.`,
+  to:`Both power levers forward together. Rotate at about 80 kt (76 with flaps APP for a short runway). Gear up once you can't land on what's left of the runway.`, climb:`Around 90 kt. Watch the blue line (about 85 kt) on the airspeed tape: that's the best speed with one engine out.`,
   cruise:`About 75% power gives 165-175 kt at 8,000-12,000 ft.`, desc:`Reduce both power levers together, slowly. Diesels don't like sudden changes.`,
   land:`Gear down on downwind, flaps APP then LDG on final, 90 kt on final and about 85 kt over the fence.`,
   oops:[`Pulling one power lever further back than the other and fighting the yaw.`,`Getting slower than the red line with one engine out. Lower the nose first.`],

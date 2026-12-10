@@ -1110,7 +1110,7 @@ const AP = {
 const AC = {
   C152:{n:`Cessna 152`,cls:'ga',req:['PPL'],pax:1,useful:450,cruise:95,burn:36,fuel:'avgas',range:350,rwy:1500,xw:12,price:160000,op:120,v:`Vr 50 · Vy 67 · Cruise 95 · Approach 60 KIAS`,note:`Two-seat trainer. Light and twitchy in gusty trades, so keep a hand on the yoke.`},
   C172:{n:`Cessna 172 Skyhawk G1000`,cls:'ga',req:['PPL'],pax:3,useful:850,cruise:115,burn:54,fuel:'avgas',range:600,rwy:1700,xw:15,price:420000,op:160,v:`Vr 55 · Vy 74 · Cruise 115 · Approach 65 KIAS`,note:`Forgiving, slow and dependable. The backbone of island hopping.`},
-  DA40:{n:`Diamond DA40 NG`,cls:'ga',req:['PPL'],pax:3,useful:800,cruise:125,burn:40,fuel:'jeta',range:700,rwy:1800,xw:20,price:520000,op:170,v:`Vr 59 · Vy 66 · Cruise 125 · Approach 73 KIAS`,note:`Diesel engine that burns Jet-A, handy on islands where avgas is scarce. Long wings mean it floats in ground effect.`},
+  DA40:{n:`Diamond DA40 NG`,cls:'ga',req:['PPL'],pax:3,useful:800,cruise:125,burn:40,fuel:'jeta',range:700,rwy:1800,xw:20,price:520000,op:170,v:`Vr 59 · Vy 72 · Cruise 125 · Approach 73 KIAS`,note:`Diesel engine that burns Jet-A, handy on islands where avgas is scarce. Long wings mean it floats in ground effect.`},
   XCUB:{n:`CubCrafters XCub`,cls:'stol',req:['PPL'],pax:1,useful:900,cruise:105,burn:54,fuel:'avgas',range:550,rwy:600,xw:15,price:360000,op:160,v:`Lift-off ~40 · Vy 70 · Cruise 105 · Approach 50 KIAS`,note:`STOL taildragger with big tires. Gets into tiny strips, but needs busy feet on landing.`},
   NXCUB:{n:`CubCrafters NXCub`,cls:'stol',req:['PPL'],pax:1,useful:900,cruise:105,burn:54,fuel:'avgas',range:550,rwy:700,xw:15,price:380000,op:160,v:`Lift-off ~40 · Vy 70 · Cruise 105 · Approach 52 KIAS`,note:`The nosewheel XCub: STOL performance without the taildragger habits.`},
   SAVAGE:{n:`Zlin Savage Cub`,cls:'stol',req:['PPL'],pax:1,useful:550,cruise:85,burn:30,fuel:'avgas',range:400,rwy:600,xw:12,price:180000,op:110,v:`Lift-off ~38 · Cruise 85 · Approach 45 KIAS`,note:`Light backcountry taildragger. A feather in gusts, so fly it with your feet.`},
@@ -1120,7 +1120,7 @@ const AC = {
   GOOSE:{n:`Grumman G-21 Goose`,cls:'amph',req:['COMM','ME'],pax:7,useful:2400,cruise:145,burn:240,fuel:'avgas',range:600,rwy:1600,xw:15,water:true,price:1500000,op:600,v:`Lift-off ~70 · Cruise 145 · Approach 80 KIAS`,note:`1930s twin-engine flying boat. Antilles Air Boats flew Gooses around the Virgin Islands for decades.`},
   PC6:{n:`Pilatus PC-6 Porter`,cls:'stol',req:['COMM','TURB'],pax:9,useful:2500,cruise:120,burn:330,fuel:'jeta',range:500,rwy:800,xw:15,price:2200000,op:520,v:`Lift-off ~50 · Cruise 120 · Approach 60 KIAS`,note:`Turbine STOL workhorse. Beta range lets it stop on a postage stamp.`},
   C208:{n:`Cessna 208B Grand Caravan EX`,cls:'turbo',req:['COMM','TURB'],pax:9,useful:3500,cruise:170,burn:390,fuel:'jeta',range:900,rwy:2500,xw:20,price:2600000,op:650,v:`Vr 70 · Vy 104 · Cruise 170 · Approach 85 KIAS`,note:`Rugged single turboprop. The king of island cargo and commuter work.`},
-  DA62:{n:`Diamond DA62`,cls:'twin',req:['COMM','ME'],pax:6,useful:1500,cruise:170,burn:96,fuel:'jeta',range:1200,rwy:2500,xw:25,price:1400000,op:380,v:`Vr 76 · Vmc 76 · Vyse 92 · Cruise 170 · Approach 85 KIAS`,note:`Modern diesel twin and your multi-engine classroom. Learn "dead foot, dead engine" here.`},
+  DA62:{n:`Diamond DA62`,cls:'twin',req:['COMM','ME'],pax:6,useful:1500,cruise:170,burn:96,fuel:'jeta',range:1200,rwy:2500,xw:25,price:1400000,op:380,v:`Vr 80 · Vmc 76 · Vyse 85 · Cruise 170 · Approach 85 KIAS`,note:`Modern diesel twin and your multi-engine classroom. Learn "dead foot, dead engine" here.`},
   DHC6:{n:`de Havilland Canada DHC-6 Twin Otter`,cls:'turbo',req:['COMM','TURB','ME'],pax:19,useful:4500,cruise:150,burn:600,fuel:'jeta',range:750,rwy:1300,xw:20,price:6500000,op:900,v:`Vr 75 · Cruise 150 · Approach 75 KIAS`,note:`STOL twin turboprop. Island airlines fly these into Saba and St. Barth every day.`},
   PC12:{n:`Pilatus PC-12 NGX`,cls:'turbo',req:['TURB','IR'],pax:8,useful:4000,cruise:270,burn:400,fuel:'jeta',range:1800,rwy:2700,xw:25,price:5200000,op:800,v:`Vr 87 · Vy 120 · Cruise 270 · Approach 100 KIAS`,note:`Pressurized single turboprop with jet-like comfort. The VIP island shuttle.`},
   TBM:{n:`Daher TBM 930`,cls:'turbo',req:['TURB','IR'],pax:5,useful:2000,cruise:300,burn:400,fuel:'jeta',range:1700,rwy:2400,xw:25,price:4400000,op:850,v:`Vr 90 · Vy 124 · Cruise 300 · Approach 85 KIAS`,note:`One of the fastest single turboprops anywhere. Respect the torque on the takeoff roll.`},
@@ -2778,14 +2778,22 @@ function cockpitPhasesBase(st, job){
   const jet = ['jet','airliner','widebody','regional'].includes(a.cls); const retract = ['G36','KA350','TBM','PC12','DA62','GOOSE','DC3','SF50','CJ4','A320','B38M','A321','A333','B748','ES30'].includes(job.ac);
   const vr = sp['vr']||sp['lift-off']||sp['v1/vr']||'—', vy = sp['vy']||sp['vyse']||'—', app = sp['approach']||sp['vref']||sp['vapp']||'—';
   const sc = job.scen?SCEN[job.scen]:null;
+  /* each type's own takeoff setup (from the manufacturers' handbooks) */
+  const TO = ({C152:['flaps 0–10° (10° for a short or soft strip)','1,700 RPM'], C172:['flaps 0–10° (10° for a short or soft strip)','1,800 RPM'], DA40:['flaps T/O','diesel'], DA62:['flaps T/O on both','diesel'],
+    XCUB:['flaps one notch for takeoff','1,800 RPM'], NXCUB:['flaps one notch for takeoff','1,800 RPM'], SAVAGE:['flaps one notch for takeoff','rotax'], A5:['flaps up for a water takeoff (as the handbook says for your conditions)','rotax'],
+    G36:['flaps up (approach setting for a short runway)','1,700 RPM'], BEAVER:['flaps TAKE-OFF','1,600 RPM'], GOOSE:['flaps as the handbook says for your weight','1,800 RPM'], DC3:['flaps up (a quarter for a short field)','1,700 RPM'],
+    PC6:['flaps one notch for takeoff',null], C208:['flaps 20°',null], DHC6:['flaps 10°',null], PC12:['flaps 15°',null], TBM:['flaps T/O',null], KA350:['flaps up (approach for a short runway)',null],
+    SF50:['flaps TAKEOFF (50%)',null], CJ4:['flaps 15°',null], ES30:['takeoff flaps',null], A320:['flaps 1+F',null], A321:['flaps 1+F',null], A333:['flaps 1+F',null], B38M:['flaps 5',null], B748:['flaps 10 or 20 (from your takeoff data)',null]})[job.ac] || ['takeoff flaps as the handbook says', piston?'1,700 RPM':null];
+  const diesel = TO[1]==='diesel', rotax = TO[1]==='rotax';
+  const runup = diesel ? [`FADEC test: hold the ECU test button until the check is done (no magnetos or mixture on this diesel)`] : rotax ? [`Run-up: ignition check at about 4,000 RPM`] : piston && TO[1] ? [`Run-up at ${TO[1]}: check both magnetos${['C152','DC3','BEAVER','GOOSE'].includes(job.ac)?' and carb heat':''}`] : [];
   return [
     {n:`Preflight`, items:[`Walk around the aircraft: control surfaces, tires, oil and fuel caps`, a.fuel==='elec'?`Battery charged to 100%`:`Fuel on board: at least ${p.fuelLb.toLocaleString()} lb (${p.gal} gal)`, `Payload loaded: ${p.payload.toLocaleString()} lb, takeoff weight within limits`, `Weather: ${job.wx.n}, wind ${pad3(job.wx.dir)}° at ${job.wx.spd} kt`, ...(job.local||ZONE(AP[job.from].c)===ZONE(AP[job.to].c)?[]:[`International: flight plan filed, passports and paperwork aboard`]), job.pax?`Passenger briefing: belts, doors, exits, no phones in the cockpit`:`Cargo secured and tied down`]},
-    {n:`Start`, items: jet ? [`Battery and APU on, FMS route ${job.from}–${job.to} loaded`,`Takeoff speeds set: V1/Vr about ${vr} kt`,`Engines start, monitor N2, ITT and oil pressure`,`After start: anti-ice as needed, flight controls checked`] : turbine ? [`Battery on, fuel pump on`,`Clear prop, starter engaged`,`Introduce fuel at light-off. Watch ITT and be ready to abort a hot start`,`Generator on, avionics on`] : [`Mixture rich, throttle cracked, beacon on`,`"Clear prop!" Starter engaged`,`Oil pressure in the green within 30 seconds`,`Avionics on, set frequencies and transponder code`]},
+    {n:`Start`, items: diesel ? [`Fuel pump on, engine master ON`,`Wait for the glow light to go out, then start`,`Check the engine and FADEC lights are out, oil pressure in the green`,`Avionics on, set frequencies and transponder code`] : jet ? [`Battery and APU on, FMS route ${job.from}–${job.to} loaded`,`Takeoff speeds set: V1/Vr about ${vr} kt`,`Engines start, monitor N2, ITT and oil pressure`,`After start: anti-ice as needed, flight controls checked`] : turbine ? [`Battery on, fuel pump on`,`Clear prop, starter engaged`,`Introduce fuel at light-off. Watch ITT and be ready to abort a hot start`,`Generator on, avionics on`] : [`Mixture rich, throttle cracked, beacon on`,`"Clear prop!" Starter engaged`,`Oil pressure in the green within 30 seconds`,`Avionics on, set frequencies and transponder code`]},
     {n:`Taxi`, items:[`Taxi clearance to runway ${dep.water?'(water: taxi to open water into the wind)':dep.rw}`,`Brakes checked as you start moving`,`Flight instruments: heading and turn coordinator moving correctly`,`Hold short of the runway`]},
-    {n:`Before takeoff`, items:[...(piston?[`Run-up: 1,700 RPM, check magnetos and carb heat (if fitted)`]:[]),`Flight controls free and correct`,`Trim set for takeoff, flaps as required`,`Transponder ALT, lights on`,`Takeoff brief: runway ${dep.water?'(water)':dep.rw}, ${Math.round(dep.head)} kt head, ${Math.round(dep.xw)} kt cross. Rotate at ${vr} kt`,`If anything goes wrong before rotation: abort`]},
-    {n:`Takeoff & climb`, items:[`Full power, check engine instruments in the green`,`Rotate at ${vr} kt`, retract?`Positive rate: gear up`:`Climb at ${vy} kt`, `Flaps up at a safe altitude`, `Climb checklist: ${piston?'lean the mixture above 3,000 ft (density altitude is high in the islands)':'climb power set'}`]},
-    {n:`Cruise`, items:[`Course ${p.hdg!=null?pad3(p.hdg)+'° true':'around your tour loop'}, ${p.dist} nm, planned ${durTxt(p.est)} block`, piston?`Lean for cruise`:`Cruise power set`, `Halfway: compare fuel against the plan`, ...(job.request?[`Open the passenger request envelope (Flight tab)`]:[]), ...(sc?[`Sealed orders: ${sc.trigger}`]:[]), ...(job.bonus?[`Bonus objective: ${job.bonus.text}`]:[])]},
-    {n:`Descent & approach`, items:[`Destination weather: ${job.wx.n}`, arr.water?`Water landing: into the wind (${pad3(job.wx.dir)}°), check for boats and swimmers`:`Expect runway ${arr.rw}: ${Math.round(arr.head)} kt head, ${Math.round(arr.xw)} kt cross${arr.over?' (over the crosswind limit, consider another runway or your alternate)':''}`, `Approach brief, including the go-around plan`, retract?`GUMPS: gas, undercarriage down, mixture, props, seatbelts`:`Before landing: fuel selector, mixture, seatbelts`, `Approach speed about ${app} kt`]},
+    {n:`Before takeoff`, items:[...runup,`Flight controls free and correct`,`Trim set for takeoff, ${TO[0]}`,`Transponder ALT, lights on`,`Takeoff brief: runway ${dep.water?'(water)':dep.rw}, ${Math.round(dep.head)} kt head, ${Math.round(dep.xw)} kt cross. Rotate at ${vr} kt`,`If anything goes wrong before rotation: abort`]},
+    {n:`Takeoff & climb`, items:[jet?`Takeoff thrust set, engine instruments normal`:`Full power, check engine instruments in the green`,`Rotate at ${vr} kt`, retract?(vy!=='—'?`Positive rate: gear up, then climb at ${vy} kt`:`Positive rate: gear up`):`Climb at ${vy} kt`, `Flaps up at a safe altitude`, `Climb checklist: ${diesel||rotax?'climb power set (the engine computer manages the mixture)':piston?'lean the mixture above 3,000 ft (density altitude is high in the islands)':'climb power set'}`]},
+    {n:`Cruise`, items:[`Course ${p.hdg!=null?pad3(p.hdg)+'° true':'around your tour loop'}, ${p.dist} nm, planned ${durTxt(p.est)} block`, piston&&!diesel&&!rotax?`Lean for cruise`:`Cruise power set`, `Halfway: compare fuel against the plan`, ...(job.request?[`Open the passenger request envelope (Flight tab)`]:[]), ...(sc?[`Sealed orders: ${sc.trigger}`]:[]), ...(job.bonus?[`Bonus objective: ${job.bonus.text}`]:[])]},
+    {n:`Descent & approach`, items:[`Destination weather: ${job.wx.n}`, arr.water?`Water landing: into the wind (${pad3(job.wx.dir)}°), check for boats and swimmers`:`Expect runway ${arr.rw}: ${Math.round(arr.head)} kt head, ${Math.round(arr.xw)} kt cross${arr.over?' (over the crosswind limit, consider another runway or your alternate)':''}`, `Approach brief, including the go-around plan`, retract?`GUMPS: gas, undercarriage down, mixture, props, seatbelts`:diesel?`Before landing: fuel, seatbelts, landing light`:`Before landing: fuel selector, mixture rich, seatbelts`, `Approach speed about ${app} kt`]},
     {n:`Landing`, items:[`Stabilized by 500 ft above the runway: on speed, on path, configured. Otherwise go around`,`Aim for the touchdown zone`,`Hold the centerline. Crosswind: wing low into the wind`,`Smooth flare: let it settle`]},
     {n:`Shutdown`, items:[`Clear the runway, flaps up, transponder standby`,`Taxi to parking, parking brake set`,`Engine shutdown, avionics and master off`,`Note fuel remaining and block time, then press "Log the landing"`]}
   ];
@@ -3723,7 +3731,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.22';
+const TW_VERSION = '0.99.23';
 
 /* ---------- live map ---------- */
 
@@ -6928,6 +6936,7 @@ WHATS_NEW.unshift(['0.99.19','You decide what goes on board. Before every ordina
 WHATS_NEW.unshift(['0.99.20','The Island Gazette: a headline on the Jobs page every day, following the story and your choices. Come back after a few hours and a card reminds you where you left off. Deliver the same kind of load well three times and that shipper makes you their regular, for a little extra. Passengers can ask for the scenic way round. Mari or Dez gives you a line before each flight, and every kind of charter has its own moment at the ramp. Old choices come back: the boy from Tortola, Medina\'s money, the bundle from Nevis. Story continuity: San Juan, not Juliana, in chapter 7; Tico from the Tortola night; Castillo\'s villa is in Montego Bay; Mari only sits in the right seat if she\'s your partner; the ledgers are only yours if you kept them. Story missions show their chapter in the banner, and the result screen keeps the mission\'s look. Fix: island reputation from the mail sack.']);
 WHATS_NEW.unshift(['0.99.21','31 fixes. A chapter decision is never skipped if the game closes on it, and you can\'t book past it. Chapter-end texts now follow the choice you just made. Dez in prison and Mari once she has left no longer text or coach you; island news comes from the ops desk instead. The chapter 5 ending plays first and is never dropped. Story continuity: Castillo gives his name in chapter 4, a consistent two-year timeline, chapter 6 leaves on time, no repeated lines in chapters 14 and 15, place names read naturally. Castillo\'s loan is no longer counted as income. The scenic route is in the flight plan, "Fill the hold" stays selected, load outcomes show near the top of the result, regulars are paid what they\'re promised. The unused light theme setting is gone. Safer loading of damaged saves.']);
 WHATS_NEW.unshift(['0.99.22','A proper start: the game now opens by introducing you, Coral Wing, Mari and Dez, then explains how chapters and money work. Quiet by default: no background music, no static, no computer voices (each can be turned on in Settings). Scenes only move on when you click, and the game no longer flashes between scenes. After landing, the result waits for you: press Continue to see what happens next. The page no longer jumps while you scroll. The flight page is less cluttered, the route map is a proper chart, and the phone is pointed out the first time. Story fixes: no peeking in the bag before takeoff, Castillo introduces himself, quotes are never cut in half, place names read naturally, choices explain what Power and Heat mean.']);
+WHATS_NEW.unshift(['0.99.23','Fixed the page jumping to the top while you scroll and screens changing by themselves: yokes, throttles and rudder pedals no longer count as a game controller. A quick tour of the flight page before your first flight. The phone no longer shows a dot when nothing is new. Watch the flight is back on every flight page. Checklists now use each aircraft own takeoff flaps, run-up and speeds (the Cessna 172 takes off with flaps 0 to 10 degrees, as the handbook says). The extra briefing button and the separate dispatch panel are folded into one optional details drawer.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -8128,7 +8137,7 @@ function preflightHTML(job){
   const rwBig = R.dep && !R.dep.water ? `<div class="su-rw"><span><small>Take off</small><b class="mono">${esc(R.dep.rw)}</b></span>${R.arr?`<i>→</i><span><small>Land</small><b class="mono">${landRw}</b></span>`:''}</div>` : `<div class="su-rw"><span><b>Into the wind</b></span></div>`;
   const tiles = [
     tile('', '🅿','1. Spawn here', `<b>${esc(park.spot?park.spot.name:'GA ramp')}</b><p class="tiny">${esc(park.text)}</p>`, park.spot && live && S.sim.position && distNm({lat:S.sim.position.lat,lon:S.sim.position.lon},AP[job.from])<3 && S.sim.motion && S.sim.motion.gs<1 ? `<button class="btn" data-act="park-move">Move me there</button>`:''),
-    tile(fuel&&fuel.ok?'ok':'todo','⛽','2. Fuel &amp; weight', `<b>${fuelGal} gal · ${payload} lb</b><p class="tiny">${fuel?esc(fuel.t):'Plan '+p.gal+' gal plus reserve'}</p>`, live?`<button class="btn primary" data-act="pf-load" ${S.loading?'disabled':''}>${S.loading?'Loading…':'Load into MSFS'}</button>`:`<span class="tiny muted">Set in the MSFS fuel &amp; payload menu</span>`),
+    tile(fuel&&fuel.ok?'ok':'todo','⛽','2. Fuel &amp; weight', `<b>${fuelGal} gal of fuel</b><p class="tiny">${fuel?esc(fuel.t):(fuelGal>p.gal?p.gal+' gal for the trip + '+(fuelGal-p.gal)+' gal reserve':'Enough for the trip plus reserve')}. Load: ${payload} lb (people and bags).</p>`, live?`<button class="btn primary" data-act="pf-load" ${S.loading?'disabled':''}>${S.loading?'Loading…':'Load into MSFS'}</button>`:`<span class="tiny muted">Set in the MSFS fuel &amp; payload menu</span>`),
     tile(time? (time.ok?'ok':'todo') : '', '🕙','3. Time of day', `<b>${hhmm(job.dep)} local</b><p class="tiny">${time?esc(time.t):'Set this time in MSFS before you load in.'}</p>`, time&&!time.ok&&time.act?`<button class="btn primary" data-act="${time.act}">${esc(time.actLabel)}</button>`:''),
     tile('rw','🛫','4. Runways', `${rwBig}<p class="tiny">Wind ${pad3(wx.dir)}° at ${wx.spd}${wx.gust?'G'+wx.gust:''} kt · ${esc(windTxt(R.dep))}${R.dep&&R.dep.over?' · <b class="bad-t">over this aircraft\'s crosswind limit</b>':''}</p>${ils?`<p class="small" style="margin-top:6px"><b>Approach: ILS ${ils}</b>, RNAV ${ils} as backup</p>`:''}`, ''),
     tile(wxc&&wxc.ok?'ok':'', '☁','5. Weather', `<b>${esc(wx.n)}</b><p class="tiny">${wxc?esc(wxc.ok?wxc.t:'MSFS can\'t be changed by add-ons. Use Live weather in MSFS and the briefing matches it.'):'Generated for this flight.'}</p>`, wxc&&wxc.act?`<button class="btn" data-act="${wxc.act}">${esc(wxc.actLabel)}</button>`:'')
@@ -8155,7 +8164,7 @@ function inflightView(){
     <section class="if-head">
       <div style="min-width:0"><p class="label">In flight · ${esc(flightNo(job))} · ${esc(ac.n)}</p>${runways}<h1>${esc(job.title)}</h1></div>
       ${NOTE_BTN}<div class="row"><span class="if-timer mono" id="if-timer" data-start="${a.started}">${durTxt(mins)}</span>
-        <button class="btn sm ghost" data-act="big-open">⛶ Big display</button><button class="btn sm ghost" data-act="if-brief">Briefing</button><button class="btn sm ghost" data-act="nav" data-v="cockpit">Full checklist</button>
+        <button class="btn sm ghost" data-act="big-open">⛶ Big display</button><button class="btn sm ghost" data-act="nav" data-v="cockpit">Full checklist</button>
         <button class="btn action" data-act="debrief">${S.simState==='live'?'Finish flight':'Log the landing'}</button></div>
     </section>${approachCard(a)||''}${airborne?'':`<section class="panel stack preflight fsetup" id="preflight" data-x="1">${preflightHTML(job)}</section>`}
     <div class="callout-host" aria-live="assertive">${typeof calloutHTML==='function'?calloutHTML():''}</div>
@@ -8292,7 +8301,7 @@ function flightView(){
   const setup = `<section class="panel stack preflight fsetup" id="preflight">${preflightHTML(job)}</section>`;
   const briefing = isStory ? '' : `<details class="calm-more"><summary>${job.kind==='check'?'About this checkride':'Client briefing'}</summary><div class="calm-more-in">${briefingSection(job)}</div></details>`;
   /* the flight details drawer (a checkride already lists its tasks above, so they are left out here) */
-  const details = `<details class="calm-more flight-more"><summary>Flight details: conditions, weights, route, aircraft and passengers</summary><div class="calm-more-in">${job.manifest?manifestHTML(job):''}${briefingGrid(st, job, p, false, isCheck)}</div></details>`;
+  const details = `<details class="calm-more flight-more"><summary>More details: weights, fuel, notices, route and aircraft (optional)</summary><div class="calm-more-in">${job.manifest?manifestHTML(job):''}${briefingGrid(st, job, p, false, isCheck)}</div></details>`;
   return `<main class="wrap stack fade">${skipBar}${hero}${pass}${how}${tasks}${setup}${briefing}${guide}${details}</main>`;
 }
 /* ===================== JOBS PAGE =====================
@@ -9831,7 +9840,9 @@ function dispatchHTML(st, a){ const j=a.job; const p=plan(j); const s=S.sim; con
       <div><h3>NOTAMs</h3><ul class="dsp-notam">${notamsFor(j).map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>
     </div></details>`; }
 AFTER_RENDER.push(function dispatchPanel(){ const st=S.st, a=st&&st.active; if(S.view!=='flight' || !a || a.started || S.showResult) return; const main=document.querySelector('main'); if(!main || main.querySelector('.dispatch')) return;
-  const pass=main.querySelector('.pass'); if(!pass) return; const d=document.createElement('div'); d.innerHTML=dispatchHTML(st,a); pass.after(d.firstElementChild); });
+  const pass=main.querySelector('.pass'); if(!pass) return; const d=document.createElement('div'); d.innerHTML=dispatchHTML(st,a); const el=d.firstElementChild;
+  /* only stand alone when something needs doing (a short fuel load, overweight); otherwise it lives in the one details drawer */
+  const more=main.querySelector('.flight-more .calm-more-in'); if(!el.open && more){ el.classList.add('dsp-in'); el.open=true; el.querySelector('summary').remove(); more.prepend(el); } else pass.after(el); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act]'); if(!b||!S.st) return; const a=S.st.active; const k=b.dataset.act;
   if(k==='ui-slip' && a){ a.slipRead=1; twSfx('paper'); save(); S.keepScroll=true; render(); }
   else if(k==='ui-topoff' && a){ a.fuelChecked=1; twSfx('switch'); save(); toast('Topped off. Load the fuel again in MSFS if you already did.'); S.keepScroll=true; render(); } });
@@ -11306,7 +11317,7 @@ const TYPE_GUIDES = {
   check:`Commercial checkride: gear up within a few seconds of liftoff and down before 1,000 ft.`, lessons:['TG36'] },
  DA62:{ k:'DA62', who:'Multi-Engine rating', sum:`Two diesel engines, two sets of everything. Smooth, quiet and easy, until one engine quits.`,
   setup:`Both engine masters on, both ECU tests done, flaps T/O (takeoff).`,
-  to:`Both power levers forward together. Rotate around 75 kt. Gear up once you can't land on what's left of the runway.`, climb:`Around 100 kt. Watch the blue line on the airspeed tape: that's the best speed with one engine out.`,
+  to:`Both power levers forward together. Rotate at about 80 kt (76 with flaps APP for a short runway). Gear up once you can't land on what's left of the runway.`, climb:`Around 90 kt. Watch the blue line (about 85 kt) on the airspeed tape: that's the best speed with one engine out.`,
   cruise:`About 75% power gives 165-175 kt at 8,000-12,000 ft.`, desc:`Reduce both power levers together, slowly. Diesels don't like sudden changes.`,
   land:`Gear down on downwind, flaps APP then LDG on final, 90 kt on final and about 85 kt over the fence.`,
   oops:[`Pulling one power lever further back than the other and fighting the yaw.`,`Getting slower than the red line with one engine out. Lower the nose first.`],
@@ -11779,12 +11790,15 @@ function padPress(i){ const cut=document.querySelector('.cut');
   else if(i===1){ if(document.querySelector('.tw-sheet')){ try{ twSheetClose(); }catch(_){ padKey('Escape'); } } else padKey('Escape'); }
   else if(i===3){ try{ openPhone('msgs'); }catch(_){} } else if(i===4) padTab(-1); else if(i===5) padTab(1); else if(i===9){ S.view='hangar'; S.hangarTab='settings'; render(); }
   else if(i===12) padMove(0,-1); else if(i===13) padMove(0,1); else if(i===14) padMove(-1,0); else if(i===15) padMove(1,0); }
-function padLoop(){ const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[]; if(!pads.length){ PAD.on=false; return; } const g=pads[0]; const now=performance.now();
+/* only real game controllers (standard layout, like Xbox pads) count. Yokes, joysticks, rudder pedals and throttle quadrants also show up
+   as gamepads, and their resting axes used to scroll the page, move focus and press buttons on their own. */
+function padReal(){ return navigator.getGamepads?[...navigator.getGamepads()].filter(g=>g && g.mapping==='standard'):[]; }
+function padLoop(){ const pads=padReal(); if(!pads.length){ PAD.on=false; document.documentElement.classList.remove('pad'); return; } const g=pads[0]; const now=performance.now();
   g.buttons.forEach((b,i)=>{ const was=PAD.last[i]; if(b.pressed && !was) padPress(i); PAD.last[i]=b.pressed; });
   const x=g.axes[0]||0, y=g.axes[1]||0; if(now-PAD.t>220 && (Math.abs(x)>.6||Math.abs(y)>.6)){ PAD.t=now; if(Math.abs(x)>Math.abs(y)) padMove(Math.sign(x),0); else padMove(0,Math.sign(y)); }
-  const ry=g.axes[3]||0; if(Math.abs(ry)>.25) window.scrollBy(0, ry*18);
+  const ry=g.axes[3]||0; if(Math.abs(ry)>.35 && g.axes.length===4) window.scrollBy(0, ry*18);
   requestAnimationFrame(padLoop); }
-window.addEventListener('gamepadconnected', ()=>{ if(PAD.on) return; PAD.on=true; document.documentElement.classList.add('pad'); toast('Controller connected: D-pad to move, A to press, B to go back, LB/RB to switch tabs.'); requestAnimationFrame(padLoop); });
+window.addEventListener('gamepadconnected', e=>{ if(PAD.on || !(e.gamepad && e.gamepad.mapping==='standard')) return; PAD.on=true; document.documentElement.classList.add('pad'); toast('Controller connected: D-pad to move, A to press, B to go back, LB/RB to switch tabs.'); requestAnimationFrame(padLoop); });
 document.head.insertAdjacentHTML('beforeend', `<style id="pad">html.pad .pad-focus{outline:3px solid var(--amb)!important;outline-offset:3px!important;border-radius:3px}</style>`);
 
 /* ---- checkpoints: MSFS dropping out mid-air puts the flight on hold instead of ending it ---- */
@@ -12351,7 +12365,7 @@ AFTER_RENDER.push(function wrongDepBanner(){ const a=S.st&&S.st.active; if(S.vie
    Watched flights are marked in the logbook and never count for The Market, the landing league or records.
    ===================================================================== */
 const WATCH={run:null};
-function watchOn(){ return !!(S.st && uiP().watch===true); }
+function watchOn(){ return !S.st || uiP().watch!==false; }
 function watchFlight(){ const st=S.st, a=st&&st.active; if(!a||WATCH.run||a.started) return; const job=a.job, from=AP[job.from], to=AP[job.local?job.from:job.to]; if(!from||!to) return;
   const local=!!job.local || job.from===to.code; const A=AC[job.ac]||{};
   const CR={ga:5500,stol:4500,bush:4500,amph:3500,hp:8500,twin:9500,turbo:14000,regional:21000,jet:33000,airliner:35000,widebody:37000};
@@ -12404,9 +12418,9 @@ document.addEventListener('click', e=>{
 
 /* the offer on the flight page */
 AFTER_RENDER.push(function watchOffer(){ if(S.view!=='flight' || !S.st || !S.st.active || S.st.active.started || S.showResult || S.simState==='live' || WATCH.run || !watchOn()) return; const m=document.querySelector('main'); if(!m||m.querySelector('.watch-card')) return;
-  const steps=[...m.children].find(e=>/Set up MSFS/.test(e.textContent||'') && e.offsetHeight<260); const pass=m.querySelector('section.pass'); const host=steps||pass; if(!host) return;
-  const html = `<section class="watch-card"><div class="wc-in"><div class="wc-txt"><p class="label">No simulator connected</p><h3>Watch this flight</h3><p class="small">The game flies it for you in about a minute: the takeoff, the radio, what happens in the air, the landing. Then the story goes on.</p></div><button class="btn action wc-go" data-act="watch-go"><span class="wc-play">▶</span> Watch the flight</button></div><p class="tiny muted wc-foot">Have MSFS? Load the flight and it connects by itself. Watched flights are marked in your logbook and don't count in The Market.</p></section>`;
-  host.insertAdjacentHTML('beforebegin', html);
+  const pass=m.querySelector('section.pass'); if(!pass) return;
+  const html = `<section class="watch-card wc-slim"><span class="small"><b>No simulator?</b> Watch the game fly this one for you in about a minute.</span><button class="btn sm" data-act="watch-go">▶ Watch the flight</button></section>`;
+  pass.insertAdjacentHTML('afterend', html);
   const id=S.st.active.job.id+':'+S.st.day; if(S._wcSeen!==id){ S._wcSeen=id; const c=m.querySelector('.watch-card'); setTimeout(()=>{ const r=c.isConnected&&c.getBoundingClientRect(); if(r && !document.querySelector('.cut') && (r.top<60 || r.top>window.innerHeight-120)) c.scrollIntoView({block:'center',behavior:'smooth'}); else if(r && document.querySelector('.cut')) S._wcSeen=null; },350); } });
 /* the Settings switch */
 AFTER_RENDER.push(function watchSetting(){ if(S.view!=='hangar'||S.hangarTab!=='settings') return; const m=document.querySelector('main'); if(!m||m.querySelector('.watch-row')) return; const p=m.querySelector('section.panel'); if(!p) return;
@@ -12430,6 +12444,7 @@ document.head.insertAdjacentHTML('beforeend', `<style id="watch">
 .watch-bar .wb-t{color:#c9c2b4;min-width:110px}
 .watch-bar .wb-track{flex:1;height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;min-width:80px}
 .watch-bar .wb-fill{display:block;height:100%;background:#e0705a;transition:width .6s linear}
+main .watch-card.wc-slim{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px!important}
 main .watch-card{margin:0 0 18px;padding:18px 22px;border:1px solid rgba(224,112,90,.35);border-radius:6px;background:linear-gradient(100deg,rgba(224,112,90,.10),rgba(224,112,90,.02) 60%)}
 main .watch-card .wc-in{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
 main section.watch-card h3{font-size:24px!important;margin:2px 0 6px;letter-spacing:0}
@@ -13456,8 +13471,8 @@ function calmReading(){ return Date.now()-CALM_IN.wheel<4000 && CALM_IN.wheel>CA
   const base=render; render=function(){ if(calmReading()) S.keepScroll=true; return base.apply(this, arguments); }; })();
 
 /* ---------- 3. the phone, pointed out once ---------- */
-function phoneUnread(){ try{ const b=document.querySelector('[data-act="w-phone"]'); return b && /\d/.test(b.textContent||''); }catch(_){ return false; } }
-AFTER_RENDER.push(function phoneIntro(){ const st=S.st; if(!st||(st.ui&&st.ui.phoneTip)||!phoneUnread()) return; if(document.querySelector('.cut,.tw-sheet-bg,.title-screen,.phone-tip,.after-go')) return;
+function phoneHasBadge(){ try{ const b=document.querySelector('[data-act="w-phone"]'); return b && /\d/.test(b.textContent||''); }catch(_){ return false; } }
+AFTER_RENDER.push(function phoneIntro(){ const st=S.st; if(!st||(st.ui&&st.ui.phoneTip)||!phoneHasBadge()) return; if(document.querySelector('.cut,.tw-sheet-bg,.title-screen,.phone-tip,.after-go')) return;
   const b=document.querySelector('[data-act="w-phone"]'); if(!b) return; const r=b.getBoundingClientRect(); if(!r.width) return;
   const tip=document.createElement('div'); tip.className='phone-tip'; tip.setAttribute('role','status');
   tip.innerHTML=`<b>Your phone</b><p>Mari, Dez and others text you here. Some messages ask for a reply. The number shows how many are new.</p><button class="btn sm primary" type="button">Got it</button>`;
@@ -13514,6 +13529,57 @@ svg .chart-bg .ch-grid line{stroke:#8fb4c8;stroke-opacity:.08;stroke-width:1}
 svg .chart-bg .ch-rose circle{fill:none;stroke:#c9b98a;stroke-opacity:.35}
 svg .chart-bg .ch-rose path{fill:#c9b98a;opacity:.45}
 svg .chart-bg .ch-rose text{fill:#c9b98a;opacity:.6;font-size:10px;text-anchor:middle;font-family:var(--f-mono,monospace)}
+</style>`);
+
+/* ---------- details drawer holds the dispatch tables ---------- */
+document.head.insertAdjacentHTML('beforeend', `<style>.dispatch.dsp-in{border:0!important;background:none!important;padding:0!important;margin:0 0 14px!important;box-shadow:none!important}</style>`);
+
+/* ---------- first-flight walkthrough: a few spotlight steps over the real flight page, once ---------- */
+const TOUR_STEPS = [
+  {sel:'.chapter-hero', t:'This is the chapter', b:'The story so far and your goal for this flight. Every chapter of the story is one real flight in MSFS.'},
+  {sel:'.pass', t:'Your ticket', b:'Where you fly from and to, the aircraft, how long it takes and what it pays. Load this exact aircraft at the departure airport in MSFS.'},
+  {sel:'.fsetup', t:'Set up MSFS', b:'Match these five boxes in the MSFS world map before you load in: parking spot, fuel, time of day, runways and weather. The fuel box tells you how much to put in.'},
+  {sel:'.tg-btn, .guide-card', t:'Help flying the plane', b:'New to this aircraft? The guide shows the speeds and steps. Once you fly, the step-by-step card tells you what to do next.'},
+  {sel:'.pass [data-act="start"]', t:'Start the flight', b:'With the game connected to MSFS, the flight starts by itself when the engine runs. Not connected? Press Start flight, fly it, then log the landing.'},
+  {sel:'.watch-card', t:'No simulator handy?', b:'Watch the game fly the chapter for you. Handy for trying the story first.'},
+  {sel:'.flight-more', t:'Everything else', b:'Weights, fuel math, airport notices and the route. You never need it to play, but it is there if you like the detail.'},
+  {sel:'.cb-phone', t:'Your phone', b:'Messages from Mari, Dez and others arrive here. A dot means something new.'}
+];
+function tourDone(){ try{ return !!(S.st && S.st.ui && S.st.ui.tour1); }catch(_){ return true; } }
+function tourEnd(){ document.querySelectorAll('.tour-veil,.tour-tip,.tour-ring').forEach(e=>e.remove()); try{ S.st.ui=S.st.ui||{}; S.st.ui.tour1=1; save(); }catch(_){} }
+function tourShow(i){
+  document.querySelectorAll('.tour-tip,.tour-ring').forEach(e=>e.remove());
+  let step, el; while(i<TOUR_STEPS.length){ step=TOUR_STEPS[i]; el=[...document.querySelectorAll(step.sel)].find(x=>x.offsetParent!==null); if(el) break; i++; }
+  if(i>=TOUR_STEPS.length) return tourEnd();
+  el.scrollIntoView({block:'center'}); window.__tourScroll=Date.now();
+  setTimeout(()=>{ const r=el.getBoundingClientRect(); const ring=document.createElement('div'); ring.className='tour-ring';
+    Object.assign(ring.style,{left:(r.left-6)+'px',top:(r.top-6)+'px',width:(r.width+12)+'px',height:(r.height+12)+'px'}); document.body.appendChild(ring);
+    const total=TOUR_STEPS.length; const tip=document.createElement('div'); tip.className='tour-tip';
+    tip.innerHTML=`<p class="label">Quick tour · ${i+1} of ${total}</p><h3>${step.t}</h3><p>${step.b}</p><div class="row between"><button class="btn sm ghost" data-tour="skip">Skip tour</button><button class="btn sm primary" data-tour="next">${i+1>=total?'Done':'Next'}</button></div>`;
+    document.body.appendChild(tip); const below = r.bottom+tip.offsetHeight+24 < innerHeight; const tw=Math.min(380, innerWidth-24);
+    tip.style.width=tw+'px'; tip.style.left=Math.max(12,Math.min(innerWidth-tw-12, r.left))+'px';
+    tip.style.top=(below? r.bottom+16 : Math.max(12, r.top-tip.offsetHeight-16))+'px';
+    tip.dataset.i=i; tip.querySelector('[data-tour="next"]').focus({preventScroll:true}); }, 250);
+}
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-tour]'); if(!b) return; e.preventDefault(); e.stopPropagation();
+  if(b.dataset.tour==='skip') return tourEnd(); if(b.dataset.tour==='start'){ document.querySelector('.tour-offer')?.remove(); return tourShow(0); }
+  if(b.dataset.tour==='no'){ document.querySelector('.tour-offer')?.remove(); return tourEnd(); }
+  const t=document.querySelector('.tour-tip'); tourShow((+(t&&t.dataset.i)||0)+1); }, true);
+document.addEventListener('keydown', e=>{ if(!document.querySelector('.tour-tip')) return; if(e.key==='Escape') tourEnd(); else if(e.key==='Enter'||e.key==='ArrowRight'){ e.preventDefault(); document.querySelector('.tour-tip [data-tour="next"]').click(); } });
+addEventListener('resize', ()=>{ const t=document.querySelector('.tour-tip'); if(t) tourShow(+t.dataset.i); });
+/* offer it the first time a story flight page is open and quiet (no scene, sheet or result on screen) */
+AFTER_RENDER.push(function tourOffer(){ try{
+  if(tourDone() || S.view!=='flight' || !S.st || !S.st.active || S.st.active.started || S.showResult) return;
+  if(document.querySelector('.tour-offer,.tour-tip,.cut,.title-screen,.tw-sheet')) return;
+  const main=document.querySelector('main'); const hero=main&&main.querySelector('.chapter-hero'); if(!hero) return;
+  const d=document.createElement('section'); d.className='tour-offer';
+  d.innerHTML=`<div><b>First flight?</b> <span class="small">Take a 30-second tour of this page: where the flight info is and how to set up MSFS.</span></div><div class="row"><button class="btn sm ghost" data-tour="no">No thanks</button><button class="btn sm primary" data-tour="start">Show me around</button></div>`;
+  hero.before(d); }catch(_){} });
+document.head.insertAdjacentHTML('beforeend', `<style>
+.tour-offer{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--amb,#e0a43a);background:rgba(224,164,58,.07);border-radius:10px;padding:12px 16px}
+.tour-ring{position:fixed;z-index:9998;border:2px solid var(--amb,#e0a43a);border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.62);pointer-events:none;transition:all .2s}
+.tour-tip{position:fixed;z-index:9999;background:var(--panel,#15191d);border:1px solid var(--amb,#e0a43a);border-radius:10px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.tour-tip h3{margin:4px 0 6px} .tour-tip p{margin:0 0 12px;line-height:1.45}
 </style>`);
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */

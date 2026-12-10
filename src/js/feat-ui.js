@@ -56,7 +56,9 @@ function dispatchHTML(st, a){ const j=a.job; const p=plan(j); const s=S.sim; con
       <div><h3>NOTAMs</h3><ul class="dsp-notam">${notamsFor(j).map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>
     </div></details>`; }
 AFTER_RENDER.push(function dispatchPanel(){ const st=S.st, a=st&&st.active; if(S.view!=='flight' || !a || a.started || S.showResult) return; const main=document.querySelector('main'); if(!main || main.querySelector('.dispatch')) return;
-  const pass=main.querySelector('.pass'); if(!pass) return; const d=document.createElement('div'); d.innerHTML=dispatchHTML(st,a); pass.after(d.firstElementChild); });
+  const pass=main.querySelector('.pass'); if(!pass) return; const d=document.createElement('div'); d.innerHTML=dispatchHTML(st,a); const el=d.firstElementChild;
+  /* only stand alone when something needs doing (a short fuel load, overweight); otherwise it lives in the one details drawer */
+  const more=main.querySelector('.flight-more .calm-more-in'); if(!el.open && more){ el.classList.add('dsp-in'); el.open=true; el.querySelector('summary').remove(); more.prepend(el); } else pass.after(el); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act]'); if(!b||!S.st) return; const a=S.st.active; const k=b.dataset.act;
   if(k==='ui-slip' && a){ a.slipRead=1; twSfx('paper'); save(); S.keepScroll=true; render(); }
   else if(k==='ui-topoff' && a){ a.fuelChecked=1; twSfx('switch'); save(); toast('Topped off. Load the fuel again in MSFS if you already did.'); S.keepScroll=true; render(); } });

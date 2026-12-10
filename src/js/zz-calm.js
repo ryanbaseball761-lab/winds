@@ -51,8 +51,8 @@ function calmReading(){ return Date.now()-CALM_IN.wheel<4000 && CALM_IN.wheel>CA
   const base=render; render=function(){ if(calmReading()) S.keepScroll=true; return base.apply(this, arguments); }; })();
 
 /* ---------- 3. the phone, pointed out once ---------- */
-function phoneUnread(){ try{ const b=document.querySelector('[data-act="w-phone"]'); return b && /\d/.test(b.textContent||''); }catch(_){ return false; } }
-AFTER_RENDER.push(function phoneIntro(){ const st=S.st; if(!st||(st.ui&&st.ui.phoneTip)||!phoneUnread()) return; if(document.querySelector('.cut,.tw-sheet-bg,.title-screen,.phone-tip,.after-go')) return;
+function phoneHasBadge(){ try{ const b=document.querySelector('[data-act="w-phone"]'); return b && /\d/.test(b.textContent||''); }catch(_){ return false; } }
+AFTER_RENDER.push(function phoneIntro(){ const st=S.st; if(!st||(st.ui&&st.ui.phoneTip)||!phoneHasBadge()) return; if(document.querySelector('.cut,.tw-sheet-bg,.title-screen,.phone-tip,.after-go')) return;
   const b=document.querySelector('[data-act="w-phone"]'); if(!b) return; const r=b.getBoundingClientRect(); if(!r.width) return;
   const tip=document.createElement('div'); tip.className='phone-tip'; tip.setAttribute('role','status');
   tip.innerHTML=`<b>Your phone</b><p>Mari, Dez and others text you here. Some messages ask for a reply. The number shows how many are new.</p><button class="btn sm primary" type="button">Got it</button>`;
@@ -109,4 +109,55 @@ svg .chart-bg .ch-grid line{stroke:#8fb4c8;stroke-opacity:.08;stroke-width:1}
 svg .chart-bg .ch-rose circle{fill:none;stroke:#c9b98a;stroke-opacity:.35}
 svg .chart-bg .ch-rose path{fill:#c9b98a;opacity:.45}
 svg .chart-bg .ch-rose text{fill:#c9b98a;opacity:.6;font-size:10px;text-anchor:middle;font-family:var(--f-mono,monospace)}
+</style>`);
+
+/* ---------- details drawer holds the dispatch tables ---------- */
+document.head.insertAdjacentHTML('beforeend', `<style>.dispatch.dsp-in{border:0!important;background:none!important;padding:0!important;margin:0 0 14px!important;box-shadow:none!important}</style>`);
+
+/* ---------- first-flight walkthrough: a few spotlight steps over the real flight page, once ---------- */
+const TOUR_STEPS = [
+  {sel:'.chapter-hero', t:'This is the chapter', b:'The story so far and your goal for this flight. Every chapter of the story is one real flight in MSFS.'},
+  {sel:'.pass', t:'Your ticket', b:'Where you fly from and to, the aircraft, how long it takes and what it pays. Load this exact aircraft at the departure airport in MSFS.'},
+  {sel:'.fsetup', t:'Set up MSFS', b:'Match these five boxes in the MSFS world map before you load in: parking spot, fuel, time of day, runways and weather. The fuel box tells you how much to put in.'},
+  {sel:'.tg-btn, .guide-card', t:'Help flying the plane', b:'New to this aircraft? The guide shows the speeds and steps. Once you fly, the step-by-step card tells you what to do next.'},
+  {sel:'.pass [data-act="start"]', t:'Start the flight', b:'With the game connected to MSFS, the flight starts by itself when the engine runs. Not connected? Press Start flight, fly it, then log the landing.'},
+  {sel:'.watch-card', t:'No simulator handy?', b:'Watch the game fly the chapter for you. Handy for trying the story first.'},
+  {sel:'.flight-more', t:'Everything else', b:'Weights, fuel math, airport notices and the route. You never need it to play, but it is there if you like the detail.'},
+  {sel:'.cb-phone', t:'Your phone', b:'Messages from Mari, Dez and others arrive here. A dot means something new.'}
+];
+function tourDone(){ try{ return !!(S.st && S.st.ui && S.st.ui.tour1); }catch(_){ return true; } }
+function tourEnd(){ document.querySelectorAll('.tour-veil,.tour-tip,.tour-ring').forEach(e=>e.remove()); try{ S.st.ui=S.st.ui||{}; S.st.ui.tour1=1; save(); }catch(_){} }
+function tourShow(i){
+  document.querySelectorAll('.tour-tip,.tour-ring').forEach(e=>e.remove());
+  let step, el; while(i<TOUR_STEPS.length){ step=TOUR_STEPS[i]; el=[...document.querySelectorAll(step.sel)].find(x=>x.offsetParent!==null); if(el) break; i++; }
+  if(i>=TOUR_STEPS.length) return tourEnd();
+  el.scrollIntoView({block:'center'}); window.__tourScroll=Date.now();
+  setTimeout(()=>{ const r=el.getBoundingClientRect(); const ring=document.createElement('div'); ring.className='tour-ring';
+    Object.assign(ring.style,{left:(r.left-6)+'px',top:(r.top-6)+'px',width:(r.width+12)+'px',height:(r.height+12)+'px'}); document.body.appendChild(ring);
+    const total=TOUR_STEPS.length; const tip=document.createElement('div'); tip.className='tour-tip';
+    tip.innerHTML=`<p class="label">Quick tour · ${i+1} of ${total}</p><h3>${step.t}</h3><p>${step.b}</p><div class="row between"><button class="btn sm ghost" data-tour="skip">Skip tour</button><button class="btn sm primary" data-tour="next">${i+1>=total?'Done':'Next'}</button></div>`;
+    document.body.appendChild(tip); const below = r.bottom+tip.offsetHeight+24 < innerHeight; const tw=Math.min(380, innerWidth-24);
+    tip.style.width=tw+'px'; tip.style.left=Math.max(12,Math.min(innerWidth-tw-12, r.left))+'px';
+    tip.style.top=(below? r.bottom+16 : Math.max(12, r.top-tip.offsetHeight-16))+'px';
+    tip.dataset.i=i; tip.querySelector('[data-tour="next"]').focus({preventScroll:true}); }, 250);
+}
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-tour]'); if(!b) return; e.preventDefault(); e.stopPropagation();
+  if(b.dataset.tour==='skip') return tourEnd(); if(b.dataset.tour==='start'){ document.querySelector('.tour-offer')?.remove(); return tourShow(0); }
+  if(b.dataset.tour==='no'){ document.querySelector('.tour-offer')?.remove(); return tourEnd(); }
+  const t=document.querySelector('.tour-tip'); tourShow((+(t&&t.dataset.i)||0)+1); }, true);
+document.addEventListener('keydown', e=>{ if(!document.querySelector('.tour-tip')) return; if(e.key==='Escape') tourEnd(); else if(e.key==='Enter'||e.key==='ArrowRight'){ e.preventDefault(); document.querySelector('.tour-tip [data-tour="next"]').click(); } });
+addEventListener('resize', ()=>{ const t=document.querySelector('.tour-tip'); if(t) tourShow(+t.dataset.i); });
+/* offer it the first time a story flight page is open and quiet (no scene, sheet or result on screen) */
+AFTER_RENDER.push(function tourOffer(){ try{
+  if(tourDone() || S.view!=='flight' || !S.st || !S.st.active || S.st.active.started || S.showResult) return;
+  if(document.querySelector('.tour-offer,.tour-tip,.cut,.title-screen,.tw-sheet')) return;
+  const main=document.querySelector('main'); const hero=main&&main.querySelector('.chapter-hero'); if(!hero) return;
+  const d=document.createElement('section'); d.className='tour-offer';
+  d.innerHTML=`<div><b>First flight?</b> <span class="small">Take a 30-second tour of this page: where the flight info is and how to set up MSFS.</span></div><div class="row"><button class="btn sm ghost" data-tour="no">No thanks</button><button class="btn sm primary" data-tour="start">Show me around</button></div>`;
+  hero.before(d); }catch(_){} });
+document.head.insertAdjacentHTML('beforeend', `<style>
+.tour-offer{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--amb,#e0a43a);background:rgba(224,164,58,.07);border-radius:10px;padding:12px 16px}
+.tour-ring{position:fixed;z-index:9998;border:2px solid var(--amb,#e0a43a);border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.62);pointer-events:none;transition:all .2s}
+.tour-tip{position:fixed;z-index:9999;background:var(--panel,#15191d);border:1px solid var(--amb,#e0a43a);border-radius:10px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.tour-tip h3{margin:4px 0 6px} .tour-tip p{margin:0 0 12px;line-height:1.45}
 </style>`);

@@ -39,12 +39,15 @@ function padPress(i){ const cut=document.querySelector('.cut');
   else if(i===1){ if(document.querySelector('.tw-sheet')){ try{ twSheetClose(); }catch(_){ padKey('Escape'); } } else padKey('Escape'); }
   else if(i===3){ try{ openPhone('msgs'); }catch(_){} } else if(i===4) padTab(-1); else if(i===5) padTab(1); else if(i===9){ S.view='hangar'; S.hangarTab='settings'; render(); }
   else if(i===12) padMove(0,-1); else if(i===13) padMove(0,1); else if(i===14) padMove(-1,0); else if(i===15) padMove(1,0); }
-function padLoop(){ const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[]; if(!pads.length){ PAD.on=false; return; } const g=pads[0]; const now=performance.now();
+/* only real game controllers (standard layout, like Xbox pads) count. Yokes, joysticks, rudder pedals and throttle quadrants also show up
+   as gamepads, and their resting axes used to scroll the page, move focus and press buttons on their own. */
+function padReal(){ return navigator.getGamepads?[...navigator.getGamepads()].filter(g=>g && g.mapping==='standard'):[]; }
+function padLoop(){ const pads=padReal(); if(!pads.length){ PAD.on=false; document.documentElement.classList.remove('pad'); return; } const g=pads[0]; const now=performance.now();
   g.buttons.forEach((b,i)=>{ const was=PAD.last[i]; if(b.pressed && !was) padPress(i); PAD.last[i]=b.pressed; });
   const x=g.axes[0]||0, y=g.axes[1]||0; if(now-PAD.t>220 && (Math.abs(x)>.6||Math.abs(y)>.6)){ PAD.t=now; if(Math.abs(x)>Math.abs(y)) padMove(Math.sign(x),0); else padMove(0,Math.sign(y)); }
-  const ry=g.axes[3]||0; if(Math.abs(ry)>.25) window.scrollBy(0, ry*18);
+  const ry=g.axes[3]||0; if(Math.abs(ry)>.35 && g.axes.length===4) window.scrollBy(0, ry*18);
   requestAnimationFrame(padLoop); }
-window.addEventListener('gamepadconnected', ()=>{ if(PAD.on) return; PAD.on=true; document.documentElement.classList.add('pad'); toast('Controller connected: D-pad to move, A to press, B to go back, LB/RB to switch tabs.'); requestAnimationFrame(padLoop); });
+window.addEventListener('gamepadconnected', e=>{ if(PAD.on || !(e.gamepad && e.gamepad.mapping==='standard')) return; PAD.on=true; document.documentElement.classList.add('pad'); toast('Controller connected: D-pad to move, A to press, B to go back, LB/RB to switch tabs.'); requestAnimationFrame(padLoop); });
 document.head.insertAdjacentHTML('beforeend', `<style id="pad">html.pad .pad-focus{outline:3px solid var(--amb)!important;outline-offset:3px!important;border-radius:3px}</style>`);
 
 /* ---- checkpoints: MSFS dropping out mid-air puts the flight on hold instead of ending it ---- */
