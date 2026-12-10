@@ -147,7 +147,7 @@ function mktRoll(st){ const w=twW(); if(mktNow()) return; if(w.mktNext && st.day
   const reg=m.reg ? m.reg[Math.floor(r()*m.reg.length)] : null;   // storms hit any of their regions, not always the first
   const regName={LEE:'the Leeward Islands',WIN:'the Windward Islands',VIR:'the Virgin Islands'}[reg||'']||'';
   w.mkt={id:m.id, isl:m.isl?isl:null, reg, until:st.day+6, text:m.txt(m.isl?String(isl).replace(/\s*\(.*?\)/,''):regName)}; w.mktNext=st.day+9;
-  phonePush({from:m.from, text:w.mkt.text}); }
+  phonePush({from:m.from, text:w.mkt.text, generic:1}); }
 function mktHit(job){ const e=mktNow(); if(!e) return null; const m=MKT.find(x=>x.id===e.id); const ap=AP[job.to]; if(!ap||!m) return null;
   const where = e.isl ? ap.isl===e.isl : ap.r===e.reg; if(!where) return null; if(m.cats && !m.cats.includes(job.cat) && !(m.cats.includes('vip')&&job.vip)) return null; return m; }
 DAY_HOOKS.push(mktRoll);
@@ -189,13 +189,13 @@ function bribeCustoms(st, job, res){ const c=crime(st); const o=st.last&&st.last
    CASTILLO'S LOAN
    ===================================================================== */
 function loanNow(){ return twW().loan||null; }
-function loanTake(amt){ const w=twW(); if(w.loan) return; w.loan={amt, owe:Math.round(amt*1.2), due:S.st.day+14, warned:0}; txn(S.st, amt, 'Gifts & windfalls', 'Loan from Castillo');
+function loanTake(amt){ const w=twW(); if(w.loan) return; w.loan={amt, owe:Math.round(amt*1.2), due:S.st.day+14, warned:0}; S.st.cash+=Math.round(amt); move(S.st, amt, 'Loan', 'Loan from Castillo');   /* borrowed money isn't income */
   phonePush({from:'castillo', text:`${money(Math.round(amt*1.2))} in two weeks. I'm generous, not patient.`}); save(); }
-function loanRepay(){ const w=twW(), L=w.loan; if(!L || S.st.cash<L.owe) return false; txn(S.st, -L.owe, 'Owed to Castillo', 'Loan repaid'); w.loan=null; wRep('castillo',2); phonePush({from:'castillo', text:`Paid in full. You see? We understand each other.`}); save(); return true; }
+function loanRepay(){ const w=twW(), L=w.loan; if(!L || S.st.cash<L.owe) return false; S.st.cash-=Math.round(L.amt); move(S.st, -L.amt, 'Loan', 'Loan repaid to Castillo'); txn(S.st, -(L.owe-L.amt), 'Owed to Castillo', 'Castillo\'s interest'); w.loan=null; wRep('castillo',2); phonePush({from:'castillo', text:`Paid in full. You see? We understand each other.`}); save(); return true; }
 DAY_HOOKS.push(st=>{ const w=twW(), L=w.loan; if(!L) return; const left=L.due-st.day; const c=crime(st);
   if(left===3 && L.warned<1){ L.warned=1; phonePush({from:'castillo', text:`Three days. ${money(L.owe)}.`}); }
   if(left===0 && L.warned<2){ L.warned=2; phonePush({from:'unknown', fromName:'Unknown number', text:`Mr. Castillo asked us to remind you. Nicely, this time.`}); }
-  if(left<0){ const take=Math.min(Math.max(st.cash,0), Math.round(L.owe*1.5)); if(take>0) txn(st,-take,'Owed to Castillo','Castillo\'s collector'); w.loan=null;
+  if(left<0){ const take=Math.min(Math.max(st.cash,0), Math.round(L.owe*1.5)); if(take>0){ const prin=Math.min(take, L.amt); st.cash-=prin; move(st,-prin,'Loan','Castillo\'s collector (the loan)'); if(take>prin) txn(st,-(take-prin),'Owed to Castillo','Castillo\'s collector (his "interest")'); } w.loan=null;
     if(c.on){ crBump(c,'power',-10); crBump(c,'heat',3); } wRep('castillo',-6);
     phonePush({from:'unknown', fromName:'Unknown number', text:`We took ${money(take)} from your account. Mr. Castillo considers the matter closed. Your hangar door has a new dent.`});
     st._loanCollected=st.day; } });

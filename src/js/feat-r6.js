@@ -42,7 +42,7 @@ function shelfHTML(st){ const ms=(twW().r5&&twW().r5.ms)||{}; const items=[]; (t
 
 /* ---- 6. a nudge if you haven't flown in a while ---- */
 DAY_HOOKS.push(function nudge(st){ if(st.active || !st.log.length) return; const last=st.log[0].day; const R=r6(); if(st.day-last<3 || R.nudged===last) return; R.nudged=last;
-  const best=(st.jobs||[]).filter(j=>!j.network&&j.kind!=='story').sort((a,b)=>b.pay-a.pay)[0]; try{ phonePush({from:'mari', text:`Haven't seen you fly in ${st.day-last} days.${best?` There's a ${best.from} to ${best.local?best.from:best.to} job on the board paying ${money(best.pay)}.`:''} The planes don't fly themselves.`}); }catch(_){} });
+  const best=(st.jobs||[]).filter(j=>!j.network&&j.kind!=='story').sort((a,b)=>b.pay-a.pay)[0]; try{ phonePush({from:'mari', generic:1, text:`Haven't seen you fly in ${st.day-last} days.${best?` There's a ${best.from} to ${best.local?best.from:best.to} job on the board paying ${money(best.pay)}.`:''} The planes don't fly themselves.`}); }catch(_){} });
 
 /* ---- 7. back to your flight, from anywhere ---- */
 AFTER_RENDER.push(function flightPill(){ const st=S.st; let p=document.querySelector('.r6-pill'); const want=st && st.active && S.view!=='flight' && !S._title; if(!want){ if(p) p.remove(); return; }

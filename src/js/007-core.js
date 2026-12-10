@@ -27,6 +27,7 @@ function repairSave(st){ const healthy = SAVE_KEYS.every(k=>st[k]!=null) && AP[s
   if(!AP[st.loc]) st.loc = AP[(st.company&&st.company.base)]?st.company.base:'TNCM';
   const a=st.active; if(a && (!a.job || !AP[a.job.from] || (!a.job.local && !AP[a.job.to]) || (a.job.ac && !AC[a.job.ac]))) st.active=null;
   if(st.company && (typeof st.company!=="object" || Array.isArray(st.company))) st.company=null;
+  for(const k of ['log','jobs','followups','reviews']) if(st[k]!=null && !Array.isArray(st[k])) st[k]=[];
   if(st.company && !Array.isArray(st.company.fleet)) st.company.fleet=[];
   if(st.company) st.company.fleet=st.company.fleet.filter(f=>f && AC[f.ac]);
   return st; }
