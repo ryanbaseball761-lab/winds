@@ -26,7 +26,7 @@ const CRIME = [
  /* ---------- ACT 1: CLEAN HANDS ---------- */
  {id:'CW1',arc:'Clean Hands',title:`The Extra Box`,chars:['dez','mari'],req:{},from:'TNCM',to:'TQPF',ac:['C172','DA40','C152','G36'],pax:1,cargo:40,cargoLabel:`a taped box with no label`,time:'day',dep:540,wx:'trades',
   hook:`A ten-minute hop to Anguilla, and a box that isn't on the manifest.`,
-  recap:`You flew Dez's unlabeled box to Anguilla. A man in a white pickup took it without a word, and Dez paid you $200 cash.`,
+  recap:`You flew Dez's unlabeled box to Anguilla. A man in a white pickup took it without a word, and Dez tried to pay you for it.`,
   brief:[`Coral Wing Air is behind on its bills, and Mari has been sleeping in her office. Your job today is simple: fly Dez to Anguilla in the Skyhawk.`,`At the plane, Dez slides a taped-up box behind the rear seat. "Favor for a friend," he says. "It's not on the manifest. Don't make it weird." Your hands are slick on the yoke before you've even started the engine.`],
   teach:[`Anguilla is about 10 nm north of Juliana. Climb to 2,500 ft and you'll see it straight ahead.`],
   out:{good:`A man in a white pickup is waiting by the fence. He takes the box, nods once and drives off. "See?" Dez grins. "Easy money."`,ok:`The man at the fence checks the box carefully before he takes it. "He's fussy," Dez shrugs. "Easy money."`,bad:`The box took a beating on that landing. The man at the fence opens it, checks inside and gives you a long look before he drives away.`},rep:{dez:4}},

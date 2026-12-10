@@ -1570,7 +1570,7 @@ function checkrideReady(st, rid){
   const R=RATINGS[rid]; if(!R.req || st.ratings[rid]) return {ok:false, earned:!!st.ratings[rid]};
   const r=R.req, miss=[];
   (r.after||[]).forEach(x=>{ if(!st.ratings[x]) miss.push(`${RATINGS[x].n} first`); });
-  if(r.hours && st.minutes/60 < r.hours) miss.push(`${r.hours} career hours (you have ${(st.minutes/60).toFixed(1)})`);
+  if(r.hours && st.minutes/60 < r.hours) miss.push(`${r.hours} hours flown here (you have ${(st.minutes/60).toFixed(1)})`);
   if(r.flights && st.flights < r.flights) miss.push(`${r.flights} flights (you have ${st.flights})`);
   if(r.cash && st.cash < r.cash) miss.push(`${money(r.cash)} in the bank`);
   if(st.cooldown[rid] && st.cooldown[rid] > st.day) miss.push(`a day's rest before a retest`);
@@ -2439,7 +2439,7 @@ function payFor(st, job){
 
 /* ---------- housing ---------- */
 const HOUSING = {
-  bunk:{n:`Crew bunk at the hangar`,rent:30,rep:0,blurb:`A cot behind the parts shelves. Dez snores. Iggy watches you sleep.`},
+  bunk:{n:`Crew bunk at the hangar`,rent:30,rep:0,get blurb(){ const st=S.st; const gone=st&&typeof castGone==='function'&&castGone(st,'dez'); const iggy=st&&typeof st_has==='function'&&st_has(st,'iguana'); return 'A cot behind the parts shelves. '+(gone?'It\'s too quiet without Dez snoring.':'Dez snores.')+(iggy?' Iggy the iguana watches you sleep.':''); }},
   apt:{n:`Apartment in Philipsburg`,rent:110,rep:1,blurb:`One bedroom above a roti shop, ten minutes from the field. Clients take you a bit more seriously.`},
   condo:{n:`Condo on Simpson Bay`,rent:340,rep:2,blurb:`Lagoon view, pool, and a doorman who knows your name. VIP clients notice.`},
   villa:{n:`Hillside villa above Maho`,rent:950,rep:4,blurb:`You can watch the 747s cross Maho Beach from your terrace. Celeste invites herself over.`}
@@ -2585,7 +2585,7 @@ function companyView(){
       <p class="label">Own wings</p><h1 style="font-size:32px">Start your own company</h1>
       <p class="brief">An Air Operator Certificate lets you buy aircraft, fly charters under your own name, and put hired pilots on scheduled routes that earn while you rest. Revenue is much bigger. So are the bills: fuel, maintenance, insurance, hangar fees, wages and loan payments.</p>
       ${st.voucher?`<div class="notice"><b>Mari's partnership discount:</b> ${Math.round(st.voucher*100)}% off your first aircraft.</div>`:`<div class="notice small">Coral Wing's story has a chapter called "Mari's Offer" with a big discount on your first aircraft.</div>`}
-      <ul class="tight"><li>Commercial Pilot license ${st.ratings.COMM?'<span class="chip good">Done</span>':''}</li><li>${R.req.hours} career hours <span class="mono small">(${(st.minutes/60).toFixed(1)})</span></li><li>${money(R.req.cash)} in the bank <span class="mono small">(${money(st.cash)})</span></li><li>Certificate fee: ${money(R.fee)}</li></ul>
+      <ul class="tight"><li>Commercial Pilot license ${st.ratings.COMM?'<span class="chip good">Done</span>':''}</li><li>${R.req.hours} hours flown here <span class="mono small">(${(st.minutes/60).toFixed(1)})</span></li><li>${money(R.req.cash)} in the bank <span class="mono small">(${money(st.cash)})</span></li><li>Certificate fee: ${money(R.fee)}</li></ul>
       ${chk.ok ? `<form id="co-form" class="form-grid" style="align-items:end"><label class="field"><span>Company name</span><input id="coname" type="text" required maxlength="40" placeholder="e.g. Leeward Air Charter"></label><div><button class="btn action" type="submit">Apply and pay ${money(R.fee)}</button></div></form>` : `<p class="small muted">Not yet: ${esc((chk.miss||[]).join(' · '))}</p>`}
     </section></main>`;
   }
@@ -2765,7 +2765,7 @@ function licenseCard(st){
     <div class="lic-body">
       <div class="lic-photo">${esc(st.pilot.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase())}</div>
       <div style="min-width:0"><p class="label">Pilot license</p><h2>${esc(st.pilot.name)}${st.pilot.call?` <span class="muted">"${esc(st.pilot.call)}"</span>`:''}</h2>
-        <p class="small">${esc(rankOf(st).name)} · ${(st.minutes/60).toFixed(1)} career hours · ${st.flights} flights · reputation ${st.reputation}</p>
+        <p class="small">${esc(rankOf(st).name)} · ${(st.minutes/60).toFixed(1)} h flown here · ${st.flights} flight${st.flights===1?"":"s"} · reputation ${st.reputation}</p>
         <div class="row" style="gap:6px;margin-top:8px">${rated.map(r=>`<span class="stamp">${RATINGS[r].code}</span>`).join('')}</div></div>
     </div></section>`;
 }
@@ -2929,7 +2929,7 @@ function unlockHintBase(st, m){
   const r=m.req||{}, miss=[];
   if(r.after && !st.story.done[r.after]){ const p=STORY.find(x=>x.id===r.after); miss.push(`finish “${p?p.title:r.after}”`); }
   (r.ratings||[]).forEach(x=>{ if(!st.ratings[x]) miss.push(RATINGS[x].n); });
-  if(r.hours && st.minutes/60 < r.hours) miss.push(`${r.hours} career hours (you have ${(st.minutes/60).toFixed(1)})`);
+  if(r.hours && st.minutes/60 < r.hours) miss.push(`${r.hours} hours flown here (you have ${(st.minutes/60).toFixed(1)})`);
   return miss;
 }
 /* the license a chapter's aircraft need that you don't have yet (the real blocker, not the hangar) */
@@ -3732,7 +3732,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.33';
+const TW_VERSION = '0.99.34';
 
 /* ---------- live map ---------- */
 
@@ -5282,7 +5282,7 @@ const CRIME = [
  /* ---------- ACT 1: CLEAN HANDS ---------- */
  {id:'CW1',arc:'Clean Hands',title:`The Extra Box`,chars:['dez','mari'],req:{},from:'TNCM',to:'TQPF',ac:['C172','DA40','C152','G36'],pax:1,cargo:40,cargoLabel:`a taped box with no label`,time:'day',dep:540,wx:'trades',
   hook:`A ten-minute hop to Anguilla, and a box that isn't on the manifest.`,
-  recap:`You flew Dez's unlabeled box to Anguilla. A man in a white pickup took it without a word, and Dez paid you $200 cash.`,
+  recap:`You flew Dez's unlabeled box to Anguilla. A man in a white pickup took it without a word, and Dez tried to pay you for it.`,
   brief:[`Coral Wing Air is behind on its bills, and Mari has been sleeping in her office. Your job today is simple: fly Dez to Anguilla in the Skyhawk.`,`At the plane, Dez slides a taped-up box behind the rear seat. "Favor for a friend," he says. "It's not on the manifest. Don't make it weird." Your hands are slick on the yoke before you've even started the engine.`],
   teach:[`Anguilla is about 10 nm north of Juliana. Climb to 2,500 ft and you'll see it straight ahead.`],
   out:{good:`A man in a white pickup is waiting by the fence. He takes the box, nods once and drives off. "See?" Dez grins. "Easy money."`,ok:`The man at the fence checks the box carefully before he takes it. "He's fussy," Dez shrugs. "Easy money."`,bad:`The box took a beating on that landing. The man at the fence opens it, checks inside and gives you a long look before he drives away.`},rep:{dez:4}},
@@ -6957,6 +6957,7 @@ WHATS_NEW.unshift(['0.99.30','Story sense pass. Network runs now have their own 
 WHATS_NEW.unshift(['0.99.31','Mari only asks about hull insurance once you own an airplane, Halcón no longer texts like you have never met, and Reyes no longer summons you for an interview when you already work for her.']);
 WHATS_NEW.unshift(['0.99.32','50 story fixes: characters who are gone stay gone (phone, home, case board, daily messages, dispatch), Reyes and Castillo lines match your choices, achievements fixed, endings match what you did, and clearer messages when a chapter flies tomorrow.']);
 WHATS_NEW.unshift(['0.99.33','Bug fixes: the Starling jet now needs your jet rating like every other jet, the story says exactly what you still need for a checkride, texts no longer arrive before you make the choice they depend on, Dez stays quiet while he is in custody, and many lines that contradicted your choices now match them.']);
+WHATS_NEW.unshift(['0.99.34','Bug fixes from a new-player playthrough: phone popups shrink out of the way after a few seconds, the phone opens on the tab with your new message, the badge no longer covers the phone icon, hours are labelled as hours flown here (not your whole logbook), daily costs include your rent, and the story card names who is speaking.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7940,7 +7941,7 @@ function loadedNowCard(st){
 function airframeHealthSection(st){
   const all=Object.keys(st.airframes||{}).filter(k=>AC[k]); if(!all.length) return '';
   const list=all.filter(k=>st.airframes[k].h<100 || isGrounded(st,k));   // only the ones that need attention
-  if(!list.length) return `<section class="panel"><div class="row between"><h3>Airframe health</h3><span class="small muted">All ${all.length} aircraft you've flown are in perfect shape.</span></div></section>`;
+  if(!list.length) return `<section class="panel"><div class="row between"><h3>Airframe health</h3><span class="small muted">${all.length===1?'The aircraft you\'ve flown is':'All '+all.length+' aircraft you\'ve flown are'} in perfect shape.</span></div></section>`;
   return `<section class="panel stack"><div class="row between"><h3>Airframe health</h3><span class="small muted">Gentle flying keeps them healthy. ${(typeof castGone==='function'&&castGone(S.st,'dez'))?'The night crew':'Dez'} repairs a little every night.</span></div>
     <div class="cards">${list.map(k=>{ const A=st.airframes[k]; const g=isGrounded(st,k); const cost=Math.round((100-A.h)*22/10)*10; return `<div class="cell stack" style="gap:6px"><div class="row between"><b>${esc(AC[k].n)}</b><span class="mono">${A.h}%</span></div>${healthBar(A.h)}<span class="tiny muted">${g?`Grounded until day ${A.grounded}`:A.log[0]?`Last flight: ${esc(A.log[0].why)}`:''}</span>${A.h<100?`<button class="btn sm" data-act="rush-repair" data-id="${k}" ${st.cash<cost?'disabled':''}>Rush repair · ${money(cost)}</button>`:''}</div>`; }).join('')}</div></section>`;
 }
@@ -8479,7 +8480,7 @@ function campaignCard(st){ const c=crime(st); const MC=mainChapters(); const ava
   const meters = c.on ? `<div class="sc-m"><span class="sc-rank">${esc(crimeRank(c))}</span><span>Power <b>${c.power}</b></span><span>Heat <b class="${c.heat>=60?'hot':''}">${c.heat}</b></span></div>` : '';
   let body='';
   if(next){ const n=MC.indexOf(next)+1; const mm=dynM(st,next); const acN=storyAircraft(st,next)[0]||next.ac[0]; const pa=playAction(st,next,availSet,n);
-    const met=k=>['mari','dez'].includes(k) || mainChapters().some(x=>x!==next && st.story.done[x.id] && (x.chars||[]).includes(k)); const who=mm.chars.filter(k=>CAST[k] && met(k)).map(k=>`<span class="sc-who"><span class="sc-avw">${avatar(k)}</span>${esc({reyes:'Reyes',castillo:'Castillo'}[k]||shortName(k))}</span>`).join('');
+    const spk=(typeof chapterVoice==='function'&&(chapterVoice(next.id)||{}).who)||null; const met=k=>['mari','dez'].includes(k) || k===spk || mainChapters().some(x=>x!==next && st.story.done[x.id] && (x.chars||[]).includes(k)); const who=mm.chars.filter(k=>CAST[k] && met(k)).map(k=>`<span class="sc-who"><span class="sc-avw">${avatar(k)}</span>${esc({reyes:'Reyes',castillo:'Castillo',hartwell:'Hartwell',medina:'Medina'}[k]||shortName(k))}</span>`).join('');
     let length=''; try{ const jj=storyJob(st,next,acN); length=`<span>~${durTxt(jj.est||plan(jj).est)}</span>`; }catch(_){}   // roughly how long the flight is
     body=`<div class="sc-next">
       <p class="sc-k">Chapter ${n}</p><h2>${esc(next.title)}</h2><p class="sc-hook">${esc(next.hook||'')}</p>
@@ -8501,13 +8502,13 @@ function fleetCrewHTML(st){ const d=st.story.done; const f=FLEET.filter(x=>d[x[0
   const crew=CREW.filter(k=>d[k.need]).map(k=>{ const lost=k.lost(c.flags,d); const has=c.crew&&c.crew[k.id];
     const hire = !k.cost ? `<button class="btn sm" data-act="hire" data-v="${k.id}">Bring on</button>` : st.cash<k.cost ? `<span class="small muted">Hire · ${money(k.cost)} (you need ${money(k.cost-st.cash)} more)</span>` : `<button class="btn sm" data-act="hire" data-v="${k.id}">Hire · ${money(k.cost)}</button>`;
     return `<div class="fc-row"><div><b>${esc(k.n)}</b><p class="small muted">${lost?'No longer with you.':esc(k.perk)}</p></div>${lost?'<span class="chip">Gone</span>':has?'<span class="chip good">On your crew</span>':hire}</div>`; }).join('');
-  return `<section class="panel fleet"><p class="label">Your operation</p><h3>Fleet</h3>${f.length?`<div class="fc-grid">${f.map(x=>`<div class="fc-ac"><b class="mono">${x[3]}</b><span>${esc(x[2])}</span><small>${esc(x[4])}</small>${UPKEEP[x[1]]?`<small class="mono">${money(UPKEEP[x[1]])}/day</small>`:''}</div>`).join('')}</div>`:'<p class="small muted">Your first jet comes in Act 2.</p>'}
+  return `<section class="panel fleet"><p class="label">Your operation</p><h3>Fleet</h3>${f.length?`<div class="fc-grid">${f.map(x=>`<div class="fc-ac"><b class="mono">${x[3]}</b><span>${esc(x[2])}</span><small>${esc(x[4])}</small>${UPKEEP[x[1]]?`<small class="mono">${money(UPKEEP[x[1]])}/day</small>`:''}</div>`).join('')}</div>`:`<p class="small muted">${st.ratings&&st.ratings.JET?'Castillo\'s Vision Jet is waiting for you in San Juan.':'Castillo\'s Vision Jet is yours to fly once you have your jet rating.'}</p>`}
     ${crew?`<h3 style="margin-top:16px">Crew</h3>${crew}`:''}</section>`; }
 
 /* Daily costs, your airline and dirty cash. (Safehouses are in the Property list.) */
-function operationHTML(st){ const c=crime(st); if(!c.on) return ''; const L=dailyCosts(st); const tot=L.reduce((s,x)=>s+x[1],0);
+function operationHTML(st){ const c=crime(st); if(!c.on) return ''; const L=dailyCosts(st).slice(); try{ const H=HOUSING[fin(st).housing]||HOUSING.bunk; if(H&&H.rent) L.unshift([`Rent: ${H.n}`, H.rent]); }catch(_){} const tot=L.reduce((s,x)=>s+x[1],0);
   return `<section class="panel op-panel"><p class="label">Your operation</p>
-    <h3>Daily costs <span class="mono">${money(tot)}</span></h3>${L.length?`<ul class="tight small">${L.map(x=>`<li>${esc(x[0])}: ${money(x[1])}</li>`).join('')}</ul>`:'<p class="small muted">Nothing yet. Jets and crew cost money every day.</p>'}${st.company?`<div class="fc-row" style="margin-top:12px"><div><b>${esc(st.company.name)}</b><p class="small muted">${st.company.fleet.length} aircraft of your own. Buy more, hire crews and put them on routes that earn while you rest.</p></div><button class="btn sm" data-act="nav" data-v="company">Open the airline</button></div>`:''}${crime(st).dirty?`<div class="fc-row" style="margin-top:12px"><div><b>Dirty cash ${money(crime(st).dirty)}</b><p class="small muted">You can't spend it until it's laundered.</p></div><button class="btn sm primary" data-act="nav" data-v="money">Launder it</button></div>`:''}</section>`; }
+    <h3>Daily costs <span class="mono">${money(tot)}</span></h3>${L.length?`<ul class="tight small">${L.map(x=>`<li>${esc(x[0])}: ${money(x[1])}</li>`).join('')}</ul>`:'<p class="small muted">Nothing yet.</p>'}${st.company?`<div class="fc-row" style="margin-top:12px"><div><b>${esc(st.company.name)}</b><p class="small muted">${st.company.fleet.length} aircraft of your own. Buy more, hire crews and put them on routes that earn while you rest.</p></div><button class="btn sm" data-act="nav" data-v="company">Open the airline</button></div>`:''}${crime(st).dirty?`<div class="fc-row" style="margin-top:12px"><div><b>Dirty cash ${money(crime(st).dirty)}</b><p class="small muted">You can't spend it until it's laundered.</p></div><button class="btn sm primary" data-act="nav" data-v="money">Launder it</button></div>`:''}</section>`; }
 
 function storyView(){
   const st=S.st; const c=crime(st); const MC=mainChapters(); const availSet=new Set(storyAvailable(st).map(m=>m.id)); const done=MC.filter(m=>st.story.done[m.id]); const next=MC.find(m=>!st.story.done[m.id]);
@@ -13636,20 +13637,21 @@ function phoneExpired(m){ if(!m || m.ans!=null) return false; const p=PHONE_POOL
 function phoneSweep(){ try{ if(!S.st) return; let n=0; twW().phone.msgs.forEach(m=>{ if(phoneExpired(m)){ m.ans=-1; m.ansT='No reply. That was a while ago now.'; m.reply=null; m.read=true; n++; } }); if(n) save(); }catch(_){} }
 (function(){ const base=phonePush; phonePush=function(m){ if(m && m.chAt==null) m.chAt=chDoneN(); const r=base.apply(this,arguments); setTimeout(phPop, 300); return r; }; })();
 (function(){ const base=phoneBadge; phoneBadge=function(){ phoneSweep(); return base.apply(this,arguments); }; })();
-(function(){ const base=openPhone; openPhone=function(){ phoneSweep(); document.querySelectorAll('.ph-pop').forEach(e=>e.remove()); return base.apply(this,arguments); }; })();
+(function(){ const base=openPhone; openPhone=function(tab){ phoneSweep(); document.querySelectorAll('.ph-pop').forEach(e=>e.remove()); if(!tab){ try{ const M=twW().phone.msgs.filter(m=>!m.read||phoneNeedsAnswer(m)); const nB=M.filter(phoneBiz).length, nP=M.length-nB, nG=(r5().gUnread||0); const pick = nP ? 'msgs' : nB ? 'biz' : nG ? 'group' : null; if(pick){ S._phTab=pick; S.phTab=pick; return base.call(this, pick); } }catch(_){} } return base.apply(this,arguments); }; })();
 (function(){ const base=toast; toast=function(t){ if(/^Your phone buzzes/.test(String(t||''))) return; return base.apply(this,arguments); }; })();
 function phPop(){ try{ const st=S.st; if(!st) return; if(document.querySelector('.cut,.title-screen,.tour-tip')){ clearTimeout(phPop._t); phPop._t=setTimeout(phPop, 1200); return; }
   const L=twW().phone.msgs.filter(m=>!m.read); document.querySelectorAll('.ph-pop').forEach(e=>e.remove()); if(!L.length) return;
   const who=[...new Set(L.map(m=>m.fromName||PH_WHO[m.from]||'Unknown number'))]; const top=L[0]; const tx=String(top.text||''); const more=L.length>1?`<p class="ph-pop-more">+ ${L.length-1} more from ${esc(who.slice(0,3).join(', '))}</p>`:'';
   const d=document.createElement('div'); d.className='ph-pop'; d.setAttribute('role','status');
   d.innerHTML=`<button class="ph-pop-x" aria-label="Dismiss" data-act="ph-pop-x">×</button><p class="ph-pop-k">New message</p><p class="ph-pop-who">${esc(top.fromName||PH_WHO[top.from]||'Unknown number')}</p><p class="ph-pop-t">${esc(tx.length>110?tx.slice(0,108)+'…':tx)}</p>${more}<button class="btn sm primary" data-act="w-phone">Open phone</button>`;
-  document.body.appendChild(d); }catch(_){} }
-document.addEventListener('click', e=>{ if(e.target.closest('[data-act="ph-pop-x"]')){ e.preventDefault(); document.querySelectorAll('.ph-pop').forEach(x=>x.remove()); try{ twW().phone.msgs.forEach(m=>{ m.read=true; }); save(); phoneBadge(); }catch(_){} } else if(e.target.closest('.ph-pop [data-act="w-phone"]')) setTimeout(()=>document.querySelectorAll('.ph-pop').forEach(x=>x.remove()),0); }, true);
+  document.body.appendChild(d); clearTimeout(phPop._m); phPop._m=setTimeout(()=>{ if(d.isConnected) d.classList.add('ph-mini'); }, 10000); }catch(_){} }
+document.addEventListener('click', e=>{ const mini=e.target.closest('.ph-pop.ph-mini'); if(mini){ e.preventDefault(); mini.remove(); try{ openPhone(); }catch(_){} return; } if(e.target.closest('[data-act="ph-pop-x"]')){ e.preventDefault(); document.querySelectorAll('.ph-pop').forEach(x=>x.remove()); try{ twW().phone.msgs.forEach(m=>{ m.read=true; }); save(); phoneBadge(); }catch(_){} } else if(e.target.closest('.ph-pop [data-act="w-phone"]')) setTimeout(()=>document.querySelectorAll('.ph-pop').forEach(x=>x.remove()),0); }, true);
 document.head.insertAdjacentHTML('beforeend', `<style>
 .ph-pop{position:fixed;bottom:84px;right:16px;z-index:9000;width:320px;max-width:calc(100vw - 32px);background:#161b20;border:1px solid #e8735a;border-radius:12px;padding:14px 16px 14px;box-shadow:0 14px 40px rgba(0,0,0,.55);-webkit-app-region:no-drag}
 .ph-pop p{margin:0}.ph-pop-k{font-size:12px;color:#e8735a;font-weight:600}.ph-pop-who{font-weight:700;margin-top:2px!important}.ph-pop-t{margin:4px 0 10px!important;color:#d6d9dc;line-height:1.4}.ph-pop-more{font-size:12px;color:#9aa3ab;margin:-4px 0 10px!important}
 .ph-pop-x{position:absolute;top:6px;right:8px;background:none;border:0;color:#9aa3ab;font-size:20px;cursor:pointer;line-height:1}
-.cb-phone b{background:#e8735a!important;color:#fff!important;font-weight:700!important;min-width:18px;height:18px;border-radius:9px!important;font-size:11px!important}
+.cb-phone b{background:#e8735a!important;color:#fff!important;font-weight:700!important;min-width:16px;height:16px;line-height:16px!important;border-radius:8px!important;font-size:10px!important;top:6px!important;right:2px!important;padding:0 4px!important}
+.ph-pop.ph-mini{width:auto;padding:8px 14px;cursor:pointer}.ph-pop.ph-mini .ph-pop-t,.ph-pop.ph-mini .ph-pop-more,.ph-pop.ph-mini .btn,.ph-pop.ph-mini .ph-pop-x{display:none}.ph-pop.ph-mini .ph-pop-who{display:inline;margin:0 0 0 6px!important}.ph-pop.ph-mini .ph-pop-k{display:inline}
 </style>`);
 AFTER_RENDER.push(function phPopKeep(){ if(!document.querySelector('.ph-pop') && S.st && twW().phone.msgs.some(m=>!m.read) && !phPop._dismissed) phPop(); });
 

@@ -185,20 +185,21 @@ function phoneExpired(m){ if(!m || m.ans!=null) return false; const p=PHONE_POOL
 function phoneSweep(){ try{ if(!S.st) return; let n=0; twW().phone.msgs.forEach(m=>{ if(phoneExpired(m)){ m.ans=-1; m.ansT='No reply. That was a while ago now.'; m.reply=null; m.read=true; n++; } }); if(n) save(); }catch(_){} }
 (function(){ const base=phonePush; phonePush=function(m){ if(m && m.chAt==null) m.chAt=chDoneN(); const r=base.apply(this,arguments); setTimeout(phPop, 300); return r; }; })();
 (function(){ const base=phoneBadge; phoneBadge=function(){ phoneSweep(); return base.apply(this,arguments); }; })();
-(function(){ const base=openPhone; openPhone=function(){ phoneSweep(); document.querySelectorAll('.ph-pop').forEach(e=>e.remove()); return base.apply(this,arguments); }; })();
+(function(){ const base=openPhone; openPhone=function(tab){ phoneSweep(); document.querySelectorAll('.ph-pop').forEach(e=>e.remove()); if(!tab){ try{ const M=twW().phone.msgs.filter(m=>!m.read||phoneNeedsAnswer(m)); const nB=M.filter(phoneBiz).length, nP=M.length-nB, nG=(r5().gUnread||0); const pick = nP ? 'msgs' : nB ? 'biz' : nG ? 'group' : null; if(pick){ S._phTab=pick; S.phTab=pick; return base.call(this, pick); } }catch(_){} } return base.apply(this,arguments); }; })();
 (function(){ const base=toast; toast=function(t){ if(/^Your phone buzzes/.test(String(t||''))) return; return base.apply(this,arguments); }; })();
 function phPop(){ try{ const st=S.st; if(!st) return; if(document.querySelector('.cut,.title-screen,.tour-tip')){ clearTimeout(phPop._t); phPop._t=setTimeout(phPop, 1200); return; }
   const L=twW().phone.msgs.filter(m=>!m.read); document.querySelectorAll('.ph-pop').forEach(e=>e.remove()); if(!L.length) return;
   const who=[...new Set(L.map(m=>m.fromName||PH_WHO[m.from]||'Unknown number'))]; const top=L[0]; const tx=String(top.text||''); const more=L.length>1?`<p class="ph-pop-more">+ ${L.length-1} more from ${esc(who.slice(0,3).join(', '))}</p>`:'';
   const d=document.createElement('div'); d.className='ph-pop'; d.setAttribute('role','status');
   d.innerHTML=`<button class="ph-pop-x" aria-label="Dismiss" data-act="ph-pop-x">×</button><p class="ph-pop-k">New message</p><p class="ph-pop-who">${esc(top.fromName||PH_WHO[top.from]||'Unknown number')}</p><p class="ph-pop-t">${esc(tx.length>110?tx.slice(0,108)+'…':tx)}</p>${more}<button class="btn sm primary" data-act="w-phone">Open phone</button>`;
-  document.body.appendChild(d); }catch(_){} }
-document.addEventListener('click', e=>{ if(e.target.closest('[data-act="ph-pop-x"]')){ e.preventDefault(); document.querySelectorAll('.ph-pop').forEach(x=>x.remove()); try{ twW().phone.msgs.forEach(m=>{ m.read=true; }); save(); phoneBadge(); }catch(_){} } else if(e.target.closest('.ph-pop [data-act="w-phone"]')) setTimeout(()=>document.querySelectorAll('.ph-pop').forEach(x=>x.remove()),0); }, true);
+  document.body.appendChild(d); clearTimeout(phPop._m); phPop._m=setTimeout(()=>{ if(d.isConnected) d.classList.add('ph-mini'); }, 10000); }catch(_){} }
+document.addEventListener('click', e=>{ const mini=e.target.closest('.ph-pop.ph-mini'); if(mini){ e.preventDefault(); mini.remove(); try{ openPhone(); }catch(_){} return; } if(e.target.closest('[data-act="ph-pop-x"]')){ e.preventDefault(); document.querySelectorAll('.ph-pop').forEach(x=>x.remove()); try{ twW().phone.msgs.forEach(m=>{ m.read=true; }); save(); phoneBadge(); }catch(_){} } else if(e.target.closest('.ph-pop [data-act="w-phone"]')) setTimeout(()=>document.querySelectorAll('.ph-pop').forEach(x=>x.remove()),0); }, true);
 document.head.insertAdjacentHTML('beforeend', `<style>
 .ph-pop{position:fixed;bottom:84px;right:16px;z-index:9000;width:320px;max-width:calc(100vw - 32px);background:#161b20;border:1px solid #e8735a;border-radius:12px;padding:14px 16px 14px;box-shadow:0 14px 40px rgba(0,0,0,.55);-webkit-app-region:no-drag}
 .ph-pop p{margin:0}.ph-pop-k{font-size:12px;color:#e8735a;font-weight:600}.ph-pop-who{font-weight:700;margin-top:2px!important}.ph-pop-t{margin:4px 0 10px!important;color:#d6d9dc;line-height:1.4}.ph-pop-more{font-size:12px;color:#9aa3ab;margin:-4px 0 10px!important}
 .ph-pop-x{position:absolute;top:6px;right:8px;background:none;border:0;color:#9aa3ab;font-size:20px;cursor:pointer;line-height:1}
-.cb-phone b{background:#e8735a!important;color:#fff!important;font-weight:700!important;min-width:18px;height:18px;border-radius:9px!important;font-size:11px!important}
+.cb-phone b{background:#e8735a!important;color:#fff!important;font-weight:700!important;min-width:16px;height:16px;line-height:16px!important;border-radius:8px!important;font-size:10px!important;top:6px!important;right:2px!important;padding:0 4px!important}
+.ph-pop.ph-mini{width:auto;padding:8px 14px;cursor:pointer}.ph-pop.ph-mini .ph-pop-t,.ph-pop.ph-mini .ph-pop-more,.ph-pop.ph-mini .btn,.ph-pop.ph-mini .ph-pop-x{display:none}.ph-pop.ph-mini .ph-pop-who{display:inline;margin:0 0 0 6px!important}.ph-pop.ph-mini .ph-pop-k{display:inline}
 </style>`);
 AFTER_RENDER.push(function phPopKeep(){ if(!document.querySelector('.ph-pop') && S.st && twW().phone.msgs.some(m=>!m.read) && !phPop._dismissed) phPop(); });
 

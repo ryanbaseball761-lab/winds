@@ -193,7 +193,7 @@ function checkrideReady(st, rid){
   const R=RATINGS[rid]; if(!R.req || st.ratings[rid]) return {ok:false, earned:!!st.ratings[rid]};
   const r=R.req, miss=[];
   (r.after||[]).forEach(x=>{ if(!st.ratings[x]) miss.push(`${RATINGS[x].n} first`); });
-  if(r.hours && st.minutes/60 < r.hours) miss.push(`${r.hours} career hours (you have ${(st.minutes/60).toFixed(1)})`);
+  if(r.hours && st.minutes/60 < r.hours) miss.push(`${r.hours} hours flown here (you have ${(st.minutes/60).toFixed(1)})`);
   if(r.flights && st.flights < r.flights) miss.push(`${r.flights} flights (you have ${st.flights})`);
   if(r.cash && st.cash < r.cash) miss.push(`${money(r.cash)} in the bank`);
   if(st.cooldown[rid] && st.cooldown[rid] > st.day) miss.push(`a day's rest before a retest`);

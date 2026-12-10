@@ -19,7 +19,7 @@ function unlockHintBase(st, m){
   const r=m.req||{}, miss=[];
   if(r.after && !st.story.done[r.after]){ const p=STORY.find(x=>x.id===r.after); miss.push(`finish “${p?p.title:r.after}”`); }
   (r.ratings||[]).forEach(x=>{ if(!st.ratings[x]) miss.push(RATINGS[x].n); });
-  if(r.hours && st.minutes/60 < r.hours) miss.push(`${r.hours} career hours (you have ${(st.minutes/60).toFixed(1)})`);
+  if(r.hours && st.minutes/60 < r.hours) miss.push(`${r.hours} hours flown here (you have ${(st.minutes/60).toFixed(1)})`);
   return miss;
 }
 /* the license a chapter's aircraft need that you don't have yet (the real blocker, not the hangar) */

@@ -65,7 +65,7 @@ function licenseCard(st){
     <div class="lic-body">
       <div class="lic-photo">${esc(st.pilot.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase())}</div>
       <div style="min-width:0"><p class="label">Pilot license</p><h2>${esc(st.pilot.name)}${st.pilot.call?` <span class="muted">"${esc(st.pilot.call)}"</span>`:''}</h2>
-        <p class="small">${esc(rankOf(st).name)} · ${(st.minutes/60).toFixed(1)} career hours · ${st.flights} flights · reputation ${st.reputation}</p>
+        <p class="small">${esc(rankOf(st).name)} · ${(st.minutes/60).toFixed(1)} h flown here · ${st.flights} flight${st.flights===1?"":"s"} · reputation ${st.reputation}</p>
         <div class="row" style="gap:6px;margin-top:8px">${rated.map(r=>`<span class="stamp">${RATINGS[r].code}</span>`).join('')}</div></div>
     </div></section>`;
 }
