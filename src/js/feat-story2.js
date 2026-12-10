@@ -9,10 +9,14 @@ function sf(){ try{ return S.st ? flagsOf(S.st) : {}; }catch(_){ return {}; } }
 /* a chapter's prologue that changes with what you've done: fn(flags, base) returns the shots */
 function proDyn(id, fn){ const base=(PRO[id]||[]).slice(); Object.defineProperty(PRO, id, {configurable:true, enumerable:true, get(){ try{ return fn(sf(), base.slice()); }catch(_){ return base.slice(); } }}); }
 /* a text that arrives a few seconds after a chapter's result, once */
-function storyText(afterId, msgFn, delay){ const key=afterId+'|'+(storyText.n=(storyText.n||0)+1); AFTER_RESULT.push(function(st, job, f, res){ if(job.story!==afterId || (res&&res.crash)) return; const w=twW(); w.st2=w.st2||{}; const k=key; if(w.st2[k]) return;
-  const m=msgFn(flagsOf(st), st); if(!m) return; w.st2p=w.st2p||{}; w.st2p[k]=m; setTimeout(()=>storyTextDeliver(k), delay||7000); }); }
-/* a text still waiting when the game was closed arrives the next time it opens */
-function storyTextDeliver(k){ if(!S.st) return; const w=twW(); w.st2=w.st2||{}; const m=w.st2p&&w.st2p[k]; if(w.st2p) delete w.st2p[k]; if(!m || w.st2[k]) { save(); return; } w.st2[k]=1; try{ phonePush(m); }catch(_){} save(); }
+const STORY_TEXT_FN={};
+function storyText(afterId, msgFn, delay){ const key=afterId+'|'+(storyText.n=(storyText.n||0)+1); STORY_TEXT_FN[key]={fn:msgFn, ch:afterId}; AFTER_RESULT.push(function(st, job, f, res){ if(job.story!==afterId || (res&&res.crash)) return; const w=twW(); w.st2=w.st2||{}; const k=key; if(w.st2[k]) return;
+  w.st2p=w.st2p||{}; w.st2p[k]=1; setTimeout(()=>storyTextDeliver(k), delay||7000); }); }
+/* the text is written when it arrives, after you've made that chapter's call (it used to be decided a moment before you chose).
+   A text still waiting when the game was closed arrives the next time it opens. */
+function storyTextDeliver(k){ if(!S.st) return; const st=S.st; const w=twW(); w.st2=w.st2||{}; const pend=w.st2p&&w.st2p[k]; if(!pend || w.st2[k]){ if(w.st2p) delete w.st2p[k]; save(); return; }
+  const def=STORY_TEXT_FN[k]; const waiting=typeof choicePending==='function' && choicePending(st); if(def && waiting && waiting.id===def.ch){ setTimeout(()=>storyTextDeliver(k), 5000); return; }
+  delete w.st2p[k]; let m=null; try{ m = def ? def.fn(flagsOf(st), st) : (typeof pend==='object' ? pend : null); }catch(_){} if(!m){ save(); return; } w.st2[k]=1; try{ phonePush(Object.assign({_story:1},m)); }catch(_){} save(); }
 setTimeout(function storyTextPending(){ try{ const w=S.st&&twW(); if(w&&w.st2p) Object.keys(w.st2p).forEach((k,i)=>setTimeout(()=>storyTextDeliver(k), 4000+i*3000)); }catch(_){} }, 1500);
 function addChoice(id, choice){ const m=STORY.find(x=>x.id===id); if(m && !m.choice) m.choice=choice; }
 
@@ -149,7 +153,7 @@ AFTER_RESULT.unshift(function storyWrongField(st, job, f, res){ if(job.kind!=='s
 
 /* New Game+ replays the story's texts and scenes too, not just the chapters */
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="ng-start"]'); if(!b||!S.st||!b.dataset.ok) return; const st=S.st, ng0=crime(st).ng||0; setTimeout(()=>{ if(S.st!==st || (crime(st).ng||0)===ng0) return; const w=twW();
-  ['st2','st2p','raidDay','raidPending','brokeScene','iv','ivDue','ivOpened','comeback','cleanUntil'].forEach(k=>delete w[k]); if(w.r5){ delete w.r5.halIntro; w.r5.gseen={}; }
+  ['st2','st2p','raidDay','raidPending','mariExtra','gz','brokeScene','iv','ivDue','ivOpened','comeback','cleanUntil'].forEach(k=>delete w[k]); if(w.r5){ delete w.r5.halIntro; w.r5.gseen={}; }
   if(w.phone&&w.phone.seen) for(const k of Object.keys(w.phone.seen)) if(/C[RW][0-9MBT]|VJ|HW|story/i.test(k)) delete w.phone.seen[k];
   st.ui=st.ui||{}; delete st.ui.cliffSeen; save(); }, 0); }, true);
 
@@ -175,3 +179,25 @@ briefDyn('CRM', (f,B)=>{ if(!f.ticoSchool) B=B.map(x=>x.replace('chattering abou
 outDyn('CR16','good', (f,t)=> f.mari ? t : t.replace('Mari, in the right seat, just shakes her head and laughs.','Your first officer just shakes his head and laughs.'));
 /* The Last Run: if Reyes has the ledgers, you don't */
 briefDyn('CR17', (f,B)=> f.ledgers ? B.map(x=>x.replace('you hold the airline, the ledgers, the routes and the pilots','Reyes has the ledgers. You hold the airline, the routes and the pilots')) : B);
+
+/* who is still around to text you: Dez is in prison if you let him take the fall, Mari has left the island if you let her go.
+   Only messages the story wrote for that moment come from them after that. */
+function castGone(st, who){ if(!st) return false; const d=(st.story&&st.story.done)||{}, f=flagsOf(st);
+  if(who==='dez') return !!(d.CR12 && f.dezJail); if(who==='mari') return !!(d.CR13 && !f.mari && !f.mariBooks); return false; }
+(function(){ const base=phonePush; phonePush=function(m){ try{ if(m && !m._story && !m.pid && castGone(S.st, m.from)){ if(!m.generic) return; const d=(S.st.story&&S.st.story.done)||{}; m=Object.assign({}, m, {from:'contact', fromName: d.CR15 ? 'Caribe Cargo ops' : 'Coral Wing ops'}); return base.call(this, m); } }catch(_){} return base.apply(this, arguments); }; })();
+/* the coach on the radio has to be someone who's actually around: not Dez the day he's arrested or once he's in prison,
+   not Mari once she's left. In a story chapter they're on the radio unless they're really aboard. */
+const STORY_ABOARD={CW1:['dez'], CR13:['mari']};
+(function(){ const base=coachFor; coachFor=function(job){ const st=S.st; const k=base(job); if(!st||!job) return k;
+  const away=c=> castGone(st,c) || (c==='dez' && job.story==='CR12');
+  if(!away(k)) return k; const alt=(job.chars||[]).find(c=>COACH_PILOTS.includes(c)&&CAST[c]&&!away(c)); if(alt) return alt;
+  if(!away('mari')) return 'mari'; if(!away('dez')) return 'dez'; return 'abe'; }; })();
+function coachAboard(job){ if(!job||job.kind!=='story') return true; const f=sf(); const on=(STORY_ABOARD[job.story]||[]).slice(); if(job.story==='CR16'&&f.mari) on.push('mari'); return on.includes(coachFor(job)); }
+AFTER_RENDER.push(function coachWhere(){ const a=S.st&&S.st.active; if(!a||coachAboard(a.job)) return; document.querySelectorAll('main p.tiny.muted').forEach(p=>{ if(/ is riding along today\.$/.test(p.textContent)) p.textContent=p.textContent.replace(/ is riding along today\.$/,' is on the radio today.'); }); });
+/* a chapter's decision is never skipped: if the game closed while it was on screen, it waits for you */
+function choicePending(st){ try{ const L=st&&st.last, j=L&&L.job; if(!j||j.kind!=='story'||(L.res&&L.res.crash)) return null; const m=CRIME.find(x=>x.id===j.story); if(!m||!m.choice) return null; return crime(st).choice[m.id]==null ? m : null; }catch(_){ return null; } }
+setTimeout(function choiceRecover(){ const st=S.st; if(!st||!choicePending(st)||S.showResult) return; if(document.querySelector('.title-screen')){ setTimeout(choiceRecover, 1500); return; } S.view='flight'; S.showResult=true; S.keepScroll=false; render(); window.scrollTo(0,0); }, 1200);
+AFTER_RENDER.push(function choiceWaiting(){ const st=S.st; if(!st||S.showResult||!['story','board'].includes(S.view)) return; const m=choicePending(st); if(!m) return; const main=document.querySelector('main'); if(!main||main.querySelector('.choice-waiting')) return; const h=crimeChoiceHTML(st); if(!h) return;
+  main.insertAdjacentHTML('afterbegin', `<div class="choice-waiting"><p class="label" style="color:var(--amb)">Unfinished business · ${esc(m.title)}</p>${h}</div>`); });
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="accept"],[data-act="accept-story"],[data-act="story-go"],[data-act="own-go"],[data-act="fly-practice"]'); if(!b||!S.st) return; const m=choicePending(S.st); if(!m) return;
+  e.preventDefault(); e.stopImmediatePropagation(); toast(`Make your call on “${m.title}” first.`); S.view='flight'; S.showResult=true; render(); window.scrollTo(0,0); }, true);

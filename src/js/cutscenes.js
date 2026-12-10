@@ -37,8 +37,10 @@ function cutSig(shots){ return (shots||[]).slice(0,3).map(s=>Array.isArray(s)?s[
 function cutscene(opt){
   const sig=cutSig(opt.shots);
   const forced=opt.replay||S._cutReplay; S._cutReplay=false;
-  if(!forced){ if([...document.querySelectorAll('.cut')].some(c=>c.dataset.sig===sig)) return; if(CUT_RECENT[sig] && Date.now()-CUT_RECENT[sig]<20000) return; }
-  if(document.querySelector('.cut')){ const tries=(opt._wait||0)+1; if(tries<120){ setTimeout(()=>cutscene(Object.assign(opt,{_wait:tries})), 500); } return; }
+  if(!forced){ const drop=()=>{ if(opt._pw){ opt._pw=0; S._prioWait=Math.max(0,(S._prioWait||0)-1); } }; if([...document.querySelectorAll('.cut')].some(c=>c.dataset.sig===sig)){ drop(); return; } if(CUT_RECENT[sig] && Date.now()-CUT_RECENT[sig]<20000){ drop(); return; } }
+  if(opt.prio && !opt._pw){ opt._pw=1; S._prioWait=(S._prioWait||0)+1; }
+  if(document.querySelector('.cut') || (!opt.prio && (S._prioWait||0)>0)){ const tries=(opt._wait||0)+1; setTimeout(()=>cutscene(Object.assign(opt,{_wait:tries})), tries<120?500:1500); return; }   /* wait as long as it takes: a queued scene is never dropped */
+  if(opt._pw){ opt._pw=0; S._prioWait=Math.max(0,(S._prioWait||0)-1); }
   CUT_RECENT[sig]=Date.now();
   try{ const a=S.st&&S.st.active, L=S.st&&S.st.last; const wx=(a&&a.job.wx)||(L&&L.job&&L.job.wx)||{}; if(/wave|storm|shower|rain/i.test(String(wx.k||wx.id||wx.type||wx.name||''))) opt.rain=true; }catch(_){}   // rain behind scenes on stormy flights
   const shots=opt.shots.slice(); const col=opt.col||'#c8962a';

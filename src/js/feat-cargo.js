@@ -22,7 +22,7 @@ const LOADS={
 function loadKind(job){ return job.network ? 'network' : (job.cat==='cargo' || (!job.pax && job.cargo)) ? 'cargo' : 'pax'; }
 function loadEligible(job){ return job && job.kind!=='story' && job.kind!=='check' && !job.practice && !job.company && !job.airline && !job.request && !job.scen; }
 function loadOpts(job){ const A=AC[job.ac]||{}; const L=LOADS[loadKind(job)]||[];
-  return L.filter(o=>{ if(o.heavy){ const free=(A.useful||0)-(job.pax||0)*200-(job.cargo||0); return free>350; } if(o.k==='fresh' && job.local) return false; if(o.k==='mail' && job.arch==='mail') return false; return true; }); }
+  return L.filter(o=>{ if(o.heavy){ const free=(A.useful||0)-(job.pax||0)*200-(job.cargoBase!=null?job.cargoBase:(job.cargo||0)); return free>350; } if(o.k==='fresh' && job.local) return false; if(o.k==='mail' && job.arch==='mail') return false; return true; }); }
 function loadOf(a){ const job=a&&a.job; if(!job||!job.load) return null; return (LOADS[loadKind(job)]||[]).find(o=>o.k===job.load)||null; }
 function loadPick(k){ const a=S.st&&S.st.active; if(!a||a.started||!loadEligible(a.job)) return; const job=a.job; const o=loadOpts(job).find(x=>x.k===k); if(!o) return;
   if(job.payBase==null) job.payBase=job.pay; if(job.cargoBase==null) job.cargoBase=job.cargo||0;
@@ -66,7 +66,7 @@ SIM_TICK.push(function loadMoment(){ const st=S.st, a=st&&st.active; if(!a||!a.s
 (function(){ if(typeof nightEdge!=='function') return; const o=nightEdge; nightEdge=function(job){ let e=o(job); const L=job&&job.network&&job.load&&(LOADS.network.find(x=>x.k===job.load)||{}); if(L&&L.edge) e+=L.edge; return e; }; })();
 
 /* at the ramp: what the load means once you're down */
-AFTER_RESULT.push(function loadResult(st, job, f, res){ if(!job.load) return; const o=(LOADS[loadKind(job)]||[]).find(x=>x.k===job.load); if(!o) return; const out=st.last&&st.last.out; const N=out&&out.notes; const say=t=>{ if(N) N.push(t); };
+AFTER_RESULT.push(function loadResult(st, job, f, res){ if(!job.load) return; let o=null; try{ o=loadOpts(job).find(x=>x.k===job.load); }catch(_){} o=o||(LOADS[loadKind(job)]||[]).find(x=>x.k===job.load); if(!o) return; const out=st.last&&st.last.out; const N=out&&out.notes; const say=t=>{ if(N) N.splice(Math.min(1,N.length),0,t); };   /* near the top: claims and tips matter more than routine notes */
   if(st.log&&st.log[0]) st.log[0].load=o.label||o.t;
   if(res.crash){ return; }
   const land=f&&f.landing; const pay=job.pay||0, base=job.payBase||pay;
@@ -77,7 +77,7 @@ AFTER_RESULT.push(function loadResult(st, job, f, res){ if(!job.load) return; co
   if(o.k==='premium'){ const n=job.pax||1, cost=o.cost*n; txn(st,-cost,'Catering','Champagne service'); const smooth=f && f.smooth!==false && land!=='hard' && land!=='firm'; if(smooth){ const tip=Math.round(cost*1.9/5)*5; txn(st,tip,'Tips & bonuses','Champagne service tips'); say(`Champagne service cost ${money(cost)}. A smooth ride brought back ${money(tip)} in tips.`); } else say(`Champagne service cost ${money(cost)}. After that landing, nobody was in a tipping mood.`); }
   if(o.heat){ const c=crime(st); crBump(c,'heat',o.heat); say(o.heat>0?`The extra package: Heat +${o.heat}.`:`A light load: Heat ${o.heat}.`); }
   /* the person at the other end texts you */
-  const to=job.local?job.from:job.to, place=(AP[to]&&(AP[to].city||AP[to].n))||to; const T={
+  const to=job.local?job.from:job.to, place=placeName(to); const T={
     fresh:land&&res.block&&job.est&&res.block>job.est+10?`Fish came in warm. I'll still serve it, but I won't tell anyone it's from you. – the chef in ${place}`:`Fish was perfect. Tonight's special is on you. Same time next week? – the chef in ${place}`,
     fragile:land==='hard'?`Two screens cracked. My insurance man says hello. – the shipper`:`Not a scratch. You're the first pilot who didn't break something. – the shipper`,
     mail:`The post office in ${place} says thank you. A little girl got her birthday card on her birthday.`,
