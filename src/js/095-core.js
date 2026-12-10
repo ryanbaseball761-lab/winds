@@ -46,7 +46,7 @@ function coldOpenShots(){ const st=S.st; if(!st || (st.log||[]).length>0 || st.s
     ['Princess Juliana Airport · 7:15 AM', null, `You're ${nm}, ${(st.backstory||'school')==='school'?'a newly licensed pilot':'a pilot'}, ${back}. Three weeks ago you answered an ad: "Charter pilot wanted. Low pay. Great views."`],
     ['Coral Wing Air', null, `Coral Wing Air is one hangar, two old Cessnas, whatever else Mari can rent that week, and a stack of unpaid bills. It flies mail, tourists and anything else that pays between the islands.`],
     ['Coral Wing Air', 'mari', `Morning. I'm Mari. I own this place, I fly the seven o'clock mail run, and I'm the reason the lights are still on. Mostly.`],
-    ['Coral Wing Air', null, `Mari took over the airline when her father died. The bank wants it back. Every flight you fly helps keep it alive.`],
+    ['Coral Wing Air', null, `Mari took over the business when her father died. The bank wants it back. Every flight you fly helps keep it alive.`],
     ['The hangar', 'dez', `Dez. I fix the planes, I fuel the planes, and I know everybody on this island. You need something, you ask me first.`],
     ['The hangar', null, `Dez has been Coral Wing's mechanic for twelve years. He always seems to have a little extra cash. You haven't asked why. Yet.`],
     {card:true,kicker:'How it works',title:'Every chapter is a real flight',sub:'<p>Each chapter is a flight you fly in Microsoft Flight Simulator. A short scene sets it up. Load the plane at the airport shown, start the engine, and the game follows you, then grades your landing.</p><p>After some flights you make a choice that changes the story.</p>'},

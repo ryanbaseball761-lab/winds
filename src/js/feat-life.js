@@ -73,7 +73,7 @@ LOAD_AIR.scenic=[['self','You bank gently over the reef. Every phone in the cabi
 /* ---------- 5. old choices come back ---------- */
 storyText('CR12', f=> f.boy||f.clinic ? {from:'contact', fromName:'Unknown number', text:`This is the mother from the Tortola night. My son is well. He still draws airplanes, every single day. Thank you.`} : null, 30000);
 storyText('CR14', f=> f.medinaDeal ? {from:'contact', fromName:'Rafael Medina', text:`I paid you fifty thousand to keep a door open, amigo. Doors swing both ways. Don't forget whose money that was.`} : null, 20000);
-storyText('CR5', f=> f.skim ? {from:'dez', fromName:'Dez', text:`The broker in Nevis says his count came up short once. Just once. He didn't say anything to Castillo. Yet. Be careful, rookie.`} : null, 25000);
+storyText('CR5', f=> f.skim ? {from:'dez', fromName:'Dez', text:`The broker in Nevis brought up that light count again. He still hasn't told Castillo. Yet. Be careful, rookie.`} : null, 25000);
 
 /* ---------- 6. a dispatcher line before the flight, an arrival moment after ---------- */
 function dispatchLine(st, job){ const done=(st.story&&st.story.done)||{}; const f=flagsOf(st); const dezHere=!done.CR12 || f.dezFree; const mariHere=!done.CR13 || f.mari || f.mariBooks; const pool=[mariHere&&'Mari', dezHere&&'Dez'].filter(Boolean); const k=job.load||'std'; const shady = job.network || k==='extra'; const who = shady ? (dezHere ? 'Dez' : 'Castillo\'s man') : pool.length ? pool[hashStr(job.id)%pool.length] : (done.CR15 ? 'Caribe Ops' : 'Ops');

@@ -166,7 +166,7 @@ function storyRoleName(m){ const n={ga:'light single',hp:'high-performance singl
 /* Which aircraft you can fly a chapter in right now (the one loaded in MSFS first, then the ones it was written for). */
 function storyAircraft(st, m){
   const own = Object.keys(AC).filter(k=>st.hangar[k] && storyRoleFits(st,m,k));
-  const list = m.ac.concat(own).filter(k=>((m.lend && m.ac.includes(k)) ? !!st.hangar[k] : canFly(st,k)) && apOk(st,m.to,k) && apOk(st,m.from,k)).filter(k=>!isGrounded(st,k));
+  const list = m.ac.concat(own).filter(k=>((m.lend && m.ac.includes(k)) ? (!!st.hangar[k] && (AC[k].req||[]).every(r=>st.ratings[r])) : canFly(st,k)) && apOk(st,m.to,k) && apOk(st,m.from,k)).filter(k=>!isGrounded(st,k));
   const L=S.simState==='live'?loadedAircraft():{}; return (L.id && list.includes(L.id)) ? [L.id, ...list.filter(x=>x!==L.id)] : list; }
 
 /* The flight for a story chapter. Earlier choices can change the chapter (dynM). */

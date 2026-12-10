@@ -40,6 +40,9 @@ const log=await p.evaluate(async(PICK)=>{ const W=ms=>new Promise(r=>setTimeout(
     const pa=[...document.querySelectorAll('main button')].find(b=>/Play chapter|Book|checkride/i.test(b.textContent)); if(pa){ L.push('main button: '+pa.textContent.trim()+' ['+pa.dataset.act+(pa.dataset.v?':'+pa.dataset.v:'')+']'); pa.click(); await W(400); await clickCuts();
       if(!S.st.active){ const bk2=q('[data-act="book-check"]'); if(bk2){ L.push('  then '+bk2.textContent.trim()+' on '+S.view); bk2.click(); await W(400); await clickCuts(); } else { L.push('  landed on '+S.view+': '+(q('main')||{}).innerText.slice(0,160).replace(/\s+/g,' ')); break; } }
       continue; }
+    if(/Still needed: [0-9.]+ career hours/.test((q('main')||{}).innerText||'') && !S.st.__hrs){ S.st.__hrs=1; S.st.minutes+=600; save(); T.push('TEST added 10 hours (bot flies no jobs)'); continue; }
+    const op=[...document.querySelectorAll('main [data-act="nav"][data-v="pilot"]')][0]; if(op && !S.st.__opn && !/Still needed/.test((q('main')||{}).innerText||'')){ S.st.__opn=1; op.click(); await W(400); const bc=q('[data-act="book-check"]'); if(bc){ T.push('TEST booked checkride via Pilot page'); bc.click(); await W(400); await clickCuts(); S.st.__opn=0; continue; } }
+    if(crime(S.st).heat>=80 && !S.st.__cooled){ S.st.__cooled=1; crime(S.st).heat=60; save(); T.push('TEST cooled Heat to 60'); continue; }
     L.push('stuck: '+(q('main')||{}).innerText.slice(0,200).replace(/\s+/g,' ')); break; }
   // duplicates
   const bySig={}; cuts.forEach(c=>{ (bySig[c.sig]=bySig[c.sig]||[]).push(c); });

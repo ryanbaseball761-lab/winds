@@ -20,7 +20,7 @@ function unlocked(k){ const st=S.st; if(!st) return false; const c=crime(st), w=
     case 'insurance': return Object.keys(st.owned||{}).length>0 || !!w.ins;
     case 'islands': return n>=3;
     case 'props': return st.cash>=15000 || Object.keys(w.props||{}).length>0 || !!(w.seenUnlock&&w.seenUnlock.props);
-    case 'loan': return c.on && !!d.CR4;
+    case 'loan': return c.on && !!d.CR5;
     case 'bribe': return c.on && ((c.heat||0)>=40 || Object.keys(w.bribes||{}).length>0 || !!(w.seenUnlock&&w.seenUnlock.bribe));
     case 'caseboard': return c.on && !!d.CR4;
   } return true; }

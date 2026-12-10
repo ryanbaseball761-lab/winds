@@ -107,15 +107,15 @@ const R4_TXT=[
   ['r4t1','tico',['CR8'],['CR11'],`They let me sit in the left seat of the Bonanza at Saba while it fueled. SABA!! I'm shaking`,[`Proud of you`,`🙏 couldn't have done it without you`],[`Show-off`,`ha. jealous`]],
   ['r4v1','vivienne',['VJ1','CR6'],['CR10'],`Champagne on the jet next time, or is that unprofessional? Asking for myself.`,[`Unprofessional`,`Boring. Fine.`],[`After we land`,`That's the spirit.`]],
   ['r4dz2','dez',['CR7'],['CR11'],`mari's been quiet. buy her lunch or something. not from me`,[`I'll do it`,`good`],[`Why me?`,`because she likes you better. obviously`]],
-  ['r4r1','reyes',['CR10'],['CR12'],`Saw your jet at Montego Bay. Nice landing. I'm not following you, the Caribbean is small.`,[`Sure`,`Fly safe.`],[`Thanks?`,`You're welcome.`]],
+  ['r4r1','reyes',['CR10'],['CRM'],`Saw your jet at Montego Bay. Nice landing. I'm not following you, the Caribbean is small.`,[`Sure`,`Fly safe.`],[`Thanks?`,`You're welcome.`]],
   ['r4t2','tico',['CRM'],['CR11'],`can I ask you something about Medina? not on the phone. never mind`,[`Call me`,`later. its fine`],[`Be careful`,`always`]],
-  ['r4m3','mari',['CR10'],['CR13'],`Found your first logbook entry from Coral Wing. 0.9 hours. You were so nervous.`,[`I wasn't!`,`You checked the fuel four times.`],[`Still am`,`Good. Stay that way.`]],
+  ['r4m3','mari',['CR10'],['CR11'],`Found your first logbook entry from Coral Wing. 0.9 hours. You were so nervous.`,[`I wasn't!`,`You checked the fuel four times.`],[`Still am`,`Good. Stay that way.`]],
   ['r4me1','medina',['CRM'],['CR13'],`My niece wants to be a pilot. I told her to ask you. Be nice.`,[`Happy to`,`Good.`],[`Tell her to go to school`,`Ha. She will.`]],
   ['r4dz3','dez',['CR12'],['CR15'],`hangar roof leaks over your parking spot. coincidence`,[`Fix it`,`fix it yourself rookie`],[`😂`,`😎`]],
   ['r4v2','vivienne',['VJ1','CR13'],['CR16'],`I sold the Florida house. Islands are home now. Don't make me regret it.`,[`You won't`,`Promise?`],[`Too late`,`Rude. Accurate.`]],
   ['r4m4','mari',['CR15'],['CRT'],`Whatever happens, the Cessna still has your seat set. Nobody touches it.`,[`Thank you`,`❤️`],[`Keep it that way`,`I will.`]],
 ];
-const R4_GATE={r4r1:f=>!f.informant, r4m4:f=>f.mari||f.mariBooks, r4dz3:f=>!f.dezJail};
+const R4_GATE={r4r1:f=>!f.informant, r4m4:f=>f.mari||f.mariBooks, r4dz3:f=>!!f.dezFree};
 R4_TXT.forEach(([id,from,need,not,text,a,b])=>PHONE_POOL.push({id, from, need, not, text, gate:R4_GATE[id], opts:[{t:a[0],reply:a[1],rep:{[from]:2}},{t:b[0],reply:b[1],rep:{[from]:1}}]}));
 
 /* ---- 11. a one-time tour of the Money page ---- */

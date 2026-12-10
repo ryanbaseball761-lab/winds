@@ -19,7 +19,7 @@ const PRO = {
       [`Phone call`,'castillo',`Nine bags. Don't count them. Money isn't a crime, my friend. Not until somebody asks where it came from.`],
       [`Cockpit`,null,`You run your hand along the glareshield. Last month you were flying a Cessna with a cracked seat.`]],
  CR6:[[`Juliana · 9:40 PM`,null,`A van pulls up to the jet with its lights off.`],
-      [`The ramp`,null,`Four people climb out. A mother. Her brother. A young man. A boy, maybe ten, holding an inhaler like a toy.`],
+      [`The ramp`,null,`Four people climb out of a minivan with no plates. A mother. Her brother. A young man. A boy, maybe ten, holding an inhaler like a toy.`],
       [`Phone call`,'castillo',`No stops. No radio. They paid for quiet.`]],
  CR7:[[`Beef Island, Tortola · 10:45 AM`,null,`A man in a wrinkled suit is running across the ramp, clutching a sandwich bag to his chest.`],
       [`The ramp`,null,`"Philippe Arnaud. I'm Mr. Castillo's lawyer. The police are at my office at noon. Please, can we go?"`],
@@ -70,6 +70,7 @@ const PRO_DYN = {
   CRB:f=>f.toldLawyer?[PRO.CRB[0],[`The ramp`,'castillo',`My lawyer says you had a lot to say about Dez. It doesn't matter. We're friends.`]].concat(PRO.CRB.slice(1)):null,
   /* Heavy: who's with you on the ramp, and what you've been doing since Cancún */
   CR16:f=>{ const L=f.mari?[[`Tocumen cargo ramp · 9:30 PM`,null,`The 747-8 freighter is the biggest thing on the airfield. Eighty tons are going in through the nose.`],[`The ramp`,'mari',`Eighty tons. I counted every pallet twice. Bring her home, partner.`]]:[PRO.CR16[0]];
+    L.push(f.war ? ['Phone call','castillo','You stole my pilots. Fine. But my buyers in Jamaica want eighty tons, and only you can fly the big airplane. Business is business.'] : f.warned ? ['Phone call','castillo','Cancún was a misunderstanding. The Medinas went home with nothing, and so did I. Make it up to me: eighty tons, the biggest run we ever did.'] : ['Phone call','castillo','No hard feelings about Cancún, eh? The Medinas got lucky. Make it up to me: eighty tons, the biggest run we ever did.']);
     if(f.war) L.push([`The ramp`,null,`Half of Castillo's pilots fly for you now. Tonight one of them is walking around your 747 with a flashlight, checking the tires for you.`]);
     if(f.patient) L.push([`The cockpit`,null,`Your notebook is forty pages long now. Dates, tail numbers, amounts. Castillo still thinks you're grateful.`]);
     L.push(f.mari?[`The ramp`,null,`Two years ago you were scared of a taped box in a Cessna. You stand under the wing and laugh out loud.`]:PRO.CR16[PRO.CR16.length-1]); return L; },

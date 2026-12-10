@@ -32,7 +32,7 @@ proDyn('CR11', (f,P)=>{ if(false && f.informant && !P.some(x=>Array.isArray(x)&&
   if(f.ticoSchool) P.push(['The ramp','tico','I passed my written test, boss. Ninety-two percent. You were right about me.']); return P; });
 
 /* ---------- Reyes closes in ---------- */
-storyText('CR9', f=> f.informant ? {from:'reyes', fromName:'Reyes', text:`Tuesdays, 9 PM, the pay phone outside the bakery in Marigot. Don't be late. Don't be clever.`} : f.warned ? {from:'reyes', fromName:'Reyes', text:`Castillo moved two airplanes the night after we talked. Funny timing. I'll remember that.`} : {from:'reyes', fromName:'Reyes', text:`Your lawyer was very good. Lawyers are expensive. I wonder who's paying.`}, 9000);
+storyText('CR9', f=> f.informant ? {from:'reyes', fromName:'Reyes', text:`Tuesdays, 9 PM, the pay phone outside the bakery in Marigot. Don't be late. Don't be clever.`} : f.warned ? {from:'reyes', fromName:'Reyes', text:`Castillo moved two airplanes the night after we talked. Funny timing. I'll remember that.`} : {from:'reyes', fromName:'Reyes', text:`Your lawyer was very good. I wonder who's paying for him.`}, 9000);
 storyText('CR10', f=> ({from:'reyes', fromName:'Reyes', text: f.informant ? `Jamaica. A CJ4, tail ending Kilo Romeo. Next time tell me before, not after.` : `Nice Citation. Did you know the CJ4 keeps a flight data recorder? I did.`}), 20000);
 storyText('CRM', f=> f.informant ? {from:'reyes', fromName:'Reyes', text:`Castillo is looking for a leak. Keep your head down this week.`} : null, 9000);
 /* chapter 16: the near-arrest on the ramp */
@@ -77,7 +77,7 @@ addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers
   const h=ENDING_REQ.home; ENDING_REQ.home=c=>(c.flags.paidMari||c.flags.mariBooks) ? null : h(c); })();
 /* and the years-later lines for the new choices */
 (function(){ const base=epilogue; epilogue=function(st){ const L=base(st); const f=flagsOf(st);
-  if(f.arnaudCopy) L.push(`Arnaud's files are still in a fuel drum in hangar three. Some nights you think about who else is on it.`);
+  if(f.arnaudCopy) L.push(crime(st).ending==='witness' ? `You gave Reyes the copy of Arnaud's files too. She never told you who else was on it.` : `Arnaud's files are still in a fuel drum in hangar three. Some nights you think about who else is on it.`);
   if(f.paidMari && !f.mari) L.push(`Coral Wing Air still flies the 7 a.m. mail run. Mari never mentions the bank letter, and you never ask.`);
   if(f.stash) L.push(`There's a safety deposit box in Curaçao that nobody else knows about. You've stopped counting what's in it.`);
   if(f.ticoSchool && f.ticoRan) L.push(`Tico got his license in Belize. His first logbook entry says: "For the boss."`);
@@ -93,7 +93,7 @@ addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers
   CR16:['You delivered all eighty tons.','You kept ten tons for yourself.','You tipped off Reyes about the buyers.']
 }); })();
 (function(){ if(typeof REACT==='undefined') return; Object.assign(REACT, {
-  CR7:[['castillo','Tidy people live longer. Remember that.'],['dez','A copy? You\'re either very smart or very stupid, rookie.'],['dez','The sea keeps secrets better than anyone I know.']],
+  CR7:[['castillo','Tidy people live longer. Remember that.'],['dez','You look like you haven\'t slept, rookie. Whatever it is, don\'t tell me.'],['dez','Castillo\'s people are tearing San Juan apart looking for a laptop. Glad it isn\'t us, rookie.']],
   CR8:[['castillo','Money. Good. I understand money.'],['tico','Flight school?! Boss. BOSS. I won\'t let you down.'],['castillo','A favor. I\'ll remember you asked for that.']],
   CR10:[['dez','Mari cried in the office today. Happy crying. I think.'],['castillo','Curaçao is lovely this time of year. I hear.'],['castillo','Now you\'re family.']],
   CR16:[['dez','Exact to the kilo. Word travels, rookie. Now everybody wants your planes.'],['dez','Ten tons, rookie? Somebody\'s going to count eventually.'],['reyes','Thank you. Delete this number.']]
@@ -184,7 +184,7 @@ briefDyn('CR17', (f,B)=> f.ledgers ? B.map(x=>x.replace('you hold the airline, t
    Only messages the story wrote for that moment come from them after that. */
 function castGone(st, who){ if(!st) return false; const d=(st.story&&st.story.done)||{}, f=flagsOf(st);
   if(who==='dez') return !!(d.CR12 && f.dezJail); if(who==='mari') return !!(d.CR13 && !f.mari && !f.mariBooks); if(who==='tico') return !!(d.CR11 && !f.ticoRan && !f.ticoHidden); return false; }
-(function(){ const base=phonePush; phonePush=function(m){ try{ if(m && !m._story && !m.pid && castGone(S.st, m.from)){ if(!m.generic) return; const d=(S.st.story&&S.st.story.done)||{}; m=Object.assign({}, m, {from:'contact', fromName: d.CR15 ? 'Caribe Cargo ops' : 'Coral Wing ops'}); return base.call(this, m); } }catch(_){} return base.apply(this, arguments); }; })();
+(function(){ const base=phonePush; phonePush=function(m){ try{ if(m && !m._story && !m.pid && (castGone(S.st, m.from) || (m.from==='dez' && S.st.story && S.st.story.done.CR11 && !S.st.story.done.CR12))){ if(!m.generic) return; const d=(S.st.story&&S.st.story.done)||{}; m=Object.assign({}, m, {from:'contact', fromName: d.CR15 ? 'Caribe Cargo ops' : 'Coral Wing ops'}); return base.call(this, m); } }catch(_){} return base.apply(this, arguments); }; })();
 /* the coach on the radio has to be someone who's actually around: not Dez the day he's arrested or once he's in prison,
    not Mari once she's left. In a story chapter they're on the radio unless they're really aboard. */
 const STORY_ABOARD={CW1:['dez'], CR13:['mari']};

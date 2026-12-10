@@ -135,7 +135,7 @@ const CRIME = [
   out:{good:`You land softly at Grand Case. Mari watches the sunset for a long time before she speaks.`,ok:`You land at Grand Case. Mari watches the sunset for a long time before she speaks.`,bad:`You land hard at Grand Case, and Mari doesn't comment. She has bigger things on her mind.`},
   choice:{q:`"I know what you are now," Mari says. "So tell me. Do I get on board, or do I get out?"`,opts:[
     {t:`Bring her in as your partner`,out:`Mari is quiet for a long time. Then: "If we do this, we do it my way. No more kids in the back." She turns out to be the best logistics mind the network has ever had.`,power:8,rep:{mari:10},flag:'mari'},
-    {t:`Let her walk away`,out:`Mari signs her half of Coral Wing over to you for one dollar and leaves on the morning ferry. The airline is yours now.`,power:6,con:1}]}},
+    {t:`Let her walk away`,out:`Mari signs Coral Wing over to you for one dollar and leaves on the morning ferry. The airline is yours now.`,power:6,con:1}]}},
 
  /* ---------- ACT 4: HEAVY METAL (airliners) ---------- */
  {id:'CR14',arc:'Heavy Metal',title:`Hartwell's Secret`,chars:['hartwell','castillo'],req:{after:'CR13',ratings:['ATP']},from:'TNCM',to:'MDSD',ac:LINER,pax:2,cargo:30000,cargoLabel:`15 tons of "machine parts"`,time:'day',dep:660,wx:'trades',

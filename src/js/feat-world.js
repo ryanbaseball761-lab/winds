@@ -49,13 +49,13 @@ const PHONE_POOL = [
   {id:'d2', from:'dez', need:['CR2'], not:['CR4'], text:`my friend says ur the calmest pilot hes had. thats worth money in this business`},
   {id:'m2', from:'mari', need:['CR2'], not:['CR3'], text:`Customs called the office asking about your Anguilla flights. I told them you're new. Are you ok?`,
     opts:[{t:`I'm fine. Just paperwork`, reply:`Ok. Just be careful who you fly for.`, rep:{mari:-1}}, {t:`I'll tell you later`, reply:`I'm holding you to that.`, rep:{mari:2}, flag:'promisedMari'}]},
-  {id:'c1', from:'castillo', need:['CR4'], not:['CR6'], text:`A good coffee should be followed by a good flight. Expect a call.`},
+  {id:'c1', from:'castillo', need:['CR4'], not:['CR6'], text:`Thank you for the coffee. Next time I choose the airport. Expect a call.`},
   {id:'h1', from:'hartwell', need:['CR5'], not:['CR8'], text:`Do look after the Vision Jet. She's the only thing in my life that does exactly what she's told. — L.H.`},
   {id:'r0', from:'unknown', need:['CR6'], not:['CR9'], text:`Nice landing in Tortola. We should talk sometime.`,
     opts:[{t:`Who is this?`, reply:`Someone who reads flight plans.`}, {t:`(Delete it)`, reply:null}]},
   {id:'t1', from:'tico', need:['CR8'], not:['CR11'], text:`boss i watched 4 hours of landing videos on youtube last night. ask me anything. ANYTHING`,
     opts:[{t:`What's a flare?`, reply:`when u pull back right before the ground!!! see i know stuff`, rep:{tico:3}}, {t:`Go to sleep, Tico`, reply:`ok boss 😴`, rep:{tico:1}}]},
-  {id:'r1', from:'reyes', need:['CR9'], not:['CR12'], crime:true, text:`Back in Punta Cana this week? Pretty weather for it. I'll be watching the forecast.`,
+  {id:'r1', from:'reyes', need:['CR10'], not:['CR12'], crime:true, gate:f=>!f.informant, text:`Back in Punta Cana this week? Pretty weather for it. I'll be watching the forecast.`,
     opts:[{t:`Just a charter`, reply:`Sure.`, heat:1}, {t:`(Don't answer)`, reply:null}]},
   {id:'c2', from:'castillo', need:['CR10'], not:['CR12'], crime:true, text:`The boy loads too slowly. Make him faster or I'll find someone who is.`,
     opts:[{t:`I'll talk to him`, reply:`Do.`, rep:{castillo:2}}, {t:`He's fine. Leave him alone`, reply:`Careful.`, rep:{castillo:-3, tico:3}, power:-1}]},
@@ -68,7 +68,7 @@ const PHONE_POOL = [
     opts:[{t:`I'm coming over`, reply:`Thank you.`, rep:{mari:4}}, {t:`I can't talk right now`, reply:`...`, rep:{mari:-3}}]},
   {id:'r2', from:'reyes', need:['CR12'], not:['CR14'], crime:true, text:`Dez still isn't talking. Loyalty like that should go both ways.`},
   {id:'h2', from:'hartwell', need:['CR13'], not:['CR14'], text:`Might I borrow you and an airliner next week? I have some papers that need a quiet trip.`},
-  {id:'c3', from:'castillo', need:['CR15'], not:['CRB'], crime:true, text:`Congratulations on the airline. I mean it. Half of it is mine, of course.`,
+  {id:'c3', from:'castillo', need:['CR15'], not:['CRB'], crime:true, text:`Congratulations on the airline. I mean it. Let's see how long you keep it.`,
     opts:[{t:`We'll talk`, reply:`We will.`}, {t:`It's mine`, reply:`Enjoy it while it is.`, rep:{castillo:-4}, heat:2}]},
   {id:'t3', from:'tico', need:['CR11'], text:`im ok boss. new number. dont look for me. thank u`, gate:f=>f.ticoRan},
   {id:'d4', from:'dez', need:['CR12'], not:['CR13'], text:`out. lawyer says i owe u. i say we're even. beer friday`, gate:f=>f.dezFree},
@@ -77,7 +77,7 @@ const PHONE_POOL = [
 ];
 
 function phoneEligible(p){ const st=S.st, w=twW(); if(w.phone.seen[p.id]) return false; const c=crime(st);
-  if(p.crime && !c.on) return false; if((p.need||[]).some(id=>!wDone(id))) return false; if((p.not||[]).some(id=>wDone(id))) return false; if(p.gate && !p.gate(wFlags())) return false; if(typeof castGone==='function' && castGone(st, p.from)) return false; return true; }
+  if(p.crime && !c.on) return false; if((p.need||[]).some(id=>!wDone(id))) return false; if((p.not||[]).some(id=>wDone(id))) return false; if(typeof choicePending==='function'){ const pend=choicePending(st); if(pend && (p.need||[]).includes(pend.id)) return false; } if(p.gate && !p.gate(wFlags())) return false; if(typeof castGone==='function' && castGone(st, p.from)) return false; return true; }
 /* a new text: the sender's display name comes from the pool; someone you've upset drops the friendly emoji */
 function phonePush(m){ const w=twW(); const p=m.pid&&PHONE_POOL.find(x=>x.id===m.pid); if(p&&p.fromName&&!m.fromName) m.fromName=p.fromName;
   const r=S.st.rep&&S.st.rep[m.from]; if(r!=null && r<25 && typeof m.text==='string') m.text=m.text.replace(/\s*[👍😴🙏❤️😂]+/g,'');
