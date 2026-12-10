@@ -10,7 +10,7 @@ function invOwned(k){ return !!(S.st && r4().inv[k]); }
 
 /* ---- 1. backstories ---- */
 const BACKSTORY = {
-  school:{n:'Fresh out of flight school', d:'The usual start: $1,200, 62 hours and a lot to prove.', fx:st=>{}},
+  school:{n:'Fresh out of flight school', d:'The usual start: $1,200, 62 hours from flight school in your logbook, and a lot to prove.', fx:st=>{}},
   bush:{n:'Bush pilot from Guyana', d:'Less money ($600), but 5 hours already flown here and the islanders trust you sooner.', fx:st=>{ st.cash=600; st.minutes+=300; st.flights+=2; st.reputation=26; }},
   airline:{n:'Let go by an airline', d:'Savings of $4,000, but your name is mud: reputation starts at 12.', fx:st=>{ st.cash=4000; st.reputation=12; }},
   local:{n:'Island kid, back home', d:'$800 and family on every island: Mari and Dez like you from day one.', fx:st=>{ st.cash=800; st.rep.mari=(st.rep.mari||10)+15; st.rep.dez=(st.rep.dez||10)+15; st.reputation=24; ['TFFG','TNCS','TQPF'].forEach(k=>{ if(AP[k]) st.visited[k]=true; }); }},
@@ -121,7 +121,7 @@ R4_TXT.forEach(([id,from,need,not,text,a,b])=>PHONE_POOL.push({id, from, need, n
 /* ---- 11. a one-time tour of the Money page ---- */
 AFTER_RENDER.push(function moneyTour(){ const st=S.st; if(!st || S.view!=='money') return; st.ui=st.ui||{}; if(st.ui.moneyTour) return; st.ui.moneyTour=1; save();
   const step=(n,t,d)=>`<li style="margin:0 0 12px"><b>${n}. ${t}</b><p class="small muted" style="margin:2px 0 0">${d}</p></li>`;
-  twSheet('How money works', `<ol style="list-style:none;padding:0;margin:0">${step(1,'Clean money','What you earn from legit jobs. Banks, fuel and the bills are paid from here.')}${step(2,'Dirty money','Network pay. You can\'t spend it openly: big buys with it raise Heat.')}${step(3,'Cleaning it','Run dirty money through a business to make it clean. It costs a cut and takes days.')}${step(4,'Daily costs','Upkeep for your planes and crew comes out every morning. Investments, lower down, cut it.')}</ol><button class="btn primary" data-act="sheet-close" onclick="twSheetClose()">Got it</button>`); });
+  twSheet('How money works', `<ol style="list-style:none;padding:0;margin:0">${crime(st).on ? step(1,'Clean money','What you earn from legit jobs. Banks, fuel and the bills are paid from here.')+step(2,'Dirty money','Pay from the network. You can\'t spend it openly: big buys with it raise Heat.')+step(3,'Cleaning it','Run dirty money through a business to make it clean. It costs a cut and takes days.')+step(4,'Daily costs','Rent and upkeep for your planes and crew come out every morning. The investments further down this page lower them.') : step(1,'Cash','What you earn from jobs. Fuel, rent and repairs are paid from here.')+step(2,'Daily costs','Rent and upkeep come out every morning when you sleep. Fly enough to stay ahead of them.')+step(3,'Savings and loans','Park spare cash in savings for interest, or borrow from the bank to buy a plane later.')+step(4,'Income statement','Everything you earn and spend shows up below, by week or by month.')}</ol><button class="btn primary" data-act="sheet-close" onclick="twSheetClose()">Got it</button>`); });
 
 /* ---- 12. a short scene when a load is seized ---- */
 AFTER_RESULT.push(function seizedScene(st, job){ const o=st.last&&st.last.out; if(!o||!job.network) return; if(!o.notes.some(n=>/They found the load/.test(n))) return; const to=job.to, isl=(AP[to]||{}).isl||to;

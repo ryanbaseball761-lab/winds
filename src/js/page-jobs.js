@@ -85,7 +85,7 @@ function boardView(){
   if(tab!=='all') jobs=jobs.filter(j=>jobTabOf(j)===tab);
   const sort=S.jobSort||'pay'; if(sort==='pay') jobs.sort((a,b)=>b.pay-a.pay); else if(sort==='short') jobs.sort((a,b)=>(a.est||plan(a).est)-(b.est||plan(b).est)); else jobs.sort((a,b)=>a.dep-b.dep);
   const lim=S.allJobs?999:6; const shown=jobs.slice(0,lim);
-  const tabs=[['all','All'],['network','Network runs'],['legit','Legit'],['special','Charters']].filter(([k])=>k==='all'||count(k)).map(([k,n])=>`<button class="${tab===k?'on':''}" data-act="job-tab" data-v="${k}">${n} <small>${count(k)}</small></button>`).join('');
+  const tabs=[['all','All'],['network','Network runs'],['legit','Legit'],['special','Charters']].filter(([k])=>k==='all'||(count(k)&&count(k)<count('all'))).map(([k,n])=>`<button class="${tab===k?'on':''}" data-act="job-tab" data-v="${k}">${n} <small>${count(k)}</small></button>`).join('');
   const rows=shown.filter(j=>canAcceptJob(st,j));
   /* rows you can accept; with a flight already booked, the jobs are shown as cards to browse */
   const list = rows.length ? `<div class="jlist"><div class="jl-head"><span>Departs</span><span>To</span><span>Job</span><span>Aircraft</span><span>Time</span><span>Pay</span></div>${rows.map(j=>jobRow(st,j)).join('')}</div>`

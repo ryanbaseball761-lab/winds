@@ -19,7 +19,7 @@ function playAction(st, m, availSet, n){
   const s=chapterStatus(st, m, availSet);
   const r = (()=>{
     if(!st.active && crime(st).on && fedsWatching(st) && CRIME_IDS.has(m.id)) return {btn:`<button class="btn" data-act="nav" data-v="board">Lie low first</button>`, note:`Heat ${crime(st).heat}: the feds are watching. Get it under 80 to play.`};
-    if(st.active) return {btn:`<button class="btn" data-act="nav" data-v="flight">Finish your current flight first</button>`, note:''};
+    if(st.active) return (st.active.job.story===m.id) ? {btn:`<button class="btn action big" data-act="nav" data-v="flight">▶ Go to this flight</button>`, note:''} : {btn:`<button class="btn" data-act="nav" data-v="flight">Finish your current flight first</button>`, note:`You're booked on ${esc(st.active.job.title)}.`};
     if(s.k==='ready') return {btn:`<button class="btn action big" data-act="accept-story" data-id="${m.id}">▶ Play chapter ${n}</button>`, note:''};
     if(s.k==='travel'){ const d=deadheadCost(st,s.at); return {btn:`<button class="btn action big" data-act="story-go" data-id="${m.id}" ${st.cash<d.cost?'disabled':''}>▶ Play chapter ${n}</button>`, note: d.cost ? `Starts at ${esc(s.at)}. Seat over: ${money(d.cost)}.` : `Starts at ${esc(s.at)}. The ride over is free.`}; }
     if(s.k==='aircraft' && s.need) return {btn:`<button class="btn primary" data-act="nav" data-v="pilot">${checkrideReady(st,s.need).ok?'Book the checkride':'See what it takes'}</button>`, note:`This chapter flies the ${m.ac.map(k=>AC[k]?AC[k].n:k).join(' or ')}. You need your ${RATINGS[s.need].n} first.`};
@@ -90,7 +90,7 @@ function storyView(){
   /* three tabs instead of one long scroll: the chapter you're on, the case file, and the people */
   const tab=S.storyTab||'chapter';
   const tabs=`<nav class="sh-tabs" role="tablist">${[['chapter','Chapter'],['case','Case file'],['people','People']].map(([k,n])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-act="story-tab" data-v="${k}">${n}</button>`).join('')}</nav>`;
-  const sideHTML = sNext?`<section class="panel sh-side"><h3>Starling</h3><p class="small muted">${esc(sNext.title)}. Private jet charters, clean money, nothing to do with Castillo.</p><div class="row" style="margin-top:8px">${chapterAction(st,sNext,availSet,true).replace(' &amp; start · $0',' &amp; start (free)')}</div></section>`:'';
+  const sideHTML = (sNext && st.story.done.CR4)?`<section class="panel sh-side"><p class="label">Side story</p><h3>${esc(sNext.title)}</h3><p class="small muted">Private jet charters for the Starling company. Clean money, nothing to do with Castillo.</p><div class="row" style="margin-top:8px">${chapterAction(st,sNext,availSet,true).replace(' &amp; start · $0',' &amp; start (free)')}</div></section>`:'';
   let pane='';
   if(tab==='chapter') pane=`${ngHTML(st)||''}${campaignCard(st)}
     ${epi.length?`<section class="panel"><h3>What became of everyone</h3><ul class="tight">${epi.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`:''}

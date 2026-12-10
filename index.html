@@ -2248,7 +2248,7 @@ function debriefView(job, p){
     ${job.bonus && !job.bonus.auto?`<div class="field"><span>Bonus objective: ${esc(job.bonus.text)}</span><div class="opt-group">${opt('bonus','1','Done it',false)}${opt('bonus','0','Not this time',true)}</div></div>`:''}
     ${sc?`<div class="field"><span>Sealed orders: ${esc(sc.n)}</span><div class="opt-group">${opt('scen','book','Handled by the book',true)}${opt('scen','messy','Handled, but messy',false)}${opt('scen','ignored','Ignored it',false)}</div></div>`:''}
     ${job.kind==='check'?`<fieldset class="field" style="border:0;padding:0;margin:0"><span>Checkride tasks completed</span>${job.tasks.map((t,i)=>`<label class="check"><input type="checkbox" name="task" value="${i}"> ${esc(t)}</label>`).join('')}</fieldset>`:''}
-    <div class="row"><button class="btn action" type="submit">Submit debrief</button><button class="btn" type="button" data-act="debrief-back">Back to briefing</button></div>
+    <div class="row"><button class="btn action" type="submit">Submit debrief</button><button class="btn" type="button" data-act="debrief-back">Back to the flight</button></div>
   </form></main>`;
 }
 
@@ -2765,7 +2765,7 @@ function licenseCard(st){
     <div class="lic-body">
       <div class="lic-photo">${esc(st.pilot.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase())}</div>
       <div style="min-width:0"><p class="label">Pilot license</p><h2>${esc(st.pilot.name)}${st.pilot.call?` <span class="muted">"${esc(st.pilot.call)}"</span>`:''}</h2>
-        <p class="small">${esc(rankOf(st).name)} · ${(st.minutes/60).toFixed(1)} hours · ${st.flights} flights · reputation ${st.reputation}</p>
+        <p class="small">${esc(rankOf(st).name)} · ${(st.minutes/60).toFixed(1)} career hours · ${st.flights} flights · reputation ${st.reputation}</p>
         <div class="row" style="gap:6px;margin-top:8px">${rated.map(r=>`<span class="stamp">${RATINGS[r].code}</span>`).join('')}</div></div>
     </div></section>`;
 }
@@ -2787,7 +2787,7 @@ function cockpitPhasesBase(st, job){
   const diesel = TO[1]==='diesel', rotax = TO[1]==='rotax';
   const runup = diesel ? [`FADEC test: hold the ECU test button until the check is done (no magnetos or mixture on this diesel)`] : rotax ? [`Run-up: ignition check at about 4,000 RPM`] : piston && TO[1] ? [`Run-up at ${TO[1]}: check both magnetos${['C152','DC3','BEAVER','GOOSE'].includes(job.ac)?' and carb heat':''}`] : [];
   return [
-    {n:`Preflight`, items:[`Walk around the aircraft: control surfaces, tires, oil and fuel caps`, a.fuel==='elec'?`Battery charged to 100%`:`Fuel on board: at least ${p.fuelLb.toLocaleString()} lb (${p.gal} gal)`, `Payload loaded: ${p.payload.toLocaleString()} lb, takeoff weight within limits`, `Weather: ${job.wx.n}, wind ${pad3(job.wx.dir)}° at ${job.wx.spd} kt`, ...(job.local||ZONE(AP[job.from].c)===ZONE(AP[job.to].c)?[]:[`International: flight plan filed, passports and paperwork aboard`]), job.pax?`Passenger briefing: belts, doors, exits, no phones in the cockpit`:`Cargo secured and tied down`]},
+    {n:`Preflight`, items:[`Walk around the aircraft: control surfaces, tires, oil and fuel caps`, a.fuel==='elec'?`Battery charged to 100%`:`Fuel on board: at least ${p.gal} gal (${p.fuelLb.toLocaleString()} lb), the trip plus a ${p.reserveMin||30}-minute reserve`, `Load: ${Math.max(0,p.payload-170).toLocaleString()} lb of passengers, bags and cargo plus you, takeoff weight within limits`, `Weather: ${job.wx.n}, wind ${pad3(job.wx.dir)}° at ${job.wx.spd} kt`, ...(job.local||ZONE(AP[job.from].c)===ZONE(AP[job.to].c)?[]:[`International: flight plan filed, passports and paperwork aboard`]), job.pax?`Passenger briefing: belts, doors, exits, no phones in the cockpit`:`Cargo secured and tied down`]},
     {n:`Start`, items: diesel ? [`Fuel pump on, engine master ON`,`Wait for the glow light to go out, then start`,`Check the engine and FADEC lights are out, oil pressure in the green`,`Avionics on, set frequencies and transponder code`] : jet ? [`Battery and APU on, FMS route ${job.from}–${job.to} loaded`,`Takeoff speeds set: V1/Vr about ${vr} kt`,`Engines start, monitor N2, ITT and oil pressure`,`After start: anti-ice as needed, flight controls checked`] : turbine ? [`Battery on, fuel pump on`,`Clear prop, starter engaged`,`Introduce fuel at light-off. Watch ITT and be ready to abort a hot start`,`Generator on, avionics on`] : [`Mixture rich, throttle cracked, beacon on`,`"Clear prop!" Starter engaged`,`Oil pressure in the green within 30 seconds`,`Avionics on, set frequencies and transponder code`]},
     {n:`Taxi`, items:[`Taxi clearance to runway ${dep.water?'(water: taxi to open water into the wind)':dep.rw}`,`Brakes checked as you start moving`,`Flight instruments: heading and turn coordinator moving correctly`,`Hold short of the runway`]},
     {n:`Before takeoff`, items:[...runup,`Flight controls free and correct`,`Trim set for takeoff, ${TO[0]}`,`Transponder ALT, lights on`,`Takeoff brief: runway ${dep.water?'(water)':dep.rw}, ${Math.round(dep.head)} kt head, ${Math.round(dep.xw)} kt cross. Rotate at ${vr} kt`,`If anything goes wrong before rotation: abort`]},
@@ -3527,7 +3527,7 @@ const LESSONS = [
   why:`Air gets thinner as you climb. The mixture knob (the red one) sets how much fuel goes in with that air. Too rich at altitude and the engine loses power, which is exactly what that "Incorrect fuel mixture" warning means.`,
   steps:[
    {t:`Climb above 3,000 ft.`, check:s=>!s.motion.onGround && s.position.altFt>3000, live:`Above 3,000 ft`},
-   {t:`Lean slowly (H key, or drag the red knob out) and watch the RPM rise.`},
+   {t:`Lean slowly (Ctrl+Shift+F2, or drag the red knob out) and watch the RPM rise.`},
    {t:`When RPM peaks and starts to drop, push it back in a little, just rich of peak. That's best power.`},
    {t:`Before you descend to land, push the mixture back to full rich.`}],
   tips:[`Below about 3,000 ft on a hot island day, full rich is fine in a 172.`,`Leaning saves fuel and keeps spark plugs clean in real engines.`],
@@ -3535,9 +3535,9 @@ const LESSONS = [
  {id:'L7', n:`Flaps and speed limits`, lvl:'Intermediate', min:10, icon:'🪶', setup:SETUP_172 + ` Climb to 3,000 ft first.`,
   why:`Flaps let you fly slower and descend steeper, but they have speed limits. Lower them too fast and you can damage them, and a damaged flap on one side will roll you over. This is the lesson that fixes that.`,
   steps:[
-   {t:`Slow below 110 knots: the top of the white arc on the airspeed tape.`, check:s=>!s.motion.onGround && s.motion.ias<110, live:`Below 110 kt`},
+   {t:`Slow below 110 knots: the most you can have with the first notch (10°) out.`, check:s=>!s.motion.onGround && s.motion.ias<110, live:`Below 110 kt`},
    {t:`Lower the first notch of flaps (F7).`, check:(s,x)=>x && x.flaps.handle>=1 && !x.flaps.overspeed, live:`Flaps 10°`},
-   {t:`Slow below 85 knots, then add more flaps.`, check:(s,x)=>x && x.flaps.handle>=2 && s.motion.ias<85 && !x.flaps.overspeed, live:`Flaps 20°+ at safe speed`},
+   {t:`Slow below 85 knots (the top of the white arc), then add more flaps.`, check:(s,x)=>x && x.flaps.handle>=2 && s.motion.ias<85 && !x.flaps.overspeed, live:`Flaps 20°+ at safe speed`},
    {t:`Add power, speed up, and retract the flaps one notch at a time (F6).`, check:(s,x)=>x && x.flaps.handle===0 && s.motion.ias>70, live:`Flaps up`}],
   tips:[`The white arc on the airspeed tape is the flap range. Stay inside it with any flaps out.`,`In the Vision Jet the limits are higher: about 190 knots for the first notch and 150 for full. Check the airspeed tape in any plane.`],
   real:`Every airplane's flap speeds are printed in its handbook. Pilots call them "Vfe," and they're often written on a placard in the cockpit.`},
@@ -3731,7 +3731,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.23';
+const TW_VERSION = '0.99.24';
 
 /* ---------- live map ---------- */
 
@@ -4236,7 +4236,7 @@ const TRAITS = {
   vip:{n:'VIP', i:'⭐', d:'Expects perfection and tips accordingly.'}
 };
 function makeManifest(job){
-  if(!job.pax || job.pax>9 || job.airline || job.kind==='check') return null;
+  if(!job.pax || job.pax>9 || job.airline || job.kind==='check' || job.kind==='story' || job.story) return null; /* story flights carry the cast, not random strangers */
   const R=rng(hashStr(job.id||job.title)); const pickR=a=>a[Math.floor(R()*a.length)];
   const pool = job.vip ? ['vip','business','photo','nervous'] : job.urgent ? ['business','nervous','sleeper','kid'] : job.arch==='honeymoon' ? ['photo','sleeper','nervous'] : job.local ? ['photo','kid','elder','nervous'] : ['nervous','photo','sleeper','business','kid','elder'];
   const out=[]; for(let i=0;i<job.pax;i++){ out.push({name:`${pickR(NAMES.first)} ${pickR(NAMES.last)}`, seat:`${Math.floor(i/2)+1}${i%2?'B':'A'}`, trait:pickR(pool)}); }
@@ -4401,10 +4401,10 @@ function atDeparture(job){ const s=S.sim; if(!s||!s.position||S.simState!=='live
 function syncPrefs(){ const st=S.st; st.sync = st.sync || {wx:true, time:true}; return st.sync; }
 /* adopt live weather automatically while parked at the departure field */
 function trySyncWx(){ const a=S.st&&S.st.active; if(!a || a.started || !syncPrefs().wx) return; const job=a.job; if(job.wx&&job.wx.live) return; if(!atDeparture(job)) return;
-  const w=simWx(job.wx); if(!w) return; job.wx=w; save(); toast('Briefing weather now matches MSFS.'); if(S.view==='flight') render(); }
+  const w=simWx(job.wx); if(!w) return; job.wx=w; save(); toast('Flight weather updated to match MSFS.'); if(S.view==='flight') render(); }
 /* show the per-item fix buttons */
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="pf-usetime"],[data-act="pf-usewx"]'); if(!b || !S.st || !S.st.active) return; const job=S.st.active.job;
-  if(b.dataset.act==='pf-usewx'){ const w=simWx(job.wx); if(w){ job.wx=w; toast('Briefing weather now matches MSFS.'); } }
+  if(b.dataset.act==='pf-usewx'){ const w=simWx(job.wx); if(w){ job.wx=w; toast('Flight weather updated to match MSFS.'); } }
   else { const m=simMinutes(); if(m==null) return; if(isNight(m) && !hasRating(S.st,'COMM')){ toast('Trainee pilots fly in daylight only. Set MSFS to daytime.'); return; } job.dep=Math.round(m/5)*5; if(job.dep>S.st.clock || S.st.clock-job.dep<720) S.st.clock=Math.max(S.st.clock, job.dep-5); toast(`Flight moved to ${hhmm(job.dep)} to match MSFS.`); }
   save(); render(); });
 /* hangar toggles */
@@ -4901,6 +4901,7 @@ const MAIN_ORDER = ['Coral Wing','The Buyout','Hartwell','Own Wings','The Tour',
 function mainChapters(){ return [].concat(...MAIN_ORDER.map(a=>STORY.filter(m=>m.arc===a))); }
 function chapterAction(st, m, availSet, small){
   const s = chapterStatus(st, m, availSet); const sz = small?'sm':''; const busy = !!st.active;
+  if(busy && st.active.job.story===m.id) return `<button class="btn action ${sz}" data-act="nav" data-v="flight">Go to this flight</button>`;
   if(busy && (s.k==='ready'||s.k==='travel')) return `<span class="chip">Finish your current flight first</span>`;
   if(s.k==='ready') return `<button class="btn action ${sz}" data-act="accept-story" data-id="${m.id}">Fly this chapter</button>`;
   if(s.k==='travel'){ const d=deadheadCost(st,s.at); return `<button class="btn action ${sz}" data-act="story-go" data-id="${m.id}" ${st.cash<d.cost?'disabled':''}>Fly in to ${esc(s.at)} &amp; start · ${money(d.cost)}</button>`; }
@@ -4941,7 +4942,7 @@ function refitJob(st, j, acId){ const keep={ac:j.ac,cargo:j.cargo,pax:j.pax}; j.
   if(p.over>0 || !p.range || !apOk(st,j.to,acId) || !apOk(st,j.from,acId) || j.pax>AC[acId].pax){ Object.assign(j,keep); return false; } j.pay=payFor(st,j); j.est=p.est; return true; }
 
 /* 2. type checkouts: fly a bigger aircraft than your license allows, with Mari in the right seat */
-ARCH.push({id:'checkout', label:'Type checkout', kind:'pax', w:0, cls:['hp','bush','twin','turbo','amph','stol'], need:'PPL', pax:[1,1], cargo:[0,40], char:'mari', story:()=>({title:'',client:'',paras:[]})});
+ARCH.push({id:'checkout', label:'Type checkout · with Mari', kind:'pax', w:0, cls:['hp','bush','twin','turbo','amph','stol'], need:'PPL', pax:[1,1], cargo:[0,40], char:'mari', story:()=>({title:'',client:'',paras:[]})});
 const CHECKOUT_TXT = {
   hp:`The Bonanza is fast, slippery and has retractable gear. Mari's rule: say "gear down, three green" out loud on every approach, even when nobody's listening.`,
   bush:`The Beaver's radial engine wants to swing the nose left on takeoff. Lots of right rudder, and let it fly itself off the water or runway.`,
@@ -6937,6 +6938,7 @@ WHATS_NEW.unshift(['0.99.20','The Island Gazette: a headline on the Jobs page ev
 WHATS_NEW.unshift(['0.99.21','31 fixes. A chapter decision is never skipped if the game closes on it, and you can\'t book past it. Chapter-end texts now follow the choice you just made. Dez in prison and Mari once she has left no longer text or coach you; island news comes from the ops desk instead. The chapter 5 ending plays first and is never dropped. Story continuity: Castillo gives his name in chapter 4, a consistent two-year timeline, chapter 6 leaves on time, no repeated lines in chapters 14 and 15, place names read naturally. Castillo\'s loan is no longer counted as income. The scenic route is in the flight plan, "Fill the hold" stays selected, load outcomes show near the top of the result, regulars are paid what they\'re promised. The unused light theme setting is gone. Safer loading of damaged saves.']);
 WHATS_NEW.unshift(['0.99.22','A proper start: the game now opens by introducing you, Coral Wing, Mari and Dez, then explains how chapters and money work. Quiet by default: no background music, no static, no computer voices (each can be turned on in Settings). Scenes only move on when you click, and the game no longer flashes between scenes. After landing, the result waits for you: press Continue to see what happens next. The page no longer jumps while you scroll. The flight page is less cluttered, the route map is a proper chart, and the phone is pointed out the first time. Story fixes: no peeking in the bag before takeoff, Castillo introduces himself, quotes are never cut in half, place names read naturally, choices explain what Power and Heat mean.']);
 WHATS_NEW.unshift(['0.99.23','Fixed the page jumping to the top while you scroll and screens changing by themselves: yokes, throttles and rudder pedals no longer count as a game controller. A quick tour of the flight page before your first flight. The phone no longer shows a dot when nothing is new. Watch the flight is back on every flight page. Checklists now use each aircraft own takeoff flaps, run-up and speeds (the Cessna 172 takes off with flaps 0 to 10 degrees, as the handbook says). The extra briefing button and the separate dispatch panel are folded into one optional details drawer.']);
+WHATS_NEW.unshift(['0.99.24','First-hour clean-up. Story flights no longer list random strangers as passengers. The chapter you are booked on says Go to this flight instead of Finish your current flight first, and the Story tab stops showing a 1 while you are booked. The phone tip only appears when a message is really new, and never on top of the tour. Fuel and load numbers now match between the setup boxes and the checklist. Lesson fixes: the Caravan lesson no longer asks you to raise fixed gear (it could never finish), correct mixture key and flap speeds for the 172, DA62 speeds corrected. The Money tour no longer talks about dirty money before the story gets there. The chapter card no longer leaks onto the Jobs page, the instructor badge no longer covers job pay, and the floating Back to your flight button no longer covers the last cards.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -6976,7 +6978,7 @@ function nowHTML(st){ const r=rightNow(st); if(!r) return ''; return `<div class
 function band(){
   const st=S.st; const rk=rankOf(st); const c=crime(st); const live=S.simState==='live';
   const cur = navGroup(S.view); const isCur = g => !!(cur && cur.v===g.v);
-  const ready = storyAvailable(st).filter(m=>MAIN_ORDER.includes(m.arc)).length;   // chapters you can play now
+  const ready = st.active ? 0 : storyAvailable(st).filter(m=>MAIN_ORDER.includes(m.arc)).length;   // chapters you can play now
   const urgent = urgentBanner(); const unread=S.notifs.length-S.notifSeen;
   const rankLine = c.on ? `${esc(crimeRank(c))}` : `${esc(rk.name)}`;   /* Power lives on the Story page; the header keeps only Heat */
   const tab = (g,i) => `<button class="cb-tab ${isCur(g)?'on':''}" data-act="nav" data-v="${g.v}" ${isCur(g)?'aria-current="page"':''} title="${g.n} (${i+1})"><span>${g.n}</span>${g.v==='story'&&ready?`<i class="cb-nb" title="${ready} chapter${ready>1?'s':''} ready to play">${ready}</i>`:''}</button>`;
@@ -7427,7 +7429,7 @@ const GEN_JOB_STEPS = [
     const pool=Object.keys(AC).filter(k=>st.hangar[k] && !canFly(st,k) && CHECKOUT_TXT[AC[k].cls] && !AC[k].custom && !['jet','regional','airliner','widebody'].includes(AC[k].cls) && AC[k].req.filter(r=>!st.ratings[r]).length<=2);
     let n=0; for(let t=0;t<10 && n<2 && pool.length;t++){ const acId=pick(pool); if(L.some(j=>j.ac===acId)) continue; const a=AC[acId];
       const to=pickDest(st, st.loc, acId, {id:'checkout'}, Math.max(25, 40*a.cruise/60)); if(!to) continue;
-      const dep=Math.round((st.clock+ri(30,150))/5)*5; const job={ id:uid(), kind:'gen', arch:'checkout', label:'Type checkout', cat:'pax', from:st.loc, to, local:false, tourNm:0, ac:acId, pax:1, cargo:20, dep, wx:genWx(st,to,null,dep), checkout:true, company:false };
+      const dep=Math.round((st.clock+ri(30,150))/5)*5; const job={ id:uid(), kind:'gen', arch:'checkout', label:'Type checkout · with Mari', cat:'pax', from:st.loc, to, local:false, tourNm:0, ac:acId, pax:1, cargo:20, dep, wx:genWx(st,to,null,dep), checkout:true, company:false };
       const p=plan(job); if(p.over>0 || !p.range) continue;
       job.title=`Checkout: ${a.n}`; job.client=CAST.mari.n; job.paras=[`Mari wants you checked out in Coral Wing's ${a.n} before the busy season. Your license doesn't cover it on your own yet, so she'll ride in the right seat as your instructor. Fly it to ${AP[to].isl} and back to her standards, and she'll sign your logbook.`, CHECKOUT_TXT[a.cls]];
       job.pay=Math.round(payFor(st,job)*0.45/10)*10; job.est=p.est; L.push(job); n++; pool.splice(pool.indexOf(acId),1); } },
@@ -8075,7 +8077,7 @@ function chapterHero(job, lead=''){
     <div class="row between"><p class="ch-kicker">${CRIME_IDS.has(m.id)?`Act ${CRIME_ACTS.findIndex(a=>a.arc===m.arc)+1} · ${esc(m.arc)} · Chapter ${mainChapters().indexOf(m)+1} of ${mainChapters().length}`:`${esc(m.arc)} · Chapter ${idx} of ${chs.length}${m.side?' · side story':''}`}</p><div class="row ch-cast">${(m.chars||[]).filter(k=>CAST[k]).map(k=>avatar(k)).join('')}</div></div>
     <h1>${esc(m.title)}</h1>${g?`<div class="ch-goal"><p class="ch-prev">${CRIME_IDS.has(m.id)&&prevChapter(m)?`<span>Previously</span> ${esc(recapOf(S.st,prevChapter(m)))}`:`<span>${CRIME_IDS.has(m.id)?'The setup':'Previously'}</span> ${esc(g[1])}`}</p><p class="ch-obj"><span>Your goal</span> ${esc(g[0])}</p></div>`:''}
     ${CRIME_IDS.has(job.story) ? '' : `<div class="ch-brief">${(job.paras||m.brief||[]).map(t=>`<p>${esc(t)}</p>`).join('')}</div>`}
-    ${feat?`<p class="ch-tip"><span>About ${esc(to.n)}</span> ${esc(feat)}</p>`:''}
+    ${feat?`<p class="ch-tip"><span>${m.feature?'About '+esc(to.n):'Flying tip'}</span> ${esc(feat)}</p>`:''}
   </div></section>`;
 }
 
@@ -8136,8 +8138,8 @@ function preflightHTML(job){
   const landRw = R.arr ? (R.arr.water ? 'water' : (ils && /^\s*[0-9]{2}[LRC]?\s*$/i.test(R.arr.rw) ? ils : esc(R.arr.rw))) : '';
   const rwBig = R.dep && !R.dep.water ? `<div class="su-rw"><span><small>Take off</small><b class="mono">${esc(R.dep.rw)}</b></span>${R.arr?`<i>→</i><span><small>Land</small><b class="mono">${landRw}</b></span>`:''}</div>` : `<div class="su-rw"><span><b>Into the wind</b></span></div>`;
   const tiles = [
-    tile('', '🅿','1. Spawn here', `<b>${esc(park.spot?park.spot.name:'GA ramp')}</b><p class="tiny">${esc(park.text)}</p>`, park.spot && live && S.sim.position && distNm({lat:S.sim.position.lat,lon:S.sim.position.lon},AP[job.from])<3 && S.sim.motion && S.sim.motion.gs<1 ? `<button class="btn" data-act="park-move">Move me there</button>`:''),
-    tile(fuel&&fuel.ok?'ok':'todo','⛽','2. Fuel &amp; weight', `<b>${fuelGal} gal of fuel</b><p class="tiny">${fuel?esc(fuel.t):(fuelGal>p.gal?p.gal+' gal for the trip + '+(fuelGal-p.gal)+' gal reserve':'Enough for the trip plus reserve')}. Load: ${payload} lb (people and bags).</p>`, live?`<button class="btn primary" data-act="pf-load" ${S.loading?'disabled':''}>${S.loading?'Loading…':'Load into MSFS'}</button>`:`<span class="tiny muted">Set in the MSFS fuel &amp; payload menu</span>`),
+    tile('', '🅿','1. Spawn here', `<b>${esc(park.spot?park.spot.name:((t=>t.charAt(0).toUpperCase()+t.slice(1))(park.text.split(' parking')[0]||'GA ramp')))}</b><p class="tiny">${esc(park.text)}</p>`, park.spot && live && S.sim.position && distNm({lat:S.sim.position.lat,lon:S.sim.position.lon},AP[job.from])<3 && S.sim.motion && S.sim.motion.gs<1 ? `<button class="btn" data-act="park-move">Move me there</button>`:''),
+    tile(fuel&&fuel.ok?'ok':'todo','⛽','2. Fuel &amp; weight', `<b>${fuelGal} gal of fuel</b><p class="tiny">${fuel?esc(fuel.t):'At least '+p.gal+' gal: the trip plus a '+(p.reserveMin||30)+'-minute reserve'}. Aboard: ${payload} lb of passengers, bags and cargo, plus you.</p>`, live?`<button class="btn primary" data-act="pf-load" ${S.loading?'disabled':''}>${S.loading?'Loading…':'Load into MSFS'}</button>`:`<span class="tiny muted">Set in the MSFS fuel &amp; payload menu</span>`),
     tile(time? (time.ok?'ok':'todo') : '', '🕙','3. Time of day', `<b>${hhmm(job.dep)} local</b><p class="tiny">${time?esc(time.t):'Set this time in MSFS before you load in.'}</p>`, time&&!time.ok&&time.act?`<button class="btn primary" data-act="${time.act}">${esc(time.actLabel)}</button>`:''),
     tile('rw','🛫','4. Runways', `${rwBig}<p class="tiny">Wind ${pad3(wx.dir)}° at ${wx.spd}${wx.gust?'G'+wx.gust:''} kt · ${esc(windTxt(R.dep))}${R.dep&&R.dep.over?' · <b class="bad-t">over this aircraft\'s crosswind limit</b>':''}</p>${ils?`<p class="small" style="margin-top:6px"><b>Approach: ILS ${ils}</b>, RNAV ${ils} as backup</p>`:''}`, ''),
     tile(wxc&&wxc.ok?'ok':'', '☁','5. Weather', `<b>${esc(wx.n)}</b><p class="tiny">${wxc?esc(wxc.ok?wxc.t:'MSFS can\'t be changed by add-ons. Use Live weather in MSFS and the briefing matches it.'):'Generated for this flight.'}</p>`, wxc&&wxc.act?`<button class="btn" data-act="${wxc.act}">${esc(wxc.actLabel)}</button>`:'')
@@ -8301,7 +8303,7 @@ function flightView(){
   const setup = `<section class="panel stack preflight fsetup" id="preflight">${preflightHTML(job)}</section>`;
   const briefing = isStory ? '' : `<details class="calm-more"><summary>${job.kind==='check'?'About this checkride':'Client briefing'}</summary><div class="calm-more-in">${briefingSection(job)}</div></details>`;
   /* the flight details drawer (a checkride already lists its tasks above, so they are left out here) */
-  const details = `<details class="calm-more flight-more"><summary>More details: weights, fuel, notices, route and aircraft (optional)</summary><div class="calm-more-in">${job.manifest?manifestHTML(job):''}${briefingGrid(st, job, p, false, isCheck)}</div></details>`;
+  const details = `<details class="calm-more flight-more"><summary>More details: weights, fuel, notices, route and aircraft (optional)</summary><div class="calm-more-in">${(()=>{ try{ const h=dispatchHTML(st, st.active); return dispatchUrgent(h)?'':h.replace('<details class="panel dispatch" ','<details class="panel dispatch dsp-in" open ').replace(/<summary[\s\S]*?<\/summary>/,''); }catch(_){ return ''; } })()}${job.manifest?manifestHTML(job):''}${briefingGrid(st, job, p, false, isCheck)}</div></details>`;
   return `<main class="wrap stack fade">${skipBar}${hero}${pass}${how}${tasks}${setup}${briefing}${guide}${details}</main>`;
 }
 /* ===================== JOBS PAGE =====================
@@ -8391,7 +8393,7 @@ function boardView(){
   if(tab!=='all') jobs=jobs.filter(j=>jobTabOf(j)===tab);
   const sort=S.jobSort||'pay'; if(sort==='pay') jobs.sort((a,b)=>b.pay-a.pay); else if(sort==='short') jobs.sort((a,b)=>(a.est||plan(a).est)-(b.est||plan(b).est)); else jobs.sort((a,b)=>a.dep-b.dep);
   const lim=S.allJobs?999:6; const shown=jobs.slice(0,lim);
-  const tabs=[['all','All'],['network','Network runs'],['legit','Legit'],['special','Charters']].filter(([k])=>k==='all'||count(k)).map(([k,n])=>`<button class="${tab===k?'on':''}" data-act="job-tab" data-v="${k}">${n} <small>${count(k)}</small></button>`).join('');
+  const tabs=[['all','All'],['network','Network runs'],['legit','Legit'],['special','Charters']].filter(([k])=>k==='all'||(count(k)&&count(k)<count('all'))).map(([k,n])=>`<button class="${tab===k?'on':''}" data-act="job-tab" data-v="${k}">${n} <small>${count(k)}</small></button>`).join('');
   const rows=shown.filter(j=>canAcceptJob(st,j));
   /* rows you can accept; with a flight already booked, the jobs are shown as cards to browse */
   const list = rows.length ? `<div class="jlist"><div class="jl-head"><span>Departs</span><span>To</span><span>Job</span><span>Aircraft</span><span>Time</span><span>Pay</span></div>${rows.map(j=>jobRow(st,j)).join('')}</div>`
@@ -8432,7 +8434,7 @@ function playAction(st, m, availSet, n){
   const s=chapterStatus(st, m, availSet);
   const r = (()=>{
     if(!st.active && crime(st).on && fedsWatching(st) && CRIME_IDS.has(m.id)) return {btn:`<button class="btn" data-act="nav" data-v="board">Lie low first</button>`, note:`Heat ${crime(st).heat}: the feds are watching. Get it under 80 to play.`};
-    if(st.active) return {btn:`<button class="btn" data-act="nav" data-v="flight">Finish your current flight first</button>`, note:''};
+    if(st.active) return (st.active.job.story===m.id) ? {btn:`<button class="btn action big" data-act="nav" data-v="flight">▶ Go to this flight</button>`, note:''} : {btn:`<button class="btn" data-act="nav" data-v="flight">Finish your current flight first</button>`, note:`You're booked on ${esc(st.active.job.title)}.`};
     if(s.k==='ready') return {btn:`<button class="btn action big" data-act="accept-story" data-id="${m.id}">▶ Play chapter ${n}</button>`, note:''};
     if(s.k==='travel'){ const d=deadheadCost(st,s.at); return {btn:`<button class="btn action big" data-act="story-go" data-id="${m.id}" ${st.cash<d.cost?'disabled':''}>▶ Play chapter ${n}</button>`, note: d.cost ? `Starts at ${esc(s.at)}. Seat over: ${money(d.cost)}.` : `Starts at ${esc(s.at)}. The ride over is free.`}; }
     if(s.k==='aircraft' && s.need) return {btn:`<button class="btn primary" data-act="nav" data-v="pilot">${checkrideReady(st,s.need).ok?'Book the checkride':'See what it takes'}</button>`, note:`This chapter flies the ${m.ac.map(k=>AC[k]?AC[k].n:k).join(' or ')}. You need your ${RATINGS[s.need].n} first.`};
@@ -8503,7 +8505,7 @@ function storyView(){
   /* three tabs instead of one long scroll: the chapter you're on, the case file, and the people */
   const tab=S.storyTab||'chapter';
   const tabs=`<nav class="sh-tabs" role="tablist">${[['chapter','Chapter'],['case','Case file'],['people','People']].map(([k,n])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-act="story-tab" data-v="${k}">${n}</button>`).join('')}</nav>`;
-  const sideHTML = sNext?`<section class="panel sh-side"><h3>Starling</h3><p class="small muted">${esc(sNext.title)}. Private jet charters, clean money, nothing to do with Castillo.</p><div class="row" style="margin-top:8px">${chapterAction(st,sNext,availSet,true).replace(' &amp; start · $0',' &amp; start (free)')}</div></section>`:'';
+  const sideHTML = (sNext && st.story.done.CR4)?`<section class="panel sh-side"><p class="label">Side story</p><h3>${esc(sNext.title)}</h3><p class="small muted">Private jet charters for the Starling company. Clean money, nothing to do with Castillo.</p><div class="row" style="margin-top:8px">${chapterAction(st,sNext,availSet,true).replace(' &amp; start · $0',' &amp; start (free)')}</div></section>`:'';
   let pane='';
   if(tab==='chapter') pane=`${ngHTML(st)||''}${campaignCard(st)}
     ${epi.length?`<section class="panel"><h3>What became of everyone</h3><ul class="tight">${epi.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`:''}
@@ -9053,7 +9055,7 @@ function applyMeasuredAircraft(){ try{ if(!S._acReal && S.st){ S._acReal=true; f
 /* an old save with no record of which tabs it has seen: mark the ones already unlocked */
 function initSeenTabs(){ try{ const st=S.st; if(st && !(st.ui && st.ui.seen)){ st.ui=st.ui||{}; st.ui.seen={}; for(const k in TAB_UNLOCK) if(TAB_UNLOCK[k].t(st)) st.ui.seen[k]=1; } }catch(_){} }
 /* a booked job from an old save gets its passenger manifest */
-function ensureManifest(){ const a=S.st&&S.st.active; if(a && a.job.manifest===undefined){ a.job.manifest = makeManifest(a.job); } }
+function ensureManifest(){ const a=S.st&&S.st.active; if(a && (a.job.manifest===undefined || (a.job.manifest && (a.job.kind==='story'||a.job.story)))){ a.job.manifest = makeManifest(a.job); } }
 
 /* ---------- 2. draw ---------- */
 
@@ -9571,7 +9573,7 @@ AFTER_RESULT.push(function reactText(st, job, f, res){ if(!res || job.kind==='ch
   const fpm=f&&f.simFpm, ap=AP[(f&&f.landedAt)||job.to]||{}, isl=placeName((f&&f.landedAt)||job.to), first=!st.visited||st.visited[job.to]===1, crime_=crime(st).on, story=job.kind==='story';
   let m=null;
   if(res.crash) m={from:'dez', text:`heard about ${isl}. you ok? the plane isn't. call me when you can`};
-  else if(fpm!=null && fpm<90) m={from:'mari', text:`Tower at ${job.to} says you put it on at ${fpm} fpm. Don't let it go to your head. (Nice.)`};
+  else if(fpm!=null && fpm>=15 && fpm<90) m={from:'mari', text:`Tower at ${job.to} says you put it on at ${fpm} fpm. Don't let it go to your head. (Nice.)`};
   else if(fpm!=null && fpm>450) m={from:'dez', text:`${fpm} fpm into ${isl}?? i'm going to be checking that gear all night`};
   else if(res.grade==='A' && story && crime_) m={from:'castillo', text:`Clean work at ${isl}. I notice clean work.`};
   else if(first && ap.n) m={from:'mari', text:`First time into ${ap.n}? Tell me how it was. Some of those approaches look easier on the chart.`};
@@ -9839,10 +9841,10 @@ function dispatchHTML(st, a){ const j=a.job; const p=plan(j); const s=S.sim; con
       <div><h3>Fuel</h3><table class="w-tab"><tbody><tr><td>Trip</td><td class="mono">${lb(p.tripLb)}</td></tr>${p.contLb?`<tr><td>Contingency</td><td class="mono">${lb(p.contLb)}</td></tr>`:''}<tr><td>Reserve (${p.reserveMin} min)</td><td class="mono">${lb(p.resLb)}</td></tr>${p.altCode&&p.altLb?`<tr><td>Alternate ${esc(p.altCode)}</td><td class="mono">${lb(p.altLb||0)}</td></tr>`:''}${(()=>{ const x=p.fuelLb-p.tripLb-(p.contLb||0)-p.resLb-(p.altLb||0); return x>5?`<tr><td>Taxi, and rounding up</td><td class="mono">${lb(x)}</td></tr>`:''; })()}<tr><td><b>Planned</b></td><td class="mono"><b>${p.gal} gal</b></td></tr>${loadedGal!=null?`<tr><td>In the tanks now</td><td class="mono" style="${loadedGal<p.gal?'color:var(--bad)':''}">${loadedGal} gal</td></tr>`:''}</tbody></table>${fuelLine}</div>
       <div><h3>NOTAMs</h3><ul class="dsp-notam">${notamsFor(j).map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>
     </div></details>`; }
+function dispatchUrgent(html){ return /^<details class="panel dispatch" open/.test(html); }
+/* the dispatch tables live in the flight page's details drawer (page-flight.js); only when something needs doing do they stand alone under the ticket */
 AFTER_RENDER.push(function dispatchPanel(){ const st=S.st, a=st&&st.active; if(S.view!=='flight' || !a || a.started || S.showResult) return; const main=document.querySelector('main'); if(!main || main.querySelector('.dispatch')) return;
-  const pass=main.querySelector('.pass'); if(!pass) return; const d=document.createElement('div'); d.innerHTML=dispatchHTML(st,a); const el=d.firstElementChild;
-  /* only stand alone when something needs doing (a short fuel load, overweight); otherwise it lives in the one details drawer */
-  const more=main.querySelector('.flight-more .calm-more-in'); if(!el.open && more){ el.classList.add('dsp-in'); el.open=true; el.querySelector('summary').remove(); more.prepend(el); } else pass.after(el); });
+  const pass=main.querySelector('.pass'); if(!pass) return; const h=dispatchHTML(st,a); if(!dispatchUrgent(h)) return; const d=document.createElement('div'); d.innerHTML=h; pass.after(d.firstElementChild); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act]'); if(!b||!S.st) return; const a=S.st.active; const k=b.dataset.act;
   if(k==='ui-slip' && a){ a.slipRead=1; twSfx('paper'); save(); S.keepScroll=true; render(); }
   else if(k==='ui-topoff' && a){ a.fuelChecked=1; twSfx('switch'); save(); toast('Topped off. Load the fuel again in MSFS if you already did.'); S.keepScroll=true; render(); } });
@@ -9966,7 +9968,7 @@ html.bigscreen body.flying .rs b{font-size:28px}html.bigscreen .radar,html.bigsc
 html.bigscreen body.flying .beat .bt-t{font-size:26px}
 @media (max-width:900px){ .dispatch .dsp-grid{grid-template-columns:1fr} .rs-host{flex-direction:column;align-items:stretch} .radar{display:none} }
 `; document.head.appendChild(s); })();
-document.addEventListener('toggle', e=>{ if(e.target.classList && e.target.classList.contains('dispatch')) S._dspOpen=e.target.open; }, true);
+document.addEventListener('toggle', e=>{ if(e.target.classList && e.target.classList.contains('dispatch') && !e.target.classList.contains('dsp-in')) S._dspOpen=e.target.open; }, true);
 (function(){ const s=document.createElement('style'); s.textContent=`details.dispatch>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:12px;margin-bottom:0;border-bottom:0;padding-bottom:0}details.dispatch>summary::-webkit-details-marker{display:none}details.dispatch>summary::after{content:"Show";margin-left:auto;font-size:13px;color:var(--muted);border:1px solid var(--line-2);padding:3px 10px}details.dispatch[open]>summary::after{content:"Hide"}details.dispatch[open]>summary{margin-bottom:14px}`; document.head.appendChild(s); })();
 
 /* menu music between flights (MUSIC.TRACKS.hangar, 096-core.js) */
@@ -10052,7 +10054,7 @@ function drawChapterCard(st){ const L=st.last, j=L.job, o=L.out; const cv=docume
   let y=wrap(story, 60, 350, 1080, 46, 4);
   if(picked){ g.fillStyle='#8f989f'; g.font='500 26px "IBM Plex Sans",sans-serif'; g.fillText('You chose', 60, y+70); g.fillStyle='#f0a53a'; g.font='600 34px "IBM Plex Sans",sans-serif'; g.fillText(picked, 60, y+112); }
   g.fillStyle='#5d666d'; g.font='400 22px "IBM Plex Mono",monospace'; g.fillText(`${st.pilot.name} · day ${st.day}`, 60, 600); return cv; }
-AFTER_RENDER.push(function chapterCardButton(){ const st=S.st, L=st&&st.last; if(!S.showResult || !L || !L.job || L.job.kind!=='story' || L.res.crash) return; const main=document.querySelector('main'); if(!main || main.querySelector('.ch-card')) return;
+AFTER_RENDER.push(function chapterCardButton(){ const st=S.st, L=st&&st.last; if(S.view!=='flight' || !S.showResult){ document.querySelectorAll('main .ch-card').forEach(e=>e.remove()); return; } if(!S.showResult || !L || !L.job || L.job.kind!=='story' || L.res.crash) return; const main=document.querySelector('main'); if(!main || main.querySelector('.ch-card')) return;
   const d=document.createElement('section'); d.className='panel row between ch-card'; d.innerHTML=`<div><p class="label">Chapter card</p><p class="small muted">A picture of this chapter: route, grade and what you chose.</p></div><div class="row" style="gap:6px"><button class="btn sm" data-act="share-discord" data-what="chapter">Share to Discord</button><button class="btn sm ghost" data-act="ch-card">Save image</button></div>`;
   const anchor=main.querySelector('.beta-fb')||main.lastElementChild; anchor.after(d); });
 document.addEventListener('click', async e=>{ const b=e.target.closest('[data-act="ch-card"]'); if(!b||!S.st||!S.st.last) return; const blob=await new Promise(r=>drawChapterCard(S.st).toBlob(r,'image/png'));
@@ -10558,7 +10560,7 @@ function invOwned(k){ return !!(S.st && r4().inv[k]); }
 
 /* ---- 1. backstories ---- */
 const BACKSTORY = {
-  school:{n:'Fresh out of flight school', d:'The usual start: $1,200, 62 hours and a lot to prove.', fx:st=>{}},
+  school:{n:'Fresh out of flight school', d:'The usual start: $1,200, 62 hours from flight school in your logbook, and a lot to prove.', fx:st=>{}},
   bush:{n:'Bush pilot from Guyana', d:'Less money ($600), but 5 hours already flown here and the islanders trust you sooner.', fx:st=>{ st.cash=600; st.minutes+=300; st.flights+=2; st.reputation=26; }},
   airline:{n:'Let go by an airline', d:'Savings of $4,000, but your name is mud: reputation starts at 12.', fx:st=>{ st.cash=4000; st.reputation=12; }},
   local:{n:'Island kid, back home', d:'$800 and family on every island: Mari and Dez like you from day one.', fx:st=>{ st.cash=800; st.rep.mari=(st.rep.mari||10)+15; st.rep.dez=(st.rep.dez||10)+15; st.reputation=24; ['TFFG','TNCS','TQPF'].forEach(k=>{ if(AP[k]) st.visited[k]=true; }); }},
@@ -10669,7 +10671,7 @@ R4_TXT.forEach(([id,from,need,not,text,a,b])=>PHONE_POOL.push({id, from, need, n
 /* ---- 11. a one-time tour of the Money page ---- */
 AFTER_RENDER.push(function moneyTour(){ const st=S.st; if(!st || S.view!=='money') return; st.ui=st.ui||{}; if(st.ui.moneyTour) return; st.ui.moneyTour=1; save();
   const step=(n,t,d)=>`<li style="margin:0 0 12px"><b>${n}. ${t}</b><p class="small muted" style="margin:2px 0 0">${d}</p></li>`;
-  twSheet('How money works', `<ol style="list-style:none;padding:0;margin:0">${step(1,'Clean money','What you earn from legit jobs. Banks, fuel and the bills are paid from here.')}${step(2,'Dirty money','Network pay. You can\'t spend it openly: big buys with it raise Heat.')}${step(3,'Cleaning it','Run dirty money through a business to make it clean. It costs a cut and takes days.')}${step(4,'Daily costs','Upkeep for your planes and crew comes out every morning. Investments, lower down, cut it.')}</ol><button class="btn primary" data-act="sheet-close" onclick="twSheetClose()">Got it</button>`); });
+  twSheet('How money works', `<ol style="list-style:none;padding:0;margin:0">${crime(st).on ? step(1,'Clean money','What you earn from legit jobs. Banks, fuel and the bills are paid from here.')+step(2,'Dirty money','Pay from the network. You can\'t spend it openly: big buys with it raise Heat.')+step(3,'Cleaning it','Run dirty money through a business to make it clean. It costs a cut and takes days.')+step(4,'Daily costs','Rent and upkeep for your planes and crew come out every morning. The investments further down this page lower them.') : step(1,'Cash','What you earn from jobs. Fuel, rent and repairs are paid from here.')+step(2,'Daily costs','Rent and upkeep come out every morning when you sleep. Fly enough to stay ahead of them.')+step(3,'Savings and loans','Park spare cash in savings for interest, or borrow from the bank to buy a plane later.')+step(4,'Income statement','Everything you earn and spend shows up below, by week or by month.')}</ol><button class="btn primary" data-act="sheet-close" onclick="twSheetClose()">Got it</button>`); });
 
 /* ---- 12. a short scene when a load is seized ---- */
 AFTER_RESULT.push(function seizedScene(st, job){ const o=st.last&&st.last.out; if(!o||!job.network) return; if(!o.notes.some(n=>/They found the load/.test(n))) return; const to=job.to, isl=(AP[to]||{}).isl||to;
@@ -11304,7 +11306,7 @@ const TYPE_GUIDES = {
  C172:{ k:'C172', who:'Chapter 1 onward', sum:`The plane you learn everything in. Forgiving, slow and honest.`,
   setup:`Mixture rich, fuel selector BOTH, flaps up (or 10° for a short strip).`,
   to:`Full power, keep it straight with right rudder, rotate at 55 kt.`, climb:`74 kt (best rate) until you're clear, then 80-85 kt to see over the nose.`,
-  cruise:`2,300-2,400 RPM, about 110 kt. Lean the mixture above 3,000 ft.`, desc:`Start down 3 nm for every 1,000 ft you need to lose. Keep it under the white arc until you want flaps.`,
+  cruise:`2,300-2,400 RPM, about 110 kt. Lean the mixture above 3,000 ft.`, desc:`Start down 3 nm for every 1,000 ft you need to lose. Slow to 110 kt or less before the first notch of flaps, and 85 kt or less for more.`,
   land:`Downwind 85 kt, base 70 kt with flaps 20, final 65 kt with flaps 30, 60 kt over the fence. Power to idle as you cross the numbers.`,
   oops:[`Floating down the runway because you came in 10 kt fast.`,`Forgetting to lean, then wondering why the engine runs rough at 8,000 ft.`],
   check:`Private Pilot checkride: hold altitude within 100 ft and land in the first third of the runway.`, lessons:['L3','L9','L10'] },
@@ -11384,25 +11386,25 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="tg-
 
 /* the guide on the flight page, and a nudge the first time you fly a new type */
 AFTER_RENDER.push(function guideOnFlight(){ const st=S.st, a=st&&st.active; if(S.view!=='flight'||!a||S.showResult) return; const m=document.querySelector('main'); if(!m||m.querySelector('.tg-btn')) return; const k=a.job.ac; if(!AC[k]) return; const first=!(st.log||[]).some(l=>l.ac===k);
-  const h=`<div class="tg-btn ${first?'first':''}">${first?`<span><b>First time in the ${esc(AC[k].n)}?</b> Two minutes with the guide saves a go-around.</span>`:''}<button class="btn sm ${first?'primary':'ghost'}" data-act="tg-open" data-k="${k}">How to fly the ${esc(AC[k].n)}</button></div>`;
+  const h=`<div class="tg-btn ${first?'first':''}">${first?`<span><b>First time in the ${esc(AC[k].n)}?</b> Two minutes with the guide saves a go-around.</span>`:''}<button class="btn sm ${first?'primary':''}" data-act="tg-open" data-k="${k}">How to fly the ${esc(AC[k].n)}</button></div>`;
   const anchor=m.querySelector('section.panel'); if(anchor) anchor.insertAdjacentHTML('afterend',h); else m.insertAdjacentHTML('afterbegin',h); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="tg-open"]'); if(!b) return; twSheet(`How to fly the ${(AC[b.dataset.k]||{}).n||b.dataset.k}`, guideHTMLFor(b.dataset.k,true)); });
 
 /* ---- type lessons the bridge can check ---- */
 const X8=s=>s.ext||{}; const flapsSet=s=>{ const f=X8(s).flaps; return f ? f.handle>0 : true; }; const gearUp=s=>{ const g=X8(s).gear; return g ? !g.down : s.position.aglFt>400; }; const gearDown=s=>{ const g=X8(s).gear; return g ? g.down : true; }; const apOn=s=>X8(s).autopilot!=null ? !!X8(s).autopilot : true; const flapsFull=s=>{ const f=X8(s).flaps; return f ? f.left>=60||f.handle>=3 : true; };
 const air=s=>!s.motion.onGround;
-function typeLesson(id, ac, n, min, why, setup, spec){ const T=TYPE_GUIDES[ac];
+function typeLesson(id, ac, n, min, why, setup, spec){ const T=TYPE_GUIDES[ac]; const fixed=['C208','C172','C152','XCUB','NXCUB','SAVAGE','DHC6','PC6','BEAVER'].includes(ac);
   const steps=[
     {t:`On the runway: ${spec.toCfg}`, check:s=>s.motion.onGround && flapsSet(s) && s.motion.ias>15, live:`Rolling with flaps set`},
-    {t:`Rotate at about ${spec.vr} kt. Once you're climbing: gear up.`, check:s=>air(s) && s.motion.vsFpm>300 && gearUp(s), live:`Climbing, gear up`},
+    {t:fixed?`Rotate at about ${spec.vr} kt and climb away.`:`Rotate at about ${spec.vr} kt. Once you're climbing: gear up.`, check:s=>air(s) && s.motion.vsFpm>300 && (fixed||gearUp(s)), live:fixed?`Climbing`:`Climbing, gear up`},
     {t:`Hold ${spec.climbTxt} for 45 seconds.`, check:(s,x,m)=>hold(m,'cl'+id, air(s) && s.motion.ias>=spec.climb[0] && s.motion.ias<=spec.climb[1] && s.motion.vsFpm>200, 45), live:`Holding climb speed`},
     spec.ap?{t:`Autopilot on, and let it fly for a minute.`, check:(s,x,m)=>hold(m,'ap'+id, air(s)&&apOn(s), 60), live:`Autopilot flying`}:{t:`Level off and fly straight for a minute within 100 ft.`, check:(s,x,m)=>{ m.alt=m.alt??s.position.altFt; if(Math.abs(s.position.altFt-m.alt)>100) m.alt=s.position.altFt; return hold(m,'lv'+id, air(s)&&Math.abs(s.motion.vsFpm)<200, 60); }, live:`Level`},
-    {t:`Come back and set up to land: ${spec.landCfg}. Gear down and on speed by 1,000 ft above the ground.`, check:s=>air(s) && s.position.aglFt<1000 && s.position.aglFt>200 && gearDown(s) && s.motion.ias<=spec.vapp+15 && s.motion.ias>=spec.vapp-10, live:`Stable at 1,000 ft`},
+    {t:`Come back and set up to land: ${spec.landCfg}. ${fixed?'On speed':'Gear down and on speed'} by 1,000 ft above the ground.`, check:s=>air(s) && s.position.aglFt<1000 && s.position.aglFt>200 && (fixed||gearDown(s)) && s.motion.ias<=spec.vapp+15 && s.motion.ias>=spec.vapp-10, live:`Stable at 1,000 ft`},
     {t:`Land gently (under 300 fpm) and stop on the runway.`, check:(s,x,m)=>{ if(air(s)) m.lastVs=s.motion.vsFpm; return s.motion.onGround && s.motion.gs<20 && (m.lastVs==null || m.lastVs>-400); }, live:`Down and stopped`} ];
   LESSONS.push({id, n, lvl:'Type training', min, icon:'', setup, why, steps, tips:T?T.oops:[], real:T?T.check:'' }); }
 typeLesson('TG36','G36','The Bonanza: gear and prop',25,`Your first retractable. The whole lesson is about remembering the gear, both ways.`,`Free flight: Beechcraft Bonanza G36 at TNCM runway 10, clear skies.`,{toCfg:`prop full forward, mixture rich, flaps up, then full power.`, vr:72, climb:[95,115], climbTxt:`100-110 kt`, ap:false, landCfg:`gear down, flaps full, about 85 kt`, vapp:85});
-typeLesson('TDA62','DA62','The DA62: two engines, one hand',25,`Twins are easy until they aren't. Smooth, matched power levers and a stable approach are the whole job.`,`Free flight: Diamond DA62 at TNCM runway 10.`,{toCfg:`flaps T/O, both power levers forward together.`, vr:75, climb:[95,115], climbTxt:`about 100 kt`, ap:true, landCfg:`gear down, flaps LDG, about 90 kt`, vapp:88});
-typeLesson('TC208','C208','The Caravan: flying a turboprop',25,`Torque, condition lever and beta. Once you've got those three, the Caravan is the easiest plane in the game.`,`Free flight: Cessna 208B Grand Caravan EX at TNCM runway 10. Condition lever at HIGH IDLE.`,{toCfg:`flaps 20, condition HIGH IDLE, power up smoothly watching torque.`, vr:70, climb:[100,120], climbTxt:`105-115 kt`, ap:true, landCfg:`flaps full, about 80 kt (the Caravan's gear is always down)`, vapp:80});
+typeLesson('TDA62','DA62','The DA62: two engines, one hand',25,`Twins are easy until they aren't. Smooth, matched power levers and a stable approach are the whole job.`,`Free flight: Diamond DA62 at TNCM runway 10.`,{toCfg:`flaps T/O, both power levers forward together.`, vr:80, climb:[85,105], climbTxt:`about 90 kt`, ap:true, landCfg:`gear down, flaps LDG, about 90 kt`, vapp:88});
+typeLesson('TC208','C208','The Caravan: flying a turboprop',25,`Torque, condition lever and beta. Once you've got those three, the Caravan is the easiest plane in the game.`,`Free flight: Cessna 208B Grand Caravan EX at TNCM runway 10. Condition lever at HIGH IDLE.`,{toCfg:`flaps 20, condition HIGH IDLE, power up smoothly watching torque.`, vr:70, climb:[100,120], climbTxt:`105-115 kt`, ap:true, landCfg:`flaps full, about 80 kt`, vapp:80});
 typeLesson('TSF50','SF50','The Vision Jet: slowing down',30,`Your first jet. The hard part isn't speed, it's getting rid of it before you land.`,`Free flight: Cirrus Vision Jet G2 at TNCM runway 10.`,{toCfg:`flaps TAKEOFF (50%), throttle to TO.`, vr:85, climb:[160,180], climbTxt:`170 kt`, ap:true, landCfg:`gear down, flaps 100%, about 95 kt`, vapp:95});
 typeLesson('TCJ4','CJ4','The CJ4: FMS to touchdown',35,`A proper two-engine jet. Set the FMS up before you move, and the airplane rewards you.`,`Free flight: Cessna Citation CJ4 at TNCM runway 10 with a short flight plan to TFFJ or TQPF. Fill in PERF INIT and TOLD.`,{toCfg:`flaps 15, V-speeds set in TOLD, thrust TO.`, vr:110, climb:[225,255], climbTxt:`240 kt`, ap:true, landCfg:`gear down, flaps 35, Vref+5 (about 120 kt)`, vapp:120});
 typeLesson('TB38M','B38M','The 737: a stable approach',40,`Airliners are about planning. If you're stable at 1,000 ft, the landing almost does itself.`,`Free flight: Boeing 737 MAX 8 at TNCM runway 10 with a short flight plan. FMC set up, flaps 5, autobrake RTO.`,{toCfg:`flaps 5, autobrake RTO, N1/TOGA.`, vr:145, climb:[230,260], climbTxt:`250 kt (below 10,000 ft)`, ap:true, landCfg:`flaps 30, autobrake 2, speedbrake armed, about 145 kt`, vapp:145});
@@ -13471,8 +13473,8 @@ function calmReading(){ return Date.now()-CALM_IN.wheel<4000 && CALM_IN.wheel>CA
   const base=render; render=function(){ if(calmReading()) S.keepScroll=true; return base.apply(this, arguments); }; })();
 
 /* ---------- 3. the phone, pointed out once ---------- */
-function phoneHasBadge(){ try{ const b=document.querySelector('[data-act="w-phone"]'); return b && /\d/.test(b.textContent||''); }catch(_){ return false; } }
-AFTER_RENDER.push(function phoneIntro(){ const st=S.st; if(!st||(st.ui&&st.ui.phoneTip)||!phoneHasBadge()) return; if(document.querySelector('.cut,.tw-sheet-bg,.title-screen,.phone-tip,.after-go')) return;
+function phoneHasBadge(){ try{ const b=document.querySelector('[data-act="w-phone"]'); if(!b) return false; return [...b.querySelectorAll('b,i,span,em')].some(e=>/[1-9]/.test(e.textContent||'') && e.offsetParent!==null && getComputedStyle(e).display!=='none'); }catch(_){ return false; } }
+AFTER_RENDER.push(function phoneIntro(){ const st=S.st; if(!st||(st.ui&&st.ui.phoneTip)||!phoneHasBadge()||document.querySelector('.tour-offer,.tour-tip')) return; if(document.querySelector('.cut,.tw-sheet-bg,.title-screen,.phone-tip,.after-go')) return;
   const b=document.querySelector('[data-act="w-phone"]'); if(!b) return; const r=b.getBoundingClientRect(); if(!r.width) return;
   const tip=document.createElement('div'); tip.className='phone-tip'; tip.setAttribute('role','status');
   tip.innerHTML=`<b>Your phone</b><p>Mari, Dez and others text you here. Some messages ask for a reply. The number shows how many are new.</p><button class="btn sm primary" type="button">Got it</button>`;
@@ -13546,7 +13548,7 @@ const TOUR_STEPS = [
   {sel:'.cb-phone', t:'Your phone', b:'Messages from Mari, Dez and others arrive here. A dot means something new.'}
 ];
 function tourDone(){ try{ return !!(S.st && S.st.ui && S.st.ui.tour1); }catch(_){ return true; } }
-function tourEnd(){ document.querySelectorAll('.tour-veil,.tour-tip,.tour-ring').forEach(e=>e.remove()); try{ S.st.ui=S.st.ui||{}; S.st.ui.tour1=1; save(); }catch(_){} }
+function tourEnd(){ document.querySelectorAll('.tour-veil,.tour-tip,.tour-ring,.tour-offer').forEach(e=>e.remove()); try{ S.st.ui=S.st.ui||{}; S.st.ui.tour1=1; S.st.ui.phoneTip=1; save(); }catch(_){} }
 function tourShow(i){
   document.querySelectorAll('.tour-tip,.tour-ring').forEach(e=>e.remove());
   let step, el; while(i<TOUR_STEPS.length){ step=TOUR_STEPS[i]; el=[...document.querySelectorAll(step.sel)].find(x=>x.offsetParent!==null); if(el) break; i++; }
@@ -13563,13 +13565,13 @@ function tourShow(i){
 }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-tour]'); if(!b) return; e.preventDefault(); e.stopPropagation();
   if(b.dataset.tour==='skip') return tourEnd(); if(b.dataset.tour==='start'){ document.querySelector('.tour-offer')?.remove(); return tourShow(0); }
-  if(b.dataset.tour==='no'){ document.querySelector('.tour-offer')?.remove(); return tourEnd(); }
+  if(b.dataset.tour==='no'){ document.querySelector('.tour-offer')?.remove(); tourEnd(); try{ S.st.ui.phoneTip=0; save(); }catch(_){} return; }
   const t=document.querySelector('.tour-tip'); tourShow((+(t&&t.dataset.i)||0)+1); }, true);
 document.addEventListener('keydown', e=>{ if(!document.querySelector('.tour-tip')) return; if(e.key==='Escape') tourEnd(); else if(e.key==='Enter'||e.key==='ArrowRight'){ e.preventDefault(); document.querySelector('.tour-tip [data-tour="next"]').click(); } });
 addEventListener('resize', ()=>{ const t=document.querySelector('.tour-tip'); if(t) tourShow(+t.dataset.i); });
 /* offer it the first time a story flight page is open and quiet (no scene, sheet or result on screen) */
 AFTER_RENDER.push(function tourOffer(){ try{
-  if(tourDone() || S.view!=='flight' || !S.st || !S.st.active || S.st.active.started || S.showResult) return;
+  if(tourDone() || (S.st&&S.st.flights>0) || S.view!=='flight' || !S.st || !S.st.active || S.st.active.started || S.showResult) return;
   if(document.querySelector('.tour-offer,.tour-tip,.cut,.title-screen,.tw-sheet')) return;
   const main=document.querySelector('main'); const hero=main&&main.querySelector('.chapter-hero'); if(!hero) return;
   const d=document.createElement('section'); d.className='tour-offer';
@@ -13581,6 +13583,14 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .tour-tip{position:fixed;z-index:9999;background:var(--panel,#15191d);border:1px solid var(--amb,#e0a43a);border-radius:10px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .tour-tip h3{margin:4px 0 6px} .tour-tip p{margin:0 0 12px;line-height:1.45}
 </style>`);
+
+/* the instructor tag now lives in the card's label; the corner badge covered the label and the pay */
+document.head.insertAdjacentHTML('beforeend', `<style>.jcard.checkout::before{content:none!important;display:none!important}
+/* leave room at the bottom so the floating "Back to your flight" button never covers a card or a button */
+body.has-r6pill main{padding-bottom:84px}</style>`);
+setInterval(()=>{ const on=!!document.querySelector('.r6-pill:not([hidden])') && getComputedStyle(document.querySelector('.r6-pill')).display!=='none'; document.body.classList.toggle('has-r6pill', on); }, 1000);
+/* splash: the logo text vanishes first so it never ghosts over the title page text while fading */
+document.head.insertAdjacentHTML('beforeend', `<style>#tw-splash.out .sp-in{opacity:0!important;transition:opacity .12s!important}</style>`);
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

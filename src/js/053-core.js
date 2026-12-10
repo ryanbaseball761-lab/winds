@@ -4,7 +4,7 @@ function refitJob(st, j, acId){ const keep={ac:j.ac,cargo:j.cargo,pax:j.pax}; j.
   if(p.over>0 || !p.range || !apOk(st,j.to,acId) || !apOk(st,j.from,acId) || j.pax>AC[acId].pax){ Object.assign(j,keep); return false; } j.pay=payFor(st,j); j.est=p.est; return true; }
 
 /* 2. type checkouts: fly a bigger aircraft than your license allows, with Mari in the right seat */
-ARCH.push({id:'checkout', label:'Type checkout', kind:'pax', w:0, cls:['hp','bush','twin','turbo','amph','stol'], need:'PPL', pax:[1,1], cargo:[0,40], char:'mari', story:()=>({title:'',client:'',paras:[]})});
+ARCH.push({id:'checkout', label:'Type checkout · with Mari', kind:'pax', w:0, cls:['hp','bush','twin','turbo','amph','stol'], need:'PPL', pax:[1,1], cargo:[0,40], char:'mari', story:()=>({title:'',client:'',paras:[]})});
 const CHECKOUT_TXT = {
   hp:`The Bonanza is fast, slippery and has retractable gear. Mari's rule: say "gear down, three green" out loud on every approach, even when nobody's listening.`,
   bush:`The Beaver's radial engine wants to swing the nose left on takeoff. Lots of right rudder, and let it fly itself off the water or runway.`,

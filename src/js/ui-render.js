@@ -59,7 +59,7 @@ function applyMeasuredAircraft(){ try{ if(!S._acReal && S.st){ S._acReal=true; f
 /* an old save with no record of which tabs it has seen: mark the ones already unlocked */
 function initSeenTabs(){ try{ const st=S.st; if(st && !(st.ui && st.ui.seen)){ st.ui=st.ui||{}; st.ui.seen={}; for(const k in TAB_UNLOCK) if(TAB_UNLOCK[k].t(st)) st.ui.seen[k]=1; } }catch(_){} }
 /* a booked job from an old save gets its passenger manifest */
-function ensureManifest(){ const a=S.st&&S.st.active; if(a && a.job.manifest===undefined){ a.job.manifest = makeManifest(a.job); } }
+function ensureManifest(){ const a=S.st&&S.st.active; if(a && (a.job.manifest===undefined || (a.job.manifest && (a.job.kind==='story'||a.job.story)))){ a.job.manifest = makeManifest(a.job); } }
 
 /* ---------- 2. draw ---------- */
 

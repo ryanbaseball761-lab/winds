@@ -51,7 +51,7 @@ const LESSONS = [
   why:`Air gets thinner as you climb. The mixture knob (the red one) sets how much fuel goes in with that air. Too rich at altitude and the engine loses power, which is exactly what that "Incorrect fuel mixture" warning means.`,
   steps:[
    {t:`Climb above 3,000 ft.`, check:s=>!s.motion.onGround && s.position.altFt>3000, live:`Above 3,000 ft`},
-   {t:`Lean slowly (H key, or drag the red knob out) and watch the RPM rise.`},
+   {t:`Lean slowly (Ctrl+Shift+F2, or drag the red knob out) and watch the RPM rise.`},
    {t:`When RPM peaks and starts to drop, push it back in a little, just rich of peak. That's best power.`},
    {t:`Before you descend to land, push the mixture back to full rich.`}],
   tips:[`Below about 3,000 ft on a hot island day, full rich is fine in a 172.`,`Leaning saves fuel and keeps spark plugs clean in real engines.`],
@@ -59,9 +59,9 @@ const LESSONS = [
  {id:'L7', n:`Flaps and speed limits`, lvl:'Intermediate', min:10, icon:'🪶', setup:SETUP_172 + ` Climb to 3,000 ft first.`,
   why:`Flaps let you fly slower and descend steeper, but they have speed limits. Lower them too fast and you can damage them, and a damaged flap on one side will roll you over. This is the lesson that fixes that.`,
   steps:[
-   {t:`Slow below 110 knots: the top of the white arc on the airspeed tape.`, check:s=>!s.motion.onGround && s.motion.ias<110, live:`Below 110 kt`},
+   {t:`Slow below 110 knots: the most you can have with the first notch (10°) out.`, check:s=>!s.motion.onGround && s.motion.ias<110, live:`Below 110 kt`},
    {t:`Lower the first notch of flaps (F7).`, check:(s,x)=>x && x.flaps.handle>=1 && !x.flaps.overspeed, live:`Flaps 10°`},
-   {t:`Slow below 85 knots, then add more flaps.`, check:(s,x)=>x && x.flaps.handle>=2 && s.motion.ias<85 && !x.flaps.overspeed, live:`Flaps 20°+ at safe speed`},
+   {t:`Slow below 85 knots (the top of the white arc), then add more flaps.`, check:(s,x)=>x && x.flaps.handle>=2 && s.motion.ias<85 && !x.flaps.overspeed, live:`Flaps 20°+ at safe speed`},
    {t:`Add power, speed up, and retract the flaps one notch at a time (F6).`, check:(s,x)=>x && x.flaps.handle===0 && s.motion.ias>70, live:`Flaps up`}],
   tips:[`The white arc on the airspeed tape is the flap range. Stay inside it with any flaps out.`,`In the Vision Jet the limits are higher: about 190 knots for the first notch and 150 for full. Check the airspeed tape in any plane.`],
   real:`Every airplane's flap speeds are printed in its handbook. Pilots call them "Vfe," and they're often written on a placard in the cockpit.`},

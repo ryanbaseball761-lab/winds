@@ -51,8 +51,8 @@ function calmReading(){ return Date.now()-CALM_IN.wheel<4000 && CALM_IN.wheel>CA
   const base=render; render=function(){ if(calmReading()) S.keepScroll=true; return base.apply(this, arguments); }; })();
 
 /* ---------- 3. the phone, pointed out once ---------- */
-function phoneHasBadge(){ try{ const b=document.querySelector('[data-act="w-phone"]'); return b && /\d/.test(b.textContent||''); }catch(_){ return false; } }
-AFTER_RENDER.push(function phoneIntro(){ const st=S.st; if(!st||(st.ui&&st.ui.phoneTip)||!phoneHasBadge()) return; if(document.querySelector('.cut,.tw-sheet-bg,.title-screen,.phone-tip,.after-go')) return;
+function phoneHasBadge(){ try{ const b=document.querySelector('[data-act="w-phone"]'); if(!b) return false; return [...b.querySelectorAll('b,i,span,em')].some(e=>/[1-9]/.test(e.textContent||'') && e.offsetParent!==null && getComputedStyle(e).display!=='none'); }catch(_){ return false; } }
+AFTER_RENDER.push(function phoneIntro(){ const st=S.st; if(!st||(st.ui&&st.ui.phoneTip)||!phoneHasBadge()||document.querySelector('.tour-offer,.tour-tip')) return; if(document.querySelector('.cut,.tw-sheet-bg,.title-screen,.phone-tip,.after-go')) return;
   const b=document.querySelector('[data-act="w-phone"]'); if(!b) return; const r=b.getBoundingClientRect(); if(!r.width) return;
   const tip=document.createElement('div'); tip.className='phone-tip'; tip.setAttribute('role','status');
   tip.innerHTML=`<b>Your phone</b><p>Mari, Dez and others text you here. Some messages ask for a reply. The number shows how many are new.</p><button class="btn sm primary" type="button">Got it</button>`;
@@ -126,7 +126,7 @@ const TOUR_STEPS = [
   {sel:'.cb-phone', t:'Your phone', b:'Messages from Mari, Dez and others arrive here. A dot means something new.'}
 ];
 function tourDone(){ try{ return !!(S.st && S.st.ui && S.st.ui.tour1); }catch(_){ return true; } }
-function tourEnd(){ document.querySelectorAll('.tour-veil,.tour-tip,.tour-ring').forEach(e=>e.remove()); try{ S.st.ui=S.st.ui||{}; S.st.ui.tour1=1; save(); }catch(_){} }
+function tourEnd(){ document.querySelectorAll('.tour-veil,.tour-tip,.tour-ring,.tour-offer').forEach(e=>e.remove()); try{ S.st.ui=S.st.ui||{}; S.st.ui.tour1=1; S.st.ui.phoneTip=1; save(); }catch(_){} }
 function tourShow(i){
   document.querySelectorAll('.tour-tip,.tour-ring').forEach(e=>e.remove());
   let step, el; while(i<TOUR_STEPS.length){ step=TOUR_STEPS[i]; el=[...document.querySelectorAll(step.sel)].find(x=>x.offsetParent!==null); if(el) break; i++; }
@@ -143,13 +143,13 @@ function tourShow(i){
 }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-tour]'); if(!b) return; e.preventDefault(); e.stopPropagation();
   if(b.dataset.tour==='skip') return tourEnd(); if(b.dataset.tour==='start'){ document.querySelector('.tour-offer')?.remove(); return tourShow(0); }
-  if(b.dataset.tour==='no'){ document.querySelector('.tour-offer')?.remove(); return tourEnd(); }
+  if(b.dataset.tour==='no'){ document.querySelector('.tour-offer')?.remove(); tourEnd(); try{ S.st.ui.phoneTip=0; save(); }catch(_){} return; }
   const t=document.querySelector('.tour-tip'); tourShow((+(t&&t.dataset.i)||0)+1); }, true);
 document.addEventListener('keydown', e=>{ if(!document.querySelector('.tour-tip')) return; if(e.key==='Escape') tourEnd(); else if(e.key==='Enter'||e.key==='ArrowRight'){ e.preventDefault(); document.querySelector('.tour-tip [data-tour="next"]').click(); } });
 addEventListener('resize', ()=>{ const t=document.querySelector('.tour-tip'); if(t) tourShow(+t.dataset.i); });
 /* offer it the first time a story flight page is open and quiet (no scene, sheet or result on screen) */
 AFTER_RENDER.push(function tourOffer(){ try{
-  if(tourDone() || S.view!=='flight' || !S.st || !S.st.active || S.st.active.started || S.showResult) return;
+  if(tourDone() || (S.st&&S.st.flights>0) || S.view!=='flight' || !S.st || !S.st.active || S.st.active.started || S.showResult) return;
   if(document.querySelector('.tour-offer,.tour-tip,.cut,.title-screen,.tw-sheet')) return;
   const main=document.querySelector('main'); const hero=main&&main.querySelector('.chapter-hero'); if(!hero) return;
   const d=document.createElement('section'); d.className='tour-offer';
@@ -161,3 +161,11 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .tour-tip{position:fixed;z-index:9999;background:var(--panel,#15191d);border:1px solid var(--amb,#e0a43a);border-radius:10px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .tour-tip h3{margin:4px 0 6px} .tour-tip p{margin:0 0 12px;line-height:1.45}
 </style>`);
+
+/* the instructor tag now lives in the card's label; the corner badge covered the label and the pay */
+document.head.insertAdjacentHTML('beforeend', `<style>.jcard.checkout::before{content:none!important;display:none!important}
+/* leave room at the bottom so the floating "Back to your flight" button never covers a card or a button */
+body.has-r6pill main{padding-bottom:84px}</style>`);
+setInterval(()=>{ const on=!!document.querySelector('.r6-pill:not([hidden])') && getComputedStyle(document.querySelector('.r6-pill')).display!=='none'; document.body.classList.toggle('has-r6pill', on); }, 1000);
+/* splash: the logo text vanishes first so it never ghosts over the title page text while fading */
+document.head.insertAdjacentHTML('beforeend', `<style>#tw-splash.out .sp-in{opacity:0!important;transition:opacity .12s!important}</style>`);

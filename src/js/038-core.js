@@ -9,7 +9,7 @@ const TRAITS = {
   vip:{n:'VIP', i:'⭐', d:'Expects perfection and tips accordingly.'}
 };
 function makeManifest(job){
-  if(!job.pax || job.pax>9 || job.airline || job.kind==='check') return null;
+  if(!job.pax || job.pax>9 || job.airline || job.kind==='check' || job.kind==='story' || job.story) return null; /* story flights carry the cast, not random strangers */
   const R=rng(hashStr(job.id||job.title)); const pickR=a=>a[Math.floor(R()*a.length)];
   const pool = job.vip ? ['vip','business','photo','nervous'] : job.urgent ? ['business','nervous','sleeper','kid'] : job.arch==='honeymoon' ? ['photo','sleeper','nervous'] : job.local ? ['photo','kid','elder','nervous'] : ['nervous','photo','sleeper','business','kid','elder'];
   const out=[]; for(let i=0;i<job.pax;i++){ out.push({name:`${pickR(NAMES.first)} ${pickR(NAMES.last)}`, seat:`${Math.floor(i/2)+1}${i%2?'B':'A'}`, trait:pickR(pool)}); }
