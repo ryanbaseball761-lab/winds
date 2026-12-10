@@ -1848,7 +1848,7 @@ const ACH = [
   {id:'water',n:`Splashdown`,d:`Make a water landing.`,t:s=>(s.stats.water||0)>=1},
   {id:'night5',n:`Night Owl`,d:`Five night flights.`,t:s=>(s.stats.night||0)>=5},
   {id:'ifr5',n:`In the Soup`,d:`Five flights in instrument conditions.`,t:s=>(s.stats.ifr||0)>=5},
-  {id:'book3',n:`By the Book`,d:`Handle three sealed orders by the book.`,t:s=>s.stats.scen>=3},
+  {id:'book3',n:`By the Book`,d:`Handle three in-flight problems by the book.`,t:s=>s.stats.scen>=3},
   {id:'divert',n:`Better Safe`,d:`Divert when it was the right call.`,t:s=>s.stats.diverts>=1},
   {id:'intl10',n:`Passport Stamps`,d:`Ten international flights.`,t:s=>(s.stats.intl||0)>=10},
   {id:'types5',n:`Type Collector`,d:`Fly five different aircraft types.`,t:s=>Object.keys(s.types).length>=5},
@@ -2441,7 +2441,7 @@ const HOUSING = {
   bunk:{n:`Crew bunk at the hangar`,rent:30,rep:0,get blurb(){ const st=S.st; const gone=st&&typeof castGone==='function'&&castGone(st,'dez'); const iggy=st&&typeof st_has==='function'&&st_has(st,'iguana'); return 'A cot behind the parts shelves. '+(gone?'It\'s too quiet without Dez snoring.':'Dez snores.')+(iggy?' Iggy the iguana watches you sleep.':''); }},
   apt:{n:`Apartment in Philipsburg`,rent:110,rep:1,blurb:`One bedroom above a roti shop, ten minutes from the field. Clients take you a bit more seriously.`},
   condo:{n:`Condo on Simpson Bay`,rent:340,rep:2,blurb:`Lagoon view, pool, and a doorman who knows your name. VIP clients notice.`},
-  villa:{n:`Hillside villa above Maho`,rent:950,rep:4,blurb:`You can watch the 747s cross Maho Beach from your terrace. Celeste invites herself over.`}
+  villa:{n:`Hillside villa above Maho`,rent:950,rep:4,blurb:`You can watch the jets cross Maho Beach from your terrace. Friends you didn't know you had start inviting themselves over.`}
 };
 
 /* ---------- training fees ---------- */
@@ -3637,7 +3637,7 @@ function academyView(){
       <div class="grid-tips"><div><p class="label">Tips</p><ul class="tight small">${L.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div><div class="ac-real"><p class="label">In a real airplane</p><p class="small">${esc(L.real)}</p></div></div>
     </section>` : '';
   return `<main class="wrap stack fade">
-    <section class="ac-hero"><div><p class="label" style="color:inherit;opacity:.8">Flight Academy</p><h1>Mari's flight school</h1><p>${LESSONS.length} lessons, flown in MSFS. Each one watches what you do and ticks itself off. $150 a lesson, paid to Mari.</p></div>
+    <section class="ac-hero"><div><p class="label" style="color:inherit;opacity:.8">Flight Academy</p><h1>Mari's flight school</h1><p>${LESSONS.length} lessons, flown in MSFS. Each one watches what you do and ticks itself off. Mari pays you $150 for each one you finish.</p></div>
       <div class="ac-prog"><b>${done}/${LESSONS.length}</b><span>lessons complete</span><div class="meter"><i style="width:${done/LESSONS.length*100}%"></i></div></div></section>
     ${lessonPanel}
     <div class="ac-grid">${LESSONS.map((l,i)=>`<article class="ac-card ${A.done[l.id]?'done':''} ${A.cur===l.id?'cur':''}"><div class="ac-ic" aria-hidden="true">${A.done[l.id]?'✓':String(i+1).padStart(2,'0')}</div><div style="min-width:0"><p class="label">Lesson ${i+1} · ${esc(l.lvl)}</p><h3>${esc(l.n)}</h3><p class="small muted">${esc(l.why.split('. ')[0].replace(/\.$/,''))}.</p><div class="row" style="margin-top:8px">${A.done[l.id]?'<span class="chip good">✓ Complete</span>':''}<span class="chip">${l.min} min</span><button class="btn sm ${A.cur===l.id?'':(LESSONS.findIndex(x=>!A.done[x.id])===i?'primary':'ghost')}" data-act="ac-start" data-id="${l.id}">${A.cur===l.id?'In progress':A.done[l.id]?'Fly again':'Start'}</button></div></div></article>`).join('')}</div>
@@ -3731,7 +3731,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.38';
+const TW_VERSION = '0.99.39';
 
 /* ---------- live map ---------- */
 
@@ -4032,7 +4032,7 @@ document.addEventListener('click', e=>{
     if(Math.random() < (60-A.h)/150){ const cls=AC[a.job.ac].cls; const pickS=['rough_engine','electrical','bird_strike'].filter(k=>SCEN[k] && (SCEN[k].cls==='*' || SCEN[k].cls.includes(cls))); if(pickS.length){ a.job.scen=pick(pickS); a.job.tiredAirframe=true; save(); render(); toast(`Heads up: this ${AC[a.job.ac].n} is at ${A.h}% health. Expect sealed orders.`); } } },50);
 });
 function healthBar(h){ return `<div class="meter ${h<50?'bad':h<75?'warn':''}" title="Airframe health ${h}%"><i style="width:${h}%"></i></div>`; }
-document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="rush-repair"]'); if(!b || !S.st) return; const A=airframe(S.st,b.dataset.id); const cost=Math.round((100-A.h)*22/10)*10; if(S.st.cash<cost) return; txn(S.st,-cost,'Maintenance',`Rush repair: ${AC[b.dataset.id].n}`); A.h=100; A.grounded=0; save(); toast(`${AC[b.dataset.id].n} repaired. Dez stayed late.`); S.keepScroll=true; render(); });
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="rush-repair"]'); if(!b || !S.st) return; const A=airframe(S.st,b.dataset.id); const cost=Math.round((100-A.h)*22/10)*10; if(S.st.cash<cost) return; txn(S.st,-cost,'Maintenance',`Rush repair: ${AC[b.dataset.id].n}`); A.h=100; A.grounded=0; save(); toast(`${AC[b.dataset.id].n} repaired. ${(typeof castGone==='function'&&castGone(S.st,'dez'))?'The night crew':'Dez'} stayed late.`); S.keepScroll=true; render(); });
 /* ===================== FIRST-LAUNCH SETUP WIZARD ===================== */
 /* One screen before the first flight: difficulty, MSFS connection, voices, then Play. */
 function wizardHTML(st){ const live=S.simState==='live';
@@ -4176,7 +4176,7 @@ const CUP = [
   {id:'bequia', ap:'TVSB', n:`Bequia over the water`, rw:'07', ac:'Any light aircraft', blurb:`The runway starts at the sea wall. Don't land short.`, setup:`MSFS: Bequia (TVSB), final to runway 07.`, par:[100,170,260]},
   {id:'teb', ap:'TNCM', n:`Jet into Juliana`, rw:'10', ac:'Vision Jet or Citation CJ4', blurb:`Bring a jet in over Maho without floating halfway down the runway.`, setup:`MSFS: Sint Maarten (TNCM) in the Vision Jet or CJ4, 5 nm final to runway 10.`, par:[120,200,320]}
 ];
-const RIVALS = [{n:'Jack Calloway', k:'calloway', base:[95,150]},{n:'Kofi Richardson', k:null, base:[120,220]},{n:'Ana Reyes (Winair)', k:null, base:[80,140]},{n:'Captain Abe', k:'abe', base:[70,120]},{n:'Celeste Moreau', k:'celeste', base:[140,260]}];
+const RIVALS = [{n:'Jack Calloway', k:'calloway', base:[95,150]},{n:'Kofi Mensah', k:null, base:[120,220]},{n:'Ana Duarte (Winair)', k:null, base:[80,140]},{n:'Captain Abe', k:'abe', base:[70,120]},{n:'Celeste Moreau', k:'celeste', base:[140,260]}];
 VIEWS.push(['cup','Butter Cup']); NAV_GROUPS[0].push('cup');
 NAV_ICON.cup = `<path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4"/>`;
 VIEW_META.cup = ['The Butter Cup','Landing challenges at the Caribbean\'s most famous approaches'];
@@ -6961,6 +6961,7 @@ WHATS_NEW.unshift(['0.99.35','Bug fixes: the People tab matches what happened (D
 WHATS_NEW.unshift(['0.99.36','Bug fixes: no more empty Market tab or "opens at launch" cloud panel, the MSFS page no longer talks about the Claude app, no voice settings in a game without audio, the debrief fills in your fuel estimate, accepting a job while a decision is waiting takes you to it, shorter black pause after scenes, aircraft list tags no longer overlap names, and smaller text fixes.']);
 WHATS_NEW.unshift(['0.99.37','Bug fixes: airliners, the 747 and the Vision Jet can carry their real loads (story flights were showing as overweight), checklists fit the aircraft (no mixture or GUMPS on jets and diesels, no mixture on Rotax engines, climb speeds filled in), scene art follows the scene clock, the after-story ladder fits every ending, the Coral Wing chat and calls respect who is gone or in custody, and the Starling story no longer contradicts a late start.']);
 WHATS_NEW.unshift(['0.99.38','Bug fixes: regular clients get their own job instead of a name pasted on someone else\'s story, no more random "Dr. Reyes" or "Desmond" clients, the pop star is now Nova Rae, places like Miami and Cancún are "in" not "on", evening jobs no longer talk about the morning mail or sunset, a single visitor isn\'t "visitors", and Dez can\'t be phoned while he\'s in custody.']);
+WHATS_NEW.unshift(['0.99.39','Bug fixes: mid-flight choices no longer pick for you when a timer runs out, the Gazette waits for your decision before reporting it, Dez counts as away while he is in custody (no texts, dispatch, coaching or snoring), calls from Mari and Dez fit the story, the academy says it pays you (it always did), the phone popup lists the other senders correctly, rivals no longer share names with the cast, and achievement texts make sense.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -10037,7 +10038,7 @@ AFTER_RENDER.push(function echoLines(){ const st=S.st; if(!st) return; let id=nu
 const TIMED_SEC = 30;
 (function(){ for(const id of ['CR2','CR3','CRM','CR16','CR8']){ (BEATS[id]||[]).forEach(b=>{ if(b && typeof b==='object' && !Array.isArray(b) && b.opts){ b.timed=TIMED_SEC; if(b.timedDefault==null) b.timedDefault=b.opts.length-1; } }); } })();
 /* the 30-second clock on timed choices (showBeat in 086-core.js calls this) */
-function beatTimer(b){ if(b && b.timed && b.opts){ const d=document.querySelector('.beat'); const o=d&&d.querySelector('.bt-o'); if(o){ o.insertAdjacentHTML('beforebegin',`<div class="bt-timer" aria-hidden="true"><i style="animation-duration:${b.timed}s"></i></div>`);
+function beatTimer(b){ return; /* no countdowns: nothing in the game decides for you */ if(b && b.timed && b.opts){ const d=document.querySelector('.beat'); const o=d&&d.querySelector('.bt-o'); if(o){ o.insertAdjacentHTML('beforebegin',`<div class="bt-timer" aria-hidden="true"><i style="animation-duration:${b.timed}s"></i></div>`);
     /* the clock only runs while you can see it: alt-tab into MSFS and it waits for you */
     let left=b.timed*1000, lastT=Date.now(); const bar=d.querySelector('.bt-timer i'); if(bar) bar.style.animation='none';
     const t=setInterval(()=>{ const now=Date.now(); if(!document.hidden) left-=now-lastT; lastT=now; if(bar) bar.style.width=Math.max(0,left/(b.timed*1000)*100)+'%';
@@ -10261,7 +10262,7 @@ AFTER_RESULT.push(function metaCounters(st, job){ const a=S._lastActive; if(!a) 
    SECRET ACHIEVEMENTS
    ===================================================================== */
 const SECRET_ACH = [
-  {id:'sx_box', n:`The First Box`, d:`Fly the secret chapter.`, t:s=>!!s.story.done.SX1},
+  {id:'sx_box', n:`The First Box`, d:`Fly the box Dez kept for after the story.`, t:s=>!!s.story.done.SX1},
   {id:'sx_walk', n:`Clean Exit`, d:`Walk away from Castillo.`, t:s=>!!(s.crime&&s.crime.ending==='walk')},
   {id:'sx_home', n:`Coming Home`, d:`Go back to Coral Wing.`, t:s=>!!(s.crime&&s.crime.ending==='home')},
   {id:'sx_halcon', n:`Faster Than the Falcon`, d:`Beat Halcón three times.`, t:s=>!!(s.w&&s.w.halcon&&s.w.halcon.w>=3)},
@@ -11112,7 +11113,7 @@ const CALLS={ mari:[ [['mari','"Coral Wing, this is Mari. Oh, it\'s you. Everyth
     [['dez','"you ever think about just... flying tourists? like, forever?"'],['dez','"me neither. forget i said it."']],
     [['dez','"Castillo asked about you. i said youre fine. you are fine, right?"'],['dez','"cool. cool cool cool."']] ] };
 function canCall(st,k){ const f=flagsOf(st); if(k==='mari') return !(st.story.done.CR13 && !(f.mari||f.mariBooks)); if(k==='dez') return !f.dezJail && !(st.story.done.CR11 && !st.story.done.CR12); return false; }
-function phoneCall(k){ const st=S.st; if(!st||!CALLS[k]) return; const R=r7(); R.calls=R.calls||{}; if(R.calls[k]===st.day){ toast(`${PH_WHO[k]} isn't picking up again today.`); return; } R.calls[k]=st.day; const L=CALLS[k]; const n=(R['cn'+k]=(R['cn'+k]||0)+1); const c=L[(n-1)%L.length]; if(st.rep) st.rep[k]=Math.min(100,(st.rep[k]||0)+1); save();
+function phoneCall(k){ const st=S.st; if(!st||!CALLS[k]) return; const R=r7(); R.calls=R.calls||{}; if(R.calls[k]===st.day){ toast(`${PH_WHO[k]} isn't picking up again today.`); return; } R.calls[k]=st.day; const FF=flagsOf(st); const dd=st.story.done||{}; const L=(k==='mari' && (FF.mari||FF.mariBooks)) ? CALLS.mari.filter((_,i)=>i!==1) : (k==='dez' && !(dd.CR4 && !dd.CRB)) ? CALLS.dez.filter((_,i)=>i!==2) : CALLS[k]; const n=(R['cn'+k]=(R['cn'+k]||0)+1); const c=L[(n-1)%L.length]; if(st.rep) st.rep[k]=Math.min(100,(st.rep[k]||0)+1); save();
   cutscene({col:k==='mari'?'#3d8a7a':'#a8743d', shots:c.map(([w,t])=>[`Phone call`, w, t]), onEnd:()=>{} }); }
 (function(){ const o=phoneHTML; phoneHTML=function(tab){ const h=o(tab); if(tab!=='msgs'||!S.st) return h; const b=['mari','dez'].filter(k=>canCall(S.st,k)).map(k=>`<button class="btn sm ghost" data-act="r7-call" data-k="${k}">Call ${PH_WHO[k]}</button>`).join(''); return b ? h.replace(/(<div class="ph-tabs"[\s\S]*?<\/div>)/, `$1<div class="row" style="gap:6px;margin:8px 0">${b}</div>`) : h; }; })();
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="r7-call"]'); if(!b||!S.st) return; try{ twSheetClose(); }catch(_){} phoneCall(b.dataset.k); });
@@ -11211,7 +11212,7 @@ document.addEventListener('change', e=>{ if(!e.target.closest('[data-act="r8-cov
  {id:'r8tico3', from:'unknown', fromName:'Unknown number', need:['CR16'], not:['CR17'], gate:f=>f.ticoHidden, text:`First solo today. Thank you for the dark runway. You know which one.`, opts:[{t:`Congratulations`,reply:`…`},{t:`Never write again`,reply:`…`}]}].forEach(p=>PHONE_POOL.push(p));
 
 /* ---- 11. Legend goals ---- */
-ACH.push({id:'r8_allap', n:'Legend: Island Hopper', d:'Land at 40 different airports.', t:s=>Object.keys(s.visited||{}).length>=40});
+ACH.push({id:'r8_allap', n:'Legend: Island Hopper', d:'Land at 65 different airports.', t:s=>Object.keys(s.visited||{}).length>=65});
 ACH.push({id:'r8_allac', n:'Legend: Type Rated', d:'Fly 12 different aircraft types.', t:s=>new Set((s.log||[]).map(l=>l.ac)).size>=12});
 ACH.push({id:'r8_aaa', n:'Legend: Perfect Month', d:'Earn 20 A grades within 30 days.', t:s=>(s.log||[]).filter(l=>l.grade==='A' && l.day>s.day-30).length>=20});
 
@@ -12316,7 +12317,7 @@ function castGone(st, who){ if(!st) return false; const d=(st.story&&st.story.do
    not Mari once she's left. In a story chapter they're on the radio unless they're really aboard. */
 const STORY_ABOARD={CW1:['dez'], CR13:['mari']};
 (function(){ const base=coachFor; coachFor=function(job){ const st=S.st; const k=base(job); if(!st||!job) return k;
-  const away=c=> castGone(st,c) || (c==='dez' && job.story==='CR12');
+  const away=c=> castGone(st,c) || (c==='dez' && (job.story==='CR12' || (st.story.done.CR11 && !st.story.done.CR12)));
   if(!away(k)) return k; const alt=(job.chars||[]).find(c=>COACH_PILOTS.includes(c)&&CAST[c]&&!away(c)); if(alt) return alt;
   if(!away('mari')) return 'mari'; if(!away('dez')) return 'dez'; return 'abe'; }; })();
 function coachAboard(job){ if(!job||job.kind!=='story') return true; const f=sf(); const on=(STORY_ABOARD[job.story]||[]).slice(); if(job.story==='CR16'&&f.mari) on.push('mari'); return on.includes(coachFor(job)); }
@@ -12378,7 +12379,7 @@ function ownCharterMake(to){ const st=S.st; const ac=S._ownAc||(document.getElem
   try{ for(const a of order){ for(let i=0;i<3 && !job;i++){ const j=makeJob(st, a, false); if(j && j.to===to) job=j; } if(job) break; } }catch(_){} finally{ S._forceDest=keep; eligibleAircraft=ea; }
   if(!job){ toast('Nobody is flying there today. Try another airport.'); return; }
   job.pay=Math.round(job.pay*0.9/10)*10; job.own=1; if(!(st.visited||{})[to] && !job.firstVisit){ job.firstVisit=1; job.pay=Math.round(job.pay*1.15/10)*10; }
-  st.jobs=(st.jobs||[]).filter(j=>!j.own); st.jobs.unshift(job); twW().ownDay=st.day; save(); twSheetClose(); S.view='board'; render(); toast(`Mari found you a client to ${to}. It's at the top of the board.`); }
+  st.jobs=(st.jobs||[]).filter(j=>!j.own); st.jobs.unshift(job); twW().ownDay=st.day; save(); twSheetClose(); S.view='board'; render(); toast(`${(typeof castGone==='function'&&castGone(S.st,'mari'))?'The office':'Mari'} found you a client to ${to}. It's at the top of the board.`); }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="own-open"],[data-act="own-go"]'); if(!b||!S.st) return; if(b.dataset.act==='own-open') ownCharterSheet(); else ownCharterMake(b.dataset.to); });
 document.addEventListener('input', e=>{ if(e.target&&e.target.id==='own-q'){ S._ownQ=e.target.value; clearTimeout(S._ownT); S._ownT=setTimeout(()=>{ const box=document.querySelector('.tw-sheet .own-list'); if(!box) return; const tmp=document.createElement('div'); const keep=twSheet; let html=''; twSheet=(t,h)=>{ html=h; }; try{ ownCharterSheet(); }finally{ twSheet=keep; } tmp.innerHTML=html; const nl=tmp.querySelector('.own-list'); if(nl) box.innerHTML=nl.innerHTML; }, 120); } });
 document.addEventListener('change', e=>{ if(e.target&&e.target.id==='own-ac'){ S._ownAc=e.target.value; twSheetClose(); ownCharterSheet(); } });
@@ -12702,7 +12703,7 @@ const GAZETTE={
   CRT:f=>f.medinaBurned?['DEA boats hit Medina routes across the Caribbean','"A coordinated operation," says Agent E. Reyes.']:['Mexican suppliers switch carriers, sources say','Caribe Cargo declined to comment.'],
   CR17:f=>{ const e=crime(S.st).ending; return e==='witness'?['Castillo arrested on Miami cargo ramp','A key witness is in federal protection.']:e==='kingpin'?['New name rises over Caribbean cargo','Nobody will say it on the record.']:e==='ghost'?['Pilot vanishes after Miami cargo flight','The Citation was found in Bogotá with its tanks dry.']:e==='home'?['Coral Wing Air orders a third Cessna','Owner says the airline is "back where it belongs".']:['Former cargo pilot returns to island charters','"Mostly sunsets," the pilot says.']; } };
 const GAZETTE_FILLER=[['Saba ferry delayed again by swell','Passengers advised to fly.'],['Carnival committee announces this year\'s theme','Rehearsals start Monday.'],['Anguilla wins inter-island cricket by four wickets','Celebrations continue.'],['Fuel prices steady at Juliana','Pilots cautiously optimistic.'],['Turtle nesting season starts early on Nevis','Beach lights to stay off after dark.'],['Sargassum season expected to be heavy','Hotels prepare their rakes.'],['Statia dive shop finds 1700s anchor','"We\'re not moving it," says the owner.'],['St. Barths runway closes for evening resurfacing','Pilots, read the NOTAMs.']];
-function gazetteToday(st){ const done=st.story.done||{}; const f=flagsOf(st); const MC=mainChapters(); let last=null; MC.forEach(m=>{ if(done[m.id]) last=m; });
+function gazetteToday(st){ const done=st.story.done||{}; const f=flagsOf(st); const MC=mainChapters(); let last=null; const pend=(typeof choicePending==='function')?choicePending(st):null; MC.forEach(m=>{ if(done[m.id] && !(pend && pend.id===m.id)) last=m; });
   const w=twW(); w.gz=w.gz||{}; if(last && GAZETTE[last.id] && w.gz.id!==last.id){ w.gz={id:last.id, day:st.day||0}; save(); }
   if(last && GAZETTE[last.id] && (st.day||0)-(w.gz.day||0)<=2) return GAZETTE[last.id](f);
   const c=crime(st); if(c.on && c.heat>=70) return ['Customs steps up searches across the Leewards','"We know someone is flying at night," a spokesman said.'];
@@ -12746,7 +12747,7 @@ storyText('CR14', f=> f.medinaDeal ? {from:'contact', fromName:'Rafael Medina', 
 storyText('CR5', f=> f.skim ? {from:'dez', fromName:'Dez', text:`The broker in Nevis brought up that light count again. He still hasn't told Castillo. Yet. Be careful, rookie.`} : null, 25000);
 
 /* ---------- 6. a dispatcher line before the flight, an arrival moment after ---------- */
-function dispatchLine(st, job){ const done=(st.story&&st.story.done)||{}; const f=flagsOf(st); const dezHere=!done.CR12 || f.dezFree; const mariHere=!done.CR13 || f.mari || f.mariBooks; const pool=[mariHere&&'Mari', dezHere&&'Dez'].filter(Boolean); const k=job.load||'std'; const shady = job.network || k==='extra'; const who = shady ? (dezHere ? 'Dez' : 'Castillo\'s man') : pool.length ? pool[hashStr(job.id)%pool.length] : (done.CR15 ? 'Caribe Ops' : 'Ops');
+function dispatchLine(st, job){ const done=(st.story&&st.story.done)||{}; const f=flagsOf(st); const dezHere=(!done.CR11 && !done.CR12) || !!f.dezFree; const mariHere=!done.CR13 || f.mari || f.mariBooks; const pool=[mariHere&&'Mari', dezHere&&'Dez'].filter(Boolean); const k=job.load||'std'; const shady = job.network || k==='extra'; const who = shady ? (dezHere ? 'Dez' : 'Castillo\'s man') : pool.length ? pool[hashStr(job.id)%pool.length] : (done.CR15 ? 'Caribe Ops' : 'Ops');
   const L={ fresh:'Fish are on ice. Ice doesn\'t last. Don\'t stop for coffee.', fragile:'That crate is glass. Land it like there\'s an egg under each wheel.', heavy:'She\'s heavy today. Use the whole runway and don\'t rush the rotation.', mail:'Birthday cards and electric bills. Somebody\'s waiting on every one.', premium:'Champagne\'s chilled. Smooth air and they\'ll love you.', scenic:'Take them the pretty way. Keep it smooth and keep the bank gentle.', extra:'That second bag wasn\'t on any list. Neither were you.', light:'Good. Nothing on board you didn\'t see.', std: job.network ? 'Lights off, mouth shut, on time.' : job.wx&&job.wx.ifr ? 'Weather\'s down. Brief the approach twice.' : 'Easy one. Fly it like the boss is watching.' }[k];
   return L ? [who, L] : null; }
 AFTER_RENDER.push(function dispatcher(){ const st=S.st, a=st&&st.active; if(S.view!=='flight'||!a||a.started||S.showResult||!loadEligible(a.job)) return; const ls=document.querySelector('main .load-sheet'); if(!ls||ls.querySelector('.ls-disp')) return; const d=dispatchLine(st,a.job); if(!d) return;
@@ -13651,7 +13652,7 @@ function phoneSweep(){ try{ if(!S.st) return; let n=0; twW().phone.msgs.forEach(
 (function(){ const base=toast; toast=function(t){ if(/^Your phone buzzes/.test(String(t||''))) return; return base.apply(this,arguments); }; })();
 function phPop(){ try{ const st=S.st; if(!st) return; if(document.querySelector('.cut,.title-screen,.tour-tip,.lic-overlay')){ clearTimeout(phPop._t); phPop._t=setTimeout(phPop, 1200); return; }
   const L=twW().phone.msgs.filter(m=>!m.read); document.querySelectorAll('.ph-pop').forEach(e=>e.remove()); if(!L.length) return;
-  const who=[...new Set(L.map(m=>m.fromName||PH_WHO[m.from]||'Unknown number'))]; const top=L[0]; const tx=String(top.text||''); const more=L.length>1?`<p class="ph-pop-more">+ ${L.length-1} more from ${esc(who.slice(0,3).join(', '))}</p>`:'';
+  const who=[...new Set(L.map(m=>m.fromName||PH_WHO[m.from]||'Unknown number'))]; const top=L[0]; const tx=String(top.text||''); const topWho=top.fromName||PH_WHO[top.from]||'Unknown number'; const others=[...new Set(L.slice(1).map(m=>m.fromName||PH_WHO[m.from]||'Unknown number'))]; const more=L.length>1?`<p class="ph-pop-more">+ ${L.length-1} more${others.length?` from ${esc(others.slice(0,3).join(', '))}${others.length>3?' and others':''}`:''}</p>`:'';
   const d=document.createElement('div'); d.className='ph-pop'; d.setAttribute('role','status');
   d.innerHTML=`<button class="ph-pop-x" aria-label="Dismiss" data-act="ph-pop-x">×</button><p class="ph-pop-k">New message</p><p class="ph-pop-who">${esc(top.fromName||PH_WHO[top.from]||'Unknown number')}</p><p class="ph-pop-t">${esc(tx.length>110?tx.slice(0,108)+'…':tx)}</p>${more}<button class="btn sm primary" data-act="w-phone">Open phone</button>`;
   document.body.appendChild(d); clearTimeout(phPop._m); phPop._m=setTimeout(()=>{ if(d.isConnected) d.classList.add('ph-mini'); }, 10000); }catch(_){} }
@@ -13731,7 +13732,7 @@ fxLine=function(o){ const s=fxSub(o); return s?`<p class="small muted fx-line" s
 /* once Mari has left, checkouts and lessons are with another instructor, not her */
 GEN_JOB_STEPS.push(function noMariCheckouts(st, L){ if(!L || typeof castGone!=='function' || !castGone(st,'mari')) return L;
   L.forEach(j=>{ if(j.arch==='checkout'){ j.label='Type checkout · with an instructor'; j.client='Island Aero Training'; j.paras=[`Your insurer wants you checked out before you fly this type on your own. An instructor from Island Aero Training rides in the right seat. Fly it to ${AP[j.to].isl} to their standards, and they'll sign your logbook.`].concat((j.paras||[]).slice(1).map(t=>String(t).replace(/Mari's rule/g,'The rule').replace(/\bMari\b/g,'the instructor'))); } }); return L; });
-AFTER_RENDER.push(function academyName(){ if(S.view!=='academy' || !S.st || typeof castGone!=='function' || !castGone(S.st,'mari')) return; const h=document.querySelector('main .ac-hero h1'); if(h && /Mari/.test(h.textContent)) h.textContent='Island Aero flight school'; document.querySelectorAll('main .ac-hero p').forEach(p=>{ if(/paid to Mari/.test(p.innerHTML)) p.innerHTML=p.innerHTML.replace(/paid to Mari/g,'paid to the school'); }); });
+AFTER_RENDER.push(function academyName(){ if(S.view!=='academy' || !S.st || typeof castGone!=='function' || !castGone(S.st,'mari')) return; const h=document.querySelector('main .ac-hero h1'); if(h && /Mari/.test(h.textContent)) h.textContent='Island Aero flight school'; document.querySelectorAll('main .ac-hero p').forEach(p=>{ if(/Mari pays you/.test(p.innerHTML)) p.innerHTML=p.innerHTML.replace(/Mari pays you/g,'The school pays you'); }); });
 /* promises the story remembers */
 (function(){ const r=CRIME.find(x=>x.id==='CR3'); if(!r || !r.choice || r.choice._pm) return; const base=Object.getOwnPropertyDescriptor(r.choice,'q'); const get=base&&base.get?base.get:(()=>base.value); r.choice._pm=1;
   Object.defineProperty(r.choice,'q',{configurable:true, get(){ const q=get.call(r.choice); const f=(S.st&&typeof flagsOf==='function')?flagsOf(S.st):{}; return f.promisedMari ? q.replace('Is there something you need to tell me?"','You said you\'d tell me later. It\'s later."') : q; }}); })();
@@ -13766,6 +13767,8 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeWords(st
     if((j.dep||0)>=720 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/the morning mail/g,'the mail').replace(/at breakfast/g,'this morning'):p);
     if((j.dep||0)>=1080 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/The skipper wants them aboard by sunset\./,'The skipper wants them aboard tonight.').replace(/ and be back on the ground before dark\./,' and keep the turns gentle: it\'s dark out there.').replace(/this afternoon/g,'tonight'):p);
     if((j.pax||0)===1 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/\bVisitors from ([^ ]+(?: [A-Z][a-z]+)?) booked/,'A visitor from $1 booked'):p); } return L; });
+/* Dez is "away" while he sits in a cell waiting for his bail hearing, too (after The Rat, before his chapter) */
+(function(){ if(typeof castGone!=='function') return; const base=castGone; castGone=function(st, who){ try{ if(who==='dez' && st && st.story && st.story.done && st.story.done.CR11 && !st.story.done.CR12) return true; }catch(_){} return base.apply(this, arguments); }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

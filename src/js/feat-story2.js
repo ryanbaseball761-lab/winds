@@ -189,7 +189,7 @@ function castGone(st, who){ if(!st) return false; const d=(st.story&&st.story.do
    not Mari once she's left. In a story chapter they're on the radio unless they're really aboard. */
 const STORY_ABOARD={CW1:['dez'], CR13:['mari']};
 (function(){ const base=coachFor; coachFor=function(job){ const st=S.st; const k=base(job); if(!st||!job) return k;
-  const away=c=> castGone(st,c) || (c==='dez' && job.story==='CR12');
+  const away=c=> castGone(st,c) || (c==='dez' && (job.story==='CR12' || (st.story.done.CR11 && !st.story.done.CR12)));
   if(!away(k)) return k; const alt=(job.chars||[]).find(c=>COACH_PILOTS.includes(c)&&CAST[c]&&!away(c)); if(alt) return alt;
   if(!away('mari')) return 'mari'; if(!away('dez')) return 'dez'; return 'abe'; }; })();
 function coachAboard(job){ if(!job||job.kind!=='story') return true; const f=sf(); const on=(STORY_ABOARD[job.story]||[]).slice(); if(job.story==='CR16'&&f.mari) on.push('mari'); return on.includes(coachFor(job)); }

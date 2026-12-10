@@ -51,7 +51,7 @@ const HOUSING = {
   bunk:{n:`Crew bunk at the hangar`,rent:30,rep:0,get blurb(){ const st=S.st; const gone=st&&typeof castGone==='function'&&castGone(st,'dez'); const iggy=st&&typeof st_has==='function'&&st_has(st,'iguana'); return 'A cot behind the parts shelves. '+(gone?'It\'s too quiet without Dez snoring.':'Dez snores.')+(iggy?' Iggy the iguana watches you sleep.':''); }},
   apt:{n:`Apartment in Philipsburg`,rent:110,rep:1,blurb:`One bedroom above a roti shop, ten minutes from the field. Clients take you a bit more seriously.`},
   condo:{n:`Condo on Simpson Bay`,rent:340,rep:2,blurb:`Lagoon view, pool, and a doorman who knows your name. VIP clients notice.`},
-  villa:{n:`Hillside villa above Maho`,rent:950,rep:4,blurb:`You can watch the 747s cross Maho Beach from your terrace. Celeste invites herself over.`}
+  villa:{n:`Hillside villa above Maho`,rent:950,rep:4,blurb:`You can watch the jets cross Maho Beach from your terrace. Friends you didn't know you had start inviting themselves over.`}
 };
 
 /* ---------- training fees ---------- */

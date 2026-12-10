@@ -16,7 +16,7 @@ AFTER_RESULT.push(function metaCounters(st, job){ const a=S._lastActive; if(!a) 
    SECRET ACHIEVEMENTS
    ===================================================================== */
 const SECRET_ACH = [
-  {id:'sx_box', n:`The First Box`, d:`Fly the secret chapter.`, t:s=>!!s.story.done.SX1},
+  {id:'sx_box', n:`The First Box`, d:`Fly the box Dez kept for after the story.`, t:s=>!!s.story.done.SX1},
   {id:'sx_walk', n:`Clean Exit`, d:`Walk away from Castillo.`, t:s=>!!(s.crime&&s.crime.ending==='walk')},
   {id:'sx_home', n:`Coming Home`, d:`Go back to Coral Wing.`, t:s=>!!(s.crime&&s.crime.ending==='home')},
   {id:'sx_halcon', n:`Faster Than the Falcon`, d:`Beat Halcón three times.`, t:s=>!!(s.w&&s.w.halcon&&s.w.halcon.w>=3)},

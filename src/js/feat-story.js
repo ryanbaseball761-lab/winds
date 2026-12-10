@@ -32,7 +32,7 @@ AFTER_RENDER.push(function echoLines(){ const st=S.st; if(!st) return; let id=nu
 const TIMED_SEC = 30;
 (function(){ for(const id of ['CR2','CR3','CRM','CR16','CR8']){ (BEATS[id]||[]).forEach(b=>{ if(b && typeof b==='object' && !Array.isArray(b) && b.opts){ b.timed=TIMED_SEC; if(b.timedDefault==null) b.timedDefault=b.opts.length-1; } }); } })();
 /* the 30-second clock on timed choices (showBeat in 086-core.js calls this) */
-function beatTimer(b){ if(b && b.timed && b.opts){ const d=document.querySelector('.beat'); const o=d&&d.querySelector('.bt-o'); if(o){ o.insertAdjacentHTML('beforebegin',`<div class="bt-timer" aria-hidden="true"><i style="animation-duration:${b.timed}s"></i></div>`);
+function beatTimer(b){ return; /* no countdowns: nothing in the game decides for you */ if(b && b.timed && b.opts){ const d=document.querySelector('.beat'); const o=d&&d.querySelector('.bt-o'); if(o){ o.insertAdjacentHTML('beforebegin',`<div class="bt-timer" aria-hidden="true"><i style="animation-duration:${b.timed}s"></i></div>`);
     /* the clock only runs while you can see it: alt-tab into MSFS and it waits for you */
     let left=b.timed*1000, lastT=Date.now(); const bar=d.querySelector('.bt-timer i'); if(bar) bar.style.animation='none';
     const t=setInterval(()=>{ const now=Date.now(); if(!document.hidden) left-=now-lastT; lastT=now; if(bar) bar.style.width=Math.max(0,left/(b.timed*1000)*100)+'%';

@@ -143,7 +143,7 @@ const ACH = [
   {id:'water',n:`Splashdown`,d:`Make a water landing.`,t:s=>(s.stats.water||0)>=1},
   {id:'night5',n:`Night Owl`,d:`Five night flights.`,t:s=>(s.stats.night||0)>=5},
   {id:'ifr5',n:`In the Soup`,d:`Five flights in instrument conditions.`,t:s=>(s.stats.ifr||0)>=5},
-  {id:'book3',n:`By the Book`,d:`Handle three sealed orders by the book.`,t:s=>s.stats.scen>=3},
+  {id:'book3',n:`By the Book`,d:`Handle three in-flight problems by the book.`,t:s=>s.stats.scen>=3},
   {id:'divert',n:`Better Safe`,d:`Divert when it was the right call.`,t:s=>s.stats.diverts>=1},
   {id:'intl10',n:`Passport Stamps`,d:`Ten international flights.`,t:s=>(s.stats.intl||0)>=10},
   {id:'types5',n:`Type Collector`,d:`Fly five different aircraft types.`,t:s=>Object.keys(s.types).length>=5},
