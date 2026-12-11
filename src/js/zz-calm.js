@@ -224,4 +224,4 @@ document.head.insertAdjacentHTML('beforeend', `<style>main .landed{border:1px so
 /* a story chapter whose departure time has already passed today flies tomorrow: the clock never runs backwards */
 AFTER_RENDER.push(function storyClock(){ const st=S.st, a=st&&st.active; if(!a || a.started || a._clockOk || !a.job || a.job.kind!=='story' || a.job.dep==null) return; a._clockOk=1;
   if(a.job.dep >= st.clock-20){ save(); return; } const keep=a; try{ rest(st); }catch(_){} st.active=keep; st.clock=Math.max(st.clock, a.job.dep-30); save();
-  setTimeout(()=>{ toast(`That time has passed today, so this chapter flies tomorrow. It's now day ${st.day}, ${hhmm(st.clock)}.`); render(); }, 50); });
+  setTimeout(()=>{ toast(`Its departure time had already passed, so you slept on it: it's now day ${st.day}, ${hhmm(st.clock)}, and the chapter is ready.`); render(); }, 50); });

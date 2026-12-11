@@ -72,7 +72,7 @@ LOAD_AIR.scenic=[['self','You bank gently over the reef. Every phone in the cabi
 
 /* ---------- 5. old choices come back ---------- */
 storyText('CR12', f=> f.boy||f.clinic ? {from:'contact', fromName:'Unknown number', text:`This is the mother from the Tortola night. My son is well. He still draws airplanes, every single day. Thank you.`} : null, 30000);
-storyText('CR14', f=> f.medinaDeal ? {from:'contact', fromName:'Rafael Medina', text:`I paid you fifty thousand to keep a door open, amigo. Doors swing both ways. Don't forget whose money that was.`} : null, 20000);
+storyText('CR14', f=> f.medinaDeal ? {from:'medina', text:`I paid you fifty thousand to keep a door open, amigo. Doors swing both ways. Don't forget whose money that was.`} : null, 20000);
 storyText('CR5', f=> f.skim ? {from:'dez', fromName:'Dez', text:`The broker in Nevis brought up that light count again. He still hasn't told Castillo. Yet. Be careful, rookie.`} : null, 25000);
 
 /* ---------- 6. a dispatcher line before the flight, an arrival moment after ---------- */
