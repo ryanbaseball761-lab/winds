@@ -24,7 +24,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="sto
   st.active={job:storyJob(st,m,acs[0]), accepted:Date.now()}; save(); S.showResult=false; go('flight'); toast(`You're at ${to}. "${m.title}" is ready.`); }, true);
 /* a failed checkride shouldn't stop the story */
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="signoff"]'); if(!b||!S.st) return; const r=b.dataset.r, st=S.st; if(!RATINGS[r]) return;
-  st.ratings[r]=true; if(st.cooldown) delete st.cooldown[r]; addJournal(st, `Signed off: ${RATINGS[r].n}`, `After a long talk and a few extra circuits, the examiner signs your ${RATINGS[r].n}. "Keep practicing," she says. "The sky will test you again."`, ['wilkins'], 'milestone'); save(); toast(`${RATINGS[r].n} signed off. The story continues.`); S.keepScroll=true; render(); });
+  st.ratings[r]=true; if(st.cooldown) delete st.cooldown[r]; addJournal(st, `Signed off: ${RATINGS[r].n}`, `After a long talk and a few extra circuits, the examiner signs your ${RATINGS[r].n}. "Keep practicing," she says. "The sky will test you again."`, ['wilkins'], 'milestone'); save(); toast(`${RATINGS[r].n} signed off.${storyAvailable(st).some(m=>CRIME_IDS.has(m.id))?' The story continues.':''}`); S.keepScroll=true; render(); });
 /* story map: main story first, side stories under their own heading; travel buttons start the chapter */
 
 

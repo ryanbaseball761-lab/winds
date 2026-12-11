@@ -8,6 +8,8 @@ function storyRole(st){ const c=crime(st); if(c.ending==='walk') return 'Out of 
   if(st.story.done.CR15) return 'Caribe Cargo'; if(c.on) return "Castillo's crew"; return 'Coral Wing Air'; }
 
 /* The ways to launder dirty cash that are open to you right now. */
+/* the first checkride you can book right now on the way to a rating (instrument before jet, multi-engine before airline) */
+function nextCheckride(st, rid, seen){ seen=seen||{}; if(!RATINGS[rid] || st.ratings[rid] || seen[rid]) return null; seen[rid]=1; if(checkrideReady(st,rid).ok) return rid; for(const x of ((RATINGS[rid].req||{}).after||[])){ const r=nextCheckride(st,x,seen); if(r) return r; } return null; }
 function launderOpts(st){ const d=st.story.done; let L=[];
   L.push({id:'dez',n:'Dez, cash under the counter',fee:0.25,heat:3}); if(d.CR5 && !d.CR14) L.push({id:'trust',n:'The Hartwell Reef Trust',fee:0.15,heat:1}); if(d.CR15) L.push({id:'caribe',n:'Caribe Cargo invoices',fee:0.08,heat:0});
   if(safeLevel(st)>=1) L=L.map(o=>Object.assign({},o,{fee:Math.max(0.03,o.fee-0.05)}));   // a safehouse takes 5 points off every fee
@@ -25,7 +27,8 @@ function playAction(st, m, availSet, n){
     if(s.k==='aircraft' && s.need) return {btn:`<button class="btn primary" data-act="nav" data-v="pilot">${checkrideReady(st,s.need).ok?'Book the checkride':'See what it takes'}</button>`, note:`This chapter flies the ${m.ac.map(k=>AC[k]?AC[k].n:k).join(' or ')}. You need your ${RATINGS[s.need].n} first.`};
     if(s.k==='aircraft') return {btn:`<button class="btn" data-act="nav" data-v="hangar">Open the Hangar</button>`, note:`Written for the ${m.ac.map(k=>AC[k]?AC[k].n:k).join(', ')}. Any ${storyRoleName(m)} in your hangar with ${m.pax||1}+ seats works too, including payware and mods (Hangar → Bring your own aircraft).`};
     if(s.k==='locked'){ const need=((m.req||{}).ratings||[]).filter(r=>!st.ratings[r]); const btns=chapterAction(st, m, availSet, false);
-      return {btn: btns || `<button class="btn" data-act="nav" data-v="pilot">Open Pilot</button>`, note: need.length ? `Needs your ${need.map(r=>RATINGS[r].n).join(' and ')} first.${(()=>{ const cr=checkrideReady(st,need[0]); return cr.ok ? ' The checkride is ready.' : (cr.miss&&cr.miss.length ? ' Still needed: '+cr.miss.join(', ')+'. Ordinary jobs on the Jobs page build hours.' : ''); })()}` : `Finish the previous chapter first.`}; }
+      const pre=need.length && !btns ? nextCheckride(st, need[0]) : null; const preBtn=pre ? (checkrideAircraft(st,pre).length ? `<button class="btn action" data-act="book-check" data-r="${pre}">Book the ${esc(RATINGS[pre].n)} checkride · ${money(feeFor(st,pre))}</button>` : `<button class="btn" data-act="nav" data-v="hangar">Tick an aircraft for the ${esc(RATINGS[pre].n)} checkride</button>`) : '';
+      return {btn: btns || preBtn || `<button class="btn" data-act="nav" data-v="pilot">Open Pilot</button>`, note: need.length ? `Needs your ${need.map(r=>RATINGS[r].n).join(' and ')} first.${(()=>{ const cr=checkrideReady(st,need[0]); return cr.ok ? ' The checkride is ready.' : (cr.miss&&cr.miss.length ? ' Still needed: '+cr.miss.join(', ')+'.'+(cr.miss.some(x=>/ first$/.test(x))?' Book those checkrides on the Pilot page.':'')+(cr.miss.some(x=>/hours|flights/.test(x))?' Ordinary jobs on the Jobs page build hours.':'') : ''); })()}` : `Finish the previous chapter first.`}; }
     return {btn:'', note:''}; })();
   /* the chapter needs an aircraft you're licensed for but haven't ticked: one click adds it */
   if(s.k==='aircraft'){ const opts=m.ac.filter(k=>AC[k] && canFly(st,k)).slice(0,3); if(opts.length) r.btn=opts.map(k=>`<button class="btn sm" data-act="own-ac" data-v="${k}">I own the ${esc(AC[k].n)}</button>`).join('')+r.btn; }

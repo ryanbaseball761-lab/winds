@@ -3,7 +3,7 @@
 function pilotBaseHTML(){
   const st=S.st; const s=st.stats;
   /* earned first, then what you can book now (the story's licenses ahead of the rest), then what's still locked */
-  const rank=rid=>{ if(st.ratings[rid]) return 0; const ok=checkrideReady(st,rid).ok, story=['JET','ATP'].includes(rid); return ok?(story?1:2):3; };
+  const rank=rid=>{ if(st.ratings[rid]) return 0; const ok=checkrideReady(st,rid).ok, story=['IR','JET','ME','ATP'].includes(rid); return ok?(story?1:2):3; };
   const rungs = RATING_ORDER.slice().sort((x,y)=>rank(x)-rank(y)).map(rid=>{
     const R=RATINGS[rid]; const earned=!!st.ratings[rid]; const chk = checkrideReady(st, rid);
     let action='';
@@ -55,4 +55,4 @@ function pilotFold(h){ const t=tpl(h); const main=t.content.querySelector('main'
   return t.innerHTML; }
 /* the ratings the story needs, in order, with a Book button when one is ready */
 function storyLadderHTML(st){ const steps=LADDER.map(([r,u])=>{ const has=st.ratings[r]; const ready=!has && checkrideReady(st,r).ok; return `<div class="lad ${has?'has':ready?'ready':''}"><span class="lad-dot">${has?'✓':ready?'!':''}</span><b>${esc(RATINGS[r].n)}</b><small>${esc(u)}</small>${ready?(checkrideAircraft(st,r).length?`<button class="btn sm action" data-act="book-check" data-r="${r}">Book checkride · ${money(feeFor(st,r))}</button>`:`<a href="#" class="small" data-act="nav" data-v="hangar">Tick an aircraft for it in the Hangar</a>`):''}</div>`; }).join('<i class="lad-line"></i>');
-  return `<section class="panel ladder"><p class="label">Your path through the story</p><div class="lad-row">${steps}</div><p class="small muted" style="margin-top:8px">The other ratings open up side work. The story doesn't need them.</p></section>`; }
+  return `<section class="panel ladder"><p class="label">Your path through the story</p><div class="lad-row">${steps}</div><p class="small muted" style="margin-top:8px">Real-world order: you start with a commercial license, add the instrument rating before the jet, and multi-engine before the airline license. The other ratings open up side work.</p></section>`; }

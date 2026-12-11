@@ -54,7 +54,7 @@ if(typeof proDyn==='function') proDyn('CRT', (f,P)=>{ if(!f.tipped) return P; P.
 /* the airline licence comes when the story gets there: Castillo sends you for it after The Citation */
 (function(){ const base=checkrideReady; checkrideReady=function(st, rid){ const r=base.apply(this, arguments); try{ if(rid==='ATP' && !st.ratings.ATP && !(st.story&&st.story.done&&st.story.done.CR10)){ r.ok=false; r.miss=(r.miss||[]).concat(['chapter 10 (The Citation) finished first']); } }catch(_){} return r; }; })();
 /* the Private Pilot line stops calling you a trainee once you're past it */
-try{ Object.defineProperty(RATINGS.PPL,'blurb',{configurable:true, get(){ const st=S.st; const n=st&&st.ratings?Object.keys(st.ratings).length:1; return n>1 ? 'Where you started: the Cessna, the mail runs and a trainee\'s pay.' : 'Where you start. You can fly, but for now Coral Wing pays you a trainee rate while you build time.'; }}); }catch(_){}
+try{ RATINGS.COMM.unlocks='Where you start: paid charter work, by day or night.'; }catch(_){}
 /* a scene set at "8:30 AM" isn't drawn at night: the ramp art follows the first clock time in the scene */
 (function(){ if(typeof cutscene!=='function') return; const base=cutscene; cutscene=function(opt){ try{ window.__cutT=null; if(opt && Array.isArray(opt.shots)){ for(const s of opt.shots){ const p=Array.isArray(s)?s[0]:null; const m=typeof p==='string' && p.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i); if(m){ let h=+m[1]%12; if(/pm/i.test(m[3])) h+=12; window.__cutT=h*60+(+m[2]); break; } } } if(opt && typeof opt.art==='string' && /class="(nightramp|dayramp)"/.test(opt.art) && Array.isArray(opt.shots)){
   let t=null; for(const s of opt.shots){ const p=Array.isArray(s)?s[0]:(s&&s.kicker); const m=typeof p==='string' && p.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i); if(m){ let h=+m[1]%12; if(/pm/i.test(m[3])) h+=12; t=h*60+(+m[2]); break; } if(typeof p==='string' && /that evening|tonight|night/i.test(p)){ t=1290; break; } }
@@ -106,3 +106,6 @@ const MET_AFTER={reyes:'CR9', castillo:'CR4', medina:'CRM', hartwell:'CR5', tico
 (function(){ const base=phonePush; phonePush=function(m){ try{ const st=S.st; const ch=m&&MET_AFTER[m.from]; if(st && ch && !st.story.done[ch]) m=Object.assign({}, m, {from:'unknown', fromName:'Unknown number'}); }catch(_){} return base.call(this, m); }; })();
 /* Starling: "no telling Dez" only makes sense while Dez is around */
 if(typeof briefDyn==='function') briefDyn('VJ3', (f,B)=>{ const st=S.st; const away=st && (castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12)); return away ? B.map(t=>t.replace('"No photos, no tweets, no telling Dez," Vivienne says. "Especially no telling Dez."','"No photos, no tweets, no telling anyone," Vivienne says. "Especially not the ramp."')) : B; });
+/* achievements: drop two that belong to stories no longer in the game (they could never be earned), and give duplicates their own names */
+(function(){ for(let i=ACH.length-1;i>=0;i--) if(['coral','hartwell'].includes(ACH[i].id)) ACH.splice(i,1);
+  const ren={cx_heavy:'Line Captain', mystery5:'Need to Know'}; ACH.forEach(a=>{ if(ren[a.id]) a.n=ren[a.id]; }); })();

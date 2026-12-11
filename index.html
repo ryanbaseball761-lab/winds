@@ -1149,7 +1149,7 @@ const CLS = {
   widebody:{name:`Widebody airliner`,rate:15,over:35,daily:0,wage:0}
 };
 const RATINGS = {
-  PPL:{n:`Private Pilot`,code:`PPL`,start:true,blurb:`Where you start. You can fly, but for now Coral Wing pays you a trainee rate while you build time.`},
+  PPL:{n:`Private Pilot`,code:`PPL`,start:true,blurb:`Your first license, earned at flight school before you came to the islands.`},
   COMM:{n:`Commercial Pilot`,code:`CPL`,req:{after:['PPL'],hours:5,flights:6},ac:['C172','DA40','G36'],local:true,examiner:'wilkins',
     unlocks:`Full charter pay, night work, the Bonanza and Beaver, and the Windward and ABC islands.`,
     tasks:[`Steep turns: 45–50° of bank, a full 360° each way, holding altitude within ±100 ft`,`Short-field landing: touch down within 200 ft of your chosen aim point`,`Soft-field takeoff and landing technique`,`Simulated engine failure: set up best glide toward a landable spot, then go around at 500 ft`,`Navigation by pilotage: turn off the MSFS route line and fly the leg by looking out the window`]},
@@ -1265,7 +1265,7 @@ const NAMES = {
 /* ===================== STORY MISSIONS ===================== */
 const STORY = [
  {id:'CW1',arc:`Coral Wing`,title:`Welcome to Coral Wing`,chars:['mari','dez'],req:{},from:'TNCM',to:'TQPF',ac:['C172','DA40','C152'],pax:1,cargo:0,time:'day',dep:600,wx:'trades',
-  brief:[`You step off the ferry in Philipsburg with a fresh private license, 62 hours in your logbook and a duffel bag that smells like sunscreen. Coral Wing Air works out of a faded blue hangar at the east end of Princess Juliana: two Skyhawks, a tired Caravan, and a coffee machine that only works if you hit it.`,`Captain Marisol "Mari" Vega, owner and chief pilot, reads your logbook without looking up. "Trainee rate, you build time, you fly what I give you," she says. "First rule here: fly the airplane. Then make it pretty."`,`The first job is short. Desmond "Dez" Richardson, Coral Wing's dispatcher and mechanic, needs a ride to Anguilla to collect a rebuilt alternator. He has already named you "Rookie" and claims he has never once been airsick.`],
+  brief:[`You step off the ferry in Philipsburg with a fresh commercial license, 250 hours in your logbook and a duffel bag that smells like sunscreen. Coral Wing Air works out of a faded blue hangar at the east end of Princess Juliana: two Skyhawks, a tired Caravan, and a coffee machine that only works if you hit it.`,`Captain Marisol "Mari" Vega, owner and chief pilot, reads your logbook without looking up. "Trainee rate, you build time, you fly what I give you," she says. "First rule here: fly the airplane. Then make it pretty."`,`The first job is short. Desmond "Dez" Richardson, Coral Wing's dispatcher and mechanic, needs a ride to Anguilla to collect a rebuilt alternator. He has already named you "Rookie" and claims he has never once been airsick.`],
   teach:[`Princess Juliana mixes jets and light aircraft. Expect to hold short while a widebody lands over Maho Beach, and leave plenty of time behind heavies for wake turbulence (about 3 minutes is a good rule).`,`Anguilla is only about 10 nm north. Climb to 2,500 ft and you'll see it before you level off.`],
   out:{good:`Dez claps once when the mains kiss the runway. "Rookie can fly," he tells the whole ramp. Mari will hear about this by lunch.`,ok:`A solid arrival. Dez grips the glareshield a little in the flare but says nothing, which for Dez is a compliment.`,bad:`Dez steps out, pats the cowling and says, "We'll call that one practice." Mari wants to fly with you next time.`},rep:{mari:5,dez:8}},
  {id:'CW2',arc:`Coral Wing`,title:`Bread for Statia`,chars:['mari','dez'],req:{after:'CW1'},from:'TNCM',to:'TNCE',ac:['C172','DA40'],pax:0,cargo:220,cargoLabel:`flour, eggs and mail`,time:'dawn',dep:390,wx:'calm',
@@ -1408,9 +1408,9 @@ function newState(name, call){
   return { v:1, savedAt:Date.now(), created:Date.now(),
     pilot:{name:name||'Pilot', call:call||''},
     day:1, clock:480, duty:0, loc:'TNCM', cash:1200, minutes:0, flights:0, reputation:20,
-    ratings:{PPL:true}, types:{}, visited:{TNCM:true}, cooldown:{},
+    ratings:{PPL:true, COMM:true}, types:{}, visited:{TNCM:true}, cooldown:{},
     rep, hangar, jobs:[], jobsKey:'', active:null, last:null,
-    log:[], journal:[{id:uid(), day:1, clock:480, title:`Arrived in St. Martin`, text:`Fresh license, 62 hours in the logbook, and a trainee job at Coral Wing Air. The trade winds are blowing and the water is every color of blue.`, chars:['mari','dez'], kind:'story'}],
+    log:[], journal:[{id:uid(), day:1, clock:480, title:`Arrived in St. Martin`, text:`A fresh commercial license, 250 hours in the logbook, and a junior pilot's job at Coral Wing Air. The trade winds are blowing and the water is every color of blue.`, chars:['mari','dez'], kind:'story'}],
     story:{done:{}, flags:{}}, voucher:0, company:null, stats:{butter:0,smooth:0,firm:0,hard:0,crash:0,nm:0,diverts:0,scen:0},
     employer:'coral' };
 }
@@ -2583,7 +2583,7 @@ function companyView(){
     return `<main class="wrap stack fade"><section class="panel stack" style="max-width:760px">
       <p class="label">Own wings</p><h1 style="font-size:32px">Start your own company</h1>
       <p class="brief">An Air Operator Certificate lets you buy aircraft, fly charters under your own name, and put hired pilots on scheduled routes that earn while you rest. Revenue is much bigger. So are the bills: fuel, maintenance, insurance, hangar fees, wages and loan payments.</p>
-      ${st.voucher?`<div class="notice"><b>Mari's partnership discount:</b> ${Math.round(st.voucher*100)}% off your first aircraft.</div>`:`<div class="notice small">Coral Wing's story has a chapter called "Mari's Offer" with a big discount on your first aircraft.</div>`}
+      ${st.voucher?`<div class="notice"><b>Mari's partnership discount:</b> ${Math.round(st.voucher*100)}% off your first aircraft.</div>`:''}
       <ul class="tight"><li>Commercial Pilot license ${st.ratings.COMM?'<span class="chip good">Done</span>':''}</li><li>${R.req.hours} hours flown here <span class="mono small">(${(st.minutes/60).toFixed(1)})</span></li><li>${money(R.req.cash)} in the bank <span class="mono small">(${money(st.cash)})</span></li><li>Certificate fee: ${money(R.fee)}</li></ul>
       ${chk.ok ? `<form id="co-form" class="form-grid" style="align-items:end"><label class="field"><span>Company name</span><input id="coname" type="text" required maxlength="40" placeholder="e.g. Leeward Air Charter"></label><div><button class="btn action" type="submit">Apply and pay ${money(R.fee)}</button></div></form>` : `<p class="small muted">Not yet: ${esc((chk.miss||[]).join(' · '))}</p>`}
     </section></main>`;
@@ -3522,7 +3522,7 @@ const LESSONS = [
    {t:`Fly a full 360° turn while holding altitude within 150 ft.`, check:(s,x,m)=>{ if(!x) return false; const h=s.position.hdg, a=s.position.altFt; if(m.h==null){ m.h=h; m.a0=a; m.turn=0; return false; } let d=h-m.h; if(d>180) d-=360; if(d<-180) d+=360; m.h=h; if(Math.abs(a-m.a0)>150){ m.turn=0; m.a0=a; } if(Math.abs(x.attitude.bank)>10) m.turn+=Math.abs(d); return m.turn>=330; }, live:`360° complete`},
    {t:`Roll out on your original heading.`}],
   tips:[`Look outside at the horizon, not just the instruments. The nose should stay at the same spot on the horizon.`],
-  real:`Steep turns (45° of bank) are part of the private pilot checkride. Calm Hands' Commercial checkride asks for them too.`},
+  real:`Steep turns are on the real private pilot checkride (45° of bank) and the commercial checkride (50°).`},
  {id:'L6', n:`Mixture: what the co-pilot keeps telling you`, lvl:'Beginner', min:8, icon:'⛽', setup:`Airborne in the 172 at 3,000 ft or higher, cruise power.`,
   why:`Air gets thinner as you climb. The mixture knob (the red one) sets how much fuel goes in with that air. Too rich at altitude and the engine loses power, which is exactly what that "Incorrect fuel mixture" warning means.`,
   steps:[
@@ -3731,7 +3731,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.46';
+const TW_VERSION = '0.99.47';
 
 /* ---------- live map ---------- */
 
@@ -4501,7 +4501,7 @@ const TAB_UNLOCK = {
   profile: {t:st=>st.flights>=3, why:'after 3 flights'},
   money:   {t:st=>st.flights>=3, why:'after 3 flights'},
   cup:     {t:st=>st.flights>=5, why:'after 5 flights'},
-  company: {t:st=>!!st.company || hasRating(st,'COMM'), why:'with your Commercial license'}
+  company: {t:st=>!!st.company || hasRating(st,'CO') || !!(st.story&&st.story.done&&st.story.done.CR15), why:'once you run your own airline'}
 };
 function uiPrefs(){ const st=S.st; st.ui = st.ui || {}; return st.ui; }
 
@@ -4919,7 +4919,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="sto
   st.active={job:storyJob(st,m,acs[0]), accepted:Date.now()}; save(); S.showResult=false; go('flight'); toast(`You're at ${to}. "${m.title}" is ready.`); }, true);
 /* a failed checkride shouldn't stop the story */
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="signoff"]'); if(!b||!S.st) return; const r=b.dataset.r, st=S.st; if(!RATINGS[r]) return;
-  st.ratings[r]=true; if(st.cooldown) delete st.cooldown[r]; addJournal(st, `Signed off: ${RATINGS[r].n}`, `After a long talk and a few extra circuits, the examiner signs your ${RATINGS[r].n}. "Keep practicing," she says. "The sky will test you again."`, ['wilkins'], 'milestone'); save(); toast(`${RATINGS[r].n} signed off. The story continues.`); S.keepScroll=true; render(); });
+  st.ratings[r]=true; if(st.cooldown) delete st.cooldown[r]; addJournal(st, `Signed off: ${RATINGS[r].n}`, `After a long talk and a few extra circuits, the examiner signs your ${RATINGS[r].n}. "Keep practicing," she says. "The sky will test you again."`, ['wilkins'], 'milestone'); save(); toast(`${RATINGS[r].n} signed off.${storyAvailable(st).some(m=>CRIME_IDS.has(m.id))?' The story continues.':''}`); S.keepScroll=true; render(); });
 /* story map: main story first, side stories under their own heading; travel buttons start the chapter */
 
 
@@ -5534,10 +5534,16 @@ try{ RATINGS.SEA.tasks = [`Takeoff and climb-out from Juliana`, `Water landing i
 try{ SCEN.engine_fail_twin.sim = `MSFS 2024 has no simple failures menu for this. In the DA62, switch the LEFT ENGINE MASTER off (leave it off until you're set up to land). In a twin with mixture levers, pull the left mixture to cut-off instead.`; }catch(_){}
 /* ===================== FASTER TO THE BIG JETS: ratings follow the story ===================== */
 try{
-  RATINGS.JET.req = {after:['PPL'], hours:4};   /* about two side jobs for Mari after chapter 4, so the jet feels earned */
+  /* the ladder follows real-world licensing (hours are compressed for the game):
+     instrument, commercial and multi-engine each build on the private license; a jet type rating needs the instrument rating
+     (jets cruise in the flight levels, which is IFR-only airspace); the airline transport license needs commercial, instrument and multi-engine */
+  RATINGS.IR.req   = {after:['PPL'], hours:3};
+  RATINGS.COMM.req = {after:['PPL'], hours:8};
+  RATINGS.ME.req   = {after:['PPL'], hours:8};
+  RATINGS.JET.req  = {after:['IR'], hours:5};   /* about two side jobs after chapter 4, so the jet feels earned */
   Object.defineProperty(RATINGS.JET,'unlocks',{configurable:true, get(){ const st=S.st; const d=(st&&st.story&&st.story.done)||{}; return `Business jets: the Vision Jet and the Citation CJ4.${!d.CR4?'':(st.ratings&&st.ratings.JET)?' Castillo paid for it.':' Castillo is paying.'}`; }});
   RATINGS.JET.tasks = [`Climb to FL250 or above`,`Descent planned early, arrival at the right speed`,`Approach at Vref ±5 kt and a landing in the touchdown zone`];
-  RATINGS.ATP.req = {after:['JET'], hours:6};
+  RATINGS.ATP.req = {after:['COMM','IR','ME'], hours:15};
   RATINGS.ATP.unlocks = `Airliners and heavy freighters: 737, A320, A321, A330 and the 747-8.`;
   RATINGS.ATP.tasks = [`Departure briefing and a clean takeoff`,`Autopilot and FMS from climb to the approach`,`A stabilized ILS and a landing in the touchdown zone`];
 }catch(_){}
@@ -6233,7 +6239,7 @@ function rightNowBase(st){ if(!st) return null; const a=st.active; if(a) return 
 /* ---- 15. result screen: one summary card, everything else folded ---- */
 
 /* ---- 16. pilot page: the license ladder says what each license unlocks in the story ---- */
-const LADDER = [['PPL','Act 1 · the Cessna'],['JET','Acts 2 and 3 · the Vision Jet and the CJ4'],['ATP','Acts 4 and 5 · airliners and the 747']];
+const LADDER = [['COMM','Act 1 · the Cessna, flying for hire'],['IR','Before the jet · flying in cloud'],['JET','Acts 2 and 3 · the Vision Jet and the CJ4'],['ME','Before the airliners · two engines'],['ATP','Acts 4 and 5 · airliners and the 747']];
 document.addEventListener('click', e=>{ const a=e.target.closest('[data-act="lad-go"]'); if(!a) return; e.preventDefault(); const el=document.querySelector(`[data-act="book-check"][data-r="${a.dataset.r}"]`); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); });
 
 /* ---- 17. the map shows the story: past chapters, and the next destination pulsing ---- */
@@ -6253,9 +6259,9 @@ TEXT_FIX.push([/Coral Wing's (pilots|crews|chief pilot)/g,'the island pilots'],[
 (function(){ const s=document.createElement('style'); s.textContent=`
 .now-pill{display:flex;align-items:center;gap:10px;padding:4px 4px 4px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13px;max-width:420px}.now-pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}.now-pill .btn{border-radius:999px;white-space:nowrap}
 .res-more{margin-top:16px}
-.ladder{margin-bottom:16px}.lad-row{display:flex;align-items:center;gap:0;margin-top:10px;flex-wrap:wrap}.lad{display:grid;justify-items:start;gap:2px;min-width:180px}.lad small{color:var(--muted)}
+.ladder{margin-bottom:16px}.lad-row{display:flex;align-items:flex-start;gap:0;margin-top:10px;flex-wrap:nowrap}.lad{display:grid;justify-items:start;gap:2px;flex:1 1 0;min-width:0}.lad small{color:var(--muted)}
 .lad-dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-weight:700;margin-bottom:4px}.lad.has .lad-dot{background:#7cbf6f;border-color:#7cbf6f;color:#0a0a0c}.lad.ready .lad-dot{border-color:var(--sea);color:var(--sea)}
-.lad-line{flex:1;min-width:30px;height:2px;background:var(--line);margin:0 12px 34px}
+.lad-line{flex:0 0 18px;min-width:18px;height:2px;background:var(--line);margin:12px 8px 0}@media (max-width:1300px){.lad-row{flex-direction:column;align-items:stretch}.lad{grid-template-columns:26px minmax(0,1fr);column-gap:12px}.lad>.lad-dot{grid-row:1 / span 2;margin:0}.lad>b,.lad>small,.lad>.btn,.lad>a{grid-column:2}.lad>.btn,.lad>a{justify-self:start;margin-top:4px}.lad-line{flex:none;width:2px;height:12px;min-width:0;margin:2px 0 2px 12px}}
 .map-pulse{animation:mpulse 1.6s infinite;transform-box:fill-box;transform-origin:center}@keyframes mpulse{0%{transform:scale(1);opacity:1}100%{transform:scale(2.4);opacity:0}}.map-next{fill:#ece6da;font-size:14px;font-weight:700;paint-order:stroke;stroke:#000;stroke-width:3px}
 .launder{margin:14px 0;border-left:4px solid #c8962a}.launder h3{margin:2px 0 0;font-family:var(--f-mono)}
 .fleet .fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:8px}.fc-ac{display:grid;gap:2px;padding:12px;border:1px solid var(--line);border-radius:10px}.fc-ac small{color:var(--muted);font-size:12px}
@@ -6504,9 +6510,9 @@ function playRecapNow(){ try{ const st=S.st; if(!st || uiP().noRecap || uiP().sk
 
 /* ---- cold open for a brand-new career: a flash-forward, then "two years earlier" ---- */
 function coldOpenShots(){ const st=S.st; if(!st || (st.log||[]).length>0 || st.story.done.CW1) return [];
-  const nm=(st.pilot&&st.pilot.name)||'Rookie'; const back={school:`fresh out of flight school with 62 hours in your logbook`, bush:`six years of dirt strips in Guyana behind you`, airline:`dropped by an airline cadet program after one bad night in Miami`, local:`back on the island you grew up on`}[st.backstory||'school']||`fresh out of flight school`;
+  const nm=(st.pilot&&st.pilot.name)||'Rookie'; const back={school:`fresh out of flight school with 250 hours in your logbook`, bush:`six years of dirt strips in Guyana behind you`, airline:`dropped by an airline cadet program after one bad night in Miami`, local:`back on the island you grew up on`}[st.backstory||'school']||`fresh out of flight school`;
   return [{card:true,kicker:'Sint Maarten · the Caribbean',title:'Calm Hands',sub:'<p>One pilot. One small favor. And how far it goes.</p>'},
-    ['Princess Juliana Airport · 7:15 AM', null, `You're ${nm}, ${(st.backstory||'school')==='school'?'a newly licensed pilot':'a pilot'}, ${back}. Three weeks ago you answered an ad: "Charter pilot wanted. Low pay. Great views."`],
+    ['Princess Juliana Airport · 7:15 AM', null, `You're ${nm}, ${(st.backstory||'school')==='school'?'a newly licensed commercial pilot':'a commercial pilot'}, ${back}. Three weeks ago you answered an ad: "Charter pilot wanted. Low pay. Great views."`],
     ['Coral Wing Air', null, `Coral Wing Air is one hangar, two old Cessnas, whatever else Mari can rent that week, and a stack of unpaid bills. It flies mail, tourists and anything else that pays between the islands.`],
     ['Coral Wing Air', 'mari', `Morning. I'm Mari. I own this place, I fly the seven o'clock mail run, and I'm the reason the lights are still on. Mostly.`],
     ['Coral Wing Air', null, `Mari took over the business when her father died. The bank wants it back. Every flight you fly helps keep it alive.`],
@@ -6969,6 +6975,7 @@ WHATS_NEW.unshift(['0.99.43','Job board: no more reef tours or proposal flights 
 WHATS_NEW.unshift(['0.99.44','Warning Castillo about Reyes no longer counts as being tipped off at Cancún: the Cancún outcome, news and texts now depend on whether you actually parked at the passenger terminal. Castillo\'s mood on the People tab now reflects Cancún.']);
 WHATS_NEW.unshift(['0.99.45','Special charters now follow their own story order and never feature someone who is gone (Dez in custody or prison, Mari after she leaves). Celeste, Rosa and Calloway only text you after you have met them. The Hartwell trust stops laundering once he wants out, and Dez does not launder while in custody. Client names no longer clash with the cast. Airport names in job text read naturally everywhere.']);
 WHATS_NEW.unshift(['0.99.46','Full story audit. Special charters rewritten to fit the main story (no more Mari or Dez appearing in them after they are gone, no references to flights that never happened). Phone texts: nobody texts under their real name before you have met them, Castillo stops complaining about Tico after the Rat, and birthday and crash messages match who is still around. Endings: Castillo\'s People card, the Mari bank letter, the boy from Tortola and the Last Run briefing now match your choices. Story text hooks no longer overwrite each other.']);
+WHATS_NEW.unshift(['0.99.47','Licenses now follow real-world rules. You start as a newly licensed commercial pilot (250 hours), since paid charter work needs a commercial license. The instrument rating comes before the jet (jets cruise in IFR-only airspace), and the airline transport license needs commercial, instrument and multi-engine. Castillo pays for both the instrument and jet ratings, and the Story page offers the next checkride you can book. Existing careers keep every rating they earned. Also: two achievements that could never be earned are gone, and duplicate achievement names are fixed.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7219,8 +7226,8 @@ const AFTER_RESULT = [
       if(o){ const m=CRIME.find(x=>x.id===job.story); if(m && m.choice) o.notes=o.notes.filter(n=>!/^Choices stick/.test(n)); } }
     else if(c.on && !res.crash && job.kind==='gen'){ crBump(c,'heat',-2); } },
   /* The Offer (chapter 4): Castillo promised to pay for your jet rating, and he does, right away */
-  function castilloPaysJetRating(st, job, f, res){ if(job.story!=='CR4' || res.crash || st.jetPaid || st.ratings.JET) return; const amt=feeFor(st,'JET'); st.jetPaid=amt;
-    txn(st, amt, 'Gifts & windfalls', 'Castillo: your jet rating'); const o=st.last&&st.last.out; if(o){ o.pay+=amt; o.gift=(o.gift||0)+amt; o.notes.unshift(`Castillo paid for your jet rating: +${money(amt)}. Book the Jet Type Rating checkride on the Pilot page.`); } },
+  function castilloPaysJetRating(st, job, f, res){ if(job.story!=='CR4' || res.crash || st.jetPaid || st.ratings.JET) return; const ir=!st.ratings.IR; const amt=feeFor(st,'JET')+(ir?feeFor(st,'IR'):0); st.jetPaid=amt; st.jetPaidIR=ir?1:0;
+    txn(st, amt, 'Gifts & windfalls', ir?'Castillo: your instrument and jet ratings':'Castillo: your jet rating'); const o=st.last&&st.last.out; if(o){ o.pay+=amt; o.gift=(o.gift||0)+amt; o.notes.unshift(ir?`Castillo paid for your instrument and jet ratings: +${money(amt)}. Jets fly in the flight levels, so the Instrument Rating comes first. Book both checkrides on the Pilot page.`:`Castillo paid for your jet rating: +${money(amt)}. Book the Jet Type Rating checkride on the Pilot page.`); } },
   /* Caribe Cargo (chapter 16) becomes your own company: buy aircraft, hire crews and run routes from the Airline page */
   function caribeCargoCompany(st, job, f, res){ if(job.story!=='CR15' || res.crash) return; const o=st.last&&st.last.out;
     if(!st.company){ st.company={name:'Caribe Cargo', base:job.to, fleet:[], ledger:[], founded:st.day, story:true}; st.ratings.CO=true; if(o) o.notes.unshift('Caribe Cargo is your company now. Spend your money on aircraft, crews and routes on the Pilot → Airline page.'); }
@@ -7469,7 +7476,7 @@ const GEN_JOB_STEPS = [
   /* a calm test session has no emergencies */
   function calmTestSession(st, L){ if(st.ui && st.ui.calmTest) L.forEach(j=>{ j.scen=null; }); },
   /* with a commercial license: sometimes a one-off special charter from this airport */
-  function specialCharter(st, L){ if(!hasRating(st,'COMM')) return; st.specialDone=st.specialDone||{};
+  function specialCharter(st, L){ if(!hasRating(st,'COMM') || st.minutes<600) return;   /* specials once you've settled in (10 hours) */ st.specialDone=st.specialDone||{};
     const opts=SPECIALS.filter(m=>m.from===st.loc && (typeof specialOk!=='function' || specialOk(st,m)) && !st.specialDone[m.id] && !st.story.done[m.id] && ratingsOk(st,(m.req||{}).ratings||[]) && m.ac.some(k=>canFly(st,k) && apOk(st,m.to,k)));
     if(opts.length && Math.random()<0.6){ const m=pick(opts); const acId=m.ac.find(k=>canFly(st,k) && apOk(st,m.to,k)); const j=storyJob(st,m,acId);
       Object.assign(j,{kind:'gen', arch:'special', story:undefined, special:m.id, label:'Special charter', id:'X-'+m.id+'-'+st.day}); j.pay=Math.round(payFor(st,j)*1.4/10)*10; L.unshift(j); } },
@@ -7644,6 +7651,9 @@ function migrate(st){
   repairSave(st);
   st.celebs=st.celebs||{}; st.souvenirs=st.souvenirs||{}; st.gifts=st.gifts||{}; st.followups=Array.isArray(st.followups)?st.followups:[]; st.ach=st.ach||{}; st.reviews=Array.isArray(st.reviews)?st.reviews:[]; if(!st.landedAt){ st.landedAt={}; (st.log||[]).forEach(l=>{ if(l.landing!=='crash') st.landedAt[l.to]=(st.landedAt[l.to]||0)+1; }); } if(!st.stats) st.stats={butter:0,smooth:0,firm:0,hard:0,crash:0,nm:0,diverts:0,scen:0}; if(!st.cooldown) st.cooldown={}; if(!st.visited) st.visited={}; Object.keys(AC).forEach(k=>{ if(st.hangar[k]===undefined) st.hangar[k]=true; }); Object.keys(CAST).forEach(k=>{ if(st.rep[k]===undefined) st.rep[k]=10; });
   st.ui=st.ui||{}; if(!st.ui.tsReset094){ st.ui.tsReset094=1; st.ui.testSkip=false; }   // 0.94: the testing shortcut is opt-in again (Hangar, Settings); it had been switching itself on after the first flight
+  /* 0.99.47: the license ladder follows real-world rules. Ratings earned under the old rules stay valid: a jet type rating implies the
+     instrument rating, an airline transport license implies commercial, instrument and multi-engine */
+  st.ratings=st.ratings||{}; if(!st.ratings.COMM) st.ratings.COMM=true; if(st.ratings.JET && !st.ratings.IR) st.ratings.IR=true; if(st.ratings.ATP){ ['COMM','IR','ME'].forEach(r=>{ if(!st.ratings[r]) st.ratings[r]=true; }); }
   /* careers that finished chapter 4 before Castillo paid for the jet rating get the money once */
   if(st.story && st.story.done && st.story.done.CR4 && !st.jetPaid){ const amt=TRAINING_FEES.JET; st.jetPaid=amt; try{ txn(st, amt, 'Gifts & windfalls', 'Castillo: your jet rating (back pay)'); setTimeout(()=>toast(`Castillo paid you back for your jet rating: +${money(amt)}.`), 2500); }catch(_){ st.cash+=amt; } }
   const r=finMigrate(st);
@@ -8459,6 +8469,8 @@ function storyRole(st){ const c=crime(st); if(c.ending==='walk') return 'Out of 
   if(st.story.done.CR15) return 'Caribe Cargo'; if(c.on) return "Castillo's crew"; return 'Coral Wing Air'; }
 
 /* The ways to launder dirty cash that are open to you right now. */
+/* the first checkride you can book right now on the way to a rating (instrument before jet, multi-engine before airline) */
+function nextCheckride(st, rid, seen){ seen=seen||{}; if(!RATINGS[rid] || st.ratings[rid] || seen[rid]) return null; seen[rid]=1; if(checkrideReady(st,rid).ok) return rid; for(const x of ((RATINGS[rid].req||{}).after||[])){ const r=nextCheckride(st,x,seen); if(r) return r; } return null; }
 function launderOpts(st){ const d=st.story.done; let L=[];
   L.push({id:'dez',n:'Dez, cash under the counter',fee:0.25,heat:3}); if(d.CR5 && !d.CR14) L.push({id:'trust',n:'The Hartwell Reef Trust',fee:0.15,heat:1}); if(d.CR15) L.push({id:'caribe',n:'Caribe Cargo invoices',fee:0.08,heat:0});
   if(safeLevel(st)>=1) L=L.map(o=>Object.assign({},o,{fee:Math.max(0.03,o.fee-0.05)}));   // a safehouse takes 5 points off every fee
@@ -8476,7 +8488,8 @@ function playAction(st, m, availSet, n){
     if(s.k==='aircraft' && s.need) return {btn:`<button class="btn primary" data-act="nav" data-v="pilot">${checkrideReady(st,s.need).ok?'Book the checkride':'See what it takes'}</button>`, note:`This chapter flies the ${m.ac.map(k=>AC[k]?AC[k].n:k).join(' or ')}. You need your ${RATINGS[s.need].n} first.`};
     if(s.k==='aircraft') return {btn:`<button class="btn" data-act="nav" data-v="hangar">Open the Hangar</button>`, note:`Written for the ${m.ac.map(k=>AC[k]?AC[k].n:k).join(', ')}. Any ${storyRoleName(m)} in your hangar with ${m.pax||1}+ seats works too, including payware and mods (Hangar → Bring your own aircraft).`};
     if(s.k==='locked'){ const need=((m.req||{}).ratings||[]).filter(r=>!st.ratings[r]); const btns=chapterAction(st, m, availSet, false);
-      return {btn: btns || `<button class="btn" data-act="nav" data-v="pilot">Open Pilot</button>`, note: need.length ? `Needs your ${need.map(r=>RATINGS[r].n).join(' and ')} first.${(()=>{ const cr=checkrideReady(st,need[0]); return cr.ok ? ' The checkride is ready.' : (cr.miss&&cr.miss.length ? ' Still needed: '+cr.miss.join(', ')+'. Ordinary jobs on the Jobs page build hours.' : ''); })()}` : `Finish the previous chapter first.`}; }
+      const pre=need.length && !btns ? nextCheckride(st, need[0]) : null; const preBtn=pre ? (checkrideAircraft(st,pre).length ? `<button class="btn action" data-act="book-check" data-r="${pre}">Book the ${esc(RATINGS[pre].n)} checkride · ${money(feeFor(st,pre))}</button>` : `<button class="btn" data-act="nav" data-v="hangar">Tick an aircraft for the ${esc(RATINGS[pre].n)} checkride</button>`) : '';
+      return {btn: btns || preBtn || `<button class="btn" data-act="nav" data-v="pilot">Open Pilot</button>`, note: need.length ? `Needs your ${need.map(r=>RATINGS[r].n).join(' and ')} first.${(()=>{ const cr=checkrideReady(st,need[0]); return cr.ok ? ' The checkride is ready.' : (cr.miss&&cr.miss.length ? ' Still needed: '+cr.miss.join(', ')+'.'+(cr.miss.some(x=>/ first$/.test(x))?' Book those checkrides on the Pilot page.':'')+(cr.miss.some(x=>/hours|flights/.test(x))?' Ordinary jobs on the Jobs page build hours.':'') : ''); })()}` : `Finish the previous chapter first.`}; }
     return {btn:'', note:''}; })();
   /* the chapter needs an aircraft you're licensed for but haven't ticked: one click adds it */
   if(s.k==='aircraft'){ const opts=m.ac.filter(k=>AC[k] && canFly(st,k)).slice(0,3); if(opts.length) r.btn=opts.map(k=>`<button class="btn sm" data-act="own-ac" data-v="${k}">I own the ${esc(AC[k].n)}</button>`).join('')+r.btn; }
@@ -8710,7 +8723,7 @@ function mapJobBar(st){ const j=mapRouteJob(st); if(!j) return '';
 function pilotBaseHTML(){
   const st=S.st; const s=st.stats;
   /* earned first, then what you can book now (the story's licenses ahead of the rest), then what's still locked */
-  const rank=rid=>{ if(st.ratings[rid]) return 0; const ok=checkrideReady(st,rid).ok, story=['JET','ATP'].includes(rid); return ok?(story?1:2):3; };
+  const rank=rid=>{ if(st.ratings[rid]) return 0; const ok=checkrideReady(st,rid).ok, story=['IR','JET','ME','ATP'].includes(rid); return ok?(story?1:2):3; };
   const rungs = RATING_ORDER.slice().sort((x,y)=>rank(x)-rank(y)).map(rid=>{
     const R=RATINGS[rid]; const earned=!!st.ratings[rid]; const chk = checkrideReady(st, rid);
     let action='';
@@ -8762,7 +8775,7 @@ function pilotFold(h){ const t=tpl(h); const main=t.content.querySelector('main'
   return t.innerHTML; }
 /* the ratings the story needs, in order, with a Book button when one is ready */
 function storyLadderHTML(st){ const steps=LADDER.map(([r,u])=>{ const has=st.ratings[r]; const ready=!has && checkrideReady(st,r).ok; return `<div class="lad ${has?'has':ready?'ready':''}"><span class="lad-dot">${has?'✓':ready?'!':''}</span><b>${esc(RATINGS[r].n)}</b><small>${esc(u)}</small>${ready?(checkrideAircraft(st,r).length?`<button class="btn sm action" data-act="book-check" data-r="${r}">Book checkride · ${money(feeFor(st,r))}</button>`:`<a href="#" class="small" data-act="nav" data-v="hangar">Tick an aircraft for it in the Hangar</a>`):''}</div>`; }).join('<i class="lad-line"></i>');
-  return `<section class="panel ladder"><p class="label">Your path through the story</p><div class="lad-row">${steps}</div><p class="small muted" style="margin-top:8px">The other ratings open up side work. The story doesn't need them.</p></section>`; }
+  return `<section class="panel ladder"><p class="label">Your path through the story</p><div class="lad-row">${steps}</div><p class="small muted" style="margin-top:8px">Real-world order: you start with a commercial license, add the instrument rating before the jet, and multi-engine before the airline license. The other ratings open up side work.</p></section>`; }
 /* ===================== CUTSCENES =====================
    One engine plays every scene: prologues, aftermaths, decisions, recaps and endings.
      cutscene({shots, col, art, onEnd, rain})
@@ -8920,7 +8933,7 @@ function playAftermath(){
   splitOut(L.out.story).forEach(t=>shots.push([here, null, t]));
   const nextCard=()=>{ const nx=MC.find(x=>!st.story.done[x.id]); const cc=crime(st); const out=[];
     if(cc.ending){ epilogue(st).forEach(t=>out.push(['Years later', null, t])); out.push({card:true, kicker:'The end', title:{kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',home:'Coming Home'}[cc.ending]||'The end', sub:`<p>Thank you for playing the main story. ${(typeof crime==='function'&&crime(S.st).ending==='witness')?'Years later your licenses came back, on probation. ':(typeof crime==='function'&&crime(S.st).ending==='ghost')?'Under your new name, you still fly. ':''}Side jobs and the Starling story are still out there.</p>`}); return out; }
-    if(m.id==='CR4' && st.jetPaid) out.push([`Text message`, 'castillo', `Your jet training is taken care of. ${money(st.jetPaid)} is in your account. Book the checkride. I don't like waiting.`]);
+    if(m.id==='CR4' && st.jetPaid) out.push([`Text message`, 'castillo', (st.jetPaidIR?`Your instrument and jet training is taken care of. `:`Your jet training is taken care of. `)+`${money(st.jetPaid)} is in your account. Book the checkride${st.jetPaidIR?'s':''}. I don't like waiting.`]);
     if(m.id==='CR4') out.push({card:true, kicker:'New: you work for Castillo', title:'Power, Heat and dirty cash', sub:`<p><b>Power</b> grows with every chapter and hard choice, and unlocks rewards.</p><p><b>Heat</b> is how close the law is. Network runs raise it, legit jobs cool it. At 60 customs starts searching your plane; at 80 the feds are watching and the story waits until you cool off. It's always shown at the top of the screen.</p><p><b>Dirty cash</b> from network runs has to be laundered on the Money page before you can spend it.</p>`});
     out.push({card:true, kicker:'Chapter complete', title:m.title, sub:`${cc.on?`<p class="cut-meters"><span>Power ${cc.power}</span><span>Heat ${cc.heat}</span><span>${esc(crimeRank(cc))}</span></p>`:''}${nx?`<p>Next: <b>${esc(nx.title)}</b> · ${esc(nx.hook||'')}</p>`:''}`}); return out; };
   if(m.choice && c.choice[m.id]==null && !L.res.crash){
@@ -10057,7 +10070,7 @@ function beatTimer(b){ return; /* no countdowns: nothing in the game decides for
 (function(){ const m=CRIME.find(x=>x.id==='CR17'); if(!m||!m.choice) return;
   if(!m.choice.opts.some(o=>o.ending==='walk')) m.choice.opts.push(
     {t:`Walk away clean`, out:`You taxi to the cargo terminal, sign the 747 over to the leasing company that actually owns it, and leave Castillo sitting in the jump seat. You walk out through the terminal like any other crew. Nobody stops you. Nobody ever finds a reason to.`, heat:-40, power:-30, ending:'walk'},
-    {t:`Go home`, out:`You switch off the engines, hand Castillo his bag, and tell him you're done. Outside the fence, someone is waiting with Dez's old truck. Three weeks later you're flying the 7 a.m. mail run to Anguilla again, on a trainee's wage. It's the best job you've ever had.`, heat:-20, power:-50, ending:'home'});
+    {t:`Go home`, out:`You switch off the engines, hand Castillo his bag, and tell him you're done. Outside the fence, someone is waiting with Dez's old truck. Three weeks later you're flying the 7 a.m. mail run to Anguilla again, on a junior pilot's wage. It's the best job you've ever had.`, heat:-20, power:-50, ending:'home'});
   if(typeof ENDING_REQ!=='undefined'){ ENDING_REQ.walk=c=>c.heat<40 ? null : `Needs Heat under 40 (you have ${c.heat})`; ENDING_REQ.home=c=>(c.flags.mari||c.flags.dezFree) ? null : `Nobody's waiting for you`; } })();
 
 
@@ -10603,7 +10616,7 @@ function invOwned(k){ return !!(S.st && r4().inv[k]); }
 
 /* ---- 1. backstories ---- */
 const BACKSTORY = {
-  school:{n:'Fresh out of flight school', d:'The usual start: $1,200, 62 hours from flight school in your logbook, and a lot to prove.', fx:st=>{}},
+  school:{n:'Fresh out of flight school', d:'The usual start: $1,200, a fresh commercial license with 250 hours from flight school, and a lot to prove.', fx:st=>{}},
   bush:{n:'Bush pilot from Guyana', d:'Less money ($600), but 5 hours already flown here and the islanders trust you sooner.', fx:st=>{ st.cash=600; st.minutes+=300; st.flights+=2; st.reputation=26; }},
   airline:{n:'Dropped by an airline cadet program', d:'Savings of $4,000, but your name is mud: reputation starts at 12.', fx:st=>{ st.cash=4000; st.reputation=12; }},
   local:{n:'Island kid, back home', d:'$800 and family on every island: Mari and Dez like you from day one.', fx:st=>{ st.cash=800; st.rep.mari=(st.rep.mari||10)+15; st.rep.dez=(st.rep.dez||10)+15; st.reputation=24; ['TFFG','TNCS','TQPF'].forEach(k=>{ if(AP[k]) st.visited[k]=true; }); }},
@@ -13757,7 +13770,7 @@ if(typeof proDyn==='function') proDyn('CRT', (f,P)=>{ if(!f.tipped) return P; P.
 /* the airline licence comes when the story gets there: Castillo sends you for it after The Citation */
 (function(){ const base=checkrideReady; checkrideReady=function(st, rid){ const r=base.apply(this, arguments); try{ if(rid==='ATP' && !st.ratings.ATP && !(st.story&&st.story.done&&st.story.done.CR10)){ r.ok=false; r.miss=(r.miss||[]).concat(['chapter 10 (The Citation) finished first']); } }catch(_){} return r; }; })();
 /* the Private Pilot line stops calling you a trainee once you're past it */
-try{ Object.defineProperty(RATINGS.PPL,'blurb',{configurable:true, get(){ const st=S.st; const n=st&&st.ratings?Object.keys(st.ratings).length:1; return n>1 ? 'Where you started: the Cessna, the mail runs and a trainee\'s pay.' : 'Where you start. You can fly, but for now Coral Wing pays you a trainee rate while you build time.'; }}); }catch(_){}
+try{ RATINGS.COMM.unlocks='Where you start: paid charter work, by day or night.'; }catch(_){}
 /* a scene set at "8:30 AM" isn't drawn at night: the ramp art follows the first clock time in the scene */
 (function(){ if(typeof cutscene!=='function') return; const base=cutscene; cutscene=function(opt){ try{ window.__cutT=null; if(opt && Array.isArray(opt.shots)){ for(const s of opt.shots){ const p=Array.isArray(s)?s[0]:null; const m=typeof p==='string' && p.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i); if(m){ let h=+m[1]%12; if(/pm/i.test(m[3])) h+=12; window.__cutT=h*60+(+m[2]); break; } } } if(opt && typeof opt.art==='string' && /class="(nightramp|dayramp)"/.test(opt.art) && Array.isArray(opt.shots)){
   let t=null; for(const s of opt.shots){ const p=Array.isArray(s)?s[0]:(s&&s.kicker); const m=typeof p==='string' && p.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i); if(m){ let h=+m[1]%12; if(/pm/i.test(m[3])) h+=12; t=h*60+(+m[2]); break; } if(typeof p==='string' && /that evening|tonight|night/i.test(p)){ t=1290; break; } }
@@ -13809,6 +13822,9 @@ const MET_AFTER={reyes:'CR9', castillo:'CR4', medina:'CRM', hartwell:'CR5', tico
 (function(){ const base=phonePush; phonePush=function(m){ try{ const st=S.st; const ch=m&&MET_AFTER[m.from]; if(st && ch && !st.story.done[ch]) m=Object.assign({}, m, {from:'unknown', fromName:'Unknown number'}); }catch(_){} return base.call(this, m); }; })();
 /* Starling: "no telling Dez" only makes sense while Dez is around */
 if(typeof briefDyn==='function') briefDyn('VJ3', (f,B)=>{ const st=S.st; const away=st && (castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12)); return away ? B.map(t=>t.replace('"No photos, no tweets, no telling Dez," Vivienne says. "Especially no telling Dez."','"No photos, no tweets, no telling anyone," Vivienne says. "Especially not the ramp."')) : B; });
+/* achievements: drop two that belong to stories no longer in the game (they could never be earned), and give duplicates their own names */
+(function(){ for(let i=ACH.length-1;i>=0;i--) if(['coral','hartwell'].includes(ACH[i].id)) ACH.splice(i,1);
+  const ren={cx_heavy:'Line Captain', mystery5:'Need to Know'}; ACH.forEach(a=>{ if(ren[a.id]) a.n=ren[a.id]; }); })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

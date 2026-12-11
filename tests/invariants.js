@@ -41,6 +41,14 @@ const ROOT=path.join(__dirname,'..'); const FIX=fs.readFileSync(path.join(__dirn
       // 7. pages draw
       for(const v of ['story','board','money','pilot','hangar']){ try{ S.view=v; render(); const tx=document.querySelector('main').innerText; if(/undefined|NaN|\[object/.test(tx)) F(tag,'broken text on '+v+': '+tx.match(/.{0,40}(undefined|NaN|\[object).{0,30}/)[0]); }catch(e){ F(tag,v+' page threw: '+e.message); } }
     }
+    // 9. the license ladder follows real-world rules
+    { const after=r=>((RATINGS[r]||{}).req||{}).after||[]; const chain=(r,acc=new Set())=>{ for(const x of after(r)){ if(!acc.has(x)){ acc.add(x); chain(x,acc); } } return acc; };
+      const nw=newState('T','T'); if(!nw.ratings.PPL || !nw.ratings.COMM) F('ratings','a new career must start with private and commercial licenses');
+      for(const [r,need] of [['IR',['PPL']],['ME',['PPL']],['JET',['IR']],['ATP',['COMM','IR','ME']]]) for(const n of need) if(!chain(r).has(n)) F('ratings',RATINGS[r].n+' must require '+RATINGS[n].n);
+      for(const m of MC){ for(const r of ((m.req||{}).ratings||[])){ if(!RATINGS[r]) F('ratings',m.id+' needs unknown rating '+r); } }
+      if(typeof LADDER!=='undefined') LADDER.forEach(([r],i)=>{ for(const x of chain(r)) { const j=LADDER.findIndex(y=>y[0]===x); if(j>i) F('ratings','ladder shows '+r+' before its prerequisite '+x); } }); }
+    // 10. achievements: unique names, and none that need a chapter that isn't in the game
+    { const seenN={}; for(const a of ACH){ if(seenN[a.n]) F('ach','two achievements named '+a.n); seenN[a.n]=1; const src=String(a.t||''); (src.match(/story\.done\.([A-Z0-9]+)/g)||[]).forEach(x=>{ const id=x.split('.').pop(); if(!STORY.some(m=>m.id===id)) F('ach',a.id+' needs chapter '+id+' which is not in the game'); }); } }
     // 8. random passengers and regular clients never share a name with the cast
     const castWords=new Set(); Object.values(CAST).forEach(c=>String(c.n||'').replace(/["“”]/g,' ').split(/\s+/).forEach(w=>{ w=w.replace(/[^A-Za-zÀ-ÿ'-]/g,''); if(w.length>2 && !/^(Dr|Mr|Mrs|Lt|Captain|Agent|The)$/.test(w)) castWords.add(w); }));
     for(const n of [...(NAMES.first||[]),...(NAMES.last||[])]) if(castWords.has(n)) F('names','random name matches a cast member: '+n);

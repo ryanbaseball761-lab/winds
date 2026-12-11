@@ -10,7 +10,7 @@ function invOwned(k){ return !!(S.st && r4().inv[k]); }
 
 /* ---- 1. backstories ---- */
 const BACKSTORY = {
-  school:{n:'Fresh out of flight school', d:'The usual start: $1,200, 62 hours from flight school in your logbook, and a lot to prove.', fx:st=>{}},
+  school:{n:'Fresh out of flight school', d:'The usual start: $1,200, a fresh commercial license with 250 hours from flight school, and a lot to prove.', fx:st=>{}},
   bush:{n:'Bush pilot from Guyana', d:'Less money ($600), but 5 hours already flown here and the islanders trust you sooner.', fx:st=>{ st.cash=600; st.minutes+=300; st.flights+=2; st.reputation=26; }},
   airline:{n:'Dropped by an airline cadet program', d:'Savings of $4,000, but your name is mud: reputation starts at 12.', fx:st=>{ st.cash=4000; st.reputation=12; }},
   local:{n:'Island kid, back home', d:'$800 and family on every island: Mari and Dez like you from day one.', fx:st=>{ st.cash=800; st.rep.mari=(st.rep.mari||10)+15; st.rep.dez=(st.rep.dez||10)+15; st.reputation=24; ['TFFG','TNCS','TQPF'].forEach(k=>{ if(AP[k]) st.visited[k]=true; }); }},

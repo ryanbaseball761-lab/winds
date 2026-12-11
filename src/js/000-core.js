@@ -141,7 +141,7 @@ const CLS = {
   widebody:{name:`Widebody airliner`,rate:15,over:35,daily:0,wage:0}
 };
 const RATINGS = {
-  PPL:{n:`Private Pilot`,code:`PPL`,start:true,blurb:`Where you start. You can fly, but for now Coral Wing pays you a trainee rate while you build time.`},
+  PPL:{n:`Private Pilot`,code:`PPL`,start:true,blurb:`Your first license, earned at flight school before you came to the islands.`},
   COMM:{n:`Commercial Pilot`,code:`CPL`,req:{after:['PPL'],hours:5,flights:6},ac:['C172','DA40','G36'],local:true,examiner:'wilkins',
     unlocks:`Full charter pay, night work, the Bonanza and Beaver, and the Windward and ABC islands.`,
     tasks:[`Steep turns: 45–50° of bank, a full 360° each way, holding altitude within ±100 ft`,`Short-field landing: touch down within 200 ft of your chosen aim point`,`Soft-field takeoff and landing technique`,`Simulated engine failure: set up best glide toward a landable spot, then go around at 500 ft`,`Navigation by pilotage: turn off the MSFS route line and fly the leg by looking out the window`]},

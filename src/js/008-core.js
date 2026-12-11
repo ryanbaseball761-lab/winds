@@ -193,7 +193,7 @@ function companyView(){
     return `<main class="wrap stack fade"><section class="panel stack" style="max-width:760px">
       <p class="label">Own wings</p><h1 style="font-size:32px">Start your own company</h1>
       <p class="brief">An Air Operator Certificate lets you buy aircraft, fly charters under your own name, and put hired pilots on scheduled routes that earn while you rest. Revenue is much bigger. So are the bills: fuel, maintenance, insurance, hangar fees, wages and loan payments.</p>
-      ${st.voucher?`<div class="notice"><b>Mari's partnership discount:</b> ${Math.round(st.voucher*100)}% off your first aircraft.</div>`:`<div class="notice small">Coral Wing's story has a chapter called "Mari's Offer" with a big discount on your first aircraft.</div>`}
+      ${st.voucher?`<div class="notice"><b>Mari's partnership discount:</b> ${Math.round(st.voucher*100)}% off your first aircraft.</div>`:''}
       <ul class="tight"><li>Commercial Pilot license ${st.ratings.COMM?'<span class="chip good">Done</span>':''}</li><li>${R.req.hours} hours flown here <span class="mono small">(${(st.minutes/60).toFixed(1)})</span></li><li>${money(R.req.cash)} in the bank <span class="mono small">(${money(st.cash)})</span></li><li>Certificate fee: ${money(R.fee)}</li></ul>
       ${chk.ok ? `<form id="co-form" class="form-grid" style="align-items:end"><label class="field"><span>Company name</span><input id="coname" type="text" required maxlength="40" placeholder="e.g. Leeward Air Charter"></label><div><button class="btn action" type="submit">Apply and pay ${money(R.fee)}</button></div></form>` : `<p class="small muted">Not yet: ${esc((chk.miss||[]).join(' · '))}</p>`}
     </section></main>`;

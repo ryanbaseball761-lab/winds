@@ -5,7 +5,7 @@ const TAB_UNLOCK = {
   profile: {t:st=>st.flights>=3, why:'after 3 flights'},
   money:   {t:st=>st.flights>=3, why:'after 3 flights'},
   cup:     {t:st=>st.flights>=5, why:'after 5 flights'},
-  company: {t:st=>!!st.company || hasRating(st,'COMM'), why:'with your Commercial license'}
+  company: {t:st=>!!st.company || hasRating(st,'CO') || !!(st.story&&st.story.done&&st.story.done.CR15), why:'once you run your own airline'}
 };
 function uiPrefs(){ const st=S.st; st.ui = st.ui || {}; return st.ui; }
 

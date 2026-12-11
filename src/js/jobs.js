@@ -48,7 +48,7 @@ const GEN_JOB_STEPS = [
   /* a calm test session has no emergencies */
   function calmTestSession(st, L){ if(st.ui && st.ui.calmTest) L.forEach(j=>{ j.scen=null; }); },
   /* with a commercial license: sometimes a one-off special charter from this airport */
-  function specialCharter(st, L){ if(!hasRating(st,'COMM')) return; st.specialDone=st.specialDone||{};
+  function specialCharter(st, L){ if(!hasRating(st,'COMM') || st.minutes<600) return;   /* specials once you've settled in (10 hours) */ st.specialDone=st.specialDone||{};
     const opts=SPECIALS.filter(m=>m.from===st.loc && (typeof specialOk!=='function' || specialOk(st,m)) && !st.specialDone[m.id] && !st.story.done[m.id] && ratingsOk(st,(m.req||{}).ratings||[]) && m.ac.some(k=>canFly(st,k) && apOk(st,m.to,k)));
     if(opts.length && Math.random()<0.6){ const m=pick(opts); const acId=m.ac.find(k=>canFly(st,k) && apOk(st,m.to,k)); const j=storyJob(st,m,acId);
       Object.assign(j,{kind:'gen', arch:'special', story:undefined, special:m.id, label:'Special charter', id:'X-'+m.id+'-'+st.day}); j.pay=Math.round(payFor(st,j)*1.4/10)*10; L.unshift(j); } },
@@ -223,6 +223,9 @@ function migrate(st){
   repairSave(st);
   st.celebs=st.celebs||{}; st.souvenirs=st.souvenirs||{}; st.gifts=st.gifts||{}; st.followups=Array.isArray(st.followups)?st.followups:[]; st.ach=st.ach||{}; st.reviews=Array.isArray(st.reviews)?st.reviews:[]; if(!st.landedAt){ st.landedAt={}; (st.log||[]).forEach(l=>{ if(l.landing!=='crash') st.landedAt[l.to]=(st.landedAt[l.to]||0)+1; }); } if(!st.stats) st.stats={butter:0,smooth:0,firm:0,hard:0,crash:0,nm:0,diverts:0,scen:0}; if(!st.cooldown) st.cooldown={}; if(!st.visited) st.visited={}; Object.keys(AC).forEach(k=>{ if(st.hangar[k]===undefined) st.hangar[k]=true; }); Object.keys(CAST).forEach(k=>{ if(st.rep[k]===undefined) st.rep[k]=10; });
   st.ui=st.ui||{}; if(!st.ui.tsReset094){ st.ui.tsReset094=1; st.ui.testSkip=false; }   // 0.94: the testing shortcut is opt-in again (Hangar, Settings); it had been switching itself on after the first flight
+  /* 0.99.47: the license ladder follows real-world rules. Ratings earned under the old rules stay valid: a jet type rating implies the
+     instrument rating, an airline transport license implies commercial, instrument and multi-engine */
+  st.ratings=st.ratings||{}; if(!st.ratings.COMM) st.ratings.COMM=true; if(st.ratings.JET && !st.ratings.IR) st.ratings.IR=true; if(st.ratings.ATP){ ['COMM','IR','ME'].forEach(r=>{ if(!st.ratings[r]) st.ratings[r]=true; }); }
   /* careers that finished chapter 4 before Castillo paid for the jet rating get the money once */
   if(st.story && st.story.done && st.story.done.CR4 && !st.jetPaid){ const amt=TRAINING_FEES.JET; st.jetPaid=amt; try{ txn(st, amt, 'Gifts & windfalls', 'Castillo: your jet rating (back pay)'); setTimeout(()=>toast(`Castillo paid you back for your jet rating: +${money(amt)}.`), 2500); }catch(_){ st.cash+=amt; } }
   const r=finMigrate(st);

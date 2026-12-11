@@ -14,7 +14,7 @@ function rightNowBase(st){ if(!st) return null; const a=st.active; if(a) return 
 /* ---- 15. result screen: one summary card, everything else folded ---- */
 
 /* ---- 16. pilot page: the license ladder says what each license unlocks in the story ---- */
-const LADDER = [['PPL','Act 1 · the Cessna'],['JET','Acts 2 and 3 · the Vision Jet and the CJ4'],['ATP','Acts 4 and 5 · airliners and the 747']];
+const LADDER = [['COMM','Act 1 · the Cessna, flying for hire'],['IR','Before the jet · flying in cloud'],['JET','Acts 2 and 3 · the Vision Jet and the CJ4'],['ME','Before the airliners · two engines'],['ATP','Acts 4 and 5 · airliners and the 747']];
 document.addEventListener('click', e=>{ const a=e.target.closest('[data-act="lad-go"]'); if(!a) return; e.preventDefault(); const el=document.querySelector(`[data-act="book-check"][data-r="${a.dataset.r}"]`); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); });
 
 /* ---- 17. the map shows the story: past chapters, and the next destination pulsing ---- */
@@ -34,9 +34,9 @@ TEXT_FIX.push([/Coral Wing's (pilots|crews|chief pilot)/g,'the island pilots'],[
 (function(){ const s=document.createElement('style'); s.textContent=`
 .now-pill{display:flex;align-items:center;gap:10px;padding:4px 4px 4px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13px;max-width:420px}.now-pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}.now-pill .btn{border-radius:999px;white-space:nowrap}
 .res-more{margin-top:16px}
-.ladder{margin-bottom:16px}.lad-row{display:flex;align-items:center;gap:0;margin-top:10px;flex-wrap:wrap}.lad{display:grid;justify-items:start;gap:2px;min-width:180px}.lad small{color:var(--muted)}
+.ladder{margin-bottom:16px}.lad-row{display:flex;align-items:flex-start;gap:0;margin-top:10px;flex-wrap:nowrap}.lad{display:grid;justify-items:start;gap:2px;flex:1 1 0;min-width:0}.lad small{color:var(--muted)}
 .lad-dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-weight:700;margin-bottom:4px}.lad.has .lad-dot{background:#7cbf6f;border-color:#7cbf6f;color:#0a0a0c}.lad.ready .lad-dot{border-color:var(--sea);color:var(--sea)}
-.lad-line{flex:1;min-width:30px;height:2px;background:var(--line);margin:0 12px 34px}
+.lad-line{flex:0 0 18px;min-width:18px;height:2px;background:var(--line);margin:12px 8px 0}@media (max-width:1300px){.lad-row{flex-direction:column;align-items:stretch}.lad{grid-template-columns:26px minmax(0,1fr);column-gap:12px}.lad>.lad-dot{grid-row:1 / span 2;margin:0}.lad>b,.lad>small,.lad>.btn,.lad>a{grid-column:2}.lad>.btn,.lad>a{justify-self:start;margin-top:4px}.lad-line{flex:none;width:2px;height:12px;min-width:0;margin:2px 0 2px 12px}}
 .map-pulse{animation:mpulse 1.6s infinite;transform-box:fill-box;transform-origin:center}@keyframes mpulse{0%{transform:scale(1);opacity:1}100%{transform:scale(2.4);opacity:0}}.map-next{fill:#ece6da;font-size:14px;font-weight:700;paint-order:stroke;stroke:#000;stroke-width:3px}
 .launder{margin:14px 0;border-left:4px solid #c8962a}.launder h3{margin:2px 0 0;font-family:var(--f-mono)}
 .fleet .fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:8px}.fc-ac{display:grid;gap:2px;padding:12px;border:1px solid var(--line);border-radius:10px}.fc-ac small{color:var(--muted);font-size:12px}

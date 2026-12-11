@@ -31,9 +31,9 @@ function newState(name, call){
   return { v:1, savedAt:Date.now(), created:Date.now(),
     pilot:{name:name||'Pilot', call:call||''},
     day:1, clock:480, duty:0, loc:'TNCM', cash:1200, minutes:0, flights:0, reputation:20,
-    ratings:{PPL:true}, types:{}, visited:{TNCM:true}, cooldown:{},
+    ratings:{PPL:true, COMM:true}, types:{}, visited:{TNCM:true}, cooldown:{},
     rep, hangar, jobs:[], jobsKey:'', active:null, last:null,
-    log:[], journal:[{id:uid(), day:1, clock:480, title:`Arrived in St. Martin`, text:`Fresh license, 62 hours in the logbook, and a trainee job at Coral Wing Air. The trade winds are blowing and the water is every color of blue.`, chars:['mari','dez'], kind:'story'}],
+    log:[], journal:[{id:uid(), day:1, clock:480, title:`Arrived in St. Martin`, text:`A fresh commercial license, 250 hours in the logbook, and a junior pilot's job at Coral Wing Air. The trade winds are blowing and the water is every color of blue.`, chars:['mari','dez'], kind:'story'}],
     story:{done:{}, flags:{}}, voucher:0, company:null, stats:{butter:0,smooth:0,firm:0,hard:0,crash:0,nm:0,diverts:0,scen:0},
     employer:'coral' };
 }
