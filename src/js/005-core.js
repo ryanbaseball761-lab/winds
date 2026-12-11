@@ -77,7 +77,7 @@ function newDayBrief(st){
   const msgs = []; const pool = Object.keys(MSGS).filter(k=>{
     if(k==='celeste') return !!st.story.done.SB1; if(k==='amara') return !!st.story.done.HW2; if(k==='hartwell') return !!st.story.done.HW1; if(k==='rosa') return !!st.visited.TJCP || AP[st.loc].r==='VI'; if(typeof castGone==='function' && castGone(st,k)) return false; return true; });
   const picks = [...pool].sort(()=>Math.random()-0.5).slice(0, 2);
-  const dezGone=typeof castGone==='function'&&castGone(st,'dez'); for(const k of picks){ const L=MSGS[k].filter(t=>!(dezGone && /\bDez\b/.test(t))); msgs.push({ from:k, text: pick(L.length?L:MSGS[k]) }); }
+  const dezGone=typeof castGone==='function'&&castGone(st,'dez'); for(const k of picks){ let L=MSGS[k].filter(t=>!(dezGone && /\bDez\b/.test(t))); if(st.story.done.CR6) L=L.map(t=>t.replace(/^Rookie, the/,'The')); msgs.push({ from:k, text: pick(L.length?L:MSGS[k]) }); }
   let headline = pick(HEADLINES);
   if(storm) headline = `Hurricane ${storm.name} strengthens to Category ${storm.cat} near the ${REGIONS[storm.region].name}`;
   else if(fest.length) headline = `${fest[0].n} begins: ${fest[0].blurb}`;

@@ -55,7 +55,7 @@ const PRO = {
  CR16:[[`Tocumen cargo ramp · 9:30 PM`,null,`The 747-8 freighter is the biggest thing on the airfield. Eighty tons of "textiles" are going in through the nose.`],
       [`The ramp`,null,`Two years ago you were scared of a taped box in a Cessna. You stand under the wing and laugh out loud.`]],
  CRT:[[`Montego Bay · 11:00 AM`,null,`The suppliers want a meeting in Cancún. The same airport where Castillo sold you out.`],
-      [`Phone call`,'medina',`No hard feelings about Cancún, amigo. Castillo sold me your load for half price. That tells you what he thinks you're worth.`],
+      [`Phone call`,'medina',`About Cancún, amigo: nothing personal. Castillo sold me your load for half price. That tells you what he thinks you're worth.`],
       [`Phone call`,'medina',`I think you're worth more. There's a seat at the table for you. Bring the big airplane. These people love a big airplane.`]],
  CR17:[[`Cancún · 8:30 PM`,null,`One hundred tons. Everything the network has, in one airplane.`],
       [`The jump seat`,'castillo',`I'll ride with you, if you don't mind. One last flight. To make peace.`],

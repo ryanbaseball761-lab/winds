@@ -117,7 +117,7 @@ const CRIME = [
   out:{good:`A smooth landing at Grand Cayman. At the far end of the ramp, a black car is waiting with its lights off.`,ok:`A firm landing at Grand Cayman. At the far end of the ramp, a black car is waiting with its lights off.`,bad:`A rough landing at Grand Cayman. Tico is shaking. At the far end of the ramp, a black car is waiting with its lights off.`},rep:{castillo:2},
   choice:{q:`Castillo's driver steps off the jet to call the men in the car. Tico grabs your sleeve and whispers: "I talked to them once. Once. I have a daughter. Please."`,opts:[
     {t:`Give Tico a chance to run`,flag:'ticoRan',out:`You park on the far ramp "for fuel". Tico is over the fence before the engines spool down. Castillo will ask questions you'll have to answer.`,heat:8,con:1,power:-6},
-    {t:`Deliver him as ordered`,out:`Tico gets into a car at Grand Cayman, and you never see him again. Three days later, customs opens one of Dez's coolers. Castillo sends a case of rum and a note with one word on it: "Loyalty."`,power:10,con:-1}]}},
+    {t:`Deliver him as ordered`,out:`Tico gets into a car at Grand Cayman, and you never see him again. The next morning, customs opens one of Dez's coolers. Castillo sends a case of rum and a note with one word on it: "Loyalty."`,power:10,con:-1}]}},
  {id:'CR12',arc:'Bigger Wings',title:`Dez`,chars:['dez','mari'],req:{after:'CR11'},from:'MWCR',to:'TNCM',ac:['CJ4'],pax:1,cargo:20,cargoLabel:`a lawyer and her files`,time:'day',dep:600,wx:'trades',
   hook:`Dez was arrested at Juliana, and he's the one who got you into this.`,
   recap:`Dez was arrested at Juliana with a cooler that wasn't full of fish.`,

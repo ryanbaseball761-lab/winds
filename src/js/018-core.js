@@ -7,7 +7,7 @@ const WEEKLY = [
   {id:'record', n:`On the record`, d:`Fly 4 flights recorded by MSFS.`, goal:4, cash:500, test:(c)=>c.f.verified},
   {id:'night', n:`Night owl`, d:`Fly 2 flights that depart at night.`, goal:2, cash:500, test:(c)=>isNight(c.job.dep)},
   {id:'chapter', n:`Chapter week`, d:`Fly a story chapter.`, goal:1, cash:400, test:(c)=>c.job.kind==='story'},
-  {id:'intl', n:`Passport stamps`, d:`Fly 3 international flights.`, goal:3, cash:500, test:(c)=>AP[c.to] && AP[c.job.from] && AP[c.to].c!==AP[c.job.from].c},
+  {id:'intl', n:`Passport stamps`, d:`Fly 3 international flights.`, goal:3, cash:500, test:(c)=>AP[c.to] && AP[c.job.from] && ZONE(AP[c.to].c)!==ZONE(AP[c.job.from].c)},
   {id:'grades', n:`Straight A's`, d:`Earn 3 A grades.`, goal:3, cash:600, test:(c)=>c.res.grade==='A'},
   {id:'weather', n:`All-weather pilot`, d:`Earn a live-weather bonus twice.`, goal:2, cash:800, test:(c)=>c.out.notes.some(n=>/weather bonus/.test(n))}
 ];

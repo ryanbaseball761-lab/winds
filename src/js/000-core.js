@@ -14,7 +14,7 @@ const COUNTRY = {
   SXM:`Sint Maarten (NL)`,MAF:`Saint-Martin (FR)`,BLM:`St. Barthélemy (FR)`,AIA:`Anguilla (UK)`,BES:`Caribbean Netherlands`,KNA:`St Kitts & Nevis`,ATG:`Antigua & Barbuda`,MSR:`Montserrat (UK)`,GLP:`Guadeloupe (FR)`,DMA:`Dominica`,MTQ:`Martinique (FR)`,LCA:`St Lucia`,BRB:`Barbados`,VCT:`St Vincent & the Grenadines`,GRD:`Grenada`,TTO:`Trinidad & Tobago`,ABW:`Aruba (NL)`,CUW:`Curaçao (NL)`,PRI:`Puerto Rico (US)`,VIR:`US Virgin Islands`,VGB:`British Virgin Islands`,DOM:`Dominican Republic`,JAM:`Jamaica`,CYM:`Cayman Islands (UK)`,TCA:`Turks & Caicos (UK)`,BHS:`The Bahamas`,USA:`United States`,MEX:`Mexico`,BLZ:`Belize`,CRI:`Costa Rica`,PAN:`Panama`,GBR:`United Kingdom`,FRA:`France`,NLD:`Netherlands`,ESP:`Spain`
 };
 // Customs zones: flights inside one zone need no customs stop in this game.
-const ZONE = c => ({PRI:'US',VIR:'US',USA:'US'}[c] || c);
+const ZONE = c => ({PRI:'US',VIR:'US',USA:'US',MAF:'FR',BLM:'FR',GLP:'FR',MTQ:'FR',FRA:'FR'}[c] || c);
 // lat/lon, elevation ft, runways [designator, length ft] (approximate; check the sim's airport data)
 const AP = {
   TNCM:{n:`Princess Juliana Intl`,isl:`Sint Maarten`,c:'SXM',r:'LEE',lat:18.0410,lon:-63.1089,el:13,rw:[['10/28',7546]],note:`World-famous low approach over Maho Beach on 10. Light aircraft share the field with widebodies, so expect to hold short and allow for wake turbulence.`},

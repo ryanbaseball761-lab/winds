@@ -178,7 +178,7 @@ briefDyn('CRM', (f,B)=>{ if(!f.ticoSchool) B=B.map(x=>x.replace('chattering abou
 /* Heavy: Mari is only in the right seat if she's your partner */
 outDyn('CR16','good', (f,t)=> f.mari ? t : t.replace('Mari, in the right seat, just shakes her head and laughs.','Your first officer just shakes his head and laughs.'));
 /* The Last Run: if Reyes has the ledgers, you don't */
-briefDyn('CR17', (f,B)=> f.ledgers ? B.map(x=>x.replace('you hold the airline, the ledgers, the routes and the pilots','Reyes has the ledgers. You hold the airline, the routes and the pilots')) : B);
+briefDyn('CR17', (f,B)=> f.ledgers ? B.map(x=>x.replace('And you hold the airline, the ledgers, the routes and the pilots','The ledgers are with her now. You hold the airline, the routes and the pilots')) : B);
 
 /* who is still around to text you: Dez is in prison if you let him take the fall, Mari has left the island if you let her go.
    Only messages the story wrote for that moment come from them after that. */
