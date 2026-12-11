@@ -75,7 +75,7 @@ const HEADLINES = [
 function newDayBrief(st){
   const storm = maybeStorm(st); const fest = festivalOn(st);
   const msgs = []; const pool = Object.keys(MSGS).filter(k=>{
-    if(k==='celeste') return !!st.story.done.SB1; if(k==='amara') return !!st.story.done.HW2; if(k==='hartwell') return !!st.story.done.HW1; if(k==='rosa') return !!st.visited.TJCP || AP[st.loc].r==='VI'; if(typeof castGone==='function' && castGone(st,k)) return false; return true; });
+    const met=id=>!!(st.story.done[id]||(st.specialDone||{})[id]); if(k==='celeste') return met('SB1'); if(k==='calloway') return met('CL1'); if(k==='amara') return !!st.story.done.HW2; if(k==='hartwell') return !!st.story.done.HW1; if(k==='rosa') return met('RS1'); if(typeof castGone==='function' && castGone(st,k)) return false; return true; });
   const picks = [...pool].sort(()=>Math.random()-0.5).slice(0, 2);
   const dezGone=typeof castGone==='function'&&castGone(st,'dez'); for(const k of picks){ let L=MSGS[k].filter(t=>!(dezGone && /\bDez\b/.test(t))); if(st.story.done.CR6) L=L.map(t=>t.replace(/^Rookie, the/,'The')); msgs.push({ from:k, text: pick(L.length?L:MSGS[k]) }); }
   let headline = pick(HEADLINES);

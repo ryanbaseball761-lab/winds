@@ -11,6 +11,8 @@ NEWER=$(printf '%s\n%s\n' "$CUR" "$V" | sort -V | tail -1)
 sed -i "s/^const TW_VERSION = '[^']*';/const TW_VERSION = '$V';/" src/js/027-core.js
 bash tools/build.sh
 node tests/run.js || { echo "Tests failed: not shipping."; git checkout -q -- src/js/027-core.js index.html; exit 1; }
+node tests/invariants.js || { echo "Story invariants failed: not shipping."; git checkout -q -- src/js/027-core.js index.html; exit 1; }
+node tests/fuzz.js | grep -q "FUZZ OK" || { echo "Fuzz failed: not shipping."; git checkout -q -- src/js/027-core.js index.html; exit 1; }
 node tests/snapshot.js save
 printf '{"version":"%s","file":"index.html"}\n' "$V" > version.json
 git add -A

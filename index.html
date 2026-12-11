@@ -1255,7 +1255,7 @@ const SCEN = {
     book:[`Work out your landing distance before the approach, not during it.`,`Use full flaps, precise speed and maximum braking or beta/reverse.`,`If it doesn't work on paper, it won't work on the runway. Divert.`]}
 };
 const NAMES = {
-  first:[`Kelsey`,`Marcus`,`Anika`,`Jonah`,`Aaliyah`,`Tomás`,`Ingrid`,`Malik`,`Sofia`,`Declan`,`Naomi`,`Viktor`,`Chloé`,`Andre`,`Yuki`,`Ezra`,`Maeve`,`Kwame`,`Lucía`,`Owen`,`Zara`,`Henrik`,`Imani`,`Bastien`,`Leila`,`Callum`,`Gabriela`,`Theo`,`Simone`,`Jamal`],
+  first:[`Kelsey`,`Marcus`,`Anika`,`Jonah`,`Aaliyah`,`Tomás`,`Ingrid`,`Malik`,`Sofia`,`Declan`,`Naomi`,`Viktor`,`Chloé`,`Andre`,`Yuki`,`Ezra`,`Maeve`,`Kwame`,`Lucía`,`Owen`,`Zara`,`Henrik`,`Imani`,`Bastien`,`Leila`,`Callum`,`Gabriela`,`Felix`,`Simone`,`Jamal`],
   last:[`Lindqvist`,`Okonkwo`,`Bergström`,`Delacroix`,`Fitzgerald`,`Haddad`,`Moreno`,`Van Dijk`,`Nakamura`,`Mensah`,`O'Sullivan`,`Castellanos`,`Petrov`,`Duval`,`Achebe`,`Whitlock`,`Schäfer`,`Rousseau`,`Quintero`,`Holloway`,`Ferreira`,`Lindgren`],
   home:[`Minneapolis`,`Toronto`,`Stockholm`,`Lyon`,`Chicago`,`Manchester`,`Rotterdam`,`São Paulo`,`Denver`,`Dublin`,`Atlanta`,`Montreal`,`Munich`,`Austin`,`Glasgow`,`Seoul`,`Boston`,`Milan`],
   local:[`Winston`,`Marlene`,`Errol`,`Cheryl`,`Yvette`,`Clifton`,`Josephine`,`Rawle`,`Annette`,`Kareem`,`Bernadette`,`Garfield`,`Shanice`],
@@ -1780,7 +1780,7 @@ const HEADLINES = [
 function newDayBrief(st){
   const storm = maybeStorm(st); const fest = festivalOn(st);
   const msgs = []; const pool = Object.keys(MSGS).filter(k=>{
-    if(k==='celeste') return !!st.story.done.SB1; if(k==='amara') return !!st.story.done.HW2; if(k==='hartwell') return !!st.story.done.HW1; if(k==='rosa') return !!st.visited.TJCP || AP[st.loc].r==='VI'; if(typeof castGone==='function' && castGone(st,k)) return false; return true; });
+    const met=id=>!!(st.story.done[id]||(st.specialDone||{})[id]); if(k==='celeste') return met('SB1'); if(k==='calloway') return met('CL1'); if(k==='amara') return !!st.story.done.HW2; if(k==='hartwell') return !!st.story.done.HW1; if(k==='rosa') return met('RS1'); if(typeof castGone==='function' && castGone(st,k)) return false; return true; });
   const picks = [...pool].sort(()=>Math.random()-0.5).slice(0, 2);
   const dezGone=typeof castGone==='function'&&castGone(st,'dez'); for(const k of picks){ let L=MSGS[k].filter(t=>!(dezGone && /\bDez\b/.test(t))); if(st.story.done.CR6) L=L.map(t=>t.replace(/^Rookie, the/,'The')); msgs.push({ from:k, text: pick(L.length?L:MSGS[k]) }); }
   let headline = pick(HEADLINES);
@@ -3731,7 +3731,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.44';
+const TW_VERSION = '0.99.45';
 
 /* ---------- live map ---------- */
 
@@ -6967,6 +6967,7 @@ WHATS_NEW.unshift(['0.99.41','Bug fixes: search no longer spoils the endings and
 WHATS_NEW.unshift(['0.99.42','Story fixes: Halcón, Medina, Castillo and Tico texts now match what you actually chose; the Rat and clinic scenes read right; the ending list no longer says nobody is waiting before Act 4; French islands count as their own customs zone.']);
 WHATS_NEW.unshift(['0.99.43','Job board: no more reef tours or proposal flights over JFK and Gatwick, place names read naturally ("over Montego Bay"), and random clients no longer share names with the cast. Reyes now quotes your real CJ4 tail number.']);
 WHATS_NEW.unshift(['0.99.44','Warning Castillo about Reyes no longer counts as being tipped off at Cancún: the Cancún outcome, news and texts now depend on whether you actually parked at the passenger terminal. Castillo\'s mood on the People tab now reflects Cancún.']);
+WHATS_NEW.unshift(['0.99.45','Special charters now follow their own story order and never feature someone who is gone (Dez in custody or prison, Mari after she leaves). Celeste, Rosa and Calloway only text you after you have met them. The Hartwell trust stops laundering once he wants out, and Dez does not launder while in custody. Client names no longer clash with the cast. Airport names in job text read naturally everywhere.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7468,7 +7469,7 @@ const GEN_JOB_STEPS = [
   function calmTestSession(st, L){ if(st.ui && st.ui.calmTest) L.forEach(j=>{ j.scen=null; }); },
   /* with a commercial license: sometimes a one-off special charter from this airport */
   function specialCharter(st, L){ if(!hasRating(st,'COMM')) return; st.specialDone=st.specialDone||{};
-    const opts=SPECIALS.filter(m=>m.from===st.loc && !st.specialDone[m.id] && !st.story.done[m.id] && ratingsOk(st,(m.req||{}).ratings||[]) && m.ac.some(k=>canFly(st,k) && apOk(st,m.to,k)));
+    const opts=SPECIALS.filter(m=>m.from===st.loc && (typeof specialOk!=='function' || specialOk(st,m)) && !st.specialDone[m.id] && !st.story.done[m.id] && ratingsOk(st,(m.req||{}).ratings||[]) && m.ac.some(k=>canFly(st,k) && apOk(st,m.to,k)));
     if(opts.length && Math.random()<0.6){ const m=pick(opts); const acId=m.ac.find(k=>canFly(st,k) && apOk(st,m.to,k)); const j=storyJob(st,m,acId);
       Object.assign(j,{kind:'gen', arch:'special', story:undefined, special:m.id, label:'Special charter', id:'X-'+m.id+'-'+st.day}); j.pay=Math.round(payFor(st,j)*1.4/10)*10; L.unshift(j); } },
   /* no emergencies on very short flights or in your first three flights; no cabin requests at all */
@@ -8458,9 +8459,9 @@ function storyRole(st){ const c=crime(st); if(c.ending==='walk') return 'Out of 
 
 /* The ways to launder dirty cash that are open to you right now. */
 function launderOpts(st){ const d=st.story.done; let L=[];
-  L.push({id:'dez',n:'Dez, cash under the counter',fee:0.25,heat:3}); if(d.CR5) L.push({id:'trust',n:'The Hartwell Reef Trust',fee:0.15,heat:1}); if(d.CR15) L.push({id:'caribe',n:'Caribe Cargo invoices',fee:0.08,heat:0});
+  L.push({id:'dez',n:'Dez, cash under the counter',fee:0.25,heat:3}); if(d.CR5 && !d.CR14) L.push({id:'trust',n:'The Hartwell Reef Trust',fee:0.15,heat:1}); if(d.CR15) L.push({id:'caribe',n:'Caribe Cargo invoices',fee:0.08,heat:0});
   if(safeLevel(st)>=1) L=L.map(o=>Object.assign({},o,{fee:Math.max(0.03,o.fee-0.05)}));   // a safehouse takes 5 points off every fee
-  if(crime(st).flags.dezJail) L=L.map(o=>o.id==='dez'?{id:'changer',n:'A money changer in Philipsburg',fee:0.3,heat:4}:o);   // with Dez in prison, someone else takes his place
+  if(crime(st).flags.dezJail || (d.CR11 && !d.CR12)) L=L.map(o=>o.id==='dez'?{id:'changer',n:'A money changer in Philipsburg',fee:0.3,heat:4}:o);   // with Dez in prison, someone else takes his place
   return L; }
 
 /* The button (and a note under it) for playing a chapter from where you are now. */
@@ -11168,7 +11169,7 @@ function miamiArt(){ return sceneSvg(`<g fill="#141a26">${[0,1,2,3,4,5,6,7,8].ma
 const SCENE8={office:officeArt, bar:barArt, miami:miamiArt};
 
 /* ---- 2. regular clients ---- */
-const REGULARS=[['baptiste','Mrs. Baptiste','a retired schoolteacher who visits her grandchildren'],['ortiz','Dr. Okafor','a doctor who runs clinics on the small islands'],['lin','Mr. Lin','a hotel owner who never stops checking his phone'],['moreau','The Moreau family','two parents, three kids, too many suitcases'],['silva','Captain Silva','a retired airline captain who watches every landing']];
+const REGULARS=[['baptiste','Mrs. Baptiste','a retired schoolteacher who visits her grandchildren'],['ortiz','Dr. Mendes','a doctor who runs clinics on the small islands'],['lin','Mr. Lin','a hotel owner who never stops checking his phone'],['moreau','The Ashby family','two parents, three kids, too many suitcases'],['silva','Captain Silva','a retired airline captain who watches every landing']];
 GEN_JOB_STEPS.push(function regulars(st, L){ if(!L || st.flights<4) return L; const R=r8(); if(L.some(j=>j.regular)) return L; const pax=L.filter(j=>!j.network && j.kind!=='story' && (j.pax||0)>0 && !j.lesson && !j.side && !j.checkout && !j.urgent && !['checkout','medevac_jet','airline','rig','crewswap','vet','doctor','school','cricket','team','band','film','surveyor','record'].includes(j.arch)); if(!pax.length) return L;
   const j=pax[hashStr('reg'+st.day)%pax.length]; let c=REGULARS[hashStr('who'+st.day)%REGULARS.length]; if(c[0]==='moreau' && (j.pax||0)<3) c=REGULARS[0]; const n=R.reg[c[0]]||0; j.regular=c[0]; j.client=c[1]; j.pay=Math.round(j.pay*(1+Math.min(n,5)*0.03)/10)*10;
   /* a regular is the whole job, not a name pasted on top of someone else's story */
@@ -13786,7 +13787,16 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function traineeDaylig
 /* no "coastline and reefs" scenic tours or proposal flights over JFK or Gatwick */
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noScenicHubs(st, L){ if(!L) return L; return L.filter(j=>!(['sunset','proposal'].includes(j.arch) && AP[j.from] && AP[j.from].r==='LONG')); });
 /* "Jamaica (Montego Bay)" reads as a database label in a sentence: use the town ("over Montego Bay", "reefs of Nassau") */
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeTowns(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/\(([^)]+)\)/.test(isl)) continue; const town=isl.match(/\(([^)]+)\)/)[1]; if(/^[A-Z0-9]{3,4}$/.test(town)) continue; const rx=new RegExp(isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'); const fix=s=>typeof s==='string'?s.replace(rx,town):s; if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); j.title=fix(j.title); if(j.blurb) j.blurb=fix(j.blurb); } } return L; });
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeTowns(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/\(([^)]+)\)/.test(isl)) continue; let town=isl.match(/\(([^)]+)\)/)[1]; if(/^[A-Z0-9]{3,4}$/.test(town)) town=isl.replace(/\s*\(.*\)/,''); const rx=new RegExp(isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'); const fix=s=>typeof s==='string'?s.replace(rx,town):s; if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); j.title=fix(j.title); if(j.blurb) j.blurb=fix(j.blurb); if(j.client) j.client=fix(j.client); } } return L; });
+/* special charters are leftovers of older stories: they must follow their own order (Celeste's guest after Celeste's champagne, Lost & Found in sequence),
+   never feature someone who is gone (Dez in custody or prison, Mari after she left), and never refer to flights that don't exist in this story */
+const SPECIAL_NEVER=new Set(['RT1']);   // "the honeymoon couple from your sunset tour over Saba": that tour isn't in this story
+function specialOk(st, m){ if(!m || SPECIAL_NEVER.has(m.id)) return false; const r=m.req||{}; const known=id=>STORY.some(x=>x.id===id)||SPECIALS.some(x=>x.id===id);
+  const did=id=>!known(id) || !!(st.story.done[id] || (st.specialDone||{})[id]);
+  if(r.after && !did(r.after)) return false; if((r.also||[]).some(x=>!did(x))) return false; if(r.hours && st.minutes/60 < r.hours) return false;
+  const dezAway=c=>c==='dez' && st.story.done.CR11 && !st.story.done.CR12;
+  if((m.chars||[]).some(c=>(typeof castGone==='function' && castGone(st,c)) || dezAway(c))) return false; return true; }
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function specialOrder(st, L){ if(!L) return L; return L.filter(j=>!j.special || specialOk(st, SPECIALS.find(m=>m.id===j.special))); });
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

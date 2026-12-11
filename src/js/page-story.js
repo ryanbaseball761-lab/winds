@@ -9,9 +9,9 @@ function storyRole(st){ const c=crime(st); if(c.ending==='walk') return 'Out of 
 
 /* The ways to launder dirty cash that are open to you right now. */
 function launderOpts(st){ const d=st.story.done; let L=[];
-  L.push({id:'dez',n:'Dez, cash under the counter',fee:0.25,heat:3}); if(d.CR5) L.push({id:'trust',n:'The Hartwell Reef Trust',fee:0.15,heat:1}); if(d.CR15) L.push({id:'caribe',n:'Caribe Cargo invoices',fee:0.08,heat:0});
+  L.push({id:'dez',n:'Dez, cash under the counter',fee:0.25,heat:3}); if(d.CR5 && !d.CR14) L.push({id:'trust',n:'The Hartwell Reef Trust',fee:0.15,heat:1}); if(d.CR15) L.push({id:'caribe',n:'Caribe Cargo invoices',fee:0.08,heat:0});
   if(safeLevel(st)>=1) L=L.map(o=>Object.assign({},o,{fee:Math.max(0.03,o.fee-0.05)}));   // a safehouse takes 5 points off every fee
-  if(crime(st).flags.dezJail) L=L.map(o=>o.id==='dez'?{id:'changer',n:'A money changer in Philipsburg',fee:0.3,heat:4}:o);   // with Dez in prison, someone else takes his place
+  if(crime(st).flags.dezJail || (d.CR11 && !d.CR12)) L=L.map(o=>o.id==='dez'?{id:'changer',n:'A money changer in Philipsburg',fee:0.3,heat:4}:o);   // with Dez in prison, someone else takes his place
   return L; }
 
 /* The button (and a note under it) for playing a chapter from where you are now. */

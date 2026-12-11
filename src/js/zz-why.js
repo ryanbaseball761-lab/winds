@@ -88,4 +88,13 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function traineeDaylig
 /* no "coastline and reefs" scenic tours or proposal flights over JFK or Gatwick */
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noScenicHubs(st, L){ if(!L) return L; return L.filter(j=>!(['sunset','proposal'].includes(j.arch) && AP[j.from] && AP[j.from].r==='LONG')); });
 /* "Jamaica (Montego Bay)" reads as a database label in a sentence: use the town ("over Montego Bay", "reefs of Nassau") */
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeTowns(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/\(([^)]+)\)/.test(isl)) continue; const town=isl.match(/\(([^)]+)\)/)[1]; if(/^[A-Z0-9]{3,4}$/.test(town)) continue; const rx=new RegExp(isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'); const fix=s=>typeof s==='string'?s.replace(rx,town):s; if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); j.title=fix(j.title); if(j.blurb) j.blurb=fix(j.blurb); } } return L; });
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeTowns(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/\(([^)]+)\)/.test(isl)) continue; let town=isl.match(/\(([^)]+)\)/)[1]; if(/^[A-Z0-9]{3,4}$/.test(town)) town=isl.replace(/\s*\(.*\)/,''); const rx=new RegExp(isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'); const fix=s=>typeof s==='string'?s.replace(rx,town):s; if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); j.title=fix(j.title); if(j.blurb) j.blurb=fix(j.blurb); if(j.client) j.client=fix(j.client); } } return L; });
+/* special charters are leftovers of older stories: they must follow their own order (Celeste's guest after Celeste's champagne, Lost & Found in sequence),
+   never feature someone who is gone (Dez in custody or prison, Mari after she left), and never refer to flights that don't exist in this story */
+const SPECIAL_NEVER=new Set(['RT1']);   // "the honeymoon couple from your sunset tour over Saba": that tour isn't in this story
+function specialOk(st, m){ if(!m || SPECIAL_NEVER.has(m.id)) return false; const r=m.req||{}; const known=id=>STORY.some(x=>x.id===id)||SPECIALS.some(x=>x.id===id);
+  const did=id=>!known(id) || !!(st.story.done[id] || (st.specialDone||{})[id]);
+  if(r.after && !did(r.after)) return false; if((r.also||[]).some(x=>!did(x))) return false; if(r.hours && st.minutes/60 < r.hours) return false;
+  const dezAway=c=>c==='dez' && st.story.done.CR11 && !st.story.done.CR12;
+  if((m.chars||[]).some(c=>(typeof castGone==='function' && castGone(st,c)) || dezAway(c))) return false; return true; }
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function specialOrder(st, L){ if(!L) return L; return L.filter(j=>!j.special || specialOk(st, SPECIALS.find(m=>m.id===j.special))); });
