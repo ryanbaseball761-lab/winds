@@ -3731,7 +3731,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.43';
+const TW_VERSION = '0.99.44';
 
 /* ---------- live map ---------- */
 
@@ -5652,7 +5652,7 @@ const BEATS = {
   CR15:[f=>f.informant?{at:'climb',who:'reyes',text:`An airline. Ambitious. I want every invoice and every tail number.`}:null, ['cruise','self',`Eighteen tons a night, and your name on the tail.`],['descent','castillo',`Half. We'll talk on the ground.`]],
   CRB:[['cruise','self',`Castillo hasn't been this nice to you in months. That's what bothers you.`], f=>{ const who=f.dezFree?'dez':f.mari?'mari':f.ticoRan?'tico':f.informant?'reyes':null; if(!who) return {at:'descent',who:'self',text:`Something's off about this run. You can't put your finger on it.`};
       const line={dez:`Rookie. Rookie, it's me. Castillo sold you, man. Medinas on the cargo ramp. Park by the terminal and walk out with the tourists. Go.`,mari:`Listen to me. Not the cargo ramp. Castillo sold you to the Medinas. Park at the terminal and walk out with the tourists.`,tico:`It's Tico. You let me run, so now I owe you. Castillo sold you to the Medinas, boss. Cargo ramp. Don't go there.`,reyes:`Wiretap just lit up. Castillo sold you to the Medinas. Stay off the cargo ramp. I mean it.`}[who];
-      return {at:'descent',who,text:line,opts:[{t:'Park at the passenger terminal',reply:`You ask ground for a stand at the passenger terminal. Your hands are steady. They shouldn't be.`,flag:'warned'},{t:'Ignore it',reply:`You land where Castillo told you to.`}]}; }],
+      return {at:'descent',who,text:line,opts:[{t:'Park at the passenger terminal',reply:`You ask ground for a stand at the passenger terminal. Your hands are steady. They shouldn't be.`,flag:'tipped'},{t:'Ignore it',reply:`You land where Castillo told you to.`}]}; }],
   CR16:[['climb','self',`Four engines, eighty tons. Two years ago a box in a Cessna made you sweat.`],['descent',f=>f.mari?'mari':'castillo',f=>f.mari?`Trucks are here. Rain's coming. Don't make me wait in it.`:`A 747. Look at you. Don't forget whose money taught you to fly.`]],
   CRT:[f=>f.informant?{at:'cruise',who:'reyes',text:`A table of suppliers in Cancún. Remember the faces.`}:null, ['descent','self',`Somewhere down there, a table full of people is looking up.`]],
   CR17:[['cruise',f=>f.informant||f.ledgers?'reyes':'self',f=>f.informant||f.ledgers?`Miami's ready for you. So are we. Don't be clever.`:`Castillo is pretending to sleep in the jump seat. An hour to Miami. An hour to make up your mind.`]]
@@ -5790,7 +5790,7 @@ const PRO_DYN = {
   CRB:f=>f.toldLawyer?[PRO.CRB[0],[`The ramp`,'castillo',`My lawyer says you had a lot to say about Dez. It doesn't matter. We're friends.`]].concat(PRO.CRB.slice(1)):null,
   /* Heavy: who's with you on the ramp, and what you've been doing since Cancún */
   CR16:f=>{ const L=f.mari?[[`Tocumen cargo ramp · 9:30 PM`,null,`The 747-8 freighter is the biggest thing on the airfield. Eighty tons are going in through the nose.`],[`The ramp`,'mari',`Eighty tons. I counted every pallet twice. Bring her home, partner.`]]:[PRO.CR16[0]];
-    L.push(f.war ? ['Phone call','castillo','You stole my pilots. Fine. But my buyers in Jamaica want eighty tons, and only you can fly the big airplane. Business is business.'] : f.warned ? ['Phone call','castillo','Cancún was a misunderstanding. The Medinas went home with nothing, and so did I. Make it up to me: eighty tons, the biggest run we ever did.'] : ['Phone call','castillo','No hard feelings about Cancún, eh? The Medinas got lucky. Make it up to me: eighty tons, the biggest run we ever did.']);
+    L.push(f.war ? ['Phone call','castillo','You stole my pilots. Fine. But my buyers in Jamaica want eighty tons, and only you can fly the big airplane. Business is business.'] : f.tipped ? ['Phone call','castillo','Cancún was a misunderstanding. The Medinas went home with nothing, and so did I. Make it up to me: eighty tons, the biggest run we ever did.'] : ['Phone call','castillo','No hard feelings about Cancún, eh? The Medinas got lucky. Make it up to me: eighty tons, the biggest run we ever did.']);
     if(f.war) L.push([`The ramp`,null,`Half of Castillo's pilots fly for you now. Tonight one of them is walking around your 747 with a flashlight, checking the tires for you.`]);
     if(f.patient) L.push([`The cockpit`,null,`Your notebook is forty pages long now. Dates, tail numbers, amounts. Castillo still thinks you're grateful.`]);
     L.push(f.mari?[`The ramp`,null,`Two years ago you were scared of a taped box in a Cessna. You stand under the wing and laugh out loud.`]:PRO.CR16[PRO.CR16.length-1]); return L; },
@@ -6966,6 +6966,7 @@ WHATS_NEW.unshift(['0.99.40','Bug fixes: trainees are no longer offered night wo
 WHATS_NEW.unshift(['0.99.41','Bug fixes: search no longer spoils the endings and story achievements, the test-session action only shows when testing is on, the shortcuts list names all seven pages, Medina texts from his own number, the witness and ghost endings explain how you still fly afterwards, the "chapter flies tomorrow" message says what actually happened, and American spelling throughout.']);
 WHATS_NEW.unshift(['0.99.42','Story fixes: Halcón, Medina, Castillo and Tico texts now match what you actually chose; the Rat and clinic scenes read right; the ending list no longer says nobody is waiting before Act 4; French islands count as their own customs zone.']);
 WHATS_NEW.unshift(['0.99.43','Job board: no more reef tours or proposal flights over JFK and Gatwick, place names read naturally ("over Montego Bay"), and random clients no longer share names with the cast. Reyes now quotes your real CJ4 tail number.']);
+WHATS_NEW.unshift(['0.99.44','Warning Castillo about Reyes no longer counts as being tipped off at Cancún: the Cancún outcome, news and texts now depend on whether you actually parked at the passenger terminal. Castillo\'s mood on the People tab now reflects Cancún.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7107,7 +7108,7 @@ function easeCheckride(job, f, res){
 }
 /* The Setup (CRB): if someone warned you mid-flight, you walk away with the load. */
 function setupWarnedOutcome(st, job){
-  if(job.story==='CRB' && flagsOf(st).warned){ job.out={good:`You park at the passenger terminal instead of the cargo ramp and walk out with a crowd of tourists. From the taxi you watch three trucks full of Medina's men circle an empty cargo ramp. Castillo sold you to them, and it didn't work.`,ok:`You park at the passenger terminal and walk out with the tourists. Three trucks of Medina's men wait on an empty cargo ramp. Castillo sold you out, and it didn't work.`,bad:`A rough landing, but you park at the passenger terminal and slip out with the tourists. Medina's men wait on an empty cargo ramp. Castillo sold you out.`}; }
+  if(job.story==='CRB' && flagsOf(st).tipped){ job.out={good:`You park at the passenger terminal instead of the cargo ramp and walk out with a crowd of tourists. From the taxi you watch three trucks full of Medina's men circle an empty cargo ramp. Castillo sold you to them, and it didn't work.`,ok:`You park at the passenger terminal and walk out with the tourists. Three trucks of Medina's men wait on an empty cargo ramp. Castillo sold you out, and it didn't work.`,bad:`A rough landing, but you park at the passenger terminal and slip out with the tourists. Medina's men wait on an empty cargo ramp. Castillo sold you out.`}; }
 }
 /* A practice flight changes nothing in the career. */
 function practiceResult(st, job, f, res){
@@ -10189,7 +10190,7 @@ PHONE_POOL.push({id:'ng1', from:'reyes', need:['CR11'], crime:true, gate:()=>!!(
   if(typeof ENDING_REQ!=='undefined'){
     const F=c=>c.flags||{};
     const others=c=>['kingpin','witness','walk','home'].some(k=>!ENDING_REQ[k](c));
-    ENDING_REQ.kingpin=c=> c.power<50 ? `Needs Power 50+ (you have ${c.power})` : (F(c).defied||F(c).war||F(c).medinaAlly||F(c).medinaDeal||F(c).warned||F(c).castilloPilots) ? null : `Nobody would follow you. You never stood up to Castillo or made allies of your own`;
+    ENDING_REQ.kingpin=c=> c.power<50 ? `Needs Power 50+ (you have ${c.power})` : (F(c).defied||F(c).war||F(c).medinaAlly||F(c).medinaDeal||F(c).warned||F(c).tipped||F(c).castilloPilots) ? null : `Nobody would follow you. You never stood up to Castillo or made allies of your own`;
     ENDING_REQ.ghost=c=> (F(c).skim||F(c).stash||F(c).medinaDeal||F(c).ticoHidden||F(c).politeNo||!others(c)) ? null : `You'd need money nobody knows about, or to know how to disappear someone`;
     ENDING_REQ.walk=c=> F(c).war ? `You can't walk away from a war you started` : c.heat<40 ? null : `Needs Heat under 40 (you have ${c.heat})`;
     ENDING_REQ.home=c=> (F(c).mari||F(c).mariBooks||F(c).dezFree) ? null : `Nobody's waiting for you`;
@@ -10685,7 +10686,7 @@ AFTER_RESULT.push(function logStoryTag(st, job){ if(job.kind==='story' && st.log
   CR13:f=>f.oxygen ? `You still carry two oxygen bottles on every flight. Mari has stopped asking why.` : null,
   CR15:f=>f.ticoHidden ? `Medina asks, very casually, if you've heard from Tico. You say no. He writes something down.` : null,
   CR16:f=>f.politeNo&&f.askedDez ? `Reyes says the people who stayed polite and careful are the ones who are still alive. She means you.` : null,
-  CRT: f=>f.mariBooks ? `Mari slides a ledger across the table. "Everything you ever earned, clean and dirty. In case you need it."` : f.warned ? `Castillo's car isn't outside this morning. That's worse.` : null,
+  CRT: f=>f.mariBooks ? `Mari slides a ledger across the table. "Everything you ever earned, clean and dirty. In case you need it."` : f.tipped ? `Castillo's car isn't outside this morning. That's worse.` : null,
   CR17:f=>f.castilloPilots ? `Two of Castillo's old pilots are waiting at the hangar. They want to know whose side you're on.` : null,
 }; for(const k in more){ const old=ECHO_LINES[k]; ECHO_LINES[k] = old ? (f=>old(f)||more[k](f)) : more[k]; } })();
 
@@ -11005,8 +11006,8 @@ GEN_JOB_STEPS.push(function dealsAndCarnival(st, L){ if(!L) return L; if(carniva
 
 /* ---- 17. Castillo's mood (Story, People tab) ---- */
 function castilloMood(st){ const c=crime(st), f=c.flags||{}; if(!st.story.done.CR4) return null; if(st.story.done.CR17) return ['Gone','Whatever happened in Miami, he isn\'t calling anymore.'];
-  if(f.war) return ['At war','He knows. You know he knows.']; if(f.defied) return ['Smiling too much','Since Caribe Cargo he\'s been very warm. That\'s the dangerous kind.']; if(f.warned) return ['Grateful','You warned him about Reyes. He hasn\'t forgotten.'];
-  if(st.story.done.CRB) return f.patient ? ['Smug','He sold you out at Cancún and thinks you never noticed.'] : ['Cold','After Cancún, he only calls about business.']; if(f.ticoRan||f.ticoHidden) return ['Suspicious','Somebody let Tico get away. He keeps asking who.']; if(f.boy && !st.story.done.CR8) return ['Annoyed','You called an ambulance against his orders. He hasn\'t let it go.'];
+  if(f.war) return ['At war','He knows. You know he knows.']; if(st.story.done.CRB) return f.patient ? ['Smug','He sold you out at Cancún and thinks you never noticed.'] : ['Cold','After Cancún, he only calls about business.']; if(f.defied) return ['Smiling too much','Since Caribe Cargo he\'s been very warm. That\'s the dangerous kind.']; if(f.warned) return ['Grateful','You warned him about Reyes. He hasn\'t forgotten.'];
+  if(f.ticoRan||f.ticoHidden) return ['Suspicious','Somebody let Tico get away. He keeps asking who.']; if(f.boy && !st.story.done.CR8) return ['Annoyed','You called an ambulance against his orders. He hasn\'t let it go.'];
   if((c.heat||0)>=70) return ['Nervous','Your Heat is making him nervous. He\'s sending other pilots.']; if(f.skim) return ['Watching you','He counts your cash twice now.']; if((c.power||0)>=40) return ['Impressed','You\'re becoming important to him.']; return ['Pleased','You fly, you don\'t ask questions. He likes that.']; }
 
 /* ---- 19. endings you've seen, across every career ---- */
@@ -12172,7 +12173,7 @@ storyText('CRM', f=> f.informant ? {from:'reyes', fromName:'Reyes', text:`Castil
 proDyn('CR15', (f,P)=>{ P.unshift(['Juliana cargo ramp · 5:50 AM','reyes','Routine inspection. Eighteen tons of flowers. I love flowers.'], ['Cargo ramp',null,'She cuts open the first pallet. Roses. The second. Roses. She stands in front of the third one for a long time.'], ['Cargo ramp','reyes','Next time I open the third one.']); return P; });
 /* the warning nobody else gives you: Castillo is talking to Medina (sets up chapter 17) */
 storyText('CR15', f=> ({from:'reyes', fromName:'Reyes', text:`Castillo had lunch with Rafael Medina in Kingston on Tuesday. Two hours, private room. Did he mention it? I didn't think so.`}), 15000);
-storyText('CRB', f=> ({from:'reyes', fromName:'Reyes', text: f.warned ? `Three trucks at Cancún and an empty ramp. Somebody tipped you off. Castillo's friends aren't your friends. My number hasn't changed.` : f.informant ? `I heard about the trucks. I told you. Are you ready to end this now?` : `I heard you lost a whole load. Castillo's friends aren't your friends. My number hasn't changed.`}), 9000);
+storyText('CRB', f=> ({from:'reyes', fromName:'Reyes', text: f.tipped ? `Three trucks at Cancún and an empty ramp. Somebody tipped you off. Castillo's friends aren't your friends. My number hasn't changed.` : f.informant ? `I heard about the trucks. I told you. Are you ready to end this now?` : `I heard you lost a whole load. Castillo's friends aren't your friends. My number hasn't changed.`}), 9000);
 storyText('CRT', f=> ({from:'reyes', fromName:'Reyes', text:`Miami. I know about Miami. I'll be on the ramp either way. What happens when the door opens is up to you.`}), 9000);
 
 /* ---------- Mari ---------- */
@@ -12300,7 +12301,7 @@ AFTER_RESULT.push(function storyNoteWords(st, job){ if(job.kind!=='story' || !CR
 /* chapter 18: why you're flying a load for the man who just sold you out */
 proDyn('CR16', (f,P)=>{ const line = f.war
     ? ['Phone call','castillo','You stole my pilots. Fine. But my buyers in Jamaica want eighty tons, and only you can fly the big airplane. Business is business.']
-    : (f.warned ? ['Phone call','castillo','Cancún was a misunderstanding. The Medinas went home with nothing, and so did I. Make it up to me: eighty tons, the biggest run we ever did.'] : ['Phone call','castillo','No hard feelings about Cancún, eh? The Medinas got lucky. Make it up to me: eighty tons, the biggest run we ever did.']);
+    : (f.tipped ? ['Phone call','castillo','Cancún was a misunderstanding. The Medinas went home with nothing, and so did I. Make it up to me: eighty tons, the biggest run we ever did.'] : ['Phone call','castillo','No hard feelings about Cancún, eh? The Medinas got lucky. Make it up to me: eighty tons, the biggest run we ever did.']);
   const after = f.war ? ['The ramp',null,'He needs you. For the first time, you both know it.'] : ['The ramp',null,'You smile into the phone and say yes. You\'re still writing everything down.'];
   P.splice(1, 0, line, after); return P; });
 /* briefings and landing lines that follow what you actually chose */
@@ -12703,7 +12704,7 @@ const GAZETTE={
   CR13:f=>f.mari?['Coral Wing Air\'s Vega takes on a new partner','"We\'re growing," she said, and didn\'t smile.']:f.mariBooks?['Coral Wing Air hires new head of accounts','It\'s Mari Vega. She already knew where everything was.']:['Coral Wing Air changes hands for one dollar','Former owner Marisol Vega has left the island.'],
   CR14:f=>['Hartwell Reef Trust under quiet review','The billionaire was last seen boarding a 737 at Juliana.'],
   CR15:f=>['New freight carrier Caribe Cargo launches nightly flights','Eighteen tons of flowers a night. "The Caribbean loves flowers," says the owner.'],
-  CRB:f=>f.warned?['Armed men circle empty cargo ramp at Cancún','The plane they were waiting for parked at the passenger terminal.']:['Cargo seized at gunpoint at Cancún','Police say the trucks had no plates and no lights.'],
+  CRB:f=>f.tipped?['Armed men circle empty cargo ramp at Cancún','The plane they were waiting for parked at the passenger terminal.']:['Cargo seized at gunpoint at Cancún','Police say the trucks had no plates and no lights.'],
   CR16:f=>f.tipReyes?['DEA raids Jamaican warehouse after anonymous tip','Agents seize more than seventy tons.']:['747 freighter lands at Montego Bay','The biggest cargo flight in the island\'s history, officials say.'],
   CRT:f=>f.medinaBurned?['DEA boats hit Medina routes across the Caribbean','"A coordinated operation," says Agent E. Reyes.']:['Mexican suppliers switch carriers, sources say','Caribe Cargo declined to comment.'],
   CR17:f=>{ const e=crime(S.st).ending; return e==='witness'?['Castillo arrested on Miami cargo ramp','A key witness is in federal protection.']:e==='kingpin'?['New name rises over Caribbean cargo','Nobody will say it on the record.']:e==='ghost'?['Pilot vanishes after Miami cargo flight','The Citation was found in Bogotá with its tanks dry.']:e==='home'?['Coral Wing Air orders a third Cessna','Owner says the airline is "back where it belongs".']:['Former cargo pilot returns to island charters','"Mostly sunsets," the pilot says.']; } };
@@ -13745,9 +13746,9 @@ if(typeof storyText==='function') storyText('CRB', f=> f.castilloFavor ? {from:'
 /* once Castillo has sold you out you aren't his Lieutenant or Partner any more */
 (function(){ const base=crimeRank; crimeRank=function(c){ const r=base(c); try{ if(!c.ending && S.st && S.st.story.done.CRB && (r==='Lieutenant'||r==='Partner'||r==='Runner'||r==='Courier')) return (c.power||0)>=65 ? 'Boss' : 'Independent'; }catch(_){} return r; }; })();
 /* the Setup recap matches what happened at Cancún */
-(function(){ const m=CRIME.find(x=>x.id==='CRB'); if(!m || m._rc) return; const base=m.recap; m._rc=1; Object.defineProperty(m,'recap',{configurable:true, get(){ const f=(S.st&&typeof flagsOf==='function')?flagsOf(S.st):{}; return f.warned ? `Castillo sold you out to the Medinas at Cancún. You'd been warned: you parked at the passenger terminal, and Medina's trucks circled an empty ramp.` : base; }}); })();
+(function(){ const m=CRIME.find(x=>x.id==='CRB'); if(!m || m._rc) return; const base=m.recap; m._rc=1; Object.defineProperty(m,'recap',{configurable:true, get(){ const f=(S.st&&typeof flagsOf==='function')?flagsOf(S.st):{}; return f.tipped ? `Castillo sold you out to the Medinas at Cancún. You'd been warned: you parked at the passenger terminal, and Medina's trucks circled an empty ramp.` : base; }}); })();
 /* The Table: Medina only got your load if you didn't see the trap coming */
-if(typeof proDyn==='function') proDyn('CRT', (f,P)=>{ if(!f.warned) return P; P.forEach((s,i)=>{ if(Array.isArray(s) && s[1]==='medina' && /sold me your load/.test(s[2]||'')) P[i]=[s[0],'medina','About Cancún, amigo: nothing personal. Castillo sold me your load for half price, and you never showed up with it. I like that.']; }); return P; });
+if(typeof proDyn==='function') proDyn('CRT', (f,P)=>{ if(!f.tipped) return P; P.forEach((s,i)=>{ if(Array.isArray(s) && s[1]==='medina' && /sold me your load/.test(s[2]||'')) P[i]=[s[0],'medina','About Cancún, amigo: nothing personal. Castillo sold me your load for half price, and you never showed up with it. I like that.']; }); return P; });
 /* the airline licence comes when the story gets there: Castillo sends you for it after The Citation */
 (function(){ const base=checkrideReady; checkrideReady=function(st, rid){ const r=base.apply(this, arguments); try{ if(rid==='ATP' && !st.ratings.ATP && !(st.story&&st.story.done&&st.story.done.CR10)){ r.ok=false; r.miss=(r.miss||[]).concat(['chapter 10 (The Citation) finished first']); } }catch(_){} return r; }; })();
 /* the Private Pilot line stops calling you a trainee once you're past it */

@@ -88,8 +88,8 @@ GEN_JOB_STEPS.push(function dealsAndCarnival(st, L){ if(!L) return L; if(carniva
 
 /* ---- 17. Castillo's mood (Story, People tab) ---- */
 function castilloMood(st){ const c=crime(st), f=c.flags||{}; if(!st.story.done.CR4) return null; if(st.story.done.CR17) return ['Gone','Whatever happened in Miami, he isn\'t calling anymore.'];
-  if(f.war) return ['At war','He knows. You know he knows.']; if(f.defied) return ['Smiling too much','Since Caribe Cargo he\'s been very warm. That\'s the dangerous kind.']; if(f.warned) return ['Grateful','You warned him about Reyes. He hasn\'t forgotten.'];
-  if(st.story.done.CRB) return f.patient ? ['Smug','He sold you out at Cancún and thinks you never noticed.'] : ['Cold','After Cancún, he only calls about business.']; if(f.ticoRan||f.ticoHidden) return ['Suspicious','Somebody let Tico get away. He keeps asking who.']; if(f.boy && !st.story.done.CR8) return ['Annoyed','You called an ambulance against his orders. He hasn\'t let it go.'];
+  if(f.war) return ['At war','He knows. You know he knows.']; if(st.story.done.CRB) return f.patient ? ['Smug','He sold you out at Cancún and thinks you never noticed.'] : ['Cold','After Cancún, he only calls about business.']; if(f.defied) return ['Smiling too much','Since Caribe Cargo he\'s been very warm. That\'s the dangerous kind.']; if(f.warned) return ['Grateful','You warned him about Reyes. He hasn\'t forgotten.'];
+  if(f.ticoRan||f.ticoHidden) return ['Suspicious','Somebody let Tico get away. He keeps asking who.']; if(f.boy && !st.story.done.CR8) return ['Annoyed','You called an ambulance against his orders. He hasn\'t let it go.'];
   if((c.heat||0)>=70) return ['Nervous','Your Heat is making him nervous. He\'s sending other pilots.']; if(f.skim) return ['Watching you','He counts your cash twice now.']; if((c.power||0)>=40) return ['Impressed','You\'re becoming important to him.']; return ['Pleased','You fly, you don\'t ask questions. He likes that.']; }
 
 /* ---- 19. endings you've seen, across every career ---- */

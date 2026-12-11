@@ -95,7 +95,7 @@ AFTER_RESULT.push(function logStoryTag(st, job){ if(job.kind==='story' && st.log
   CR13:f=>f.oxygen ? `You still carry two oxygen bottles on every flight. Mari has stopped asking why.` : null,
   CR15:f=>f.ticoHidden ? `Medina asks, very casually, if you've heard from Tico. You say no. He writes something down.` : null,
   CR16:f=>f.politeNo&&f.askedDez ? `Reyes says the people who stayed polite and careful are the ones who are still alive. She means you.` : null,
-  CRT: f=>f.mariBooks ? `Mari slides a ledger across the table. "Everything you ever earned, clean and dirty. In case you need it."` : f.warned ? `Castillo's car isn't outside this morning. That's worse.` : null,
+  CRT: f=>f.mariBooks ? `Mari slides a ledger across the table. "Everything you ever earned, clean and dirty. In case you need it."` : f.tipped ? `Castillo's car isn't outside this morning. That's worse.` : null,
   CR17:f=>f.castilloPilots ? `Two of Castillo's old pilots are waiting at the hangar. They want to know whose side you're on.` : null,
 }; for(const k in more){ const old=ECHO_LINES[k]; ECHO_LINES[k] = old ? (f=>old(f)||more[k](f)) : more[k]; } })();
 
