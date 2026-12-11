@@ -207,7 +207,7 @@ const AFTER_RESULT = [
   function clearEcho(st, job, f, res){ const c=crime(st); if(job.kind==='story' && CRIME_IDS.has(job.story) && !res.crash && c.echo && c.echo.from!==job.story) c.echo=null; },
   /* failing a chapter has consequences, and you fly it again */
   function failedChapter(st, job, f, res){ if(job.kind==='story' && CRIME_IDS.has(job.story)){ const c=crime(st); const o=st.last&&st.last.out;
-    if(res.crash){ delete st.story.done[job.story]; if(c.on){ crBump(c,'heat',8); crBump(c,'power',-5); } if(o) o.notes.unshift('The chapter failed. You can fly it again from the Main story page.'); st.last.failed=true; }
+    if(res.crash){ delete st.story.done[job.story]; if(c.on && !/^VJ/.test(job.story)){ crBump(c,'heat',8); crBump(c,'power',-5); } if(o) o.notes.unshift('The chapter failed. You can fly it again from the Story page.'); st.last.failed=true; }
     else if(res.grade==='D'||res.grade==='F'){ if(c.on){ crBump(c,'heat',4); } st.last.sloppy=true; } save(); } },
   /* network runs flown low or with the transponder off */
   function lowAndDark(st, job, f, res, was){ const T=was.track; const o=st.last&&st.last.out; if(!o||res.crash||!job.network) return;

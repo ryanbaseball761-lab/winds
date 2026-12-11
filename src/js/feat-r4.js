@@ -59,7 +59,7 @@ const INVEST = [
   {k:'hangar', n:'Your own hangar', cost:40000, d:'Planes you own cost 40% less to keep.'},
   {k:'maint', n:'Maintenance contract', cost:25000, d:'All fleet upkeep 25% lower.'},
   {k:'office', n:'Booking office in Philipsburg', cost:60000, d:'Legit jobs out of St. Martin pay 10% more.'},
-  {k:'buyout', n:'Buy out Castillo', cost:750000, d:'After the story: buy the whole network and shut it down. Your name, finally clean.', gate:st=>mainChapters().every(m=>st.story.done[m.id])},
+  {k:'buyout', n:'Buy out Castillo', cost:750000, d:'After the story: buy the whole network and shut it down. Your name, finally clean.', gate:st=>mainChapters().every(m=>st.story.done[m.id]) && ['walk','home'].includes(crime(st).ending)},
 ];
 (function(){ if(typeof ownUpkeep==='function'){ const o=ownUpkeep; ownUpkeep=function(k){ const v=o(k); return invOwned('hangar')?Math.round(v*0.6):v; }; }
   const dc=dailyCosts; dailyCosts=function(st){ const L=dc(st); return invOwned('maint') ? L.map(x=>/upkeep/i.test(x[0])?[x[0],Math.round(x[1]*0.75)].concat(x.slice(2)):x) : L; }; })();
@@ -109,7 +109,7 @@ const R4_TXT=[
   ['r4dz2','dez',['CR7'],['CR11'],`mari's been quiet. buy her lunch or something. not from me`,[`I'll do it`,`good`],[`Why me?`,`because she likes you better. obviously`]],
   ['r4r1','reyes',['CR10'],['CRM'],`Saw your jet at Montego Bay. Nice landing. I'm not following you, the Caribbean is small.`,[`Sure`,`Fly safe.`],[`Thanks?`,`You're welcome.`]],
   ['r4t2','tico',['CRM'],['CR11'],`can I ask you something about Medina? not on the phone. never mind`,[`Call me`,`later. its fine`],[`Be careful`,`always`]],
-  ['r4m3','mari',['CR10'],['CR11'],`Found your first logbook entry from Coral Wing. 0.9 hours. You were so nervous.`,[`I wasn't!`,`You checked the fuel four times.`],[`Still am`,`Good. Stay that way.`]],
+  ['r4m3','mari',['CR10'],['CR11'],`Found your first logbook entry from Coral Wing. Twenty minutes to Anguilla. You were so nervous.`,[`I wasn't!`,`You checked the fuel four times.`],[`Still am`,`Good. Stay that way.`]],
   ['r4me1','medina',['CRM'],['CR13'],`My niece wants to be a pilot. I told her to ask you. Be nice.`,[`Happy to`,`Good.`],[`Tell her to go to school`,`Ha. She will.`]],
   ['r4dz3','dez',['CR12'],['CR15'],`hangar roof leaks over your parking spot. coincidence`,[`Fix it`,`fix it yourself rookie`],[`😂`,`😎`]],
   ['r4v2','vivienne',['VJ1','CR13'],['CR16'],`I sold the Florida house. Islands are home now. Don't make me regret it.`,[`You won't`,`Promise?`],[`Too late`,`Rude. Accurate.`]],

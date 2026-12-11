@@ -16,7 +16,7 @@ const MISSION_THEMES={
   luxe:{n:'VIP charter', line:'Champagne in the back. Every bump is a review.', a:'#d8b46a', g:'rgba(216,180,106,.10)'},
   storm:{n:'Storm day', line:'Gray to the horizon. Storm money for anyone willing to fly.', a:'#9aa7b3', g:'rgba(154,167,179,.12)'},
   cargo:{n:'Freight', line:'Pallets, paperwork and a ramp agent who wants it yesterday.', a:'#d9a441', g:'rgba(217,164,65,.08)'},
-  trade:{n:'Island charter', line:'Blue water, white sand, and someone who needs to get across it.', a:'#3fb0a0', g:'rgba(63,176,160,.09)'} };
+  trade:{n:'Island charter', line:'Another island, another job. Fly it well.', a:'#3fb0a0', g:'rgba(63,176,160,.09)'} };
 function missionTheme(job){ if(!job) return null; const st=S.st;
   if(job.kind==='story'||job.story){ const m=mainChapters().find(x=>x.id===job.story); const i=m?CRIME_ACTS.findIndex(a=>a.arc===m.arc):-1; return i>=0?'act'+(i+1):null; }
   if(job.network) return 'night';

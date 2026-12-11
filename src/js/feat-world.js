@@ -57,12 +57,12 @@ const PHONE_POOL = [
     opts:[{t:`What's a flare?`, reply:`when u pull back right before the ground!!! see i know stuff`, rep:{tico:3}}, {t:`Go to sleep, Tico`, reply:`ok boss 😴`, rep:{tico:1}}]},
   {id:'r1', from:'reyes', need:['CR10'], not:['CR12'], crime:true, gate:f=>!f.informant, text:`Back in Punta Cana this week? Pretty weather for it. I'll be watching the forecast.`,
     opts:[{t:`Just a charter`, reply:`Sure.`, heat:1}, {t:`(Don't answer)`, reply:null}]},
-  {id:'c2', from:'castillo', need:['CR10'], not:['CR12'], crime:true, text:`The boy loads too slowly. Make him faster or I'll find someone who is.`,
+  {id:'c2', from:'castillo', need:['CR10'], not:['CR12'], crime:true, text:`Tico loads too slowly. Make him faster or I'll find someone who is.`,
     opts:[{t:`I'll talk to him`, reply:`Do.`, rep:{castillo:2}}, {t:`He's fine. Leave him alone`, reply:`Careful.`, rep:{castillo:-3, tico:3}, power:-1}]},
   {id:'t2', from:'tico', need:['CR10'], not:['CR11'], text:`told my mom i work with planes now. she cried. good crying`},
   {id:'d3', from:'dez', need:['CR10'], not:['CR12'], text:`rookie. that jet. those men. you sure about all this?`,
     opts:[{t:`I'm sure`, reply:`ok. ok. just checking`, rep:{dez:-1}}, {t:`No`, reply:`me neither. lets get a beer sometime and not talk about it`, rep:{dez:3}}]},
-  {id:'me1', from:'medina', need:['CRM'], not:['CR11'], crime:true, text:`You fly well for a man who works for a snake. My door is always open.`,
+  {id:'me1', from:'medina', need:['CRM'], not:['CR11'], crime:true, text:`You fly well for someone who works for a snake. My door is always open.`,
     opts:[{t:`Not interested`, reply:`Everybody is interested eventually.`, rep:{medina:-2, castillo:1}}, {t:`What's the offer?`, reply:`When you're ready, you'll know.`, rep:{medina:3}, heat:2, flag:'medinaCurious'}]},
   {id:'m3', from:'mari', need:['CR11'], not:['CR12'], text:`They took Dez. I don't understand any of this. Please call me.`,
     opts:[{t:`I'm coming over`, reply:`Thank you.`, rep:{mari:4}}, {t:`I can't talk right now`, reply:`...`, rep:{mari:-3}}]},
@@ -208,7 +208,7 @@ DAY_HOOKS.push(st=>{ const w=twW(), L=w.loan; if(!L) return; const left=L.due-st
 const PROPS = [
   {id:'office', n:'Hangar office', price:18000, inc:60, launder:0, home:'A desk, a kettle and a window onto the ramp.', note:'Your own desk at the airport. +1 reputation a week.'},
   {id:'dive', n:'Dive shop on Saba', price:45000, inc:180, launder:3000, front:true, home:'Wetsuits drying on the rail outside.', note:'Pays a little. Washes up to $3,000 of dirty cash a day, for 8%.'},
-  {id:'bar', n:'Beach bar, Anguilla', price:90000, inc:320, launder:7000, front:true, home:'Your bar. Dez drinks there for free, which costs you more than you think.', note:'Washes up to $7,000 a day, for 8%. Busy bars draw a little attention.'},
+  {id:'bar', n:'Beach bar, Anguilla', price:90000, inc:320, launder:7000, front:true, get home(){ const st=S.st; return (st && typeof castGone==='function' && castGone(st,'dez')) ? 'Your bar. There\'s a stool at the end nobody sits on. Dez\'s.' : 'Your bar. Dez drinks there for free, which costs you more than you think.'; }, note:'Washes up to $7,000 a day, for 8%. Busy bars draw a little attention.'},
   {id:'desk', n:'Charter desk at Juliana', price:140000, inc:520, launder:0, home:'Your name on a desk in the terminal, between a car rental and a rum shop.', note:'Steady income, and island work pays a little more: +1 reputation every week.'},
   {id:'fbo', n:'FBO lounge, St. Barth', price:250000, inc:900, launder:20000, front:true, home:'Leather sofas, espresso, a guestbook full of famous names.', note:'Real money, and washes up to $20,000 a day, for 8%.'},
 ];

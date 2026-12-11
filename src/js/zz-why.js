@@ -77,3 +77,9 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeWords(st
     if((j.pax||0)===1 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/\bVisitors from ([^ ]+(?: [A-Z][a-z]+)?) booked/,'A visitor from $1 booked'):p); } return L; });
 /* Dez is "away" while he sits in a cell waiting for his bail hearing, too (after The Rat, before his chapter) */
 (function(){ if(typeof castGone!=='function') return; const base=castGone; castGone=function(st, who){ try{ if(who==='dez' && st && st.story && st.story.done && st.story.done.CR11 && !st.story.done.CR12) return true; }catch(_){} return base.apply(this, arguments); }; })();
+/* Dez's box: "you made it out" only if you did */
+try{ if(typeof briefDyn==='function') briefDyn('SX1',(f,B)=>{ const e=crime(S.st).ending; if(e==='kingpin') B=B.map(t=>t.replace(`"I lost my license for flying for a man like Castillo. I wanted to see if you'd make it out. You did."`,`"I lost my license for flying for a man like Castillo. I wanted to see if you'd make it out. You didn't. You became him." He closes the box. "Fly me anyway."`)); return B; }); }catch(_){}
+/* once Caribe Cargo exists, the company page stops saying it "comes later" */
+AFTER_RENDER.push(function caribeNow(){ try{ const st=S.st; if(!st||!st.story||!st.story.done||!st.story.done.CR15) return; document.querySelectorAll('main p').forEach(p=>{ if(p.textContent.trim()==='Your own airline, Caribe Cargo, comes later in the main story.') p.textContent='Caribe Cargo is your night freight airline. This is a separate company, flown in the open under your own name.'; }); }catch(_){} });
+/* trainees fly in daylight only (the game says so), so the board doesn't offer them night work */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function traineeDaylight(st, L){ if(!L || hasRating(st,'COMM')) return L; return L.filter(j=>j.network || j.kind==='story' || !isNight(j.dep)); });
