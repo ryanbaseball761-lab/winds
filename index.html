@@ -1265,7 +1265,7 @@ const NAMES = {
 /* ===================== STORY MISSIONS ===================== */
 const STORY = [
  {id:'CW1',arc:`Coral Wing`,title:`Welcome to Coral Wing`,chars:['mari','dez'],req:{},from:'TNCM',to:'TQPF',ac:['C172','DA40','C152'],pax:1,cargo:0,time:'day',dep:600,wx:'trades',
-  brief:[`You step off the ferry in Philipsburg with a fresh commercial license, 250 hours in your logbook and a duffel bag that smells like sunscreen. Coral Wing Air works out of a faded blue hangar at the east end of Princess Juliana: two Skyhawks, a tired Caravan, and a coffee machine that only works if you hit it.`,`Captain Marisol "Mari" Vega, owner and chief pilot, reads your logbook without looking up. "Trainee rate, you build time, you fly what I give you," she says. "First rule here: fly the airplane. Then make it pretty."`,`The first job is short. Desmond "Dez" Richardson, Coral Wing's dispatcher and mechanic, needs a ride to Anguilla to collect a rebuilt alternator. He has already named you "Rookie" and claims he has never once been airsick.`],
+  brief:[`You step off the ferry in Philipsburg with a fresh commercial license, 250 hours in your logbook and a duffel bag that smells like sunscreen. Coral Wing Air works out of a faded blue hangar at the east end of Princess Juliana: two Skyhawks, a tired Caravan, and a coffee machine that only works if you hit it.`,`Captain Marisol "Mari" Vega, owner and chief pilot, reads your logbook without looking up. "Junior rate, you build time, you fly what I give you," she says. "First rule here: fly the airplane. Then make it pretty."`,`The first job is short. Desmond "Dez" Richardson, Coral Wing's dispatcher and mechanic, needs a ride to Anguilla to collect a rebuilt alternator. He has already named you "Rookie" and claims he has never once been airsick.`],
   teach:[`Princess Juliana mixes jets and light aircraft. Expect to hold short while a widebody lands over Maho Beach, and leave plenty of time behind heavies for wake turbulence (about 3 minutes is a good rule).`,`Anguilla is only about 10 nm north. Climb to 2,500 ft and you'll see it before you level off.`],
   out:{good:`Dez claps once when the mains kiss the runway. "Rookie can fly," he tells the whole ramp. Mari will hear about this by lunch.`,ok:`A solid arrival. Dez grips the glareshield a little in the flare but says nothing, which for Dez is a compliment.`,bad:`Dez steps out, pats the cowling and says, "We'll call that one practice." Mari wants to fly with you next time.`},rep:{mari:5,dez:8}},
  {id:'CW2',arc:`Coral Wing`,title:`Bread for Statia`,chars:['mari','dez'],req:{after:'CW1'},from:'TNCM',to:'TNCE',ac:['C172','DA40'],pax:0,cargo:220,cargoLabel:`flour, eggs and mail`,time:'dawn',dep:390,wx:'calm',
@@ -1706,7 +1706,7 @@ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && S.mcp
 /* ===================== EXTRAS: ranks, world events, objectives, reviews, achievements, map ===================== */
 
 /* ---------- ranks ---------- */
-const RANKS = [[0,`Trainee`],[5,`Line Pilot`],[15,`Senior Pilot`],[30,`Captain`],[50,`Senior Captain`],[80,`Chief Pilot`],[120,`Legend of the Trades`]];
+const RANKS = [[0,`Junior Pilot`],[5,`Line Pilot`],[15,`Senior Pilot`],[30,`Captain`],[50,`Senior Captain`],[80,`Chief Pilot`],[120,`Legend of the Trades`]];
 function rankOf(st){ const h=st.minutes/60; let r=RANKS[0]; for(const x of RANKS) if(h>=x[0]) r=x; const i=RANKS.indexOf(r); const next=RANKS[i+1]; return { name:r[1], next: next?next[1]:null, nextH: next?next[0]:null, pct: next? Math.min(100,(h-r[0])/(next[0]-r[0])*100):100 }; }
 
 /* ---------- festivals (career calendar starts 1 June 2026) ---------- */
@@ -3731,7 +3731,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.48';
+const TW_VERSION = '0.99.49';
 
 /* ---------- live map ---------- */
 
@@ -5484,7 +5484,7 @@ function fxLine(o){ const b=[];
 function choiceHTML(st){ const h=crimeChoiceHTML(st); return h!=null ? h : choiceHTMLBase(st); }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="crime-choose"]'); if(!b || !S.st || !S.st.last) return; const st=S.st; const id=st.last.job.story; const m=CRIME.find(x=>x.id===id); const c=crime(st); if(!m || !m.choice || c.choice[id]!=null) return;
   const i=Number(b.dataset.i); const o=m.choice.opts[i]; c.choice[id]=i; const p0=c.power, h0=c.heat;
-  if(o.power) crBump(c,'power',o.power); if(o.heat) crBump(c,'heat',o.heat); if(o.con) crBump(c,'con',o.con); if(o.flag) c.flags[o.flag]=1; if(o.ending) c.ending=o.ending;
+  if(o.power) crBump(c,'power',o.power); if(o.heat) crBump(c,'heat',o.heat); if(o.con) crBump(c,'con',o.con); if(o.flag) c.flags[o.flag]=1; if(o.ending) c.ending=o.ending; if(o.ending==='witness' && c.dirty){ const d=c.dirty; c.dirty=0; setTimeout(()=>{ try{ toast(`Part of the deal: the DEA seized your ${money(d)} in dirty cash.`); }catch(_){} }, 2500); }
   if(o.cash) txn(st, o.cash, o.cash>0?'Story':'Story', m.title);
   if(st.last.delta){ st.last.delta.power+=c.power-p0; st.last.delta.heat+=c.heat-h0; }
   if(o.rep) for(const k in o.rep){ st.rep[k]=clamp((st.rep[k]||10)+o.rep[k],0,100); }
@@ -6977,6 +6977,7 @@ WHATS_NEW.unshift(['0.99.45','Special charters now follow their own story order 
 WHATS_NEW.unshift(['0.99.46','Full story audit. Special charters rewritten to fit the main story (no more Mari or Dez appearing in them after they are gone, no references to flights that never happened). Phone texts: nobody texts under their real name before you have met them, Castillo stops complaining about Tico after the Rat, and birthday and crash messages match who is still around. Endings: Castillo\'s People card, the Mari bank letter, the boy from Tortola and the Last Run briefing now match your choices. Story text hooks no longer overwrite each other.']);
 WHATS_NEW.unshift(['0.99.47','Licenses now follow real-world rules. You start as a newly licensed commercial pilot (250 hours), since paid charter work needs a commercial license. The instrument rating comes before the jet (jets cruise in IFR-only airspace), and the airline transport license needs commercial, instrument and multi-engine. Castillo pays for both the instrument and jet ratings, and the Story page offers the next checkride you can book. Existing careers keep every rating they earned. Also: two achievements that could never be earned are gone, and duplicate achievement names are fixed.']);
 WHATS_NEW.unshift(['0.99.48','After you walk away, go home, testify or vanish, the network stops sending runs. After the Witness or Ghost ending, the old cast can no longer text or call you. Endings: Hartwell, Castillo and Reyes epilogue and People lines now match the ending you chose. Small labels are easier to read.']);
+WHATS_NEW.unshift(['0.99.49','A new commercial pilot is now a Junior Pilot, not a Trainee. The Witness ending seizes your dirty cash as part of the deal, and Vivienne\'s epilogue no longer contradicts your license coming back.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -10762,7 +10763,7 @@ AFTER_RENDER.push(function nextAch(){ const st=S.st; if(!st || S.view!=='profile
 /* ---- 19. the epilogue says where everyone ended up ---- */
 (function(){ const o=epilogueExtra; epilogueExtra=function(st, L){ const r=o(st,L); const out=Array.isArray(r)?r:L; const f=flagsOf(st), end=crime(st).ending; const has=n=>out.some(x=>x.includes(n));
   if(!has('Reyes')) out.push(end==='walk'||end==='ghost' ? `Reyes closed her file on you without a word. She keeps a copy at home.` : `Reyes made deputy director. She still has your photo on a whiteboard, with a question mark.`);
-  if(!has('Vivienne') && st.story.done.VJ1) out.push(end==='witness' ? `Vivienne still flies the Starling. She sends you photos from the cockpit, since you're not allowed in one anymore.` : st.story.done.VJ8 ? `Vivienne flies the Starling II herself now. She calls when she needs a second pilot, and sometimes when she doesn't.` : `Vivienne still calls whenever the Vision Jet needs a pilot.`);
+  if(!has('Vivienne') && st.story.done.VJ1) out.push(end==='witness' ? `Vivienne still flies the Starling. She kept the right seat for you until your license came back.` : st.story.done.VJ8 ? `Vivienne flies the Starling II herself now. She calls when she needs a second pilot, and sometimes when she doesn't.` : `Vivienne still calls whenever the Vision Jet needs a pilot.`);
   if(!has('Dez')&&!f.dezJail) out.push(`Dez never left the hangar. The coffee is still terrible, and he still won't let anyone else touch the machine.`);
   if(!has('Medina')) out.push(end==='kingpin' ? `Medina works for you now. Neither of you says it out loud.` : `Medina moved to Panama. He sends a bottle of rum every Christmas, with no card.`);
   if(!has('Castillo')) out.push(r4().inv.buyout ? `You bought Castillo out and shut it all down. He lives in Miami and plays golf badly.` : end==='kingpin' ? `Castillo is a name people use to scare new pilots now. Nobody has seen him in years.` : `Castillo is in a federal prison in Florida. He still gets letters from people who owe him.`);

@@ -229,7 +229,7 @@ function fxLine(o){ const b=[];
 function choiceHTML(st){ const h=crimeChoiceHTML(st); return h!=null ? h : choiceHTMLBase(st); }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="crime-choose"]'); if(!b || !S.st || !S.st.last) return; const st=S.st; const id=st.last.job.story; const m=CRIME.find(x=>x.id===id); const c=crime(st); if(!m || !m.choice || c.choice[id]!=null) return;
   const i=Number(b.dataset.i); const o=m.choice.opts[i]; c.choice[id]=i; const p0=c.power, h0=c.heat;
-  if(o.power) crBump(c,'power',o.power); if(o.heat) crBump(c,'heat',o.heat); if(o.con) crBump(c,'con',o.con); if(o.flag) c.flags[o.flag]=1; if(o.ending) c.ending=o.ending;
+  if(o.power) crBump(c,'power',o.power); if(o.heat) crBump(c,'heat',o.heat); if(o.con) crBump(c,'con',o.con); if(o.flag) c.flags[o.flag]=1; if(o.ending) c.ending=o.ending; if(o.ending==='witness' && c.dirty){ const d=c.dirty; c.dirty=0; setTimeout(()=>{ try{ toast(`Part of the deal: the DEA seized your ${money(d)} in dirty cash.`); }catch(_){} }, 2500); }
   if(o.cash) txn(st, o.cash, o.cash>0?'Story':'Story', m.title);
   if(st.last.delta){ st.last.delta.power+=c.power-p0; st.last.delta.heat+=c.heat-h0; }
   if(o.rep) for(const k in o.rep){ st.rep[k]=clamp((st.rep[k]||10)+o.rep[k],0,100); }

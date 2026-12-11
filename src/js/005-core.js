@@ -1,7 +1,7 @@
 /* ===================== EXTRAS: ranks, world events, objectives, reviews, achievements, map ===================== */
 
 /* ---------- ranks ---------- */
-const RANKS = [[0,`Trainee`],[5,`Line Pilot`],[15,`Senior Pilot`],[30,`Captain`],[50,`Senior Captain`],[80,`Chief Pilot`],[120,`Legend of the Trades`]];
+const RANKS = [[0,`Junior Pilot`],[5,`Line Pilot`],[15,`Senior Pilot`],[30,`Captain`],[50,`Senior Captain`],[80,`Chief Pilot`],[120,`Legend of the Trades`]];
 function rankOf(st){ const h=st.minutes/60; let r=RANKS[0]; for(const x of RANKS) if(h>=x[0]) r=x; const i=RANKS.indexOf(r); const next=RANKS[i+1]; return { name:r[1], next: next?next[1]:null, nextH: next?next[0]:null, pct: next? Math.min(100,(h-r[0])/(next[0]-r[0])*100):100 }; }
 
 /* ---------- festivals (career calendar starts 1 June 2026) ---------- */
