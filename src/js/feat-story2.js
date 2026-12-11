@@ -33,7 +33,7 @@ proDyn('CR11', (f,P)=>{ if(false && f.informant && !P.some(x=>Array.isArray(x)&&
 
 /* ---------- Reyes closes in ---------- */
 storyText('CR9', f=> f.informant ? {from:'reyes', fromName:'Reyes', text:`Tuesdays, 9 PM, the pay phone outside the bakery in Marigot. Don't be late. Don't be clever.`} : f.warned ? {from:'reyes', fromName:'Reyes', text:`Castillo moved two airplanes the night after we talked. Funny timing. I'll remember that.`} : {from:'reyes', fromName:'Reyes', text:`Your lawyer was very good. I wonder who's paying for him.`}, 9000);
-storyText('CR10', f=> ({from:'reyes', fromName:'Reyes', text: f.informant ? `Jamaica. A CJ4, tail ending Kilo Romeo. Next time tell me before, not after.` : `Nice Citation. Did you know the CJ4 keeps a flight data recorder? I did.`}), 20000);
+storyText('CR10', f=> ({from:'reyes', fromName:'Reyes', text: f.informant ? `Jamaica. A CJ4, tail ending Mike Charlie. Next time tell me before, not after.` : `Nice Citation. Did you know the CJ4 keeps a flight data recorder? I did.`}), 20000);
 storyText('CRM', f=> f.informant ? {from:'reyes', fromName:'Reyes', text:`Castillo is looking for a leak. Keep your head down this week.`} : null, 9000);
 /* chapter 16: the near-arrest on the ramp */
 proDyn('CR15', (f,P)=>{ P.unshift(['Juliana cargo ramp · 5:50 AM','reyes','Routine inspection. Eighteen tons of flowers. I love flowers.'], ['Cargo ramp',null,'She cuts open the first pallet. Roses. The second. Roses. She stands in front of the third one for a long time.'], ['Cargo ramp','reyes','Next time I open the third one.']); return P; });

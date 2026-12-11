@@ -16,7 +16,7 @@ function miamiArt(){ return sceneSvg(`<g fill="#141a26">${[0,1,2,3,4,5,6,7,8].ma
 const SCENE8={office:officeArt, bar:barArt, miami:miamiArt};
 
 /* ---- 2. regular clients ---- */
-const REGULARS=[['baptiste','Mrs. Baptiste','a retired schoolteacher who visits her grandchildren'],['ortiz','Dr. Ortiz','a doctor who runs clinics on the small islands'],['lin','Mr. Lin','a hotel owner who never stops checking his phone'],['moreau','The Moreau family','two parents, three kids, too many suitcases'],['silva','Captain Silva','a retired airline captain who watches every landing']];
+const REGULARS=[['baptiste','Mrs. Baptiste','a retired schoolteacher who visits her grandchildren'],['ortiz','Dr. Okafor','a doctor who runs clinics on the small islands'],['lin','Mr. Lin','a hotel owner who never stops checking his phone'],['moreau','The Moreau family','two parents, three kids, too many suitcases'],['silva','Captain Silva','a retired airline captain who watches every landing']];
 GEN_JOB_STEPS.push(function regulars(st, L){ if(!L || st.flights<4) return L; const R=r8(); if(L.some(j=>j.regular)) return L; const pax=L.filter(j=>!j.network && j.kind!=='story' && (j.pax||0)>0 && !j.lesson && !j.side && !j.checkout && !j.urgent && !['checkout','medevac_jet','airline','rig','crewswap','vet','doctor','school','cricket','team','band','film','surveyor','record'].includes(j.arch)); if(!pax.length) return L;
   const j=pax[hashStr('reg'+st.day)%pax.length]; let c=REGULARS[hashStr('who'+st.day)%REGULARS.length]; if(c[0]==='moreau' && (j.pax||0)<3) c=REGULARS[0]; const n=R.reg[c[0]]||0; j.regular=c[0]; j.client=c[1]; j.pay=Math.round(j.pay*(1+Math.min(n,5)*0.03)/10)*10;
   /* a regular is the whole job, not a name pasted on top of someone else's story */

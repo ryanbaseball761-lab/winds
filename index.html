@@ -1255,8 +1255,8 @@ const SCEN = {
     book:[`Work out your landing distance before the approach, not during it.`,`Use full flaps, precise speed and maximum braking or beta/reverse.`,`If it doesn't work on paper, it won't work on the runway. Divert.`]}
 };
 const NAMES = {
-  first:[`Kelsey`,`Marcus`,`Priya`,`Jonah`,`Aaliyah`,`Tomás`,`Ingrid`,`Malik`,`Sofia`,`Declan`,`Naomi`,`Viktor`,`Chloé`,`Andre`,`Yuki`,`Rafael`,`Maeve`,`Kwame`,`Lucía`,`Owen`,`Zara`,`Henrik`,`Imani`,`Bastien`,`Leila`,`Callum`,`Gabriela`,`Theo`,`Simone`,`Jamal`],
-  last:[`Lindqvist`,`Okonkwo`,`Bergström`,`Delacroix`,`Fitzgerald`,`Haddad`,`Moreno`,`Van Dijk`,`Nakamura`,`Mensah`,`O'Sullivan`,`Castellanos`,`Petrov`,`Duval`,`Achebe`,`Whitlock`,`Schäfer`,`Baptiste`,`Quintero`,`Holloway`,`Ferreira`,`Lindgren`],
+  first:[`Kelsey`,`Marcus`,`Anika`,`Jonah`,`Aaliyah`,`Tomás`,`Ingrid`,`Malik`,`Sofia`,`Declan`,`Naomi`,`Viktor`,`Chloé`,`Andre`,`Yuki`,`Ezra`,`Maeve`,`Kwame`,`Lucía`,`Owen`,`Zara`,`Henrik`,`Imani`,`Bastien`,`Leila`,`Callum`,`Gabriela`,`Theo`,`Simone`,`Jamal`],
+  last:[`Lindqvist`,`Okonkwo`,`Bergström`,`Delacroix`,`Fitzgerald`,`Haddad`,`Moreno`,`Van Dijk`,`Nakamura`,`Mensah`,`O'Sullivan`,`Castellanos`,`Petrov`,`Duval`,`Achebe`,`Whitlock`,`Schäfer`,`Rousseau`,`Quintero`,`Holloway`,`Ferreira`,`Lindgren`],
   home:[`Minneapolis`,`Toronto`,`Stockholm`,`Lyon`,`Chicago`,`Manchester`,`Rotterdam`,`São Paulo`,`Denver`,`Dublin`,`Atlanta`,`Montreal`,`Munich`,`Austin`,`Glasgow`,`Seoul`,`Boston`,`Milan`],
   local:[`Winston`,`Marlene`,`Errol`,`Cheryl`,`Yvette`,`Clifton`,`Josephine`,`Rawle`,`Annette`,`Kareem`,`Bernadette`,`Garfield`,`Shanice`],
   celeb:[[`Nova Rae`,`pop star`],[`Theo Blackwood`,`film actor`],[`DJ Kairo`,`superstar DJ`],[`Marguerite Lacroix`,`fashion designer`],[`Rex Tanaka`,`Formula 1 driver`],[`Isabella Chen`,`tennis champion`],[`Dante Okoro`,`NBA point guard`]],
@@ -3731,7 +3731,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.42';
+const TW_VERSION = '0.99.43';
 
 /* ---------- live map ---------- */
 
@@ -6965,6 +6965,7 @@ WHATS_NEW.unshift(['0.99.39','Bug fixes: mid-flight choices no longer pick for y
 WHATS_NEW.unshift(['0.99.40','Bug fixes: trainees are no longer offered night work they are not allowed to fly, a failed Starling flight no longer costs Power and Heat or gets a call from Castillo, Dez\'s box after the story only says you made it out if you did, Buy out Castillo only appears when there is a Castillo to buy out, the company page stops saying Caribe Cargo comes later once it exists, and smaller text fixes.']);
 WHATS_NEW.unshift(['0.99.41','Bug fixes: search no longer spoils the endings and story achievements, the test-session action only shows when testing is on, the shortcuts list names all seven pages, Medina texts from his own number, the witness and ghost endings explain how you still fly afterwards, the "chapter flies tomorrow" message says what actually happened, and American spelling throughout.']);
 WHATS_NEW.unshift(['0.99.42','Story fixes: Halcón, Medina, Castillo and Tico texts now match what you actually chose; the Rat and clinic scenes read right; the ending list no longer says nobody is waiting before Act 4; French islands count as their own customs zone.']);
+WHATS_NEW.unshift(['0.99.43','Job board: no more reef tours or proposal flights over JFK and Gatwick, place names read naturally ("over Montego Bay"), and random clients no longer share names with the cast. Reyes now quotes your real CJ4 tail number.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -11166,7 +11167,7 @@ function miamiArt(){ return sceneSvg(`<g fill="#141a26">${[0,1,2,3,4,5,6,7,8].ma
 const SCENE8={office:officeArt, bar:barArt, miami:miamiArt};
 
 /* ---- 2. regular clients ---- */
-const REGULARS=[['baptiste','Mrs. Baptiste','a retired schoolteacher who visits her grandchildren'],['ortiz','Dr. Ortiz','a doctor who runs clinics on the small islands'],['lin','Mr. Lin','a hotel owner who never stops checking his phone'],['moreau','The Moreau family','two parents, three kids, too many suitcases'],['silva','Captain Silva','a retired airline captain who watches every landing']];
+const REGULARS=[['baptiste','Mrs. Baptiste','a retired schoolteacher who visits her grandchildren'],['ortiz','Dr. Okafor','a doctor who runs clinics on the small islands'],['lin','Mr. Lin','a hotel owner who never stops checking his phone'],['moreau','The Moreau family','two parents, three kids, too many suitcases'],['silva','Captain Silva','a retired airline captain who watches every landing']];
 GEN_JOB_STEPS.push(function regulars(st, L){ if(!L || st.flights<4) return L; const R=r8(); if(L.some(j=>j.regular)) return L; const pax=L.filter(j=>!j.network && j.kind!=='story' && (j.pax||0)>0 && !j.lesson && !j.side && !j.checkout && !j.urgent && !['checkout','medevac_jet','airline','rig','crewswap','vet','doctor','school','cricket','team','band','film','surveyor','record'].includes(j.arch)); if(!pax.length) return L;
   const j=pax[hashStr('reg'+st.day)%pax.length]; let c=REGULARS[hashStr('who'+st.day)%REGULARS.length]; if(c[0]==='moreau' && (j.pax||0)<3) c=REGULARS[0]; const n=R.reg[c[0]]||0; j.regular=c[0]; j.client=c[1]; j.pay=Math.round(j.pay*(1+Math.min(n,5)*0.03)/10)*10;
   /* a regular is the whole job, not a name pasted on top of someone else's story */
@@ -12165,7 +12166,7 @@ proDyn('CR11', (f,P)=>{ if(false && f.informant && !P.some(x=>Array.isArray(x)&&
 
 /* ---------- Reyes closes in ---------- */
 storyText('CR9', f=> f.informant ? {from:'reyes', fromName:'Reyes', text:`Tuesdays, 9 PM, the pay phone outside the bakery in Marigot. Don't be late. Don't be clever.`} : f.warned ? {from:'reyes', fromName:'Reyes', text:`Castillo moved two airplanes the night after we talked. Funny timing. I'll remember that.`} : {from:'reyes', fromName:'Reyes', text:`Your lawyer was very good. I wonder who's paying for him.`}, 9000);
-storyText('CR10', f=> ({from:'reyes', fromName:'Reyes', text: f.informant ? `Jamaica. A CJ4, tail ending Kilo Romeo. Next time tell me before, not after.` : `Nice Citation. Did you know the CJ4 keeps a flight data recorder? I did.`}), 20000);
+storyText('CR10', f=> ({from:'reyes', fromName:'Reyes', text: f.informant ? `Jamaica. A CJ4, tail ending Mike Charlie. Next time tell me before, not after.` : `Nice Citation. Did you know the CJ4 keeps a flight data recorder? I did.`}), 20000);
 storyText('CRM', f=> f.informant ? {from:'reyes', fromName:'Reyes', text:`Castillo is looking for a leak. Keep your head down this week.`} : null, 9000);
 /* chapter 16: the near-arrest on the ramp */
 proDyn('CR15', (f,P)=>{ P.unshift(['Juliana cargo ramp · 5:50 AM','reyes','Routine inspection. Eighteen tons of flowers. I love flowers.'], ['Cargo ramp',null,'She cuts open the first pallet. Roses. The second. Roses. She stands in front of the third one for a long time.'], ['Cargo ramp','reyes','Next time I open the third one.']); return P; });
@@ -13767,7 +13768,7 @@ try{ if(typeof briefDyn==='function'){
   if(typeof outDyn==='function') outDyn('VJ1','good',(f,t)=>{ const st=S.st; return (st && castGone(st,'mari')) ? t.replace('Vivienne is already texting Mari about "borrowing" you again.','Vivienne is already asking when she can "borrow" you again.') : t; });
 }catch(_){}
 /* "on Florida (Miami)" and "on Mayagüez, Puerto Rico" read badly: places that aren't small islands are "in" the town */
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeWords(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/[(,]/.test(isl)) continue; const town=/\(([^)]+)\)/.test(isl) ? isl.match(/\(([^)]+)\)/)[1] : isl.split(',')[0].trim(); const esc=isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); const rx=new RegExp('\\bon '+esc,'g'); if(Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(rx,'in '+town):p); }
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeWords(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/[(,]/.test(isl)) continue; const town=/\(([^)]+)\)/.test(isl) ? isl.match(/\(([^)]+)\)/)[1] : isl.split(',')[0].trim(); const esc=isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); const rx=new RegExp('\\bon '+esc,'g'); if(Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(rx,(/Island|\bCay\b/.test(town)?'on ':'in ')+town):p); }
     if((j.dep||0)>=720 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/the morning mail/g,'the mail').replace(/at breakfast/g,'this morning'):p);
     if((j.dep||0)>=1080 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/The skipper wants them aboard by sunset\./,'The skipper wants them aboard tonight.').replace(/ and be back on the ground before dark\./,' and keep the turns gentle: it\'s dark out there.').replace(/this afternoon/g,'tonight'):p);
     if((j.pax||0)===1 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/\bVisitors from ([^ ]+(?: [A-Z][a-z]+)?) booked/,'A visitor from $1 booked'):p); } return L; });
@@ -13781,6 +13782,10 @@ AFTER_RENDER.push(function caribeNow(){ try{ const st=S.st; if(!st||!st.story||!
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function traineeDaylight(st, L){ if(!L || hasRating(st,'COMM')) return L; return L.filter(j=>j.network || j.kind==='story' || !isNight(j.dep)); });
 /* "Nobody's waiting for you" is premature while Mari and Dez are still around: say what it depends on */
 (function(){ if(typeof ENDING_REQ==='undefined' || !ENDING_REQ.home) return; const h=ENDING_REQ.home; ENDING_REQ.home=function(c){ const r=h(c); if(r && S.st && S.st.story && !S.st.story.done.CR13) return `Depends on who is still in your corner by Act 4`; return r; }; })();
+/* no "coastline and reefs" scenic tours or proposal flights over JFK or Gatwick */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noScenicHubs(st, L){ if(!L) return L; return L.filter(j=>!(['sunset','proposal'].includes(j.arch) && AP[j.from] && AP[j.from].r==='LONG')); });
+/* "Jamaica (Montego Bay)" reads as a database label in a sentence: use the town ("over Montego Bay", "reefs of Nassau") */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeTowns(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/\(([^)]+)\)/.test(isl)) continue; const town=isl.match(/\(([^)]+)\)/)[1]; if(/^[A-Z0-9]{3,4}$/.test(town)) continue; const rx=new RegExp(isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'); const fix=s=>typeof s==='string'?s.replace(rx,town):s; if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); j.title=fix(j.title); if(j.blurb) j.blurb=fix(j.blurb); } } return L; });
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

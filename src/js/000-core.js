@@ -247,8 +247,8 @@ const SCEN = {
     book:[`Work out your landing distance before the approach, not during it.`,`Use full flaps, precise speed and maximum braking or beta/reverse.`,`If it doesn't work on paper, it won't work on the runway. Divert.`]}
 };
 const NAMES = {
-  first:[`Kelsey`,`Marcus`,`Priya`,`Jonah`,`Aaliyah`,`Tomás`,`Ingrid`,`Malik`,`Sofia`,`Declan`,`Naomi`,`Viktor`,`Chloé`,`Andre`,`Yuki`,`Rafael`,`Maeve`,`Kwame`,`Lucía`,`Owen`,`Zara`,`Henrik`,`Imani`,`Bastien`,`Leila`,`Callum`,`Gabriela`,`Theo`,`Simone`,`Jamal`],
-  last:[`Lindqvist`,`Okonkwo`,`Bergström`,`Delacroix`,`Fitzgerald`,`Haddad`,`Moreno`,`Van Dijk`,`Nakamura`,`Mensah`,`O'Sullivan`,`Castellanos`,`Petrov`,`Duval`,`Achebe`,`Whitlock`,`Schäfer`,`Baptiste`,`Quintero`,`Holloway`,`Ferreira`,`Lindgren`],
+  first:[`Kelsey`,`Marcus`,`Anika`,`Jonah`,`Aaliyah`,`Tomás`,`Ingrid`,`Malik`,`Sofia`,`Declan`,`Naomi`,`Viktor`,`Chloé`,`Andre`,`Yuki`,`Ezra`,`Maeve`,`Kwame`,`Lucía`,`Owen`,`Zara`,`Henrik`,`Imani`,`Bastien`,`Leila`,`Callum`,`Gabriela`,`Theo`,`Simone`,`Jamal`],
+  last:[`Lindqvist`,`Okonkwo`,`Bergström`,`Delacroix`,`Fitzgerald`,`Haddad`,`Moreno`,`Van Dijk`,`Nakamura`,`Mensah`,`O'Sullivan`,`Castellanos`,`Petrov`,`Duval`,`Achebe`,`Whitlock`,`Schäfer`,`Rousseau`,`Quintero`,`Holloway`,`Ferreira`,`Lindgren`],
   home:[`Minneapolis`,`Toronto`,`Stockholm`,`Lyon`,`Chicago`,`Manchester`,`Rotterdam`,`São Paulo`,`Denver`,`Dublin`,`Atlanta`,`Montreal`,`Munich`,`Austin`,`Glasgow`,`Seoul`,`Boston`,`Milan`],
   local:[`Winston`,`Marlene`,`Errol`,`Cheryl`,`Yvette`,`Clifton`,`Josephine`,`Rawle`,`Annette`,`Kareem`,`Bernadette`,`Garfield`,`Shanice`],
   celeb:[[`Nova Rae`,`pop star`],[`Theo Blackwood`,`film actor`],[`DJ Kairo`,`superstar DJ`],[`Marguerite Lacroix`,`fashion designer`],[`Rex Tanaka`,`Formula 1 driver`],[`Isabella Chen`,`tennis champion`],[`Dante Okoro`,`NBA point guard`]],
