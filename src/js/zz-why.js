@@ -91,10 +91,18 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noScenicHubs(
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeTowns(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/\(([^)]+)\)/.test(isl)) continue; let town=isl.match(/\(([^)]+)\)/)[1]; if(/^[A-Z0-9]{3,4}$/.test(town)) town=isl.replace(/\s*\(.*\)/,''); const rx=new RegExp(isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'); const fix=s=>typeof s==='string'?s.replace(rx,town):s; if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); j.title=fix(j.title); if(j.blurb) j.blurb=fix(j.blurb); if(j.client) j.client=fix(j.client); } } return L; });
 /* special charters are leftovers of older stories: they must follow their own order (Celeste's guest after Celeste's champagne, Lost & Found in sequence),
    never feature someone who is gone (Dez in custody or prison, Mari after she left), and never refer to flights that don't exist in this story */
-const SPECIAL_NEVER=new Set(['RT1']);   // "the honeymoon couple from your sunset tour over Saba": that tour isn't in this story
+const SPECIAL_NEVER=new Set();
+/* who is actually in each special charter (the old lists named people who never appear in the text) */
+(function(){ const CH={SB1:['celeste'],SA1:['devries'],HR1:[],HR2:[],CL1:['calloway'],CL2:['calloway'],AB1:[],AB2:[],AB3:[],RS1:['rosa'],DZ1:['dez','mari'],CE2:['celeste'],RT1:[],RT2:[],LB1:['wilkins'],LB2:['wilkins'],LB3:['lucille','wilkins'],LB4:['wilkins'],LB5:['wilkins','lucille']};
+  SPECIALS.forEach(m=>{ if(CH[m.id]) m.chars=CH[m.id]; }); })();
 function specialOk(st, m){ if(!m || SPECIAL_NEVER.has(m.id)) return false; const r=m.req||{}; const known=id=>STORY.some(x=>x.id===id)||SPECIALS.some(x=>x.id===id);
   const did=id=>!known(id) || !!(st.story.done[id] || (st.specialDone||{})[id]);
   if(r.after && !did(r.after)) return false; if((r.also||[]).some(x=>!did(x))) return false; if(r.hours && st.minutes/60 < r.hours) return false;
   const dezAway=c=>c==='dez' && st.story.done.CR11 && !st.story.done.CR12;
   if((m.chars||[]).some(c=>(typeof castGone==='function' && castGone(st,c)) || dezAway(c))) return false; return true; }
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function specialOrder(st, L){ if(!L) return L; return L.filter(j=>!j.special || specialOk(st, SPECIALS.find(m=>m.id===j.special))); });
+/* nobody texts under their real name before you've met them: until then it's an unknown number */
+const MET_AFTER={reyes:'CR9', castillo:'CR4', medina:'CRM', hartwell:'CR5', tico:'CR6', vivienne:'VJ1'};
+(function(){ const base=phonePush; phonePush=function(m){ try{ const st=S.st; const ch=m&&MET_AFTER[m.from]; if(st && ch && !st.story.done[ch]) m=Object.assign({}, m, {from:'unknown', fromName:'Unknown number'}); }catch(_){} return base.call(this, m); }; })();
+/* Starling: "no telling Dez" only makes sense while Dez is around */
+if(typeof briefDyn==='function') briefDyn('VJ3', (f,B)=>{ const st=S.st; const away=st && (castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12)); return away ? B.map(t=>t.replace('"No photos, no tweets, no telling Dez," Vivienne says. "Especially no telling Dez."','"No photos, no tweets, no telling anyone," Vivienne says. "Especially not the ramp."')) : B; });

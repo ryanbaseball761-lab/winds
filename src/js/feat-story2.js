@@ -7,7 +7,10 @@
    ===================================================================== */
 function sf(){ try{ return S.st ? flagsOf(S.st) : {}; }catch(_){ return {}; } }
 /* a chapter's prologue that changes with what you've done: fn(flags, base) returns the shots */
-function proDyn(id, fn){ const base=(PRO[id]||[]).slice(); Object.defineProperty(PRO, id, {configurable:true, enumerable:true, get(){ try{ return fn(sf(), base.slice()); }catch(_){ return base.slice(); } }}); }
+/* dynamic text hooks chain: a second hook on the same chapter runs on the first one's output instead of replacing it */
+const _DYN={pro:{}, brief:{}, out:{}};
+function _dynRun(list, base){ let v=base; for(const fn of list){ try{ const r=fn(sf(), Array.isArray(v)?v.slice():v); if(r!=null) v=r; }catch(_){} } return Array.isArray(v)?v.slice():v; }
+function proDyn(id, fn){ if(!_DYN.pro[id]){ const base=(PRO[id]||[]).slice(); const L=_DYN.pro[id]=[]; Object.defineProperty(PRO, id, {configurable:true, enumerable:true, get(){ return _dynRun(L, base); }}); } _DYN.pro[id].push(fn); }
 /* a text that arrives a few seconds after a chapter's result, once */
 const STORY_TEXT_FN={};
 function storyText(afterId, msgFn, delay){ const key=afterId+'|'+(storyText.n=(storyText.n||0)+1); STORY_TEXT_FN[key]={fn:msgFn, ch:afterId}; AFTER_RESULT.push(function(st, job, f, res){ if(job.story!==afterId || (res&&res.crash)) return; const w=twW(); w.st2=w.st2||{}; const k=key; if(w.st2[k]) return;
@@ -78,7 +81,7 @@ addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers
 /* and the years-later lines for the new choices */
 (function(){ const base=epilogue; epilogue=function(st){ const L=base(st); const f=flagsOf(st);
   if(f.arnaudCopy) L.push(crime(st).ending==='witness' ? `You gave Reyes the copy of Arnaud's files too. She never told you who else was on it.` : `Arnaud's files are still in a fuel drum in hangar three. Some nights you think about who else is on it.`);
-  if(f.paidMari && !f.mari) L.push(`Coral Wing Air still flies the 7 a.m. mail run. Mari never mentions the bank letter, and you never ask.`);
+  if(f.paidMari) L.push((f.mari||f.mariBooks) ? `Coral Wing Air still flies the 7 a.m. mail run. Mari never mentions the bank letter, and you never ask.` : `Mari's postcards never mention the bank letter. You never ask.`);
   if(f.stash) L.push(`There's a safety deposit box in Curaçao that nobody else knows about. You've stopped counting what's in it.`);
   if(f.ticoSchool && f.ticoRan) L.push(`Tico got his license in Belize. His first logbook entry says: "For the boss."`);
   return L; }; })();
@@ -171,14 +174,14 @@ proDyn('CR16', (f,P)=>{ const line = f.war
   const after = f.war ? ['The ramp',null,'He needs you. For the first time, you both know it.'] : ['The ramp',null,'You smile into the phone and say yes. You\'re still writing everything down.'];
   P.splice(1, 0, line, after); return P; });
 /* briefings and landing lines that follow what you actually chose */
-function briefDyn(id, fn){ const m=STORY.find(x=>x.id===id); if(!m||!m.brief) return; const base=m.brief.slice(); Object.defineProperty(m,'brief',{configurable:true, enumerable:true, get(){ try{ return fn(sf(), base.slice()); }catch(_){ return base.slice(); } }, set(v){} }); }
-function outDyn(id, key, fn){ const m=STORY.find(x=>x.id===id); if(!m||!m.out||m.out[key]==null) return; const base=m.out[key]; Object.defineProperty(m.out, key, {configurable:true, enumerable:true, get(){ try{ return fn(sf(), base); }catch(_){ return base; } }, set(v){} }); }
+function briefDyn(id, fn){ const m=STORY.find(x=>x.id===id); if(!m||!m.brief) return; if(!_DYN.brief[id]){ const base=m.brief.slice(); const L=_DYN.brief[id]=[]; Object.defineProperty(m,'brief',{configurable:true, enumerable:true, get(){ return _dynRun(L, base); }, set(v){} }); } _DYN.brief[id].push(fn); }
+function outDyn(id, key, fn){ const m=STORY.find(x=>x.id===id); if(!m||!m.out||m.out[key]==null) return; const k=id+'|'+key; if(!_DYN.out[k]){ const base=m.out[key]; const L=_DYN.out[k]=[]; Object.defineProperty(m.out, key, {configurable:true, enumerable:true, get(){ return _dynRun(L, base); }, set(v){} }); } _DYN.out[k].push(fn); }
 /* The Medinas: Tico only talks about flight school if you sent him */
 briefDyn('CRM', (f,B)=>{ if(!f.ticoSchool) B=B.map(x=>x.replace('chattering about flight school','chattering about the new jet')); return B; });
 /* Heavy: Mari is only in the right seat if she's your partner */
 outDyn('CR16','good', (f,t)=> f.mari ? t : t.replace('Mari, in the right seat, just shakes her head and laughs.','Your first officer just shakes his head and laughs.'));
 /* The Last Run: if Reyes has the ledgers, you don't */
-briefDyn('CR17', (f,B)=> f.ledgers ? B.map(x=>x.replace('And you hold the airline, the ledgers, the routes and the pilots','The ledgers are with her now. You hold the airline, the routes and the pilots')) : B);
+briefDyn('CR17', (f,B)=> B.map(x=>{ const pilots=f.war||f.castilloPilots; if(f.ledgers) return x.replace('And you hold the airline, the ledgers, the routes and the pilots', pilots?'The ledgers are with her now. You hold the airline, the routes and the pilots':'The ledgers are with her now. You hold the airline and the routes'); return pilots ? x : x.replace('the airline, the ledgers, the routes and the pilots','the airline, the ledgers and the routes'); }));
 
 /* who is still around to text you: Dez is in prison if you let him take the fall, Mari has left the island if you let her go.
    Only messages the story wrote for that moment come from them after that. */

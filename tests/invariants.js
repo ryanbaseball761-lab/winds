@@ -33,6 +33,11 @@ const ROOT=path.join(__dirname,'..'); const FIX=fs.readFileSync(path.join(__dirn
       if(c.on) for(const o of launderOpts(st)){ if(o.id==='dez' && gone('dez')) F(tag,'Dez launders money while gone'); if(o.id==='trust' && st.story.done.CR14) F(tag,'Hartwell trust after he got out'); }
       // 6. coach on the radio is someone who is around
       try{ const nx=MC[K]; if(nx){ const k=coachFor({kind:'story',story:nx.id,chars:nx.chars||[]}); if(gone(k)) F(tag,'coach is gone: '+k); } }catch(e){ F(tag,'coachFor threw: '+e.message); }
+      // 6b. the next chapters' scenes don't have someone who's gone walking around (mentions that they're gone are fine)
+      for(const m of [MC[K], ...STORY.filter(x=>/^VJ/.test(x.id))]){ if(!m) continue; const P=(PRO[m.id]||[]).map(x=>Array.isArray(x)?x:[null,null,String(x)]); const B=(m.brief||[]);
+        for(const [who,name] of [['dez','Dez'],['mari','Mari'],['tico','Tico']]){ if(!gone(who)) continue;
+          if(P.some(x=>x[1]===who)) F(tag,m.id+': '+name+' speaks in the scene while gone');
+          const txt=[...B, ...P.map(x=>x[2]||'')].join(' '); const rx=new RegExp('\\b'+name+'\\b[^.]{0,60}\\b(says|grins|winks|hands|is waiting|walks|calls|texts|laughs)'); if(rx.test(txt)) F(tag,m.id+': '+name+' acts in the text while gone: '+txt.match(new RegExp('.{0,40}'+name+'[^.]{0,70}'))[0]); } }
       // 7. pages draw
       for(const v of ['story','board','money','pilot','hangar']){ try{ S.view=v; render(); const tx=document.querySelector('main').innerText; if(/undefined|NaN|\[object/.test(tx)) F(tag,'broken text on '+v+': '+tx.match(/.{0,40}(undefined|NaN|\[object).{0,30}/)[0]); }catch(e){ F(tag,v+' page threw: '+e.message); } }
     }

@@ -62,7 +62,7 @@ document.addEventListener('change', e=>{ if(!e.target.closest('[data-act="r8-cov
 
 /* ---- 10. Tico's postcards, whatever you did ---- */
 [{id:'r8tico1', from:'unknown', fromName:'Unknown number', need:['CR13'], not:['CR17'], gate:f=>f.ticoRan, text:`Its me. Im in Panama. Working at a flight school, sweeping floors. One day ill fly. Dont reply to this number`, opts:[{t:`Stay safe, Tico`,reply:`…`},{t:`Delete it`,reply:`…`}]},
- {id:'r8tico2', from:'unknown', fromName:'Unknown number', need:['CR15'], not:['CR17'], gate:f=>f.ticoSeat, text:`A photo: Tico in a Cessna, grinning, thumbs up. No message.`, opts:[{t:`❤️`,reply:`…`},{t:`Proud of you`,reply:`…`}]},
+ {id:'r8tico2', from:'unknown', fromName:'Unknown number', need:['CR15'], not:['CR17'], gate:f=>(f.ticoSeat||f.ticoSchool) && (f.ticoRan||f.ticoHidden), text:`A photo: Tico in a Cessna, grinning, thumbs up. No message.`, opts:[{t:`❤️`,reply:`…`},{t:`Proud of you`,reply:`…`}]},
  {id:'r8tico3', from:'unknown', fromName:'Unknown number', need:['CR16'], not:['CR17'], gate:f=>f.ticoHidden, text:`First solo today. Thank you for the dark runway. You know which one.`, opts:[{t:`Congratulations`,reply:`…`},{t:`Never write again`,reply:`…`}]}].forEach(p=>PHONE_POOL.push(p));
 
 /* ---- 11. Legend goals ---- */

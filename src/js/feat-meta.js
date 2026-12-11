@@ -116,7 +116,7 @@ document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="w-ins"]
 
 /* the story notices the weather you flew through */
 AFTER_RESULT.push(function storyWeather(st, job){ if(job.kind!=='story') return; const o=st.last&&st.last.out; if(!o) return; const wx=o.notes.find(n=>/weather bonus/.test(n)); if(!wx) return;
-  const who = crime(st).on ? 'Castillo' : 'Mari'; o.notes.push(who==='Castillo' ? `Castillo heard about the weather you flew through. "Nobody else would have gone," he says. He sounds pleased.` : `Mari saw the weather on the radar. "You flew in that? Don't tell the insurance company."`); });
+  const d=st.story.done||{}; const who = (crime(st).on && !d.CRB && !crime(st).ending) ? 'Castillo' : (!castGone(st,'mari') && !d.CR17) ? 'Mari' : null; if(!who) return; o.notes.push(who==='Castillo' ? `Castillo heard about the weather you flew through. "Nobody else would have gone," he says. He sounds pleased.` : `Mari saw the weather on the radar. "You flew in that? Don't tell the insurance company."`); });
 
 /* runs last: the result screen's Power/Heat change includes everything above, and achievements earned by the newer steps pop too */
 AFTER_RESULT.push(function finalDelta(st, job, f, res, was){ const c=crime(st); if(st.last) st.last.delta={power:c.power-was.power, heat:c.heat-was.heat};

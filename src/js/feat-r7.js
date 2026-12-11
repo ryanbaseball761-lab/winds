@@ -46,8 +46,8 @@ document.addEventListener('click', e=>{ if(e.target.closest('[data-act="r7-credi
 /* ---- 10. your birthday ---- */
 function bdayDay(st){ return 20 + (hashStr('bday'+(st.cid||st.created||(st.pilot&&st.pilot.name)||''))%60); }
 DAY_HOOKS.push(function birthday(st){ const R=r7(); const b=bdayDay(st); if((st.day-b)%120!==0 || st.day<b || R.bday===st.day) return; R.bday=st.day; const f=flagsOf(st);
-  const who=(f.mari||!st.story.done.CR13||f.mariBooks)?'mari':!castGone(st,'dez')?'dez':'contact'; txn(st,300,'Gifts & windfalls','Birthday money');
-  try{ phonePush({from:who, fromName: who==='contact'?'The hangar crew':undefined, text: who==='contact'?`Happy birthday, boss. The crew chipped in. $300 in your account, and there's cake in the break room.`: who==='mari'?`Happy birthday! There's a cake in the hangar office. Dez already ate a corner. $300 in your account from all of us.`:`happy birthday rookie. mari would have bought a cake. i bought fuel. $300 in your account`}); if(!f.dezJail && who==='mari') setTimeout(()=>{ try{ phonePush({from:'dez', text:`it was a small corner`}); }catch(_){} }, 1500); }catch(_){}
+  const dzOut=castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12); const who=(f.mari||!st.story.done.CR13||f.mariBooks)?'mari':!dzOut?'dez':'contact'; txn(st,300,'Gifts & windfalls','Birthday money');
+  try{ phonePush({from:who, fromName: who==='contact'?'The hangar crew':undefined, text: who==='contact'?`Happy birthday, boss. The crew chipped in. $300 in your account, and there's cake in the break room.`: who==='mari'?(dzOut?`Happy birthday! There's a cake in the hangar office, and $300 in your account from all of us.`:`Happy birthday! There's a cake in the hangar office. Dez already ate a corner. $300 in your account from all of us.`):`happy birthday rookie. mari would have bought a cake. i bought fuel. $300 in your account`}); if(!dzOut && who==='mari') setTimeout(()=>{ try{ phonePush({from:'dez', text:`it was a small corner`}); }catch(_){} }, 1500); }catch(_){}
   addJournal(st,'Your birthday','Cake in the hangar office, slightly eaten.',[who],'milestone'); });
 
 /* ---- 11. traffic on the map ---- */

@@ -57,7 +57,7 @@ const PHONE_POOL = [
     opts:[{t:`What's a flare?`, reply:`when u pull back right before the ground!!! see i know stuff`, rep:{tico:3}}, {t:`Go to sleep, Tico`, reply:`ok boss 😴`, rep:{tico:1}}]},
   {id:'r1', from:'reyes', need:['CR10'], not:['CR12'], crime:true, gate:f=>!f.informant, text:`Back in Punta Cana this week? Pretty weather for it. I'll be watching the forecast.`,
     opts:[{t:`Just a charter`, reply:`Sure.`, heat:1}, {t:`(Don't answer)`, reply:null}]},
-  {id:'c2', from:'castillo', need:['CR10'], not:['CR12'], crime:true, text:`Tico loads too slowly. Make him faster or I'll find someone who is.`,
+  {id:'c2', from:'castillo', need:['CR10'], not:['CR11'], crime:true, text:`Tico loads too slowly. Make him faster or I'll find someone who is.`,
     opts:[{t:`I'll talk to him`, reply:`Do.`, rep:{castillo:2}}, {t:`He's fine. Leave him alone`, reply:`Careful.`, rep:{castillo:-3, tico:3}, power:-1}]},
   {id:'t2', from:'tico', need:['CR10'], not:['CR11'], text:`told my mom i work with planes now. she cried. good crying`},
   {id:'d3', from:'dez', need:['CR10'], not:['CR12'], text:`rookie. that jet. those men. you sure about all this?`,

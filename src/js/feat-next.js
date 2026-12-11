@@ -151,7 +151,7 @@ GEN_JOB_STEPS.push(function lieLow(st,L){ if(!L) return L; const u=twW().cleanUn
 /* (b) after a crash on an ordinary job: someone calls, and the next legit job pays a little extra */
 AFTER_RESULT.push(function crashAftermath(st, job, f, res){ if(!res||!res.crash||job.kind==='story'||job.practice) return; const w=twW(); w.comeback=(st.day||0)+3;
   const done=(st.story&&st.story.done)||{}; const fl=flagsOf(st); const who=(!done.CR13||fl.mari||fl.mariBooks)?'mari':(!done.CR12||fl.dezFree)?'dez':null; if(!who) return;
-  setTimeout(()=>{ try{ phonePush({from:who, fromName:who==='mari'?'Mari':'Dez', text: who==='mari'?`I heard. Are you hurt? Don't answer that, just come by tomorrow. Airplanes get fixed. I've got a couple of easy flights for you, good money, nobody watching.`:`Heard you bent an airplane. You walked away, so it's a good landing. Come see me, I'll find you some work that pays.`}); }catch(_){} }, 2500); });
+  setTimeout(()=>{ try{ phonePush({from:who, fromName:who==='mari'?'Mari':'Dez', text: who==='mari'?`I heard. Are you hurt? Don't answer that, just come by tomorrow. Airplanes get fixed. Pilots are harder. I've got a couple of easy mail runs for you when you're ready.`:`Heard you bent an airplane. You walked away, so it's a good landing. Come see me, I'll find you some work that pays.`}); }catch(_){} }, 2500); });
 GEN_JOB_STEPS.push(function comebackPay(st,L){ if(!L) return L; const u=twW().comeback; if(!u||(st.day||0)>u) return L; let n=0; for(const j of L){ if(!j.network&&!j.local&&n<2&&!j.comeback){ j.comeback=1; j.pay=Math.round(j.pay*1.25/10)*10; j.title=`Second chance: ${j.title}`; n++; } } return L; });
 
 /* (c) going broke: Mari's rescue loan gets a scene instead of a line in the journal */
