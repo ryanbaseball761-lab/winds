@@ -3731,7 +3731,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.47';
+const TW_VERSION = '0.99.48';
 
 /* ---------- live map ---------- */
 
@@ -5302,7 +5302,7 @@ const CRIME = [
   out:{good:`By the time customs reaches the plane, the coolers really are full of fish. Dez winks at you over the officer's shoulder. Up in her office, Mari watches through the blinds.`,ok:`Customs takes twenty minutes and finds nothing but fish. Dez lets out a long breath. Mari watches from her office window.`,bad:`Customs takes an hour. They find nothing, but they write down your name. Mari asks what's going on, and you lie to her for the first time.`},rep:{dez:6,mari:-2}},
  {id:'CR4',arc:'Clean Hands',title:`The Offer`,chars:['castillo','dez'],req:{after:'CR3'},from:'TNCM',to:'TAPA',ac:['C172','DA40','G36','DA62','C208'],pax:2,cargo:30,cargoLabel:`two leather briefcases`,time:'dusk',dep:1020,wx:'trades',
   hook:`A charter to Antigua for a polite man in a linen suit, who has a jet with no pilot.`,
-  recap:`Mateo Castillo, the man behind Dez's "friend", offered you a place in his network, and a Vision Jet if you get your jet rating. Whatever you told him, he paid for the rating anyway.`,
+  recap:`Mateo Castillo, the man behind Dez's "friend", offered you a place in his network, and a Vision Jet if you get your jet rating. Whatever you told him, he paid for the training anyway.`,
   brief:[`Dez books you a charter to Antigua: two passengers and two leather briefcases. One never gets off his phone. The quiet one, in a linen suit, asks for the right seat. He seems to know a lot about you already: where you trained, where you live, how far behind Coral Wing is on its loans.`,`When you ask his name, he smiles. "Castillo. Mateo Castillo. The rest of it after we land. Let's see how you fly first."`],
   teach:[`Antigua is a big international field. Expect a long straight-in at dusk, and turn on your landing light early.`],
   out:{good:`Castillo watched you fly the whole way. "Smooth," he says. "Calm hands. That's rare." At the Antigua FBO he buys you a coffee. "Dez works for me. Now and then, so does Coral Wing. I'd like you to work for me too. Not as a favor. As a career." He lets that sit. "I have a Vision Jet in San Juan with no pilot. Get your jet rating, and I'll pay for every hour of it."`,ok:`"Good enough," Castillo says. "We'll make it better." At the Antigua FBO he buys you a coffee. "Dez works for me. I'd like you to work for me too. Not as a favor. As a career. I have a Vision Jet in San Juan with no pilot. Get your jet rating, and I'll pay for every hour of it."`,bad:`Castillo straightens his cuffs after the landing. "We'll work on that." Then, at the FBO, he buys you a coffee anyway. "Dez works for me. I'd like you to work for me too. I have a Vision Jet in San Juan with no pilot. Get your jet rating, and I'll pay for every hour of it."`},rep:{castillo:8},
@@ -5623,7 +5623,7 @@ function epilogue(st){ const f=flagsOf(st), L=[]; const end=crime(st).ending;
   if(f.dezJail) L.push(`Dez is still in prison. He has never said your name.`);
   if(f.ticoRan) L.push(`Tico flies crop dusters in Belize now. He wrote once, to say thank you.`); else if(f.ticoHidden) L.push(`Tico flies freight out of Cayman Brac under another name. Every Christmas his daughter mails you a drawing of an airplane.`); else if(st.story.done.CR11) L.push(f.ticoSeat?`Sometimes you still see Tico in the right seat, grinning at the sky. Then you remember the car at Grand Cayman.`:`Nobody ever found out what happened to Tico. You stopped asking.`);
   if(f.boy||f.clinic) L.push(`Somewhere in Tortola, a boy who once couldn't breathe is learning to swim.`); else if(f.oxygen) L.push(`You never found out what happened to the boy from Tortola. You gave him oxygen. You tell yourself that counts.`);
-  if(f.hartwellSafe) L.push(`Lionel Hartwell dives the reefs off Mustique again. He keeps a seat on every one of your planes, just in case.`); else if(st.story.done.CR14) L.push(`Hartwell's foundation closed the next year. Nobody has seen him on Mustique since.`);
+  if(f.hartwellSafe) L.push(['witness','ghost'].includes(end) ? `Lionel Hartwell dives the reefs off Mustique again. Every year a postcard of a sea turtle arrives, with no message.` : `Lionel Hartwell dives the reefs off Mustique again. He keeps a seat on every one of your planes, just in case.`); else if(st.story.done.CR14) L.push(`Hartwell's foundation closed the next year. Nobody has seen him on Mustique since.`);
   if(f.medinaBurned) L.push(`Rafael Medina is in a Florida prison. He tells anyone who'll listen that it was you.`); else if(f.medinaAlly) L.push(['home','walk','ghost','witness'].includes(end) ? `Medina took the whole Caribbean after you left. He kept it for exactly one year.` : `Medina kept his half of the Caribbean for exactly one year. Then he wanted yours.`); else if(f.medinaDeal) L.push(`Medina never asked for his fifty thousand back. He's patient like that.`);
   if(end==='kingpin') L.push(`Castillo lives in a small house in Panama now. Every Christmas he sends you a bottle of rum. You have it tested.`);
   if(end==='witness') L.push(`Castillo got thirty years. He has never sent you a single word. That worries you more than threats would.`);
@@ -5690,10 +5690,10 @@ const PEOPLE = ['dez','mari','castillo','hartwell','tico','reyes','medina'];
 function personStatus(st, k){ const f=flagsOf(st), c=crime(st), d=st.story.done;
   return ({ dez: f.dezFree?'Out on bail, and loyal to you.':f.dezJail?'Serving eight years. Never said your name.':d.CR11?'Arrested at Juliana. Waiting on a bail hearing.':'Coral Wing mechanic. Your fixer.',
     mari: f.mari?'Your partner.':f.mariBooks?'Runs your books. Not the flying.':d.CR13?'Gone. Left on the morning ferry.':d.CR3?'Owner of Coral Wing. Suspects something.':'Owner of Coral Wing Air. Your boss.',
-    castillo: c.ending==='kingpin'?'Retired to Panama. Sends rum every Christmas.':c.ending==='witness'?'In federal prison.':d.CRB?'Sold you out. Your enemy now.':f.defied?'You told him no. He remembers.':d.CR4?'Your boss.':'A polite man in a linen suit.',
+    castillo: c.ending==='kingpin'?'Retired to Panama. Sends rum every Christmas.':c.ending==='witness'?'In federal prison.':c.ending==='ghost'?'Still looking for you.':c.ending==='home'?'Sent one message the day you quit: "A waste."':d.CRB?'Sold you out. Your enemy now.':f.defied?'You told him no. He remembers.':d.CR4?'Your boss.':'A polite man in a linen suit.',
     hartwell: d.CR14?(f.ledgers?'Gave you the ledgers. You gave them to Reyes.':'Gave you the ledgers that hold Castillo.'):'Billionaire on Mustique. His charity owns the jet.',
     tico: f.ticoRan?'Ran. Alive, somewhere.':f.ticoHidden?'Hiding on Cayman Brac under another name.':d.CR11?'Never seen again.':'Your loader. Wants to be a pilot.',
-    reyes: f.informant?'Your handler. You wear her wire.':d.CR9?'Watching you. Patiently.':'Left a card on your desk: "See you soon, pilot."',
+    reyes: c.ending==='witness'?'Got her promotion. Calls on your birthday.':c.ending==='kingpin'?((f.informant||f.ledgers)?'Never forgave you.':'Still chasing planes. Now they\'re yours.'):f.informant?'Your handler. You wear her wire.':d.CR9?'Watching you. Patiently.':'Left a card on your desk: "See you soon, pilot."',
     medina: f.medinaBurned?'Arrested by the DEA, thanks to you.':f.medinaAlly?'Your partner, for now.':f.medinaDeal?'Thinks you work for him.':'Castillo\'s rival.' })[k]||''; }
 function metPeople(st){ const seen=new Set(); mainChapters().forEach(m=>{ if(st.story.done[m.id]) dynM(st,m).chars.forEach(k=>seen.add(k)); }); const next=mainChapters().find(m=>!st.story.done[m.id]); if(next) dynM(st,next).chars.forEach(k=>seen.add(k)); return PEOPLE.filter(k=>seen.has(k)); }
 /* the story card uses the right cast, and the nerve line */
@@ -6976,6 +6976,7 @@ WHATS_NEW.unshift(['0.99.44','Warning Castillo about Reyes no longer counts as b
 WHATS_NEW.unshift(['0.99.45','Special charters now follow their own story order and never feature someone who is gone (Dez in custody or prison, Mari after she leaves). Celeste, Rosa and Calloway only text you after you have met them. The Hartwell trust stops laundering once he wants out, and Dez does not launder while in custody. Client names no longer clash with the cast. Airport names in job text read naturally everywhere.']);
 WHATS_NEW.unshift(['0.99.46','Full story audit. Special charters rewritten to fit the main story (no more Mari or Dez appearing in them after they are gone, no references to flights that never happened). Phone texts: nobody texts under their real name before you have met them, Castillo stops complaining about Tico after the Rat, and birthday and crash messages match who is still around. Endings: Castillo\'s People card, the Mari bank letter, the boy from Tortola and the Last Run briefing now match your choices. Story text hooks no longer overwrite each other.']);
 WHATS_NEW.unshift(['0.99.47','Licenses now follow real-world rules. You start as a newly licensed commercial pilot (250 hours), since paid charter work needs a commercial license. The instrument rating comes before the jet (jets cruise in IFR-only airspace), and the airline transport license needs commercial, instrument and multi-engine. Castillo pays for both the instrument and jet ratings, and the Story page offers the next checkride you can book. Existing careers keep every rating they earned. Also: two achievements that could never be earned are gone, and duplicate achievement names are fixed.']);
+WHATS_NEW.unshift(['0.99.48','After you walk away, go home, testify or vanish, the network stops sending runs. After the Witness or Ghost ending, the old cast can no longer text or call you. Endings: Hartwell, Castillo and Reyes epilogue and People lines now match the ending you chose. Small labels are easier to read.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7483,7 +7484,7 @@ const GEN_JOB_STEPS = [
   /* no emergencies on very short flights or in your first three flights; no cabin requests at all */
   function gentleStart(st, L){ L.forEach(j=>{ if(j.scen && ((j.est||plan(j).est) < 20 || st.flights < 3)) j.scen=null; }); if(st.flights<3) L.forEach(j=>{ j.scen=null; }); L.forEach(j=>{ delete j.ask; }); },
   /* once you work for Castillo: one to three cargo jobs become network runs (more pay, more Heat) */
-  function networkRuns(st, L){ const c=crime(st); if(!c.on) return; const n=1+(c.power>=45?1:0)+(c.power>=70?1:0); let k=0;
+  function networkRuns(st, L){ const c=crime(st); if(!c.on || (c.ending && c.ending!=='kingpin')) return;   /* after you walk away, testify, go home or vanish, the network stops calling */ const n=1+(c.power>=45?1:0)+(c.power>=70?1:0); let k=0;
     L.forEach(j=>{ if(k<n && j.kind==='gen' && j.cargo>0 && !j.special && !j.story){ k++; j.network=true; j.label='Network run'; j.title=`${pick(NET_TITLES)} for the network`; j.client='The network'; j.pay=Math.round(j.pay*(2.4+c.power/100)/10)*10; j.scen=null; netBrief(st,j); } }); },
   /* network runs: rank pay, night drops at closed strips, low-level runs, hot airports */
   function networkVariety(st, L){ const c=crime(st); if(!c.on) return; c.hot=c.hot||{};
@@ -11133,7 +11134,7 @@ const CALLS={ mari:[ [['mari','"Coral Wing, this is Mari. Oh, it\'s you. Everyth
   dez:[ [['dez','"yo. busy. the cessna\'s making a noise."'],['dez','"no, the OTHER noise. ill fix it. probably."']],
     [['dez','"you ever think about just... flying tourists? like, forever?"'],['dez','"me neither. forget i said it."']],
     [['dez','"Castillo asked about you. i said youre fine. you are fine, right?"'],['dez','"cool. cool cool cool."']] ] };
-function canCall(st,k){ const f=flagsOf(st); if(k==='mari') return !(st.story.done.CR13 && !(f.mari||f.mariBooks)); if(k==='dez') return !f.dezJail && !(st.story.done.CR11 && !st.story.done.CR12); return false; }
+function canCall(st,k){ const f=flagsOf(st); if(['witness','ghost'].includes(crime(st).ending)) return false; if(k==='mari') return !(st.story.done.CR13 && !(f.mari||f.mariBooks)); if(k==='dez') return !f.dezJail && !(st.story.done.CR11 && !st.story.done.CR12); return false; }
 function phoneCall(k){ const st=S.st; if(!st||!CALLS[k]) return; const R=r7(); R.calls=R.calls||{}; if(R.calls[k]===st.day){ toast(`${PH_WHO[k]} isn't picking up again today.`); return; } R.calls[k]=st.day; const FF=flagsOf(st); const dd=st.story.done||{}; const L=(k==='mari' && (FF.mari||FF.mariBooks)) ? CALLS.mari.filter((_,i)=>i!==1) : (k==='dez' && !(dd.CR4 && !dd.CRB)) ? CALLS.dez.filter((_,i)=>i!==2) : CALLS[k]; const n=(R['cn'+k]=(R['cn'+k]||0)+1); const c=L[(n-1)%L.length]; if(st.rep) st.rep[k]=Math.min(100,(st.rep[k]||0)+1); save();
   cutscene({col:k==='mari'?'#3d8a7a':'#a8743d', shots:c.map(([w,t])=>[`Phone call`, w, t]), onEnd:()=>{} }); }
 (function(){ const o=phoneHTML; phoneHTML=function(tab){ const h=o(tab); if(tab!=='msgs'||!S.st) return h; const b=['mari','dez'].filter(k=>canCall(S.st,k)).map(k=>`<button class="btn sm ghost" data-act="r7-call" data-k="${k}">Call ${PH_WHO[k]}</button>`).join(''); return b ? h.replace(/(<div class="ph-tabs"[\s\S]*?<\/div>)/, `$1<div class="row" style="gap:6px;margin:8px 0">${b}</div>`) : h; }; })();
@@ -13825,6 +13826,12 @@ if(typeof briefDyn==='function') briefDyn('VJ3', (f,B)=>{ const st=S.st; const a
 /* achievements: drop two that belong to stories no longer in the game (they could never be earned), and give duplicates their own names */
 (function(){ for(let i=ACH.length-1;i>=0;i--) if(['coral','hartwell'].includes(ACH[i].id)) ACH.splice(i,1);
   const ren={cx_heavy:'Line Captain', mystery5:'Need to Know'}; ACH.forEach(a=>{ if(ren[a.id]) a.n=ren[a.id]; }); })();
+/* after the Witness ending (new name, no contact) or the Ghost ending (you vanished), the old cast can't reach you */
+(function(){ const base=castGone; castGone=function(st, who){ try{ const e=st && st.crime && st.crime.ending; if(e==='witness' && ['dez','mari','tico','castillo','medina','hartwell'].includes(who)) return true; if(e==='ghost' && ['dez','mari','tico','castillo','medina','hartwell','reyes'].includes(who)) return true; }catch(_){} return base.apply(this, arguments); }; })();
+/* safety net: no network work after an ending that leaves the network */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noNetworkAfterEnding(st, L){ const e=crime(st).ending; if(!L || !e || e==='kingpin') return L; return L.filter(j=>!j.network); });
+/* small labels on dark panels: enough contrast to read (WCAG AA) */
+(function(){ try{ const s=document.createElement('style'); s.id='tw-label-contrast'; s.textContent='.label:not(#z){opacity:1!important}'; document.head.appendChild(s); }catch(_){} })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

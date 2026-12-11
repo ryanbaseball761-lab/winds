@@ -109,3 +109,9 @@ if(typeof briefDyn==='function') briefDyn('VJ3', (f,B)=>{ const st=S.st; const a
 /* achievements: drop two that belong to stories no longer in the game (they could never be earned), and give duplicates their own names */
 (function(){ for(let i=ACH.length-1;i>=0;i--) if(['coral','hartwell'].includes(ACH[i].id)) ACH.splice(i,1);
   const ren={cx_heavy:'Line Captain', mystery5:'Need to Know'}; ACH.forEach(a=>{ if(ren[a.id]) a.n=ren[a.id]; }); })();
+/* after the Witness ending (new name, no contact) or the Ghost ending (you vanished), the old cast can't reach you */
+(function(){ const base=castGone; castGone=function(st, who){ try{ const e=st && st.crime && st.crime.ending; if(e==='witness' && ['dez','mari','tico','castillo','medina','hartwell'].includes(who)) return true; if(e==='ghost' && ['dez','mari','tico','castillo','medina','hartwell','reyes'].includes(who)) return true; }catch(_){} return base.apply(this, arguments); }; })();
+/* safety net: no network work after an ending that leaves the network */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noNetworkAfterEnding(st, L){ const e=crime(st).ending; if(!L || !e || e==='kingpin') return L; return L.filter(j=>!j.network); });
+/* small labels on dark panels: enough contrast to read (WCAG AA) */
+(function(){ try{ const s=document.createElement('style'); s.id='tw-label-contrast'; s.textContent='.label:not(#z){opacity:1!important}'; document.head.appendChild(s); }catch(_){} })();

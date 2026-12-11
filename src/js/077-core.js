@@ -3,10 +3,10 @@ const PEOPLE = ['dez','mari','castillo','hartwell','tico','reyes','medina'];
 function personStatus(st, k){ const f=flagsOf(st), c=crime(st), d=st.story.done;
   return ({ dez: f.dezFree?'Out on bail, and loyal to you.':f.dezJail?'Serving eight years. Never said your name.':d.CR11?'Arrested at Juliana. Waiting on a bail hearing.':'Coral Wing mechanic. Your fixer.',
     mari: f.mari?'Your partner.':f.mariBooks?'Runs your books. Not the flying.':d.CR13?'Gone. Left on the morning ferry.':d.CR3?'Owner of Coral Wing. Suspects something.':'Owner of Coral Wing Air. Your boss.',
-    castillo: c.ending==='kingpin'?'Retired to Panama. Sends rum every Christmas.':c.ending==='witness'?'In federal prison.':d.CRB?'Sold you out. Your enemy now.':f.defied?'You told him no. He remembers.':d.CR4?'Your boss.':'A polite man in a linen suit.',
+    castillo: c.ending==='kingpin'?'Retired to Panama. Sends rum every Christmas.':c.ending==='witness'?'In federal prison.':c.ending==='ghost'?'Still looking for you.':c.ending==='home'?'Sent one message the day you quit: "A waste."':d.CRB?'Sold you out. Your enemy now.':f.defied?'You told him no. He remembers.':d.CR4?'Your boss.':'A polite man in a linen suit.',
     hartwell: d.CR14?(f.ledgers?'Gave you the ledgers. You gave them to Reyes.':'Gave you the ledgers that hold Castillo.'):'Billionaire on Mustique. His charity owns the jet.',
     tico: f.ticoRan?'Ran. Alive, somewhere.':f.ticoHidden?'Hiding on Cayman Brac under another name.':d.CR11?'Never seen again.':'Your loader. Wants to be a pilot.',
-    reyes: f.informant?'Your handler. You wear her wire.':d.CR9?'Watching you. Patiently.':'Left a card on your desk: "See you soon, pilot."',
+    reyes: c.ending==='witness'?'Got her promotion. Calls on your birthday.':c.ending==='kingpin'?((f.informant||f.ledgers)?'Never forgave you.':'Still chasing planes. Now they\'re yours.'):f.informant?'Your handler. You wear her wire.':d.CR9?'Watching you. Patiently.':'Left a card on your desk: "See you soon, pilot."',
     medina: f.medinaBurned?'Arrested by the DEA, thanks to you.':f.medinaAlly?'Your partner, for now.':f.medinaDeal?'Thinks you work for him.':'Castillo\'s rival.' })[k]||''; }
 function metPeople(st){ const seen=new Set(); mainChapters().forEach(m=>{ if(st.story.done[m.id]) dynM(st,m).chars.forEach(k=>seen.add(k)); }); const next=mainChapters().find(m=>!st.story.done[m.id]); if(next) dynM(st,next).chars.forEach(k=>seen.add(k)); return PEOPLE.filter(k=>seen.has(k)); }
 /* the story card uses the right cast, and the nerve line */

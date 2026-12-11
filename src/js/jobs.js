@@ -55,7 +55,7 @@ const GEN_JOB_STEPS = [
   /* no emergencies on very short flights or in your first three flights; no cabin requests at all */
   function gentleStart(st, L){ L.forEach(j=>{ if(j.scen && ((j.est||plan(j).est) < 20 || st.flights < 3)) j.scen=null; }); if(st.flights<3) L.forEach(j=>{ j.scen=null; }); L.forEach(j=>{ delete j.ask; }); },
   /* once you work for Castillo: one to three cargo jobs become network runs (more pay, more Heat) */
-  function networkRuns(st, L){ const c=crime(st); if(!c.on) return; const n=1+(c.power>=45?1:0)+(c.power>=70?1:0); let k=0;
+  function networkRuns(st, L){ const c=crime(st); if(!c.on || (c.ending && c.ending!=='kingpin')) return;   /* after you walk away, testify, go home or vanish, the network stops calling */ const n=1+(c.power>=45?1:0)+(c.power>=70?1:0); let k=0;
     L.forEach(j=>{ if(k<n && j.kind==='gen' && j.cargo>0 && !j.special && !j.story){ k++; j.network=true; j.label='Network run'; j.title=`${pick(NET_TITLES)} for the network`; j.client='The network'; j.pay=Math.round(j.pay*(2.4+c.power/100)/10)*10; j.scen=null; netBrief(st,j); } }); },
   /* network runs: rank pay, night drops at closed strips, low-level runs, hot airports */
   function networkVariety(st, L){ const c=crime(st); if(!c.on) return; c.hot=c.hot||{};
