@@ -116,7 +116,7 @@ function debriefView(job, p){
       <label class="field"><span>${unit==='pct'?'Battery remaining (%)':'Fuel remaining at shutdown'}</span><input id="fuel" type="number" min="0" step="any" required value=""></label>
       ${unit==='pct'?'':`<label class="field"><span>Fuel units</span><select id="fuelUnit"><option value="gal" ${unit==='gal'?'selected':''}>US gallons</option><option value="lb" ${unit==='lb'?'selected':''}>pounds</option><option value="kg">kilograms</option></select></label>`}
       <label class="field"><span>Block time (minutes)</span><input id="block" type="number" min="1" max="${p.est*2+30}" step="1" required value="${mins}"><small>Planned: ${p.est} min${started?'. Prefilled from your timer.':''}</small></label>
-      <label class="field"><span>Where did you land?</span><select id="landedAt">${[job.to,...alts.filter(k=>k!==job.to)].map(k=>`<option value="${k}">${k} · ${esc(AP[k].isl)}${k===job.to?' (planned)':''}</option>`).join('')}</select></label>
+      <label class="field"><span>Where did you land?</span><select id="landedAt">${[job.to,...alts.filter(k=>k!==job.to)].map(k=>`<option value="${k}">${k} · ${esc(placeName(k))}${k===job.to?' (planned)':''}</option>`).join('')}</select></label>
     </div>
     <fieldset class="field" style="border:0;padding:0;margin:0"><span>Airmanship (tick what you actually did)</span>
       <label class="check"><input type="checkbox" id="checklist" checked> Used the checklists: preflight, before takeoff, approach</label>

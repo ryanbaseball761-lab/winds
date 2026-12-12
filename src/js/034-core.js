@@ -16,7 +16,7 @@ function profileStats(st){
 function visitedMap(st, W=520, H=300){
   const ks=Object.keys(AP).filter(k=>!AP[k].water && AP[k].lon>-90 && AP[k].lon<-55); const la=ks.map(k=>AP[k].lat), lo=ks.map(k=>AP[k].lon);
   const a0=Math.min(...la)-1, a1=Math.max(...la)+1, o0=Math.min(...lo)-1, o1=Math.max(...lo)+1; const X=v=>(v-o0)/(o1-o0)*W, Y=v=>H-(v-a0)/(a1-a0)*H;
-  return `<svg viewBox="0 0 ${W} ${H}" class="pf-map" role="img" aria-label="Airports visited">${ks.map(k=>{ const v=st.landedAt&&st.landedAt[k]; return `<circle cx="${X(AP[k].lon).toFixed(1)}" cy="${Y(AP[k].lat).toFixed(1)}" r="${v?5:3}" class="${v?'v':''}"><title>${esc(k)} · ${esc(AP[k].isl)}${v?` · ${v} landing${v>1?'s':''}`:''}</title></circle>`; }).join('')}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="pf-map" role="img" aria-label="Airports visited">${ks.map(k=>{ const v=st.landedAt&&st.landedAt[k]; return `<circle cx="${X(AP[k].lon).toFixed(1)}" cy="${Y(AP[k].lat).toFixed(1)}" r="${v?5:3}" class="${v?'v':''}"><title>${esc(k)} · ${esc(placeName(k))}${v?` · ${v} landing${v>1?'s':''}`:''}</title></circle>`; }).join('')}</svg>`;
 }
 function profileView(){
   const st=S.st; const P=profileStats(st); const rk=rankOf(st); const r=topRating(st);

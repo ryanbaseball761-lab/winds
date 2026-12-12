@@ -175,3 +175,7 @@ AFTER_RENDER.push(function ngFresh(){ const st=S.st; if(!st) return; const c=cri
   w.st2={}; w.st2p={}; w.halcon={w:0,l:0}; w.gz={}; w.loan=null; try{ save(); }catch(_){} });
 /* jobs whose departure moves after the weather was drawn (night drops) keep the right "calm" label */
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function calmLabel(st, L){ if(!L) return L; for(const j of L){ const w=j.wx; if(!w || w.key!=='calm' || j.dep==null) continue; const m=j.dep%1440; w.n = (m<660 && m>=300) ? 'Calm, glassy morning' : (m<1080 && m>=660) ? 'Calm, glassy afternoon' : (m>=1080 && m<1260) ? 'Calm, glassy evening' : 'Calm, still night'; } return L; });
+/* jobs whose story names a time of day leave at a time that fits it: the morning mail in the morning, the eye surgeon
+   before his 7 a.m. clinic, tonight's fish before tonight, this afternoon's deal before the afternoon */
+const ARCH_WINDOW={doctor:[300,540], vip_ceo:[360,840], catch:[420,1050], chef:[420,1050], band:[420,1140], mail:[300,720], rosa:[300,660], sail:[360,1020], election:[420,1140], divers:[420,960]};
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function timeFits(st, L){ if(!L) return L; return L.filter(j=>{ const w=ARCH_WINDOW[j.arch]; if(!w || j.regular || j.realtime || j.urgent || j.dep==null || j.network) return true; const m=j.dep%1440; return m>=w[0] && m<=w[1]; }); });

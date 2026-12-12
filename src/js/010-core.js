@@ -47,20 +47,21 @@ const STARLING_DEST = ['TAPA','TBPB','TVSC','TKPK','TKPN','TQPF','TFFR','TFFF','
 const STARLING_TRIPS = [
   {t:`Vivienne's Lunch Meeting`,p:(c)=>`Vivienne has a lunch meeting in ${c.to.isl} with a distributor who "only believes in people who show up in person." She'll work on her laptop in the back the whole way.`},
   {t:`Saltwater Pop-Up`,p:(c)=>`Saltwater is running a beach pop-up in ${c.to.isl} this weekend. Vivienne is bringing two staff and a stack of sample cases.`},
-  {t:`The Starling Needs a Run`,p:(c)=>`Vivienne is grounded by meetings this week, and a jet that sits still gets grumpy. She asks you to take the Starling to ${c.to.isl} and back to keep it, and you, current. Abe says it counts as homework.`},
+  {t:`The Starling Needs a Run`,p:(c)=>`Vivienne is grounded by meetings this week, and a jet that sits still gets grumpy. She asks you to take the Starling over to ${c.to.isl} to keep it, and you, current. Abe says it counts as homework.`},
   {t:`Sunset Dinner Run`,p:(c)=>`Vivienne and a guest have a dinner reservation in ${c.to.isl}. "Get us there before the sun goes down and I'll owe you dessert."`},
   {t:`Investor Shuttle`,p:(c)=>`Two investors want to see Saltwater's factory partner in ${c.to.isl}. Vivienne wants them to arrive impressed. "Smooth as silk," she says. "They're paying attention to everything."`},
   {t:`Abe's Proficiency Check`,p:(c)=>`Abe wants to see whether you've kept your jet skills sharp. He'll ride along to ${c.to.isl} with his crossword and a red pen, and he isn't planning to use the crossword.`}
 ];
 function starlingTrip(st){
   if(!st.story.done.VJ1 || st.active) return null;
-  const ac = (st.story.done.VJ8 && st.hangar.CJ4 && Math.random()<0.45) ? 'CJ4' : 'SF50';
+  const ac = st.story.done.VJ8 ? 'CJ4' : 'SF50';   /* after Starling II, the Vision Jet belongs to someone in Florida */
   if(!st.hangar[ac] || !apOk(st, st.loc, ac)) return null;
   const opts = STARLING_DEST.filter(k=>k!==st.loc && AP[k] && apOk(st,k,ac)).filter(k=>{ const d=distNm(AP[st.loc],AP[k]); return d>=60 && d<=Math.min(AC[ac].range*0.75, 850); });
   if(!opts.length) return null;
-  const to = pick(opts); const tr = pick(STARLING_TRIPS);
+  const to = pick(opts);
   const ctx = {from:AP[st.loc], to:AP[to]};
   let dep = Math.round((st.clock + ri(40,180))/5)*5;
+  const tr = pick(STARLING_TRIPS.filter(t=>!(/Sunset/.test(t.t) && ((dep%1440)>1020 || (dep%1440)<600)) && !(/Lunch/.test(t.t) && ((dep%1440)<480 || (dep%1440)>750)) && !(/\bStarling\b/.test(t.p({to:{isl:''}})) && st.story.done.VJ8 && /Needs a Run/.test(t.t))));   /* a sunset dinner leaves before sunset */
   const job = { id:uid(), kind:'gen', arch:'starling', label:ac==='CJ4'?'Starling II owner trip':'Starling owner trip', cat:'pax', from:st.loc, to, local:false, tourNm:0, ac, pax:ri(1, ac==='CJ4'?5:3), cargo:ri(20,90), dep, wx:genWx(st,to,null,dep), lend:true, vip:true, tail:ac==='CJ4'?'N52VL':STARLING_TAIL,
     title:tr.t, client:CAST.vivienne.n, paras:[tr.p(ctx), `${ac==='CJ4'?'Starling II':'The Starling'} belongs to Vivienne, so there are no fuel or maintenance bills for you. She pays a flat pilot fee.`] };
   if(Math.random()<0.06){ const sc = scenFor(job); if(sc) job.scen = sc; }
