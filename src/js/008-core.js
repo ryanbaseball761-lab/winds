@@ -162,7 +162,7 @@ function finDaily(st){
   // oil price random walk, mean-reverting
   F.oil = clamp(F.oil + (1-F.oil)*0.05 + rnd(-0.025,0.025), 0.7, 1.45);
   // overdraft: draw on the credit line, or Mari's rescue loan
-  if(st.cash<0){ const need=-st.cash; const room=creditLimit(st)-F.credit;
+  if(st.cash<0){ const need=-st.cash+35; const room=creditLimit(st)-F.credit;
     if(room>=need){ F.credit+=need; st.cash+=need; move(st, need,'Credit line','Automatic overdraft draw'); txn(st,-35,'Overdraft fees','Overdraft'); scoreDelta(st,-12); }
     else if(!F.rescue){ F.rescue=true; const amt=need+3000; st.cash+=amt; F.bond+=amt; const mg=(typeof castGone==='function') && castGone(st,'mari'); move(st, amt,'Training bond', mg?'Emergency loan from Coral Wing':'Emergency loan from Mari'); if(mg) addJournal(st, `Coral Wing bails you out`, `You're broke. The Coral Wing office wires you ${money(amt)}: twenty percent of every flight goes back until it's paid.`, [], 'milestone'); else addJournal(st, `Mari bails you out`, `You're broke. Mari slides an envelope across the desk: ${money(amt)}. "Pay me back out of your flights. Twenty percent a flight. And stop buying airplanes you can't afford."`, ['mari'], 'milestone'); }
     else { scoreDelta(st,-20); } }

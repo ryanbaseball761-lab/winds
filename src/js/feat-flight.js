@@ -45,7 +45,7 @@ function fevFire(a){ const s=S.sim, f=a.fev, cs=callsign(); f.done=true; save();
     startOrder(a,{k:'heading', hdg, tol:15, sec:90, within:75, label:`ATC: fly heading ${h3}`, atc:true, ok:{text:`${cs}, traffic no longer a factor, resume own navigation. Thanks for the help.`}, fail:{text:`${cs}, I said heading ${h3}. Traffic passed a mile off your nose.`}, who:'radio'}); }
   else if(f.type==='atc-alt'){ const alt0=s.position.altFt||0; const up = alt0<8000; const alt=Math.round((alt0+(up?1000:-1000))/500)*500; const fl=alt>=18000?`flight level ${Math.round(alt/100)}`:`${alt.toLocaleString()} feet`;
     showBeat(a,{who:'radio', text:`${cs}, ${up?'climb':'descend'} and maintain ${fl}, traffic at your altitude.`}, 'atc');
-    startOrder(a,{k:'altitude', alt, tol:200, sec:45, within:180, label:`ATC: ${up?'climb':'descend'} to ${alt.toLocaleString()} ft`, atc:true, ok:{text:`${cs}, thanks, resume own navigation.`}, fail:{text:`${cs}, you're not at the altitude I gave you. Say intentions.`}, who:'radio'}); }
+    startOrder(a,{k:'altitude', alt, tol:200, sec:45, within:180, label:`ATC: ${up?'climb':'descend'} to ${alt>=18000?'flight level '+Math.round(alt/100):alt.toLocaleString()+' ft'}`, atc:true, ok:{text:`${cs}, thanks, resume own navigation.`}, fail:{text:`${cs}, you're not at the altitude I gave you. Say intentions.`}, who:'radio'}); }
   else if(f.type==='failure'){ const kind=fevHash(a.job.id+'|fk')<0.5?'oil':'elec';
     const text = kind==='oil' ? `Oil pressure is in the yellow and falling. You have maybe twenty minutes of engine left.|Land somewhere. Anywhere with a runway.` : `The alternator light comes on. Battery only from here: you have about twenty minutes of electrics.|Find a runway.`;
     showBeat(a,{who:'self', text}, 'fail');
@@ -180,7 +180,7 @@ function customsOdds(st, ap){ const c=crime(st); if(!c.on) return 0; const w=st.
 function customsLine(st, job){ const p=customsOdds(st, job.to); const c=crime(st);
   if(p>=1) return `Customs at ${job.to} will search the plane: the airport is under investigation.`;
   if(!p) return (c.heat||0)>=40 ? `Customs at ${job.to} shouldn't bother you at Heat ${c.heat}. Searches start at Heat ${customsFloor(c)}.` : '';
-  return `About a ${Math.round(p*100)}% chance customs searches you at ${job.to} (Heat ${c.heat}).${(c.heat||0)<75?' A clean A landing gets you waved through.':''} A search on a network run loses the load.`; }
+  return `About a ${Math.round(p*100)}% chance customs searches you at ${job.to} (Heat ${c.heat}).${(c.heat||0)<75?' An A or B landing gets you waved through.':' At this Heat only an A landing gets you waved through.'} A search on a network run loses the load.`; }
 AFTER_RENDER.push(function customsNote(){ if(S.view!=='flight'||!S.st) return; const a=S.st.active, main=document.querySelector('main'); if(!a||!a.job.network||!main||main.querySelector('.cs-odds')) return; const t=customsLine(S.st,a.job); if(!t) return;
   const pass=main.querySelector('.pass'); if(pass) pass.insertAdjacentHTML('afterend', `<p class="cs-odds small" style="margin:10px 0 0;color:${customsOdds(S.st,a.job.to)>=0.4?'var(--bad,#d0643a)':'var(--muted)'}">${esc(t)}</p>`); });
 AFTER_RENDER.push(function heatTitle(){ const h=document.querySelector('.heat-chip'); if(!h||!S.st) return; const c=crime(S.st); const p=Math.min(0.75, Math.max(0, ((c.heat||0)-(customsFloor(c)-10))/45)); h.title=(c.heat||0)<customsFloor(c)?`Heat ${c.heat}: customs leave you alone below ${customsFloor(c)}`:`Heat ${c.heat}: about ${Math.round(Math.max(0.15,p)*100)}% chance of a customs search on each run`; });
@@ -195,7 +195,7 @@ function landingTips(L){ if(!L||!L.replay||!L.replay.td) return []; const td=L.r
   if(A && A.runway){ if(A.zone==='long') out.push(['Float', false, `You touched down ${A.fromThr.toLocaleString()} ft past the threshold, past the touchdown zone. Close the throttle earlier and let it settle.`]);
     else if(A.zone==='short') out.push(['Short', false, `You touched down before the runway. Aim for the markers about 1,000 ft in.`]);
     else out.push(['Touchdown spot', true, `${A.fromThr.toLocaleString()} ft past the threshold, in the touchdown zone.`]);
-    if(A.center==='wide'||A.center==='off') out.push(['Centreline', false, `${Math.abs(A.xt)} ft ${A.xt>0?'right':'left'} of the centerline. Small rudder corrections on short final.`]); }
+    if(A.center==='wide'||A.center==='off') out.push(['Centerline', false, `${Math.abs(A.xt)} ft ${A.xt>0?'right':'left'} of the centerline. Small rudder corrections on short final.`]); }
   if(td.ias!=null){ const d=Math.round(td.ias-vapp); if(d>12) out.push(['Speed', false, `${Math.round(td.ias)} kt at touchdown, ${d} kt over the ${vapp} kt target. That's where the float comes from.`]); else if(d<-12) out.push(['Speed', false, `${Math.round(td.ias)} kt at touchdown, slow for this aircraft. Keep ${vapp} kt until the flare.`]); }
   const b=(L.f&&L.f.simBounces)||0; if(b) out.push(['Bounce', false, `${b} bounce${b>1?'s':''}. After touchdown, hold the nose where it is and don't push forward.`]);
   return out; }

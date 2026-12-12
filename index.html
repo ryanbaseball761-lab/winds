@@ -1366,7 +1366,7 @@ const ARCH = [
   story:c=>({title:`Ferry an aircraft to ${c.to.isl}`,client:`Maintenance shop, ${c.to.isl}`,paras:[`An owner on ${c.from.isl} needs their aircraft delivered to ${c.to.isl} for its annual inspection. It's just you, the logbooks and an empty cabin.`,`Ferry flights are a chance to get to know an airplane. Fly it carefully, note anything odd for the mechanics, and enjoy the quiet.`]})},
  {id:'cricket',label:`Sports team`,kind:'pax',w:2,cls:['turbo','twin','airliner','regional'],need:'COMM',pax:[8,19],cargo:[200,800],
   story:c=>({title:`Cricket team to ${c.to.isl}`,client:`${c.from.isl} cricket club`,paras:[`The ${c.from.isl} cricket team plays ${c.to.isl} tomorrow in a rivalry older than anyone's grandfather. They're bringing bats, pads and a steel pan for morale.`,`The captain asks if you play. Whatever you answer, Dez will dispute it later.`]})},
- {id:'realestate',label:`Private island tour`,kind:'vip',w:2,cls:['turbo','hp','amph','twin','jet'],need:'COMM',pax:[2,3],cargo:[20,80],vip:true,mult:1.4,minRep:30,
+ {id:'realestate',label:`Private island tour`,kind:'vip',w:2,cls:['turbo','hp','amph','twin'],need:'COMM',pax:[2,3],cargo:[20,80],vip:true,mult:1.4,minRep:30,
   story:c=>({title:`Island shopping near ${c.to.isl}`,client:`${pick(NAMES.first)} ${pick(NAMES.last)}, buyer`,paras:[`A very wealthy buyer is shopping for a private island and wants to see three candidates near ${c.to.isl} from the air before the broker's boat tour tomorrow.`,`The broker would like you to "really sell the view." You'd like to stay at a legal altitude. You'll both be happy if you show them the coves on a smooth, wide loop.`]})},
  {id:'relief',label:`Hurricane relief`,kind:'cargo',w:0,cls:['turbo','stol','bush','twin','ga'],need:'COMM',pax:[0,0],cargo:[300,3000],season:true,mult:1.2,
   story:c=>({title:`Relief supplies to ${c.to.isl}`,client:`Disaster relief coordination`,paras:[`A storm brushed ${c.to.isl} this week. Roads are blocked and the ferry dock is damaged, so supplies are moving by air: water, tarps, generators and baby formula.`,`Relief flying is busy and improvised. Expect a crowded frequency, a temporary NOTAM and a coordinator on the radio who sounds as if they haven't slept.`]})},
@@ -2553,7 +2553,7 @@ function finDaily(st){
   // oil price random walk, mean-reverting
   F.oil = clamp(F.oil + (1-F.oil)*0.05 + rnd(-0.025,0.025), 0.7, 1.45);
   // overdraft: draw on the credit line, or Mari's rescue loan
-  if(st.cash<0){ const need=-st.cash; const room=creditLimit(st)-F.credit;
+  if(st.cash<0){ const need=-st.cash+35; const room=creditLimit(st)-F.credit;
     if(room>=need){ F.credit+=need; st.cash+=need; move(st, need,'Credit line','Automatic overdraft draw'); txn(st,-35,'Overdraft fees','Overdraft'); scoreDelta(st,-12); }
     else if(!F.rescue){ F.rescue=true; const amt=need+3000; st.cash+=amt; F.bond+=amt; const mg=(typeof castGone==='function') && castGone(st,'mari'); move(st, amt,'Training bond', mg?'Emergency loan from Coral Wing':'Emergency loan from Mari'); if(mg) addJournal(st, `Coral Wing bails you out`, `You're broke. The Coral Wing office wires you ${money(amt)}: twenty percent of every flight goes back until it's paid.`, [], 'milestone'); else addJournal(st, `Mari bails you out`, `You're broke. Mari slides an envelope across the desk: ${money(amt)}. "Pay me back out of your flights. Twenty percent a flight. And stop buying airplanes you can't afford."`, ['mari'], 'milestone'); }
     else { scoreDelta(st,-20); } }
@@ -3735,7 +3735,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.64';
+const TW_VERSION = '0.99.65';
 
 /* ---------- live map ---------- */
 
@@ -6997,6 +6997,7 @@ WHATS_NEW.unshift(['0.99.61','The People tab matches the epilogue once the story
 WHATS_NEW.unshift(['0.99.62','The Pilot page shows the Instrument Rating as your next step again, instead of the Jet rating. Rank rewards and island perks describe what they really do. The glossary matches the game (hard landings, dirty money, the Butter Cup). Passenger manifests list the people the brief names: Mrs. Baptiste in 1A, the honeymooners, the vet. No "first flight (kid)" passengers on air ambulances, and the retired captain no longer calls you "son". The chapter card says who features in a chapter rather than claiming they\'re all aboard.']);
 WHATS_NEW.unshift(['0.99.63','No more jobs departing from runways too short for the aircraft (an A330 out of St. Barth, a 737 out of Statia). Heat explanations use your difficulty\'s real customs threshold (70 on Casual, 50 on Expert), the "customs is searching" warning matches it, and the flight page counts a paid-off customs officer. Used aircraft come with believable histories. Hard-landing reactions fit the cabin (no "child in the back" with one passenger or with Castillo in the jump seat). After Castillo turns on you, the Heat block stops calling the next chapter "Castillo\'s next job".']);
 WHATS_NEW.unshift(['0.99.64','Story choices that cost money now need the money: dirty cash can cover it, otherwise the choice is marked out of reach (no more overdraft rescues after paying for Dez\'s lawyer). The manual landing log uses the same fpm bands as the grading. The keyboard help lists every shortcut. Racehorse flights carry their grooms and vet, heavy relief cargo and the "After Odalys" charter only happen in hurricane season.']);
+WHATS_NEW.unshift(['0.99.65','Bonus lines name who pays (Castillo, your buyers, the owner, the shipper); backcountry and Phenom guides; flight levels above 18,000 ft; customs hint matches your Heat; dawn and sunset flights show their departure; the island tour no longer books jets; the overdraft no longer leaves you at -$35.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7165,7 +7166,7 @@ function settleFlight(st, job, f, res){
   // pay follows the grade: a rough flight costs real money (A 115%, B 100%, C 85%, D 60%, F 35%)
   const PAYG = diff()==='casual' ? {A:1.15,B:1.05,C:0.95,D:0.8,F:0.6} : diff()==='expert' ? {A:1.15,B:1,C:0.75,D:0.45,F:0.2} : {A:1.15,B:1,C:0.85,D:0.6,F:0.35};   /* how much a rough flight costs depends on difficulty */
   let factor = PAYG[res.grade] ?? (0.6 + res.score/100*0.6);
-  if((res.grade==='D'||res.grade==='F') && !res.crash && job.kind!=='check') out.notes.push(`The client docked your pay for a rough flight: you get ${Math.round(factor*100)}% of the fare.`);
+  if((res.grade==='D'||res.grade==='F') && !res.crash && job.kind!=='check') out.notes.push(`${job.network?((st.story.done||{}).CRB?'Your buyers docked':'Castillo docked'):job.arch==='ferry'?'The owner docked':'The client docked'} your pay for a rough flight: you get ${Math.round(factor*100)}% of the ${job.network?'cut':'fare'}.`);
   if(!res.crash && st.owned && st.owned[job.ac] && job.kind!=='check' && !job.company){ factor*=1.2; out.notes.push(`Your own ${AC[job.ac].n}: no rental cut, 20% more pay.`); }   /* personal aircraft (Money page) */
   if(res.crash){ factor=0; out.ok=false; }
   else if(landedAt!==job.to && !job.local && !divertedOk){ factor*=0.4; out.notes.push(`You landed at ${landedAt} instead of ${job.to}, so the client pays only part of the fare.`); }
@@ -7180,7 +7181,7 @@ function settleFlight(st, job, f, res){
     let gross = Math.round(job.pay*factor);
     if(job.company){ const rev = Math.round(gross*2.6); const cb = companyFlightCost(st, job, res.block); const cost = cb.total; out.pay = rev; out.costs = cost; out.costBreak = cb; txn(st, rev, 'Company revenue', job.title); txn(st, -cb.fuel, 'Fuel', job.title); txn(st, -cb.maint, 'Maintenance', job.title); txn(st, -cb.fees, 'Landing & handling fees', job.title); const f2 = st.company.fleet.find(x=>x.ac===job.ac && !x.hired); if(f2){ f2.cond = Math.max(30, f2.cond - (f.landing==='hard'?6:f.landing==='firm'?1.2:0.6)); f2.flights=(f2.flights||0)+1; } }
     else { out.pay = gross; txn(st, gross, 'Flight pay', job.title); }
-    if(res.grade==='A' && !res.crash){ const bonus = Math.round(job.pay*0.1/10)*10; if(!job.company && bonus>0){ txn(st, bonus, 'Tips & bonuses', 'Client tip'); out.notes.push(`Client tip for an excellent flight: ${money(bonus)}.`); out.pay += bonus; } }
+    if(res.grade==='A' && !res.crash){ const bonus = Math.round(job.pay*0.1/10)*10; if(!job.company && job.kind!=='check' && bonus>0){ const who = job.network ? ((st.story.done||{}).CRB?'Your people add a bonus for a clean run':'Castillo\'s people add a bonus for a clean run') : job.arch==='ferry' ? 'The owner adds a bonus for an excellent delivery' : (!job.pax && job.cargo) ? 'The shipper adds a bonus for an excellent flight' : 'Client tip for an excellent flight'; txn(st, bonus, 'Tips & bonuses', job.network?'Network bonus':'Client tip'); out.notes.push(`${who}: ${money(bonus)}.`); out.pay += bonus; } }
   }
   if(res.crash){ const fine = Math.round(Math.max(2000, (a.price||5e6)*0.002)); txn(st, -fine, 'Accidents & fines', job.title); out.costs += fine; out.notes.push(`Accident investigation, insurance excess and repairs: ${money(fine)}.`); st.stats.crash++; }
   // reputation
@@ -8171,7 +8172,7 @@ function boardingPass(st, job, p, a, started, mins, ai){
       </div>
       <div class="pass-fields">
         <div><span>Flight</span><b class="mono">${esc(flightNo(job))}</b></div>
-        <div><span>Departs</span><b class="mono">${job.kind==="story" ? ({day:"Daylight",dusk:"At dusk",night:"At night"}[(STORY.find(x=>x.id===job.story)||{}).time]||"When ready") : (job.dep<=(st.clock||0) ? "Now" : hhmm(job.dep))}</b></div>
+        <div><span>Departs</span><b class="mono">${job.kind==="story" ? ({dawn:"At dawn",day:"Daylight",dusk:"At dusk",sunset:"At sunset",night:"At night"}[(STORY.find(x=>x.id===job.story)||{}).time]||"When ready") : (job.dep<=(st.clock||0) ? "Now" : hhmm(job.dep))}</b></div>
         <div><span>Block</span><b class="mono">${durTxt(p.est)}</b></div>
         <div><span>Aircraft</span><b>${esc(a.n.replace(/^(Cessna|Beechcraft|Diamond|CubCrafters|Zlin|ICON|de Havilland Canada|Grumman|Pilatus|Daher|Douglas|Cirrus|Airbus|Boeing|Heart Aerospace)\s/,''))}</b></div>
         <div><span>Distance</span><b class="mono">${p.dist} nm</b></div>
@@ -8535,7 +8536,7 @@ function campaignCard(st){ const c=crime(st); const MC=mainChapters(); const ava
     let length=''; try{ const jj=storyJob(st,next,acN); length=`<span>~${durTxt(jj.est||plan(jj).est)}</span>`; }catch(_){}   // roughly how long the flight is
     body=`<div class="sc-next">
       <p class="sc-k">Chapter ${n}</p><h2>${esc(next.title)}</h2><p class="sc-hook">${esc(next.hook||'')}</p>
-      <div class="sc-meta ro-strip"><div><small>Route</small><b class="mono">${esc(next.from)} → ${esc(next.to)}</b></div>${length?`<div><small>Flight</small><b class="mono">${length.replace(/<\/?span>/g,'')}</b></div>`:''}<div><small>Aircraft</small><b>${esc(AC[acN]?AC[acN].n:acN)}</b></div><div><small>Time of day</small><b>${esc({dawn:'At dawn',day:'In daylight',dusk:'At dusk',night:'At night'}[next.time]||'Any time')}</b></div></div>
+      <div class="sc-meta ro-strip"><div><small>Route</small><b class="mono">${esc(next.from)} → ${esc(next.to)}</b></div>${length?`<div><small>Flight</small><b class="mono">${length.replace(/<\/?span>/g,'')}</b></div>`:''}<div><small>Aircraft</small><b>${esc(AC[acN]?AC[acN].n:acN)}</b></div><div><small>Time of day</small><b>${esc({dawn:'At dawn',day:'In daylight',dusk:'At dusk',sunset:'At sunset',night:'At night'}[next.time]||'Any time')}</b></div></div>
       ${who?`<div class="sc-whos"><small>Featuring</small>${who}</div>`:''}
       <div class="sc-go">${pa.btn}${pa.note?`<span class="small muted">${pa.note}</span>`:''}</div></div>`; }
   else { const end={kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',home:'Coming Home'}[c.ending]||'The end'; body=`<div class="sc-next"><p class="sc-k">Story complete</p><h2>Ending: ${esc(end)}</h2><p class="sc-hook">${(typeof crime==='function'&&crime(S.st).ending==='witness')?'Years later your licenses came back, on probation. ':(typeof crime==='function'&&crime(S.st).ending==='ghost')?'Under your new name, you still fly. ':''}${(typeof afterStoryLine==='function')?afterStoryLine(S.st):'Side jobs and the Starling story are still out there.'}</p></div>`; }
@@ -9705,7 +9706,7 @@ function fevFire(a){ const s=S.sim, f=a.fev, cs=callsign(); f.done=true; save();
     startOrder(a,{k:'heading', hdg, tol:15, sec:90, within:75, label:`ATC: fly heading ${h3}`, atc:true, ok:{text:`${cs}, traffic no longer a factor, resume own navigation. Thanks for the help.`}, fail:{text:`${cs}, I said heading ${h3}. Traffic passed a mile off your nose.`}, who:'radio'}); }
   else if(f.type==='atc-alt'){ const alt0=s.position.altFt||0; const up = alt0<8000; const alt=Math.round((alt0+(up?1000:-1000))/500)*500; const fl=alt>=18000?`flight level ${Math.round(alt/100)}`:`${alt.toLocaleString()} feet`;
     showBeat(a,{who:'radio', text:`${cs}, ${up?'climb':'descend'} and maintain ${fl}, traffic at your altitude.`}, 'atc');
-    startOrder(a,{k:'altitude', alt, tol:200, sec:45, within:180, label:`ATC: ${up?'climb':'descend'} to ${alt.toLocaleString()} ft`, atc:true, ok:{text:`${cs}, thanks, resume own navigation.`}, fail:{text:`${cs}, you're not at the altitude I gave you. Say intentions.`}, who:'radio'}); }
+    startOrder(a,{k:'altitude', alt, tol:200, sec:45, within:180, label:`ATC: ${up?'climb':'descend'} to ${alt>=18000?'flight level '+Math.round(alt/100):alt.toLocaleString()+' ft'}`, atc:true, ok:{text:`${cs}, thanks, resume own navigation.`}, fail:{text:`${cs}, you're not at the altitude I gave you. Say intentions.`}, who:'radio'}); }
   else if(f.type==='failure'){ const kind=fevHash(a.job.id+'|fk')<0.5?'oil':'elec';
     const text = kind==='oil' ? `Oil pressure is in the yellow and falling. You have maybe twenty minutes of engine left.|Land somewhere. Anywhere with a runway.` : `The alternator light comes on. Battery only from here: you have about twenty minutes of electrics.|Find a runway.`;
     showBeat(a,{who:'self', text}, 'fail');
@@ -9840,7 +9841,7 @@ function customsOdds(st, ap){ const c=crime(st); if(!c.on) return 0; const w=st.
 function customsLine(st, job){ const p=customsOdds(st, job.to); const c=crime(st);
   if(p>=1) return `Customs at ${job.to} will search the plane: the airport is under investigation.`;
   if(!p) return (c.heat||0)>=40 ? `Customs at ${job.to} shouldn't bother you at Heat ${c.heat}. Searches start at Heat ${customsFloor(c)}.` : '';
-  return `About a ${Math.round(p*100)}% chance customs searches you at ${job.to} (Heat ${c.heat}).${(c.heat||0)<75?' A clean A landing gets you waved through.':''} A search on a network run loses the load.`; }
+  return `About a ${Math.round(p*100)}% chance customs searches you at ${job.to} (Heat ${c.heat}).${(c.heat||0)<75?' An A or B landing gets you waved through.':' At this Heat only an A landing gets you waved through.'} A search on a network run loses the load.`; }
 AFTER_RENDER.push(function customsNote(){ if(S.view!=='flight'||!S.st) return; const a=S.st.active, main=document.querySelector('main'); if(!a||!a.job.network||!main||main.querySelector('.cs-odds')) return; const t=customsLine(S.st,a.job); if(!t) return;
   const pass=main.querySelector('.pass'); if(pass) pass.insertAdjacentHTML('afterend', `<p class="cs-odds small" style="margin:10px 0 0;color:${customsOdds(S.st,a.job.to)>=0.4?'var(--bad,#d0643a)':'var(--muted)'}">${esc(t)}</p>`); });
 AFTER_RENDER.push(function heatTitle(){ const h=document.querySelector('.heat-chip'); if(!h||!S.st) return; const c=crime(S.st); const p=Math.min(0.75, Math.max(0, ((c.heat||0)-(customsFloor(c)-10))/45)); h.title=(c.heat||0)<customsFloor(c)?`Heat ${c.heat}: customs leave you alone below ${customsFloor(c)}`:`Heat ${c.heat}: about ${Math.round(Math.max(0.15,p)*100)}% chance of a customs search on each run`; });
@@ -9855,7 +9856,7 @@ function landingTips(L){ if(!L||!L.replay||!L.replay.td) return []; const td=L.r
   if(A && A.runway){ if(A.zone==='long') out.push(['Float', false, `You touched down ${A.fromThr.toLocaleString()} ft past the threshold, past the touchdown zone. Close the throttle earlier and let it settle.`]);
     else if(A.zone==='short') out.push(['Short', false, `You touched down before the runway. Aim for the markers about 1,000 ft in.`]);
     else out.push(['Touchdown spot', true, `${A.fromThr.toLocaleString()} ft past the threshold, in the touchdown zone.`]);
-    if(A.center==='wide'||A.center==='off') out.push(['Centreline', false, `${Math.abs(A.xt)} ft ${A.xt>0?'right':'left'} of the centerline. Small rudder corrections on short final.`]); }
+    if(A.center==='wide'||A.center==='off') out.push(['Centerline', false, `${Math.abs(A.xt)} ft ${A.xt>0?'right':'left'} of the centerline. Small rudder corrections on short final.`]); }
   if(td.ias!=null){ const d=Math.round(td.ias-vapp); if(d>12) out.push(['Speed', false, `${Math.round(td.ias)} kt at touchdown, ${d} kt over the ${vapp} kt target. That's where the float comes from.`]); else if(d<-12) out.push(['Speed', false, `${Math.round(td.ias)} kt at touchdown, slow for this aircraft. Keep ${vapp} kt until the flare.`]); }
   const b=(L.f&&L.f.simBounces)||0; if(b) out.push(['Bounce', false, `${b} bounce${b>1?'s':''}. After touchdown, hold the nose where it is and don't push forward.`]);
   return out; }
@@ -11541,6 +11542,19 @@ Object.assign(TYPE_GUIDES, {
   oops:[`Uneven power levers and a yaw you have to fight.`,`Forgetting the props before landing.`], check:`Turbine standard: no limit exceedances and a short landing.`, lessons:['TC208'] }
 });
 TYPE_GUIDES.DHC6=Object.assign({}, TYPE_GUIDES.KA350, { k:'DHC6', sum:`The Twin Otter: two PT6s, a fixed gear and a big wing. Unpressurized, slow and happy on very short runways.`, cruise:`About 150 kt at 6,000-10,000 ft. It isn't pressurized.`, land:`Flaps full on short final, about 75 kt, aim for the numbers, then beta to stop.`, to:`Power up together, rotate at about 75 kt.`, climb:`About 100 kt.` });
+/* backcountry types got the Cessna 172 page ("it flies much the same"); a taildragger on a 600 ft strip doesn't */
+TYPE_GUIDES.XCUB={ k:'XCUB', who:'Bush strips', sum:`A STOL backcountry airplane: huge wing, big tires, and it lands in less space than a tennis court. The XCub and Savage are taildraggers; the NXCub has a nosewheel.`,
+  setup:`Flaps as the strip needs (often 1 notch for takeoff). Mixture rich. Taildraggers: stick back for taxi to keep the tail planted.`,
+  to:`Full power, keep it straight with your feet, let the tail come up, and it lifts off at about 40 kt.`, climb:`About 60-70 kt for the steep climb out.`,
+  cruise:`About 100 kt. Lean above 3,000 ft.`, desc:`Plan to arrive slow. These airplanes are draggy and slow down fast.`,
+  land:`Full flaps, about 50 kt on short final, power to control the descent. Touch down on the first stripe and use your feet until it stops.`,
+  oops:[`Lazy feet after touchdown in a taildragger: it swaps ends.`,`Arriving fast and floating past the whole strip.`], check:`Short-field standard: touch down near your aim point and stop well within the strip.`, lessons:[] };
+(function(){ const g=guideFor; guideFor=function(k){ if(TYPE_GUIDES[k]) return TYPE_GUIDES[k]; const c=(AC[k]||{}).cls; if(c==='stol' && k!=='PC6') return TYPE_GUIDES.XCUB; if(k==='BEAVER') return TYPE_GUIDES.XCUB; if(k==='PC6') return TYPE_GUIDES.C208; if(k==='DHC6') return TYPE_GUIDES.DHC6; return g.apply(this, arguments); }; })();
+TYPE_GUIDES.ES30={ k:'ES30', who:'Airline Transport Pilot', sum:`An experimental electric-hybrid regional airliner: 30 seats, quiet, and a short range on batteries alone.`,
+  setup:`Check battery charge before anything else: you need at least 20% left on landing. Flaps for takeoff, systems per its EFB.`,
+  to:`Power up smoothly and rotate at about 110 kt.`, climb:`About 160 kt.`, cruise:`About 200 kt, low and short: watch the battery, not the fuel.`,
+  desc:`Plan the descent early; it's a heavy airplane with long wings.`, land:`Flaps full, about 105 kt on final, a stable approach and a firm-but-gentle touchdown.`,
+  oops:[`Running the batteries below the reserve on a long leg.`], check:`ATP standard: stable by 1,000 ft.`, lessons:[] };
 /* =====================================================================
    THE FULL STORY: free trial and a one-time unlock (0.95)
    Free: the first five chapters (to the photo in San Juan), the first Starling chapter, side work, lessons.

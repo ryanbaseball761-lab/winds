@@ -154,3 +154,16 @@ Object.assign(TYPE_GUIDES, {
   oops:[`Uneven power levers and a yaw you have to fight.`,`Forgetting the props before landing.`], check:`Turbine standard: no limit exceedances and a short landing.`, lessons:['TC208'] }
 });
 TYPE_GUIDES.DHC6=Object.assign({}, TYPE_GUIDES.KA350, { k:'DHC6', sum:`The Twin Otter: two PT6s, a fixed gear and a big wing. Unpressurized, slow and happy on very short runways.`, cruise:`About 150 kt at 6,000-10,000 ft. It isn't pressurized.`, land:`Flaps full on short final, about 75 kt, aim for the numbers, then beta to stop.`, to:`Power up together, rotate at about 75 kt.`, climb:`About 100 kt.` });
+/* backcountry types got the Cessna 172 page ("it flies much the same"); a taildragger on a 600 ft strip doesn't */
+TYPE_GUIDES.XCUB={ k:'XCUB', who:'Bush strips', sum:`A STOL backcountry airplane: huge wing, big tires, and it lands in less space than a tennis court. The XCub and Savage are taildraggers; the NXCub has a nosewheel.`,
+  setup:`Flaps as the strip needs (often 1 notch for takeoff). Mixture rich. Taildraggers: stick back for taxi to keep the tail planted.`,
+  to:`Full power, keep it straight with your feet, let the tail come up, and it lifts off at about 40 kt.`, climb:`About 60-70 kt for the steep climb out.`,
+  cruise:`About 100 kt. Lean above 3,000 ft.`, desc:`Plan to arrive slow. These airplanes are draggy and slow down fast.`,
+  land:`Full flaps, about 50 kt on short final, power to control the descent. Touch down on the first stripe and use your feet until it stops.`,
+  oops:[`Lazy feet after touchdown in a taildragger: it swaps ends.`,`Arriving fast and floating past the whole strip.`], check:`Short-field standard: touch down near your aim point and stop well within the strip.`, lessons:[] };
+(function(){ const g=guideFor; guideFor=function(k){ if(TYPE_GUIDES[k]) return TYPE_GUIDES[k]; const c=(AC[k]||{}).cls; if(c==='stol' && k!=='PC6') return TYPE_GUIDES.XCUB; if(k==='BEAVER') return TYPE_GUIDES.XCUB; if(k==='PC6') return TYPE_GUIDES.C208; if(k==='DHC6') return TYPE_GUIDES.DHC6; return g.apply(this, arguments); }; })();
+TYPE_GUIDES.ES30={ k:'ES30', who:'Airline Transport Pilot', sum:`An experimental electric-hybrid regional airliner: 30 seats, quiet, and a short range on batteries alone.`,
+  setup:`Check battery charge before anything else: you need at least 20% left on landing. Flaps for takeoff, systems per its EFB.`,
+  to:`Power up smoothly and rotate at about 110 kt.`, climb:`About 160 kt.`, cruise:`About 200 kt, low and short: watch the battery, not the fuel.`,
+  desc:`Plan the descent early; it's a heavy airplane with long wings.`, land:`Flaps full, about 105 kt on final, a stable approach and a firm-but-gentle touchdown.`,
+  oops:[`Running the batteries below the reserve on a long leg.`], check:`ATP standard: stable by 1,000 ft.`, lessons:[] };

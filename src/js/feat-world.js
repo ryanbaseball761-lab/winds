@@ -402,6 +402,7 @@ function bushJob(st){ const acs=eligibleAircraft(st).filter(k=>['stol','bush'].i
   const dep=Math.round((st.clock+20+Math.floor(Math.random()*180))/5)*5;
   const job={ id:uid(), kind:'gen', arch:'bush', label:'Bush run', cat:'cargo', bush:true, from:st.loc, to, local:false, tourNm:0, ac:acId, pax:0, cargo:200+Math.floor(Math.random()*5)*60, dep:Math.max(dep, isNight(dep)?st.clock+20:dep), wx:genWx(st,to,null,dep), urgent:false, vip:false, airline:false, company:false };
   let p=plan(job); if(p.over>0){ job.cargo=Math.max(60, job.cargo-p.over-20); p=plan(job); } if(p.over>0 || !p.range) return null;
+  if(isNight(job.dep) || isNight(job.dep+(p.est||60))) return null;
   job.title=R.t; job.client=R.c; job.paras=[R.p, `${AP[to].n} has ${len.toLocaleString()} ft of runway. Touch down in the first third and you'll stop with room to spare.`];
   job.pay=Math.round(payFor(st,job)*1.3/10)*10; job.est=p.est; return job; }
 GEN_JOB_STEPS.push(function bushJobs(st, L){ if(!L) return; if(L.some(j=>j.bush)) return L; const out=L.slice(); for(let i=0;i<2;i++){ const j=bushJob(st); if(j && !out.some(x=>x.to===j.to && x.bush)) out.push(j); } return out; });
