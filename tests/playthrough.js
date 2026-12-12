@@ -21,7 +21,7 @@ const log=await p.evaluate(async(PICK)=>{ const W=ms=>new Promise(r=>setTimeout(
     if(document.documentElement.scrollWidth>innerWidth+2) issues.push(where+': page wider than window');
     if(document.querySelectorAll('.cut').length>1) issues.push(where+': two cutscenes stacked');
     const tc=document.querySelectorAll('#toasts > *').length; if(tc>3) issues.push(where+': '+tc+' toasts on screen'); };
-  for(let step=0; step<80; step++){
+  let grind=0; for(let step=0; step<400; step++){
     const st=S.st; check('step '+step+' '+S.view+(st.active?' '+st.active.job.title:'')); const c=crime(st); if(c.ending) { L.push('ENDING '+c.ending); break; }
     await clickCuts();
     if(st.active){ S.view='flight'; render(); await W(100); const sk=q('[data-act="test-skip"]'); if(!sk){ L.push('no skip button at '+st.active.job.title+' started='+!!st.active.started); const sf=q('[data-act="start-flight"],[data-act="start"]'); if(sf){ sf.click(); await W(200); continue; } break; } sk.click(); await W(400); await clickCuts();
@@ -33,6 +33,10 @@ const log=await p.evaluate(async(PICK)=>{ const W=ms=>new Promise(r=>setTimeout(
     const pa=[...document.querySelectorAll('main button')].find(b=>/Play chapter|Book|checkride/i.test(b.textContent)); if(pa){ L.push('main button: '+pa.textContent.trim()+' ['+pa.dataset.act+(pa.dataset.v?':'+pa.dataset.v:'')+']'); pa.click(); await W(400); await clickCuts();
       if(!S.st.active){ const bk2=q('[data-act="book-check"]'); if(bk2){ L.push('  then '+bk2.textContent.trim()+' on '+S.view); bk2.click(); await W(400); await clickCuts(); } else { L.push('  landed on '+S.view+': '+(q('main')||{}).innerText.slice(0,160).replace(/\s+/g,' ')); break; } }
       continue; }
+    // a chapter can wait for a license or hours: book a checkride on the Pilot page, or fly an ordinary job to build hours
+    S.view='pilot'; render(); await W(100); const ck=q('main [data-act="book-check"]:not([disabled])'); if(ck){ L.push('checkride: '+ck.textContent.trim().slice(0,40)); ck.click(); await W(300); await clickCuts(); if(S.st.active){ grind=0; continue; } }
+    if(grind<60){ S.view='board'; render(); await W(100); const ac=[...document.querySelectorAll('main [data-act="accept"]:not([disabled])')].find(b=>b.offsetParent); if(ac){ grind++; ac.click(); await W(300); await clickCuts(); if(S.st.active) continue; } }
+    S.view='story'; render(); await W(100);
     L.push('stuck: '+(q('main')||{}).innerText.slice(0,1500).replace(/\s+/g,' ')+' || buttons: '+[...document.querySelectorAll('main button')].filter(b=>b.offsetParent).map(b=>b.textContent.trim().slice(0,30)+'['+(b.dataset.act||'')+']'+(b.disabled?'(off)':'')).join(', ')); break; }
   // duplicates
   const bySig={}; cuts.forEach(c=>{ (bySig[c.sig]=bySig[c.sig]||[]).push(c); });
