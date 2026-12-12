@@ -226,11 +226,11 @@ function reactShot(m, i, fx){ const r=(REACT[m.id]||[])[i]; if(!r || !CAST[r[0]]
   put('CR15',`You split it 50/50 and took on three of Castillo's pilots.`); })();
 
 /* ===================== after the story: challenges, and a harder New Game+ ===================== */
-function postGameChallenges(st){ const R=st.records||{}, v=st.visited||{};
+function postGameChallenges(st){ const R=st.records||{}, v=st.landedAt||st.visited||{};   /* landings, not places you rode to as a passenger */
   return [
     ['Ten in a row', `Ten A grades in a row`, Math.min(10,R.bestStreak||0), 10],
     ['Every short strip', `Land at all ${BUSH_STRIPS.length} bush strips, Saba to Placencia`, BUSH_STRIPS.filter(k=>v[k]).length, BUSH_STRIPS.length],
-    ['Island collector', `Land at 60 different airports`, Math.min(60,Object.keys(v).length), 60],
+    ['Sixty airports', `Land at 60 different airports`, Math.min(60,Object.keys(v).length), 60],
     ['Hundred hours', `Log 100 hours in the Caribbean`, Math.min(100,Math.floor((st.minutes||0)/60)), 100]]; }
 function challengesHTML(st){ if(!crime(st).ending) return ''; return `<section class="panel pg-ch"><p class="label">After the story</p><h3>Challenges</h3><ul class="ls-list">${postGameChallenges(st).map(c=>`<li class="${c[2]>=c[3]?'ok':''}"><b>${esc(c[0])}</b><span>${esc(c[1])} · <span class="mono">${c[2]} / ${c[3]}</span></span></li>`).join('')}</ul></section>`; }
 AFTER_RENDER.push(function pgChallenges(){ if(S.view!=='story'||!S.st) return; const main=document.querySelector('main'), ng=main&&main.querySelector('.ngp'); if(!ng || main.querySelector('.pg-ch')) return; ng.insertAdjacentHTML('afterend', challengesHTML(S.st));

@@ -7,7 +7,7 @@ const CUP = [
   {id:'bequia', ap:'TVSB', n:`Bequia over the water`, rw:'12', ac:'Any light aircraft', blurb:`The runway starts at the sea wall. Don't land short.`, setup:`MSFS: Bequia (TVSB), final to runway 12.`, par:[100,170,260]},
   {id:'teb', ap:'TNCM', n:`Jet into Juliana`, rw:'10', ac:'Vision Jet or Citation CJ4', blurb:`Bring a jet in over Maho without floating halfway down the runway.`, setup:`MSFS: Sint Maarten (TNCM) in the Vision Jet or CJ4, 5 nm final to runway 10.`, par:[120,200,320]}
 ];
-const RIVALS = [{n:'Jack Calloway', k:'calloway', base:[95,150]},{n:'Kofi Mensah', k:null, base:[120,220]},{n:'Ana Duarte (Winair)', k:null, base:[80,140]},{n:'Captain Abe', k:'abe', base:[70,120]},{n:'Celeste Moreau', k:'celeste', base:[140,260]}];
+const RIVALS = [{n:'Jack Calloway', k:'calloway', base:[95,150]},{n:'Kofi Mensah', k:null, base:[120,220]},{n:'Ana Duarte (Winair)', k:null, base:[80,140]},{n:'Captain Abe', k:'abe', base:[70,120]},{n:'Luc Girard (St Barth Commuter)', k:null, base:[110,200]}];
 VIEWS.push(['cup','Butter Cup']); NAV_GROUPS[0].push('cup');
 NAV_ICON.cup = `<path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4"/>`;
 VIEW_META.cup = ['The Butter Cup','Landing challenges at the Caribbean\'s most famous approaches'];

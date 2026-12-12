@@ -136,8 +136,8 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function townsIn2(st, 
 /* passenger requests that fit the flight: no "youngest passenger's birthday" with one passenger, no proposal or sightseeing
    detour on an air ambulance, a crew change or a board meeting */
 const NO_REQUEST_ARCH=new Set(['medevac_jet','medical','doctor','aog','vet','rig','vip_ceo','checkout','priest','missed_ship','lost','ferry','radio','bush','crewswap','airline']);
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function sensibleRequests(st, L){ if(!L) return L; for(const j of L){ if(!j.request) continue;
-  const p=j.pax||0; if(NO_REQUEST_ARCH.has(j.arch) || j.urgent || j.regular || (['birthday','cockpit','propose'].includes(j.request) && p<2)) delete j.request; } return L; });
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function sensibleRequests(st, L){ if(!L) return L; for(const j of L){ if(j.hiddenCeleb && (j.network || !(j.pax>0) || NO_REQUEST_ARCH.has(j.arch))) delete j.hiddenCeleb; if(!j.request) continue;
+  const p=j.pax||0; if(j.network || !p || NO_REQUEST_ARCH.has(j.arch) || j.urgent || j.regular || (['birthday','cockpit','propose'].includes(j.request) && p<2)) delete j.request; } return L; });
 /* once you've left the network (any ending but Kingpin), Castillo's jets, the leased 737, the 747 and the network crew are gone:
    no upkeep, no wages, and no "hire a loading crew" for runs that no longer exist */
 (function(){ const dc=dailyCosts; dailyCosts=function(st){ const L=dc(st); const e=crime(st).ending; return (e && e!=='kingpin') ? L.filter(x=>!/upkeep|wages/i.test(x[0])) : L; }; })();
@@ -153,3 +153,9 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function sensibleReque
     [/^Mari's postcards never mention the bank letter\. You never ask\.$/, `Mari never found out who paid off the bank.`],
     [/He keeps your old headset on a hook, in case\.$/, `He keeps your old headset on a hook. Just in case.`]];
   return L.map(t=>{ for(const [rx,r] of swap) if(rx.test(t)) return t.replace(rx, r); return t; }); }; })();
+/* a network run's brief matches where it goes: a night drop at Anguilla is delivered at Anguilla, not "at the Nevis fence";
+   and nobody flies a 1 lb load across the islands */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function netBriefFix(st, L){ if(!L) return L; for(const j of L){ if(!j.network || j.kind==='story') continue;
+  if((j.cargo||0)<40) j.cargo=40+Math.floor((fevHash ? fevHash(j.id+'|lb') : Math.random())*60);
+  const drop=j.drop && Array.isArray(j.paras) && /closes at sunset/.test(j.paras[0]||'') ? j.paras[0] : null; try{ netBrief(st, j); }catch(_){ continue; }
+  if(drop){ j.paras=[drop].concat(j.paras); j.brief=j.paras; } } return L; });

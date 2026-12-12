@@ -66,7 +66,7 @@ document.addEventListener('change', e=>{ if(!e.target.closest('[data-act="r8-cov
  {id:'r8tico3', from:'unknown', fromName:'Unknown number', need:['CR16'], not:['CR17'], gate:f=>f.ticoHidden, text:`First solo today. Thank you for the dark runway. You know which one.`, opts:[{t:`Congratulations`,reply:`…`},{t:`Never write again`,reply:`…`}]}].forEach(p=>PHONE_POOL.push(p));
 
 /* ---- 11. Legend goals ---- */
-ACH.push({id:'r8_allap', n:'Legend: Island Hopper', d:'Land at 65 different airports.', t:s=>Object.keys(s.visited||{}).length>=65});
+ACH.push({id:'r8_allap', n:'Legend: Island Hopper', d:'Land at 65 different airports.', t:s=>Object.keys(s.landedAt||{}).length>=65});
 ACH.push({id:'r8_allac', n:'Legend: Type Rated', d:'Fly 12 different aircraft types.', t:s=>new Set((s.log||[]).map(l=>l.ac)).size>=12});
 ACH.push({id:'r8_aaa', n:'Legend: Perfect Month', d:'Earn 20 A grades within 30 days.', t:s=>(s.log||[]).filter(l=>l.grade==='A' && l.day>s.day-30).length>=20});
 

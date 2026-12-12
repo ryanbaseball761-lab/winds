@@ -60,7 +60,7 @@ const GEN_JOB_STEPS = [
   /* network runs: rank pay, night drops at closed strips, low-level runs, hot airports */
   function networkVariety(st, L){ const c=crime(st); if(!c.on) return; c.hot=c.hot||{};
     L.forEach(j=>{ if(!j.network) return; j.pay=Math.round(j.pay*rankMul(c)/10)*10;
-      if(Math.random()<0.4){ const strips=DROP_STRIPS.filter(k=>AP[k] && k!==st.loc && apOk(st,k,j.ac) && distNm(AP[st.loc],AP[k])<Math.min(400,(AC[j.ac].range||500)*0.6)); if(strips.length){ const k=pick(strips); j.to=k; j.drop=true; j.dep=Math.max(j.dep, 1260); j.title=`Night drop at ${AP[k].isl}`; j.pay=Math.round(j.pay*1.3*(c.power>=28?1.15:1)/10)*10; j.paras=[`The strip at ${AP[k].n} closes at sunset. Tonight it's open for you: two trucks, headlights on, engines running. Land, unload, leave.`]; try{ j.est=plan(j).est; }catch(_){} } }
+      if(Math.random()<0.4){ const strips=DROP_STRIPS.filter(k=>AP[k] && k!==st.loc && apOk(st,k,j.ac) && distNm(AP[st.loc],AP[k])<Math.min(400,(AC[j.ac].range||500)*0.6)); if(strips.length){ const k=pick(strips); j.to=k; j.drop=true; j.dep=Math.max(j.dep, 1260); j.title=`Night drop at ${AP[k].isl}`; j.pay=Math.round(j.pay*1.3*(c.power>=28?1.15:1)/10)*10; j.paras=[`The ${/Intl|International|Airport/.test(AP[k].n)?'airport':'strip'} at ${AP[k].n} closes at sunset. Tonight it's open for you: two trucks, headlights on, engines running. Land, unload, leave.`]; try{ j.est=plan(j).est; }catch(_){} } }
       if(Math.random()<0.35){ j.lowLevel=true; }   // the "Low level" tag on the row says it; the title stays clean
       if(c.hot[j.to]){ j.hot=true; j.pay=Math.round(j.pay*1.2/10)*10; } }); },
   /* crew, the private strip and New Game+ raise network pay */
@@ -234,8 +234,8 @@ function migrate(st){
 }
 
 /* a network run is its own job: no honeymooners or mail sacks from the job it was made from */
-function netBrief(st, j){ const d=st.story.done||{}; const own=d.CRB; const to=placeName(j.to);
+function netBrief(st, j){ const d=st.story.done||{}; const own=d.CRB; const to=String(placeName(j.to)).split(',')[0]; const lb=(j.cargo||0).toLocaleString('en-US');
   j.pax=0; j.cat='cargo'; j.manifest=null; j.arch='network'; j.cargoLabel='taped bundles';
-  const A=own ? [`Your dispatcher texts a tail number and a time. ${j.cargo} lb of taped bundles, no paperwork, delivered to a man at the ${to} fence who already knows your name.`, `This one is yours now, not Castillo's. Keep it quiet, keep it on time, and nobody at ${to} will look twice.`]
-    : [`Castillo's dispatcher texts a tail number and a time. ${j.cargo} lb of taped bundles, no paperwork, delivered to a man at the ${to} fence.`, `Fly it like any other job. Customs is more likely to look at night and when your Heat is high.`];
+  const A=own ? [`Your dispatcher texts a tail number and a time. ${lb} lb of taped bundles, no paperwork, delivered to a man at the ${to} fence who already knows your name.`, `This one is yours now, not Castillo's. Keep it quiet, keep it on time, and nobody at ${to} will look twice.`]
+    : [`Castillo's dispatcher texts a tail number and a time. ${lb} lb of taped bundles, no paperwork, delivered to a man at the ${to} fence.`, `Fly it like any other job. Customs is more likely to look at night and when your Heat is high.`];
   j.paras=A; j.brief=A; j.desc=A[0]; j.blurb=A[0]; }

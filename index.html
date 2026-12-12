@@ -3731,7 +3731,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.55';
+const TW_VERSION = '0.99.56';
 
 /* ---------- live map ---------- */
 
@@ -4176,7 +4176,7 @@ const CUP = [
   {id:'bequia', ap:'TVSB', n:`Bequia over the water`, rw:'12', ac:'Any light aircraft', blurb:`The runway starts at the sea wall. Don't land short.`, setup:`MSFS: Bequia (TVSB), final to runway 12.`, par:[100,170,260]},
   {id:'teb', ap:'TNCM', n:`Jet into Juliana`, rw:'10', ac:'Vision Jet or Citation CJ4', blurb:`Bring a jet in over Maho without floating halfway down the runway.`, setup:`MSFS: Sint Maarten (TNCM) in the Vision Jet or CJ4, 5 nm final to runway 10.`, par:[120,200,320]}
 ];
-const RIVALS = [{n:'Jack Calloway', k:'calloway', base:[95,150]},{n:'Kofi Mensah', k:null, base:[120,220]},{n:'Ana Duarte (Winair)', k:null, base:[80,140]},{n:'Captain Abe', k:'abe', base:[70,120]},{n:'Celeste Moreau', k:'celeste', base:[140,260]}];
+const RIVALS = [{n:'Jack Calloway', k:'calloway', base:[95,150]},{n:'Kofi Mensah', k:null, base:[120,220]},{n:'Ana Duarte (Winair)', k:null, base:[80,140]},{n:'Captain Abe', k:'abe', base:[70,120]},{n:'Luc Girard (St Barth Commuter)', k:null, base:[110,200]}];
 VIEWS.push(['cup','Butter Cup']); NAV_GROUPS[0].push('cup');
 NAV_ICON.cup = `<path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4"/>`;
 VIEW_META.cup = ['The Butter Cup','Landing challenges at the Caribbean\'s most famous approaches'];
@@ -5651,7 +5651,7 @@ const BEATS = {
   CR9:[['descent','self',`Easy run. You're already spending the money in your head.`]],
   CR10:[['cruise','self',`Fourteen hundred pounds a trip. A cargo jet takes forty tons. You run the numbers again. And again.`],['descent',f=>f.informant?'reyes':'self',f=>f.informant?`Nice jet. Text me every tail number on that ramp. Every one.`:`A text from an unknown number: "We know who you are." You delete it, and then you check your mirrors all the way down.`]],
   CRM:[{at:'cruise',who:'radio',text:`Traffic, two o'clock, same altitude, no transponder.|A dark jet is sliding in next to your wing.`,opts:[{t:'Climb and outrun them',reply:`You push the power up and climb. The other jet stays with you for a minute, then peels off toward the coast.`,power:2},{t:'Call Castillo',reply:`"Medinas," Castillo says. "Ignore them. Land and do your job."`}]}],
-  CR11:[['cruise','self',`Tico won't look at you. He flew the storm with you. He wanted to be a pilot.`]],
+  CR11:[['cruise','self',`Tico won't look at you. He loaded your bags the night of the storm. He wants to be a pilot.`]],
   CR12:[['climb','self',`Castillo's lawyer finally looks up from Dez's file. "How much is Dez worth to you?"`], f=>f.informant?{at:'climb',who:'reyes',text:`Dez won't talk. He's covering for someone. If it's you, this is your window.`}:null, ['cruise','castillo',`Thinking about Dez? Don't. Sentiment is expensive.`]],
   CR13:[['climb','self',`Mari hasn't said anything since takeoff. She's looking at the water.`]],
   CR14:[['climb','self',`Your first airliner. A hundred and fifty thousand pounds, and it does what you tell it.`],['cruise','hartwell',`My foundation has been laundering Mateo's money for years. I built it to save a reef, you know. A reef. I want out.|He sets a locked case on the console: the ledgers. Every account Castillo has.`]],
@@ -5659,7 +5659,7 @@ const BEATS = {
   CRB:[['cruise','self',`Castillo hasn't been this nice to you in months. That's what bothers you.`], f=>{ const who=f.dezFree?'dez':f.mari?'mari':f.ticoRan?'tico':f.informant?'reyes':null; if(!who) return {at:'descent',who:'self',text:`Something's off about this run. You can't put your finger on it.`};
       const line={dez:`Rookie. Rookie, it's me. Castillo sold you, man. Medinas on the cargo ramp. Park by the terminal and walk out with the tourists. Go.`,mari:`Listen to me. Not the cargo ramp. Castillo sold you to the Medinas. Park at the terminal and walk out with the tourists.`,tico:`It's Tico. You let me run, so now I owe you. Castillo sold you to the Medinas, boss. Cargo ramp. Don't go there.`,reyes:`Wiretap just lit up. Castillo sold you to the Medinas. Stay off the cargo ramp. I mean it.`}[who];
       return {at:'descent',who,text:line,opts:[{t:'Park at the passenger terminal',reply:`You ask ground for a stand at the passenger terminal. Your hands are steady. They shouldn't be.`,flag:'tipped'},{t:'Ignore it',reply:`You land where Castillo told you to.`}]}; }],
-  CR16:[['climb','self',`Four engines, eighty tons. Two years ago a box in a Cessna made you sweat.`],['descent',f=>f.mari?'mari':'castillo',f=>f.mari?`Trucks are here. Rain's coming. Don't make me wait in it.`:`A 747. Look at you. Don't forget whose money taught you to fly.`]],
+  CR16:[['climb','self',`Four engines, eighty tons. Two years ago a box in a Cessna made you sweat.`],['descent',f=>f.mari?'mari':'castillo',f=>f.mari?`Trucks are on the ramp already. Rain's coming in from the east. Don't float it.`:`A 747. Look at you. Don't forget whose money taught you to fly.`]],
   CRT:[f=>f.informant?{at:'cruise',who:'reyes',text:`A table of suppliers in Cancún. Remember the faces.`}:null, ['descent','self',`Somewhere down there, a table full of people is looking up.`]],
   CR17:[['cruise',f=>f.informant||f.ledgers?'reyes':'self',f=>f.informant||f.ledgers?`Miami's ready for you. So are we. Don't be clever.`:`Castillo is pretending to sleep in the jump seat. An hour to Miami. An hour to make up your mind.`]]
 };
@@ -6984,6 +6984,7 @@ WHATS_NEW.unshift(['0.99.52','Cancelling a network run now costs Power instead o
 WHATS_NEW.unshift(['0.99.53','Sightseeing, proposal, survey, film-scouting, kitesurf and school flights only depart in daylight. Jobs say "a restaurant in Kingston", not "on Kingston", and Ken Jones is listed as Port Antonio. "Fresh red to Kingston" is now "Fresh snapper". Event weekends no longer turn air ambulances into "Fly-In" jobs. Your first journal entry matches the backstory you picked, and older careers get paid back for both the instrument and jet ratings.']);
 WHATS_NEW.unshift(['0.99.54','Regular clients travel as themselves: Mrs. Baptiste, Mr. Lin, Dr. Mendes and Captain Silva fly alone with a bag, not with three strangers and 300 lb of cargo. Jobs say "in San Juan", "in Nassau" and "in Montego Bay" instead of "on".']);
 WHATS_NEW.unshift(['0.99.55','After the story: leaving the network now really ends it. No more fleet upkeep and crew wages, no customs bribes, no Network tab or "network runs" hints, no debt collector for an arrested Castillo, and the Kingpin\'s clean-reputation ladder reads like a kingpin\'s. The Ghost ending no longer has people mailing you postcards and rum. Halcón and the epilogue agree with what happened to Medina. Virgin Islands market events now actually pay, tropical storms only happen in hurricane season, and passenger requests fit the flight. Plus name clashes, aircraft-guide fixes and a few story details.']);
+WHATS_NEW.unshift(['0.99.56','Network runs: a night drop\'s brief now names the airport you\'re actually flying to, loads are never 1 lb, and big loads read "36,307 lb". Smuggling runs no longer carry passenger requests or secret celebrities. Story flights: Tico loaded the bags in the storm (he wasn\'t aboard), and Mari in your right seat stops radioing from the ramp. The flight page only lists jobs leaving from where you are. The Butter Cup board lists pilots only, and the airport challenges count landings, not passenger trips.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7499,7 +7500,7 @@ const GEN_JOB_STEPS = [
   /* network runs: rank pay, night drops at closed strips, low-level runs, hot airports */
   function networkVariety(st, L){ const c=crime(st); if(!c.on) return; c.hot=c.hot||{};
     L.forEach(j=>{ if(!j.network) return; j.pay=Math.round(j.pay*rankMul(c)/10)*10;
-      if(Math.random()<0.4){ const strips=DROP_STRIPS.filter(k=>AP[k] && k!==st.loc && apOk(st,k,j.ac) && distNm(AP[st.loc],AP[k])<Math.min(400,(AC[j.ac].range||500)*0.6)); if(strips.length){ const k=pick(strips); j.to=k; j.drop=true; j.dep=Math.max(j.dep, 1260); j.title=`Night drop at ${AP[k].isl}`; j.pay=Math.round(j.pay*1.3*(c.power>=28?1.15:1)/10)*10; j.paras=[`The strip at ${AP[k].n} closes at sunset. Tonight it's open for you: two trucks, headlights on, engines running. Land, unload, leave.`]; try{ j.est=plan(j).est; }catch(_){} } }
+      if(Math.random()<0.4){ const strips=DROP_STRIPS.filter(k=>AP[k] && k!==st.loc && apOk(st,k,j.ac) && distNm(AP[st.loc],AP[k])<Math.min(400,(AC[j.ac].range||500)*0.6)); if(strips.length){ const k=pick(strips); j.to=k; j.drop=true; j.dep=Math.max(j.dep, 1260); j.title=`Night drop at ${AP[k].isl}`; j.pay=Math.round(j.pay*1.3*(c.power>=28?1.15:1)/10)*10; j.paras=[`The ${/Intl|International|Airport/.test(AP[k].n)?'airport':'strip'} at ${AP[k].n} closes at sunset. Tonight it's open for you: two trucks, headlights on, engines running. Land, unload, leave.`]; try{ j.est=plan(j).est; }catch(_){} } }
       if(Math.random()<0.35){ j.lowLevel=true; }   // the "Low level" tag on the row says it; the title stays clean
       if(c.hot[j.to]){ j.hot=true; j.pay=Math.round(j.pay*1.2/10)*10; } }); },
   /* crew, the private strip and New Game+ raise network pay */
@@ -7673,10 +7674,10 @@ function migrate(st){
 }
 
 /* a network run is its own job: no honeymooners or mail sacks from the job it was made from */
-function netBrief(st, j){ const d=st.story.done||{}; const own=d.CRB; const to=placeName(j.to);
+function netBrief(st, j){ const d=st.story.done||{}; const own=d.CRB; const to=String(placeName(j.to)).split(',')[0]; const lb=(j.cargo||0).toLocaleString('en-US');
   j.pax=0; j.cat='cargo'; j.manifest=null; j.arch='network'; j.cargoLabel='taped bundles';
-  const A=own ? [`Your dispatcher texts a tail number and a time. ${j.cargo} lb of taped bundles, no paperwork, delivered to a man at the ${to} fence who already knows your name.`, `This one is yours now, not Castillo's. Keep it quiet, keep it on time, and nobody at ${to} will look twice.`]
-    : [`Castillo's dispatcher texts a tail number and a time. ${j.cargo} lb of taped bundles, no paperwork, delivered to a man at the ${to} fence.`, `Fly it like any other job. Customs is more likely to look at night and when your Heat is high.`];
+  const A=own ? [`Your dispatcher texts a tail number and a time. ${lb} lb of taped bundles, no paperwork, delivered to a man at the ${to} fence who already knows your name.`, `This one is yours now, not Castillo's. Keep it quiet, keep it on time, and nobody at ${to} will look twice.`]
+    : [`Castillo's dispatcher texts a tail number and a time. ${lb} lb of taped bundles, no paperwork, delivered to a man at the ${to} fence.`, `Fly it like any other job. Customs is more likely to look at night and when your Heat is high.`];
   j.paras=A; j.brief=A; j.desc=A[0]; j.blurb=A[0]; }
 /* ===================== LIVE SIM =====================
    Everything that reacts to MSFS while it's connected.
@@ -8331,7 +8332,7 @@ function flightView(){
   if(S.showResult && st.last) return resultView();
   if(!act){ /* nothing booked: what to fly next, right here, instead of a dead end */
     const nx=(typeof rightNowBase==='function')?rightNowBase(st):null;
-    const soon=(st.jobs||[]).filter(j=>j.kind!=='story' && canAcceptJob(st,j)).sort((x,y)=>(x.dep||0)-(y.dep||0)).slice(0,3);
+    const soon=(st.jobs||[]).filter(j=>j.kind!=='story' && j.from===st.loc && canAcceptJob(st,j)).sort((x,y)=>(x.dep||0)-(y.dep||0)).slice(0,3);
     const nxBtn=nx?`<button class="btn primary" data-act="${nx.act}" ${nx.v?`data-v="${nx.v}"`:''} ${nx.id?`data-id="${nx.id}"`:''}>${esc(nx.b)}</button>`:'';
     return `<main class="wrap stack fade"><section class="panel fl-next"><p class="small muted">No flight booked</p><h2 style="margin:4px 0 14px">${nx?esc(nx.t):'Pick your next flight'}</h2><div class="row">${nxBtn}${st.last?` <button class="btn" data-act="show-last">See last result</button>`:''}</div></section>
     ${soon.length?`<section class="panel"><div class="section-title"><h2>Leaving soon from ${esc(st.loc)}</h2><button class="btn ghost sm" data-act="nav" data-v="board">All jobs</button></div><div class="jlist">${soon.map(j=>jobRow(st,j)).join('')}</div></section>`:`<p><button class="btn" data-act="nav" data-v="board">Go to the job board</button></p>`}</main>`; }
@@ -10266,11 +10267,11 @@ function reactShot(m, i, fx){ const r=(REACT[m.id]||[])[i]; if(!r || !CAST[r[0]]
   put('CR15',`You split it 50/50 and took on three of Castillo's pilots.`); })();
 
 /* ===================== after the story: challenges, and a harder New Game+ ===================== */
-function postGameChallenges(st){ const R=st.records||{}, v=st.visited||{};
+function postGameChallenges(st){ const R=st.records||{}, v=st.landedAt||st.visited||{};   /* landings, not places you rode to as a passenger */
   return [
     ['Ten in a row', `Ten A grades in a row`, Math.min(10,R.bestStreak||0), 10],
     ['Every short strip', `Land at all ${BUSH_STRIPS.length} bush strips, Saba to Placencia`, BUSH_STRIPS.filter(k=>v[k]).length, BUSH_STRIPS.length],
-    ['Island collector', `Land at 60 different airports`, Math.min(60,Object.keys(v).length), 60],
+    ['Sixty airports', `Land at 60 different airports`, Math.min(60,Object.keys(v).length), 60],
     ['Hundred hours', `Log 100 hours in the Caribbean`, Math.min(100,Math.floor((st.minutes||0)/60)), 100]]; }
 function challengesHTML(st){ if(!crime(st).ending) return ''; return `<section class="panel pg-ch"><p class="label">After the story</p><h3>Challenges</h3><ul class="ls-list">${postGameChallenges(st).map(c=>`<li class="${c[2]>=c[3]?'ok':''}"><b>${esc(c[0])}</b><span>${esc(c[1])} · <span class="mono">${c[2]} / ${c[3]}</span></span></li>`).join('')}</ul></section>`; }
 AFTER_RENDER.push(function pgChallenges(){ if(S.view!=='story'||!S.st) return; const main=document.querySelector('main'), ng=main&&main.querySelector('.ngp'); if(!ng || main.querySelector('.pg-ch')) return; ng.insertAdjacentHTML('afterend', challengesHTML(S.st));
@@ -11250,7 +11251,7 @@ document.addEventListener('change', e=>{ if(!e.target.closest('[data-act="r8-cov
  {id:'r8tico3', from:'unknown', fromName:'Unknown number', need:['CR16'], not:['CR17'], gate:f=>f.ticoHidden, text:`First solo today. Thank you for the dark runway. You know which one.`, opts:[{t:`Congratulations`,reply:`…`},{t:`Never write again`,reply:`…`}]}].forEach(p=>PHONE_POOL.push(p));
 
 /* ---- 11. Legend goals ---- */
-ACH.push({id:'r8_allap', n:'Legend: Island Hopper', d:'Land at 65 different airports.', t:s=>Object.keys(s.visited||{}).length>=65});
+ACH.push({id:'r8_allap', n:'Legend: Island Hopper', d:'Land at 65 different airports.', t:s=>Object.keys(s.landedAt||{}).length>=65});
 ACH.push({id:'r8_allac', n:'Legend: Type Rated', d:'Fly 12 different aircraft types.', t:s=>new Set((s.log||[]).map(l=>l.ac)).size>=12});
 ACH.push({id:'r8_aaa', n:'Legend: Perfect Month', d:'Earn 20 A grades within 30 days.', t:s=>(s.log||[]).filter(l=>l.grade==='A' && l.day>s.day-30).length>=20});
 
@@ -12744,7 +12745,7 @@ const GAZETTE={
   CR16:f=>f.tipReyes?['DEA raids Jamaican warehouse after anonymous tip','Agents seize more than seventy tons.']:['747 cargo flight lands at Montego Bay','The biggest cargo flight in the island\'s history, officials say.'],
   CRT:f=>f.medinaBurned?['DEA boats hit Medina routes across the Caribbean','"A coordinated operation," says Agent E. Reyes.']:['Mexican suppliers switch carriers, sources say','Caribe Cargo declined to comment.'],
   CR17:f=>{ const e=crime(S.st).ending; return e==='witness'?['Castillo arrested on Miami cargo ramp','A key witness is in federal protection.']:e==='kingpin'?['New name rises over Caribbean cargo','Nobody will say it on the record.']:e==='ghost'?['Pilot vanishes after Miami cargo flight','The Citation was found in Bogotá with its tanks dry.']:e==='home'?['Coral Wing Air orders a third Cessna','Owner says the airline is "back where it belongs".']:['Former cargo pilot returns to island charters','"Mostly sunsets," the pilot says.']; } };
-const GAZETTE_FILLER=[['Saba ferry delayed again by swell','Passengers advised to fly.'],['Carnival committee announces this year\'s theme','Rehearsals start Monday.'],['Anguilla wins inter-island cricket by four wickets','Celebrations continue.'],['Fuel prices steady at Juliana','Pilots cautiously optimistic.'],['Turtle nesting season starts early on Nevis','Beach lights to stay off after dark.'],['Sargassum season expected to be heavy','Hotels prepare their rakes.'],['Statia dive shop finds 1700s anchor','"We\'re not moving it," says the owner.'],['St. Barths runway closes for evening resurfacing','Pilots, read the NOTAMs.']];
+const GAZETTE_FILLER=[['Saba ferry delayed again by swell','Passengers advised to fly.'],['Carnival committee announces this year\'s theme','Rehearsals start Monday.'],['Anguilla wins inter-island cricket by four wickets','Celebrations continue.'],['Fuel prices steady at Juliana','Pilots cautiously optimistic.'],['Turtle nesting season starts early on Nevis','Beach lights to stay off after dark.'],['Sargassum season expected to be heavy','Hotels prepare their rakes.'],['Statia dive shop finds 1700s anchor','"We\'re not moving it," says the owner.'],['St. Barth runway closes for evening resurfacing','Pilots, read the NOTAMs.']];
 function gazetteToday(st){ const done=st.story.done||{}; const f=flagsOf(st); const MC=mainChapters(); let last=null; const pend=(typeof choicePending==='function')?choicePending(st):null; MC.forEach(m=>{ if(done[m.id] && !(pend && pend.id===m.id)) last=m; });
   const w=twW(); w.gz=w.gz||{}; if(last && GAZETTE[last.id] && w.gz.id!==last.id){ w.gz={id:last.id, day:st.day||0}; save(); }
   if(last && GAZETTE[last.id] && (st.day||0)-(w.gz.day||0)<=2) return GAZETTE[last.id](f);
@@ -13870,8 +13871,8 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function townsIn2(st, 
 /* passenger requests that fit the flight: no "youngest passenger's birthday" with one passenger, no proposal or sightseeing
    detour on an air ambulance, a crew change or a board meeting */
 const NO_REQUEST_ARCH=new Set(['medevac_jet','medical','doctor','aog','vet','rig','vip_ceo','checkout','priest','missed_ship','lost','ferry','radio','bush','crewswap','airline']);
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function sensibleRequests(st, L){ if(!L) return L; for(const j of L){ if(!j.request) continue;
-  const p=j.pax||0; if(NO_REQUEST_ARCH.has(j.arch) || j.urgent || j.regular || (['birthday','cockpit','propose'].includes(j.request) && p<2)) delete j.request; } return L; });
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function sensibleRequests(st, L){ if(!L) return L; for(const j of L){ if(j.hiddenCeleb && (j.network || !(j.pax>0) || NO_REQUEST_ARCH.has(j.arch))) delete j.hiddenCeleb; if(!j.request) continue;
+  const p=j.pax||0; if(j.network || !p || NO_REQUEST_ARCH.has(j.arch) || j.urgent || j.regular || (['birthday','cockpit','propose'].includes(j.request) && p<2)) delete j.request; } return L; });
 /* once you've left the network (any ending but Kingpin), Castillo's jets, the leased 737, the 747 and the network crew are gone:
    no upkeep, no wages, and no "hire a loading crew" for runs that no longer exist */
 (function(){ const dc=dailyCosts; dailyCosts=function(st){ const L=dc(st); const e=crime(st).ending; return (e && e!=='kingpin') ? L.filter(x=>!/upkeep|wages/i.test(x[0])) : L; }; })();
@@ -13887,6 +13888,12 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function sensibleReque
     [/^Mari's postcards never mention the bank letter\. You never ask\.$/, `Mari never found out who paid off the bank.`],
     [/He keeps your old headset on a hook, in case\.$/, `He keeps your old headset on a hook. Just in case.`]];
   return L.map(t=>{ for(const [rx,r] of swap) if(rx.test(t)) return t.replace(rx, r); return t; }); }; })();
+/* a network run's brief matches where it goes: a night drop at Anguilla is delivered at Anguilla, not "at the Nevis fence";
+   and nobody flies a 1 lb load across the islands */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function netBriefFix(st, L){ if(!L) return L; for(const j of L){ if(!j.network || j.kind==='story') continue;
+  if((j.cargo||0)<40) j.cargo=40+Math.floor((fevHash ? fevHash(j.id+'|lb') : Math.random())*60);
+  const drop=j.drop && Array.isArray(j.paras) && /closes at sunset/.test(j.paras[0]||'') ? j.paras[0] : null; try{ netBrief(st, j); }catch(_){ continue; }
+  if(drop){ j.paras=[drop].concat(j.paras); j.brief=j.paras; } } return L; });
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
