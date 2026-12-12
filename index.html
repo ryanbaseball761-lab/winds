@@ -2471,12 +2471,14 @@ function baseOf(st, f){ return (f && f.base) || st.company.base; }
 function refitCost(f){ return Math.round(acPrice(f.ac)*0.06/1000)*1000; }
 function fairValue(f){ return Math.round(f.value * (0.55 + 0.45*f.cond/100)); }
 function amortDaily(principal, apr, years){ const r=apr/365, n=years*365; return principal * r / (1 - Math.pow(1+r, -n)); }
+/* a used aircraft can't be older than its type: no 2003 DA62 or 2009 XCub, and no 2015 Cessna 152 (production ended in 1985) */
+const AC_YEARS={C152:[1977,1985],C172:[2005,2024],DA40:[2010,2024],XCUB:[2016,2024],NXCUB:[2019,2024],SAVAGE:[1999,2024],A5:[2017,2024],G36:[2005,2024],BEAVER:[1947,1967],GOOSE:[1937,1945],PC6:[1990,2019],C208:[2013,2024],DA62:[2015,2024],DHC6:[2010,2024],PC12:[2019,2024],TBM:[2016,2024],KA350:[1998,2024],DC3:[1936,1946],SF50:[2016,2024],CJ4:[2010,2024],A320:[2016,2024],B38M:[2017,2024],A321:[2017,2024],A333:[1998,2024],B748:[2012,2024]};
 function makeListings(st){
-  const types = Object.keys(AC).filter(k=>acPrice(k)>0);
+  const types = Object.keys(AC).filter(k=>acPrice(k)>0 && k!=='ES30');   /* the ES-30 is still experimental: there are no used ones */
   const notes = [`Ex-flight school, high hours but well kept`,`Owner retiring, motivated seller`,`Hurricane damage, professionally rebuilt`,`Fresh annual inspection, new paint`,`Repossessed by the bank, sold as-is`,`One owner, hangared since new`,`Former island airline aircraft, lots of cycles`,`Engine near overhaul: price reflects it`,`Celebrity-owned, absurd custom interior`,`Bargain from a charter company that folded`];
   const L=[];
-  for(let i=0;i<10;i++){ const k=pick(types); const cond = ri(52,97); const age = ri(2,28); const nv=acPrice(k);
-    const value = Math.round(nv * Math.pow(0.95, age));
+  for(let i=0;i<10;i++){ const k=pick(types); const cond = ri(52,97); const yr=(typeof AC_YEARS!=='undefined'&&AC_YEARS[k])||[1998,2024]; const lo=Math.max(yr[0], yr[1]<2000?yr[0]:1998), hi=Math.min(yr[1],2024); const age = 2026-ri(lo, Math.max(lo,hi)); const nv=acPrice(k);
+    const value = Math.round(nv * Math.pow(0.95, Math.min(age,30)));
     const fair = Math.round(value*(0.55+0.45*cond/100));
     const price = Math.round(fair * rnd(0.78,1.15) / 1000)*1000;
     L.push({ id:'L'+uid(), ac:k, year: 2026-age, cond, value, fair, price, note: pick(notes), hours: Math.round(age*ri(250,700)) }); }
@@ -3440,7 +3442,7 @@ const URG_REASONS = [
   {arch:'aog', t:`AOG: airliner stuck at {to}`, d:`An airliner with 180 passengers is stuck at {to} waiting for a part. The airline pays double if you're airborne in 15 minutes.`},
   {arch:'missed_ship', t:`Cruise passengers stranded`, d:`Two passengers missed their ship. It sails from {to} soon. Double pay if you're off the ground in 15 minutes.`},
   {arch:'vip_ceo', t:`Executive needs {to} now`, d:`A CEO's meeting moved up. They'll pay double for a pilot who's rolling in 15 minutes.`},
-  {arch:'catch', t:`Fresh catch, short shelf life`, d:`A restaurant at {to} needs the morning catch before lunch service. Double pay for a fast departure.`}
+  {arch:'catch', t:`Fresh catch, short shelf life`, d:`A restaurant at {to} needs today's catch on ice before service. Double pay for a fast departure.`}
 ];
 function notifyUrgent(job){
   const body = `${job.from} → ${job.to} · ${money(job.pay)} (2× pay) · accept in ${URG_ACCEPT_MIN} min, wheels up within ${URG_TAKEOFF_MIN}`;
@@ -3731,7 +3733,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.56';
+const TW_VERSION = '0.99.57';
 
 /* ---------- live map ---------- */
 
@@ -6985,6 +6987,7 @@ WHATS_NEW.unshift(['0.99.53','Sightseeing, proposal, survey, film-scouting, kite
 WHATS_NEW.unshift(['0.99.54','Regular clients travel as themselves: Mrs. Baptiste, Mr. Lin, Dr. Mendes and Captain Silva fly alone with a bag, not with three strangers and 300 lb of cargo. Jobs say "in San Juan", "in Nassau" and "in Montego Bay" instead of "on".']);
 WHATS_NEW.unshift(['0.99.55','After the story: leaving the network now really ends it. No more fleet upkeep and crew wages, no customs bribes, no Network tab or "network runs" hints, no debt collector for an arrested Castillo, and the Kingpin\'s clean-reputation ladder reads like a kingpin\'s. The Ghost ending no longer has people mailing you postcards and rum. Halcón and the epilogue agree with what happened to Medina. Virgin Islands market events now actually pay, tropical storms only happen in hurricane season, and passenger requests fit the flight. Plus name clashes, aircraft-guide fixes and a few story details.']);
 WHATS_NEW.unshift(['0.99.56','Network runs: a night drop\'s brief now names the airport you\'re actually flying to, loads are never 1 lb, and big loads read "36,307 lb". Smuggling runs no longer carry passenger requests or secret celebrities. Story flights: Tico loaded the bags in the storm (he wasn\'t aboard), and Mari in your right seat stops radioing from the ramp. The flight page only lists jobs leaving from where you are. The Butter Cup board lists pilots only, and the airport challenges count landings, not passenger trips.']);
+WHATS_NEW.unshift(['0.99.57','New Game+ replays the story\'s texts and resets Halcón\'s score. Gatwick, JFK and O\'Hare get northern weather instead of Saharan dust and trade winds, and an evening flight is no longer briefed as a "glassy morning". The used-aircraft market only sells aircraft from years they were actually built (no 2003 DA62s or 2015 Cessna 152s) and no second-hand experimental ES-30s. The urgent fish run works at any hour.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -13894,6 +13897,22 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function netBriefFix(s
   if((j.cargo||0)<40) j.cargo=40+Math.floor((fevHash ? fevHash(j.id+'|lb') : Math.random())*60);
   const drop=j.drop && Array.isArray(j.paras) && /closes at sunset/.test(j.paras[0]||'') ? j.paras[0] : null; try{ netBrief(st, j); }catch(_){ continue; }
   if(drop){ j.paras=[drop].concat(j.paras); j.brief=j.paras; } } return L; });
+/* weather that fits the place and the hour: no "Saharan dust" or "trade-wind day" at Gatwick or O'Hare, and a calm
+   evening isn't a "glassy morning" */
+if(typeof WX!=='undefined') WX.temperate={n:`Gray and cool`,dir:[200,280],spd:[8,18],gust:.4,vis:8,wx:'-RA',cl:[['BKN',2200],['OVC',4500]],t:[8,16],cat:'MVFR',desc:`Northern weather: cooler air, a low gray deck and the odd shower. Nothing like the islands.`};
+(function(){ const base=genWx; genWx=function(st, code, force, depMin){ const w=base.apply(this, arguments); try{
+  if(AP[code] && AP[code].r==='LONG' && !w.ifr){ const p=WX.temperate; let dir=Math.round(rnd(p.dir[0],p.dir[1])/10)*10%360||360; const spd=ri(p.spd[0],p.spd[1]); const mo=(st&&st.day)?monthOf(st.day):0; const t=(mo>=5&&mo<=8)?ri(17,25):(mo>=3&&mo<=9)?ri(11,18):ri(3,10);
+    Object.assign(w,{key:'temperate', n:p.n, cat:p.cat, ifr:false, desc:p.desc, dir, spd, gust:Math.random()<p.gust?spd+ri(5,10):0, vis:p.vis, wx:p.wx, cl:p.cl, t, td:t-ri(2,5)}); }
+  else if(AP[code] && AP[code].r==='LONG' && w.ifr){ Object.assign(w,{n:'Front coming through', desc:'Low cloud, steady rain and a gusty crosswind. Instrument conditions, northern style.', wx:'RA', t:((st&&st.day&&monthOf(st.day)>=5&&monthOf(st.day)<=8)?ri(15,22):ri(4,12)), dir:Math.round(rnd(180,260)/10)*10}); w.td=w.t-ri(1,3); }
+  else if(w.key==='calm' && depMin!=null && ((depMin%1440)>=660)){ const m=depMin%1440; w.n = m<1080 ? 'Calm, glassy afternoon' : 'Calm, glassy evening'; }
+ }catch(_){} return w; }; })();
+/* New Game+ replays the story, so the story's texts, Halcón's races and the paper's front pages start over too
+   (they used to stay "already seen", so round two had none of chapter one's texts) */
+AFTER_RENDER.push(function ngFresh(){ const st=S.st; if(!st) return; const c=crime(st); if(!c.ng || st.story.done.CW1) return; const w=twW(); if(w.ngReset===c.ng) return;
+  w.ngReset=c.ng; const keep=new Set(['b1']); (typeof PHONE_POOL!=='undefined'?PHONE_POOL:[]).forEach(p=>{ if(!keep.has(p.id)) delete w.phone.seen[p.id]; });
+  w.st2={}; w.st2p={}; w.halcon={w:0,l:0}; w.gz={}; w.loan=null; try{ save(); }catch(_){} });
+/* jobs whose departure moves after the weather was drawn (night drops) keep the right "calm" label */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function calmLabel(st, L){ if(!L) return L; for(const j of L){ const w=j.wx; if(!w || w.key!=='calm' || j.dep==null) continue; const m=j.dep%1440; w.n = (m<660 && m>=300) ? 'Calm, glassy morning' : (m<1080 && m>=660) ? 'Calm, glassy afternoon' : (m>=1080 && m<1260) ? 'Calm, glassy evening' : 'Calm, still night'; } return L; });
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

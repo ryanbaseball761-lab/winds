@@ -81,12 +81,14 @@ function baseOf(st, f){ return (f && f.base) || st.company.base; }
 function refitCost(f){ return Math.round(acPrice(f.ac)*0.06/1000)*1000; }
 function fairValue(f){ return Math.round(f.value * (0.55 + 0.45*f.cond/100)); }
 function amortDaily(principal, apr, years){ const r=apr/365, n=years*365; return principal * r / (1 - Math.pow(1+r, -n)); }
+/* a used aircraft can't be older than its type: no 2003 DA62 or 2009 XCub, and no 2015 Cessna 152 (production ended in 1985) */
+const AC_YEARS={C152:[1977,1985],C172:[2005,2024],DA40:[2010,2024],XCUB:[2016,2024],NXCUB:[2019,2024],SAVAGE:[1999,2024],A5:[2017,2024],G36:[2005,2024],BEAVER:[1947,1967],GOOSE:[1937,1945],PC6:[1990,2019],C208:[2013,2024],DA62:[2015,2024],DHC6:[2010,2024],PC12:[2019,2024],TBM:[2016,2024],KA350:[1998,2024],DC3:[1936,1946],SF50:[2016,2024],CJ4:[2010,2024],A320:[2016,2024],B38M:[2017,2024],A321:[2017,2024],A333:[1998,2024],B748:[2012,2024]};
 function makeListings(st){
-  const types = Object.keys(AC).filter(k=>acPrice(k)>0);
+  const types = Object.keys(AC).filter(k=>acPrice(k)>0 && k!=='ES30');   /* the ES-30 is still experimental: there are no used ones */
   const notes = [`Ex-flight school, high hours but well kept`,`Owner retiring, motivated seller`,`Hurricane damage, professionally rebuilt`,`Fresh annual inspection, new paint`,`Repossessed by the bank, sold as-is`,`One owner, hangared since new`,`Former island airline aircraft, lots of cycles`,`Engine near overhaul: price reflects it`,`Celebrity-owned, absurd custom interior`,`Bargain from a charter company that folded`];
   const L=[];
-  for(let i=0;i<10;i++){ const k=pick(types); const cond = ri(52,97); const age = ri(2,28); const nv=acPrice(k);
-    const value = Math.round(nv * Math.pow(0.95, age));
+  for(let i=0;i<10;i++){ const k=pick(types); const cond = ri(52,97); const yr=(typeof AC_YEARS!=='undefined'&&AC_YEARS[k])||[1998,2024]; const lo=Math.max(yr[0], yr[1]<2000?yr[0]:1998), hi=Math.min(yr[1],2024); const age = 2026-ri(lo, Math.max(lo,hi)); const nv=acPrice(k);
+    const value = Math.round(nv * Math.pow(0.95, Math.min(age,30)));
     const fair = Math.round(value*(0.55+0.45*cond/100));
     const price = Math.round(fair * rnd(0.78,1.15) / 1000)*1000;
     L.push({ id:'L'+uid(), ac:k, year: 2026-age, cond, value, fair, price, note: pick(notes), hours: Math.round(age*ri(250,700)) }); }

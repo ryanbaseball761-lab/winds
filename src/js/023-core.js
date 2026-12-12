@@ -6,7 +6,7 @@ const URG_REASONS = [
   {arch:'aog', t:`AOG: airliner stuck at {to}`, d:`An airliner with 180 passengers is stuck at {to} waiting for a part. The airline pays double if you're airborne in 15 minutes.`},
   {arch:'missed_ship', t:`Cruise passengers stranded`, d:`Two passengers missed their ship. It sails from {to} soon. Double pay if you're off the ground in 15 minutes.`},
   {arch:'vip_ceo', t:`Executive needs {to} now`, d:`A CEO's meeting moved up. They'll pay double for a pilot who's rolling in 15 minutes.`},
-  {arch:'catch', t:`Fresh catch, short shelf life`, d:`A restaurant at {to} needs the morning catch before lunch service. Double pay for a fast departure.`}
+  {arch:'catch', t:`Fresh catch, short shelf life`, d:`A restaurant at {to} needs today's catch on ice before service. Double pay for a fast departure.`}
 ];
 function notifyUrgent(job){
   const body = `${job.from} → ${job.to} · ${money(job.pay)} (2× pay) · accept in ${URG_ACCEPT_MIN} min, wheels up within ${URG_TAKEOFF_MIN}`;

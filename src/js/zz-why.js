@@ -159,3 +159,19 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function netBriefFix(s
   if((j.cargo||0)<40) j.cargo=40+Math.floor((fevHash ? fevHash(j.id+'|lb') : Math.random())*60);
   const drop=j.drop && Array.isArray(j.paras) && /closes at sunset/.test(j.paras[0]||'') ? j.paras[0] : null; try{ netBrief(st, j); }catch(_){ continue; }
   if(drop){ j.paras=[drop].concat(j.paras); j.brief=j.paras; } } return L; });
+/* weather that fits the place and the hour: no "Saharan dust" or "trade-wind day" at Gatwick or O'Hare, and a calm
+   evening isn't a "glassy morning" */
+if(typeof WX!=='undefined') WX.temperate={n:`Gray and cool`,dir:[200,280],spd:[8,18],gust:.4,vis:8,wx:'-RA',cl:[['BKN',2200],['OVC',4500]],t:[8,16],cat:'MVFR',desc:`Northern weather: cooler air, a low gray deck and the odd shower. Nothing like the islands.`};
+(function(){ const base=genWx; genWx=function(st, code, force, depMin){ const w=base.apply(this, arguments); try{
+  if(AP[code] && AP[code].r==='LONG' && !w.ifr){ const p=WX.temperate; let dir=Math.round(rnd(p.dir[0],p.dir[1])/10)*10%360||360; const spd=ri(p.spd[0],p.spd[1]); const mo=(st&&st.day)?monthOf(st.day):0; const t=(mo>=5&&mo<=8)?ri(17,25):(mo>=3&&mo<=9)?ri(11,18):ri(3,10);
+    Object.assign(w,{key:'temperate', n:p.n, cat:p.cat, ifr:false, desc:p.desc, dir, spd, gust:Math.random()<p.gust?spd+ri(5,10):0, vis:p.vis, wx:p.wx, cl:p.cl, t, td:t-ri(2,5)}); }
+  else if(AP[code] && AP[code].r==='LONG' && w.ifr){ Object.assign(w,{n:'Front coming through', desc:'Low cloud, steady rain and a gusty crosswind. Instrument conditions, northern style.', wx:'RA', t:((st&&st.day&&monthOf(st.day)>=5&&monthOf(st.day)<=8)?ri(15,22):ri(4,12)), dir:Math.round(rnd(180,260)/10)*10}); w.td=w.t-ri(1,3); }
+  else if(w.key==='calm' && depMin!=null && ((depMin%1440)>=660)){ const m=depMin%1440; w.n = m<1080 ? 'Calm, glassy afternoon' : 'Calm, glassy evening'; }
+ }catch(_){} return w; }; })();
+/* New Game+ replays the story, so the story's texts, Halcón's races and the paper's front pages start over too
+   (they used to stay "already seen", so round two had none of chapter one's texts) */
+AFTER_RENDER.push(function ngFresh(){ const st=S.st; if(!st) return; const c=crime(st); if(!c.ng || st.story.done.CW1) return; const w=twW(); if(w.ngReset===c.ng) return;
+  w.ngReset=c.ng; const keep=new Set(['b1']); (typeof PHONE_POOL!=='undefined'?PHONE_POOL:[]).forEach(p=>{ if(!keep.has(p.id)) delete w.phone.seen[p.id]; });
+  w.st2={}; w.st2p={}; w.halcon={w:0,l:0}; w.gz={}; w.loan=null; try{ save(); }catch(_){} });
+/* jobs whose departure moves after the weather was drawn (night drops) keep the right "calm" label */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function calmLabel(st, L){ if(!L) return L; for(const j of L){ const w=j.wx; if(!w || w.key!=='calm' || j.dep==null) continue; const m=j.dep%1440; w.n = (m<660 && m>=300) ? 'Calm, glassy morning' : (m<1080 && m>=660) ? 'Calm, glassy afternoon' : (m>=1080 && m<1260) ? 'Calm, glassy evening' : 'Calm, still night'; } return L; });
