@@ -10,7 +10,7 @@ for(const start of ['fixture','fresh','mid']){
   const p=await b.newPage({viewport:{width:W,height:900}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n').slice(1,3).join(' ')));
   p.on('dialog',d=>d.dismiss()); p.on('popup',pp=>pp.close().catch(()=>{}));
   await p.goto('file://'+ROOT+'/index.html'); await p.evaluate(([s,start])=>{ localStorage.clear(); if(start!=='fresh') localStorage.setItem('tradewinds.career.v1',s); },[FIX,start]); await p.reload(); await p.waitForTimeout(1500);
-  const r=await p.evaluate(async([seed,n,start])=>{ const Wt=ms=>new Promise(r=>setTimeout(r,ms)); let x=seed*7919+start.length; const R=()=>{ x=(x*1103515245+12345)&0x7fffffff; return x/0x7fffffff; };
+  const reloads=[]; let r={found:[],trail:[]}; const runChunk=([seed,n,start])=>p.evaluate(async([seed,n,start])=>{ const Wt=ms=>new Promise(r=>setTimeout(r,ms)); let x=seed*7919+start.length; const R=()=>{ x=(x*1103515245+12345)&0x7fffffff; return x/0x7fffffff; };
     const found=[]; const trail=[];
     // never leave the page, wipe the career, or open files and system dialogs
     const SKIP=/del|reset|wipe|new-career|ng-start|quit|bug-copy|export|import|open-logs|open-folder|copy|share|download|print|panel-install|panel-setup|restart|twitch|stream-|mk-|market|login|sign|license-key|lic-|tts-key|choose-sync|sync-dir|file/i;
@@ -22,20 +22,25 @@ for(const start of ['fixture','fresh','mid']){
       if(!els.length){ await Wt(50); continue; }
       // a scene on screen gets clicked through most of the time, as a player would
       const cut=els.find(e=>e.classList&&e.classList.contains('cut')); const el=(cut&&R()<0.7)?cut:els[Math.floor(R()*els.length)];
-      const label=(el.tagName+'['+((el.dataset&&el.dataset.act)||el.id||'')+'] '+(el.textContent||'').trim().slice(0,30)).replace(/\s+/g,' '); trail.push(label); if(trail.length>12) trail.shift();
+      const label=(el.tagName+'['+((el.dataset&&el.dataset.act)||el.id||'')+'] '+(el.textContent||'').trim().slice(0,30)).replace(/\s+/g,' '); trail.push(label); if(trail.length>12) trail.shift(); try{ sessionStorage.setItem('monkey.last', trail.slice(-4).join(' > ')); }catch(_){}
       try{
         if(el.tagName==='SELECT'){ const o=el.options; if(o.length){ el.selectedIndex=Math.floor(R()*o.length); el.dispatchEvent(new Event('change',{bubbles:true})); } }
         else if(el.tagName==='INPUT' && el.type==='checkbox'){ el.click(); }
         else if(el.tagName==='INPUT' && el.type==='range'){ el.value=String(+el.min+(+el.max-+el.min)*R()); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); }
         else if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'){ const vals=['','0','-5','999999999','Ana','<b>x</b>','12.5','abc',' ']; el.value=vals[Math.floor(R()*vals.length)]; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); }
-        else el.click();
+        else if(typeof el.click==='function') el.click(); else el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
       }catch(e){ found.push('click threw: '+e.message+' on '+label); }
       await Wt(25+Math.floor(R()*40));
       if(i%25===0){ scan('after '+label); if(S.st && typeof rest==='function' && R()<0.15){ try{ rest(S.st); render(); }catch(e){ found.push('rest: '+e.message); } } }
       if(S.st && S.st.active && S.st.active.started && R()<0.05){ const sk=document.querySelector('[data-act="test-skip"]'); if(sk) sk.click(); else if(typeof uiP==='function'){ uiP().testSkip=true; } }
       if(found.length>30) break;
     }
-    return {found:[...new Set(found)].slice(0,25), trail, day:S.st&&S.st.day, flights:S.st&&S.st.flights, view:S.view}; },[SEED,N,start]).catch(e=>({found:['evaluate failed: '+e.message],trail:[]}));
+    return {found:[...new Set(found)].slice(0,25), trail, day:S.st&&S.st.day, flights:S.st&&S.st.flights, view:S.view}; },[seed,n,start]);
+  for(let chunk=0; chunk<Math.ceil(N/100); chunk++){
+    try{ const c=await runChunk([SEED*1000+chunk, 100, chunk?'cont':start]); r.found.push(...c.found); r.trail=c.trail; r.day=c.day; r.flights=c.flights; r.view=c.view; if(r.found.length>30) break; }
+    catch(e){ if(!/destroyed|navigation/.test(e.message)){ r.found.push('evaluate failed: '+e.message); break; }
+      await p.waitForLoadState().catch(()=>{}); await p.waitForTimeout(1500); const last=await p.evaluate(()=>sessionStorage.getItem('monkey.last')).catch(()=>'?'); reloads.push(last); if(reloads.length>5) break; } }
+  if(reloads.length) r.found.push('the page reloaded '+reloads.length+'x after: '+[...new Set(reloads)].join(' || '));
   const all=[...r.found, ...[...new Set(errs)].map(e=>'script error: '+e)];
   if(all.length) bad++;
   report.push(`${start}: ${all.length?'\n    '+all.slice(0,12).join('\n    ')+'\n    last clicks: '+r.trail.join(' > '):'ok'} (day ${r.day}, ${r.flights} flights, ended on ${r.view})`);
