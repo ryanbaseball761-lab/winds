@@ -55,7 +55,7 @@ function timeLabel(min){ const m=((min%1440)+1440)%1440; if(m<345||m>=1125) retu
 function wxWeights(st){
   const mo = monthOf(st.day);
   if(mo>=7 && mo<=9) return {trades:30,calm:10,dust:10,showers:20,wave:15,tstorm:15};
-  if(mo>=10 || mo<=2) return {trades:40,calm:15,showers:15,north:20,wave:5,tstorm:5};
+  if(mo>=10 || mo<=2) return mo===10 ? {trades:40,calm:15,showers:15,north:10,wave:10,tstorm:5} : {trades:45,calm:15,showers:20,north:20};
   return {trades:40,calm:15,dust:20,showers:15,wave:5,tstorm:5};
 }
 function genWx(st, code, force, depMin){
@@ -195,7 +195,7 @@ function checkrideReady(st, rid){
   (r.after||[]).forEach(x=>{ if(!st.ratings[x]) miss.push(`${RATINGS[x].n} first`); });
   if(r.hours && st.minutes/60 < r.hours) miss.push(`${r.hours} hours flown here (you have ${(st.minutes/60).toFixed(1)})`);
   if(r.flights && st.flights < r.flights) miss.push(`${r.flights} flights (you have ${st.flights})`);
-  if(r.cash && st.cash < r.cash) miss.push(`${money(r.cash)} in the bank`);
+  if(r.cash && st.cash < r.cash) miss.push(`${money(r.cash)} cash on hand`);
   if(st.cooldown[rid] && st.cooldown[rid] > st.day) miss.push(`a day's rest before a retest`);
   return {ok:!miss.length, miss};
 }

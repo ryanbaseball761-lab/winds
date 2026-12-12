@@ -56,6 +56,8 @@ function coldOpenShots(){ const st=S.st; if(!st || (st.log||[]).length>0 || st.s
 /* ---- units: imperial or metric everywhere ---- */
 function toMetric(t){ return t.replace(/(\d[\d,]*(?:\.\d+)?)\s?lb\b/g,(m,n)=>`${Math.round(Number(n.replace(/,/g,''))*0.4536).toLocaleString()} kg`).replace(/(\d[\d,]*(?:\.\d+)?)\s?gal\b/g,(m,n)=>`${Math.round(Number(n.replace(/,/g,''))*3.785).toLocaleString()} L`); }
 
+function perVol(p){ const met=(typeof uiP==='function')&&S.st&&uiP().metric; return met?`$${(p/3.785).toFixed(2)}/L`:`$${p.toFixed(2)}/gal`; }
+
 /* ---- volume per channel: voices, music, effects ---- */
 function voiceVol(){ return voiceVolBase()*volOf('voice')/0.8*0.8; }
 

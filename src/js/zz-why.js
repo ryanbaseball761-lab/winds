@@ -175,7 +175,7 @@ AFTER_RENDER.push(function ngFresh(){ const st=S.st; if(!st) return; const c=cri
   w.ngReset=c.ng; const keep=new Set(['b1']); (typeof PHONE_POOL!=='undefined'?PHONE_POOL:[]).forEach(p=>{ if(!keep.has(p.id)) delete w.phone.seen[p.id]; });
   w.st2={}; w.st2p={}; w.halcon={w:0,l:0}; w.gz={}; w.loan=null; try{ save(); }catch(_){} });
 /* jobs whose departure moves after the weather was drawn (night drops) keep the right "calm" label */
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function calmLabel(st, L){ if(!L) return L; for(const j of L){ const w=j.wx; if(!w || w.key!=='calm' || j.dep==null) continue; const m=j.dep%1440; w.n = (m<660 && m>=300) ? 'Calm, glassy morning' : (m<1080 && m>=660) ? 'Calm, glassy afternoon' : (m>=1080 && m<1260) ? 'Calm, glassy evening' : 'Calm, still night'; } return L; });
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function calmLabel(st, L){ if(!L) return L; for(const j of L){ const w=j.wx; if(!w || j.dep==null) continue; const mm=j.dep%1440; if(w.key==='tstorm'){ w.n=(mm>=660&&mm<1080)?'Afternoon thunderstorms':(mm>=1080&&mm<1260)?'Evening thunderstorms':(mm>=300&&mm<660)?'Morning thunderstorms':'Night thunderstorms'; continue; } if(w.key==='trades'){ w.n=(mm>=360&&mm<1140)?'Classic trade-wind day':'Classic trade-wind night'; continue; } if(w.key!=='calm') continue; const m=j.dep%1440; w.n = (m<660 && m>=300) ? 'Calm, glassy morning' : (m<1080 && m>=660) ? 'Calm, glassy afternoon' : (m>=1080 && m<1260) ? 'Calm, glassy evening' : 'Calm, still night'; } return L; });
 /* jobs whose story names a time of day leave at a time that fits it: the morning mail in the morning, the eye surgeon
    before his 7 a.m. clinic, tonight's fish before tonight, this afternoon's deal before the afternoon */
 const ARCH_WINDOW={doctor:[300,540], vip_ceo:[360,840], catch:[420,1050], chef:[420,1050], band:[420,1140], mail:[300,720], rosa:[300,660], vip_celeb:[240,480], sail:[360,1020], election:[420,1140], divers:[420,960]};
@@ -226,3 +226,13 @@ window.addEventListener('click', e=>{ const b=e.target.closest('[data-act="crime
   Object.defineProperty(LANDING.smooth,'n',{configurable:true,get(){ const t=T(); return `Smooth (${t[0]}–${t[1]} fpm)`; }});
   Object.defineProperty(LANDING.firm,'n',{configurable:true,get(){ const t=T(); return `Firm (${t[1]}–${t[2]} fpm)`; }});
   Object.defineProperty(LANDING.hard,'n',{configurable:true,get(){ return `Hard (${T()[2]} fpm or more)`; }}); })();
+/* electrical failure wording: turbine aircraft have starter-generators, not an alternator and ammeter */
+(function(){ try{ const E=SCEN.electrical; if(!E) return; const base={text:E.text, book:E.book.slice()};
+  const turb=()=>{ const st=S&&S.st; const j=st&&((st.active&&st.active.job)||(st.last&&st.last.job)); const a=j&&AC[j.ac]; return !!a && (a.cls==='turbo'||a.cls==='jet'||j.ac==='PC6'); };
+  const sw=t=>t.replace(/alternator warning comes on and the ammeter shows a discharge/,'generator warning comes on and the load meter drops to zero').replace(/Reset the alternator/,'Reset the generator');
+  Object.defineProperty(E,'text',{get(){ return turb()?sw(base.text):base.text; }, configurable:true});
+  Object.defineProperty(E,'book',{get(){ return turb()?base.book.map(sw):base.book; }, configurable:true}); }catch(_){} })();
+/* rough engine in a twin (the Goose): you still have the other engine, so the single-engine glide advice doesn't fit */
+(function(){ try{ const E=SCEN.rough_engine; if(!E) return; const base=E.book.slice();
+  const twin=()=>{ const st=S&&S.st; const j=st&&((st.active&&st.active.job)||(st.last&&st.last.job)); return !!j && (['GOOSE','DC3','DHC6','KA350','DA62'].includes(j.ac) || (AC[j.ac]&&AC[j.ac].cls==='twin')); };
+  Object.defineProperty(E,'book',{get(){ return twin() ? [`Fly the airplane first: hold blue line (Vyse), keep it straight with rudder and trim.`, `Run the rough-engine checklist on the sick engine: mixture, fuel selector and magnetos. If it gets worse, shut it down and feather it.`, base[2], `Plan your arrival for one engine: a longer runway, a wider pattern and no go-around if you can help it.`] : base; }, configurable:true}); }catch(_){} })();

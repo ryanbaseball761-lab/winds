@@ -278,12 +278,12 @@ function capWear(st, job, res, out, before){
 /* Weekly challenges and personal records (not after a crash). */
 function weeklyAndRecords(st, job, f, res, out){
   const W=weeklyState(st); const to=st.log[0]?st.log[0].to:job.to; const c={st,job,f,res,out,to,fpm:f.verified?f.simFpm:null};
-  for(const ch of weekPicks(W.key)){ if(W.done[ch.id]) continue;
+  for(const ch of weekPicks(W.key, st)){ if(W.done[ch.id]) continue;
     if(ch.set){ W.sets[ch.id]=W.sets[ch.id]||[]; const k=ch.key(c); if(k && !W.sets[ch.id].includes(k)) W.sets[ch.id].push(k); W.prog[ch.id]=W.sets[ch.id].length; }
     else if(ch.test(c)) W.prog[ch.id]=(W.prog[ch.id]||0)+1;
     if((W.prog[ch.id]||0)>=ch.goal){ W.done[ch.id]=true; txn(st, ch.cash, 'Gifts & windfalls', `Weekly challenge: ${ch.n}`); st.reputation=clamp(st.reputation+2,0,100); out.pay+=ch.cash; out.gift=(out.gift||0)+ch.cash; out.notes.push(`Weekly challenge complete: ${ch.n}! +${money(ch.cash)}, reputation +2.`); }
   }
-  if(!W.champ && weekPicks(W.key).every(ch=>W.done[ch.id])){ W.champ=true; txn(st, 1000, 'Gifts & windfalls', 'Weekly champion'); out.pay+=1000; out.gift=(out.gift||0)+1000; out.notes.push(`All three weekly challenges done. Weekly champion bonus: ${money(1000)}.`); st.weeksWon=(st.weeksWon||0)+1; }
+  if(!W.champ && weekPicks(W.key, st).every(ch=>W.done[ch.id])){ W.champ=true; txn(st, 1000, 'Gifts & windfalls', 'Weekly champion'); out.pay+=1000; out.gift=(out.gift||0)+1000; out.notes.push(`All three weekly challenges done. Weekly champion bonus: ${money(1000)}.`); st.weeksWon=(st.weeksWon||0)+1; }
   const R = st.records = st.records || {};
   const nm = plan(job).dist;
   if(f.verified && !f.watched && f.landing!=='hard' && f.landing!=='crash' && (R.fpm==null || f.simFpm < R.fpm.v)) { const had=R.fpm!=null; R.fpm={v:f.simFpm, at:`${job.from}→${to}`, day:st.day}; if(had) out.notes.push(`New personal record: softest landing, ${f.simFpm} fpm.`); }

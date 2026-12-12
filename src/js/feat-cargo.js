@@ -22,7 +22,7 @@ const LOADS={
 function loadKind(job){ return job.network ? 'network' : (job.cat==='cargo' || (!job.pax && job.cargo)) ? 'cargo' : 'pax'; }
 function loadEligible(job){ return job && job.kind!=='story' && job.kind!=='check' && !job.practice && !job.company && !job.airline && !job.request && !job.scen; }
 function loadOpts(job){ const A=AC[job.ac]||{}; const L=LOADS[loadKind(job)]||[];
-  return L.filter(o=>{ if(o.heavy){ const free=(A.useful||0)-(job.pax||0)*200-(job.cargoBase!=null?job.cargoBase:(job.cargo||0)); return free>350; } if(o.k==='fresh' && (job.local || ['catch','chef'].includes(job.arch))) return false; if(o.k==='premium' && ['medevac_jet','school','medical','relief','priest'].includes(job.arch)) return false; if(o.k==='mail' && job.arch==='mail') return false; return true; }); }
+  return L.filter(o=>{ if(o.heavy){ const free=(A.useful||0)-(job.pax||0)*200-(job.cargoBase!=null?job.cargoBase:(job.cargo||0)); return free>350; } if(o.k==='fresh' && (job.local || ['catch','chef'].includes(job.arch))) return false; if(o.k==='premium' && ['medevac_jet','school','medical','relief','priest'].includes(job.arch)) return false; if(o.k==='mail' && job.arch==='mail') return false; if(o.k==='scenic' && (job.urgent || job.local || (job.dep!=null && typeof isNight==='function' && isNight(job.dep)))) return false; return true; }); }
 function loadOf(a){ const job=a&&a.job; if(!job||!job.load) return null; return (LOADS[loadKind(job)]||[]).find(o=>o.k===job.load)||null; }
 function loadPick(k){ const a=S.st&&S.st.active; if(!a||a.started||!loadEligible(a.job)) return; const job=a.job; const o=loadOpts(job).find(x=>x.k===k); if(!o) return;
   if(job.payBase==null) job.payBase=job.pay; if(job.cargoBase==null) job.cargoBase=job.cargo||0;
@@ -42,7 +42,7 @@ AFTER_RENDER.push(function loadSheet(){ const st=S.st, a=st&&st.active; if(S.vie
 /* the printed waybill */
 AFTER_RENDER.push(function waybill(){ const st=S.st, a=st&&st.active; if(S.view!=='flight'||!a||a.started||S.showResult||S.debrief||!loadEligible(a.job)) return; const m=document.querySelector('main'); if(!m||m.querySelector('.waybill')) return; const ls=m.querySelector('.load-sheet'); if(!ls) return;
   const j=a.job, o=loadOf(a), to=j.local?j.from:j.to; const net=!!j.network; const no=('000000'+(hashStr(j.id)%1000000)).slice(-6);
-  const contents=[net?'unmarked bags':j.cargoLabel||j.label||(j.pax?`${j.pax} passenger${j.pax>1?'s':''}`:'general freight')].concat(o&&o.label?[o.label]:[]);
+  const contents=[net?'unmarked bags':j.cargoLabel||(j.pax?`${j.pax} passenger${j.pax>1?'s':''} and bags`:j.label||'general freight')].concat(o&&o.label?[o.label]:[]);
   ls.insertAdjacentHTML('beforeend', `<div class="waybill${net?' wb-net':''}" aria-label="Waybill"><div class="wb-top"><span>${net?'NO PAPERWORK':'AIR WAYBILL'}</span><span class="mono">${net?'— — —':'CW '+no}</span></div>
     <div class="wb-row"><span>From</span><b class="mono">${esc(j.from)}</b><span>To</span><b class="mono">${esc(to)}</b></div>
     <div class="wb-row"><span>Contents</span><b>${contents.map(esc).join(' + ')}</b></div>

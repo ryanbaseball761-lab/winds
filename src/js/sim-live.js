@@ -207,7 +207,7 @@ function takeover(o){ document.querySelectorAll('.takeover').forEach(x=>x.remove
 function openOrders(a, how){
   if(a && !a.opened && nearDestination(a)) return;   // too late in the flight: it stays sealed
   /* a weather emergency under a clear sky becomes a different emergency */
-  if(a && !a.opened && WX_SCEN.has(a.job.scen) && skyIsClear()){ const alt=['rough_engine','electrical','pax_medical','runway_closed'].filter(k=>SCEN[k] && (SCEN[k].cls==='*' || SCEN[k].cls.includes(AC[a.job.ac].cls)) && (!SCEN[k].pax || a.job.pax>0));
+  if(a && !a.opened && WX_SCEN.has(a.job.scen) && skyIsClear()){ const alt=['rough_engine','electrical','pax_medical','runway_closed'].filter(k=>SCEN[k] && (SCEN[k].cls==='*' || SCEN[k].cls.includes(AC[a.job.ac].cls)) && (!SCEN[k].pax || a.job.pax>0) && (k!=='pax_medical' || (a.job.pax||0)>=2) && (k!=='vip_change' || a.job.vip));
     if(alt.length) a.job.scen=pick(alt); else { a.job.scen=null; return; } }
   if(testMode()) return;
   if(a.opened) return; a.opened=true; a.scenAt=Date.now(); a.scenPlan=scenarioPlan(a); save();

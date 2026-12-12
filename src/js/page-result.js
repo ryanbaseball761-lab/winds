@@ -74,7 +74,7 @@ function resultView(){
       ${failedCheckride?`<section class="panel signoff"><div><p class="label">Didn't pass this time</p><h3>Retest tomorrow, or keep the story moving</h3><p class="small muted">The examiner can sign you off now so the next chapters open. You can still retake the checkride any time for the practice.</p></div><button class="btn primary" data-act="signoff" data-r="${job.rating}">Sign me off and continue</button></section>`:''}
       <div class="calm-more-in"><div class="grid-2">
         <section class="panel"><h2>Scorecard</h2><div class="scroll-x" style="margin-top:8px"><table><thead><tr><th>Item</th><th class="num">Points</th><th class="num">Max</th></tr></thead><tbody>${res.parts.map(p=>`<tr><td style="white-space:normal">${esc(p[0])}</td><td class="num">${p[1]}</td><td class="num">${p[2]}</td></tr>`).join('')}</tbody></table></div></section>
-        ${sc?`<section class="teach"><h3>By the book: ${esc(sc.n)}</h3><ul class="tight small">${sc.book.map(b=>`<li>${esc(b)}</li>`).join('')}</ul></section>`:'<div></div>'}
+        ${sc?`<section class="teach"><h3>By the book: ${esc(sc.n)}</h3><ul class="tight small">${sc.book.map(b=>`<li>${esc((AC[job.ac]&&AC[job.ac].fuel!=='avgas'&&/carb heat \(if fitted\), mixture/.test(b))?'Run the rough-engine checklist: fuel selector and fuel pump, ignition on, check the engine instruments and warnings, then hold a gentle power setting.':b)}</li>`).join('')}</ul></section>`:'<div></div>'}
       </div></div>
       <div class="calm-more-in">${cardSection()}</div>
     </div></details></main>`;

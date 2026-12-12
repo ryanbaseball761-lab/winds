@@ -18,7 +18,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="own
 
 /* ---- 3. cheapest fuel nearby (map) ---- */
 function cheapFuelHTML(st,k){ try{ const near=Object.keys(AP).filter(x=>!AP[x].water && distNm(AP[k],AP[x])<=120).map(x=>[x,fuelPrice(st,x,'avgas')]).sort((a,b)=>a[1]-b[1]); const here=fuelPrice(st,k,'avgas'), best=near[0]; if(!best) return '';
-  return `<p class="muted" style="margin:4px 0 0">Avgas here: $${here.toFixed(2)}/gal.${best[0]!==k?` Cheapest within 120 nm: ${esc(AP[best[0]].isl)} (${best[0]}), $${best[1].toFixed(2)}.`:' The cheapest around.'}</p>`; }catch(_){ return ''; } }
+  return `<p class="muted" style="margin:4px 0 0">Avgas here: ${perVol(here)}.${best[0]!==k?` Cheapest within 120 nm: ${esc(AP[best[0]].isl)} (${best[0]}), ${perVol(best[1])}.`:' The cheapest around.'}</p>`; }catch(_){ return ''; } }
 (function(){ const o=apInfoHTML; apInfoHTML=function(st,k){ return o(st,k).replace(/<\/div>$/, cheapFuelHTML(st,k)+'</div>'); }; })();
 
 /* ---- 6. Reyes warns you when customs sets up ---- */

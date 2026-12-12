@@ -13,14 +13,15 @@ const WEEKLY = [
 ];
 function isoWeek(d=new Date()){ const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); const day=t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-day); const y=t.getUTCFullYear(); const w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7); return `${y}-W${String(w).padStart(2,'0')}`; }
 function weekEnds(){ const d=new Date(); const day=d.getDay()||7; const end=new Date(d); end.setDate(d.getDate()+(7-day)); end.setHours(23,59,0,0); const h=Math.max(0,Math.round((end-d)/36e5)); return h>48?`${Math.round(h/24)} days left`:`${h} h left`; }
-function weekPicks(key){ let h=0; for(const ch of key) h=(h*131+ch.charCodeAt(0))>>>0; const pool=WEEKLY.slice(); const out=[]; while(out.length<3){ h=(h*1103515245+12345)>>>0; out.push(pool.splice(h%pool.length,1)[0]); } return out; }
+function weekPicks(key, st){ if(st && st.weekly && st.weekly.key===key && Array.isArray(st.weekly.picks)){ const P=st.weekly.picks.map(id=>WEEKLY.find(w=>w.id===id)).filter(Boolean); if(P.length===3) return P; }
+  let h=0; for(const ch of key) h=(h*131+ch.charCodeAt(0))>>>0; const pool=WEEKLY.filter(w=> !st || ((w.id!=='record' && w.id!=='weather') || window.TW_STANDALONE || (st.weekly&&st.weekly.prog&&st.weekly.prog[w.id])) && (w.id!=='chapter' || (typeof STORY!=='undefined' && STORY.some(m=>!(st.story&&st.story.done||{})[m.id])))); const out=[]; while(out.length<3){ h=(h*1103515245+12345)>>>0; out.push(pool.splice(h%pool.length,1)[0]); } if(st && st.weekly && st.weekly.key===key) st.weekly.picks=out.map(c=>c.id); return out; }
 function weeklyState(st){ const key=isoWeek(); if(!st.weekly || st.weekly.key!==key) st.weekly={key, prog:{}, sets:{}, done:{}, champ:false}; return st.weekly; }
 function seasonOf(st){ const d=new Date(Date.UTC(2026,5,1)+ (st.day-1)*864e5); const m=d.getUTCMonth();
   return m>=5 && m<=10 ? {n:`Hurricane season`, d:`June to November. Tropical waves and storms roll through. Relief flights pay well; watch the forecasts.`, c:'#3d5a80'}
     : m===11 || m<=3 ? {n:`High season`, d:`Winter tourists flood the islands. More VIP and charter work, busier airports.`, c:'#d9532f'}
     : {n:`Shoulder season`, d:`Quieter skies between the winter rush and the storms.`, c:'#0b746f'}; }
 function weeklyBase(st){
-  const W=weeklyState(st); const picks=weekPicks(W.key); const s=seasonOf(st);
+  const W=weeklyState(st); const picks=weekPicks(W.key, st); const s=seasonOf(st);
   return `<section class="panel stack weekly"><div class="row between"><div><p class="label">This week · ${esc(W.key)}</p><h3>Weekly challenges</h3></div><span class="chip">${weekEnds()}</span></div>
     ${picks.map(ch=>{ const p=Math.min(ch.goal, W.prog[ch.id]||0); const done=!!W.done[ch.id]; return `<div class="wk ${done?'done':''}"><div class="row between" style="gap:6px"><b>${done?'✓ ':''}${esc(ch.n)}</b><span class="mono small">${p}/${ch.goal}</span></div><p class="tiny muted">${esc(ch.d)} Reward ${money(ch.cash)}.</p><div class="meter"><i style="width:${p/ch.goal*100}%"></i></div></div>`; }).join('')}
     <p class="tiny muted">${W.champ?'You\'re this week\'s champion. New challenges arrive Monday.':'Finish all three for a $1,000 champion bonus.'}</p>

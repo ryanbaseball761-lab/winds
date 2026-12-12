@@ -1432,7 +1432,7 @@ function timeLabel(min){ const m=((min%1440)+1440)%1440; if(m<345||m>=1125) retu
 function wxWeights(st){
   const mo = monthOf(st.day);
   if(mo>=7 && mo<=9) return {trades:30,calm:10,dust:10,showers:20,wave:15,tstorm:15};
-  if(mo>=10 || mo<=2) return {trades:40,calm:15,showers:15,north:20,wave:5,tstorm:5};
+  if(mo>=10 || mo<=2) return mo===10 ? {trades:40,calm:15,showers:15,north:10,wave:10,tstorm:5} : {trades:45,calm:15,showers:20,north:20};
   return {trades:40,calm:15,dust:20,showers:15,wave:5,tstorm:5};
 }
 function genWx(st, code, force, depMin){
@@ -1572,7 +1572,7 @@ function checkrideReady(st, rid){
   (r.after||[]).forEach(x=>{ if(!st.ratings[x]) miss.push(`${RATINGS[x].n} first`); });
   if(r.hours && st.minutes/60 < r.hours) miss.push(`${r.hours} hours flown here (you have ${(st.minutes/60).toFixed(1)})`);
   if(r.flights && st.flights < r.flights) miss.push(`${r.flights} flights (you have ${st.flights})`);
-  if(r.cash && st.cash < r.cash) miss.push(`${money(r.cash)} in the bank`);
+  if(r.cash && st.cash < r.cash) miss.push(`${money(r.cash)} cash on hand`);
   if(st.cooldown[rid] && st.cooldown[rid] > st.day) miss.push(`a day's rest before a retest`);
   return {ok:!miss.length, miss};
 }
@@ -1861,8 +1861,8 @@ const ACH = [
   {id:'five10',n:`Five Stars`,d:`Earn ten five-star reviews.`,t:s=>(s.reviews||[]).filter(r=>r.stars===5).length>=10},
   {id:'bonus10',n:`Overachiever`,d:`Complete ten bonus objectives.`,t:s=>(s.stats.bonus||0)>=10},
   {id:'verified',n:`Black Box`,d:`Complete a flight recorded by MSFS.`,t:s=>s.log.some(l=>l.verified)},
-  {id:'k100',n:`Six Figures`,d:`Have $100,000 in the bank.`,t:s=>s.cash>=100000},
-  {id:'m1',n:`Millionaire`,d:`Have $1,000,000 in the bank.`,t:s=>s.cash>=1000000},
+  {id:'k100',n:`Six Figures`,d:`Have $100,000 in the bank.`,t:s=>s.cash+((s.fin&&s.fin.savings)||0)>=100000},
+  {id:'m1',n:`Millionaire`,d:`Have $1,000,000 in the bank.`,t:s=>s.cash+((s.fin&&s.fin.savings)||0)>=1000000},
   {id:'founder',n:`Founder`,d:`Start your own company.`,t:s=>!!s.company},
   {id:'fleet3',n:`Fleet Builder`,d:`Own three aircraft.`,t:s=>!!s.company&&s.company.fleet.length>=3},
   {id:'coral',n:`Coral Wing Family`,d:`Finish the Coral Wing chapters.`,t:s=>!!s.story.done.CW4},
@@ -2321,7 +2321,7 @@ document.addEventListener('click', e=>{
     case 'map-zoom': S.mapZoom=b.dataset.z; S.keepScroll=true; render(); return;
     case 'accept': { const job = st.jobs.find(j=>j.id===b.dataset.id); if(!job) return; st.jobs = st.jobs.filter(j=>j.id!==job.id); st.followups=(st.followups||[]).filter(x=>x.id!==job.id); st.active={job, accepted:Date.now()}; save(); S.debrief=false; S.showResult=false; go('flight'); return; }
     case 'accept-story': { const m = STORY.find(x=>x.id===b.dataset.id); const sel = document.querySelector(`[data-story-ac="${m.id}"]`); const acs = storyAircraft(st,m); const acId = sel?sel.value:acs[0]; if(!acId) return; st.active={job:storyJob(st,m,acId), accepted:Date.now()}; save(); S.showResult=false; go('flight'); return; }
-    case 'deadhead': { const to=b.dataset.to; if(!to||!AP[to]) return; const d=deadheadCost(st,to); if(st.cash<d.cost) return; txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${AP[to].isl}`, `Rode in the back of an airliner to ${AP[to].n}. ${money(d.cost)} for the ticket and a window seat.`, [], 'travel'); save(); toast(`You're now at ${to}.`); render(); window.scrollTo(0,0); return; }
+    case 'deadhead': { const to=b.dataset.to; if(!to||!AP[to]) return; const d=deadheadCost(st,to); if(st.cash<d.cost) return; txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${AP[to].isl}`, `Rode in the back of ${longestRwy(AP[to])>=5000&&!AP[to].water?'an airliner':'a commuter plane'} to ${AP[to].n}. ${money(d.cost)} for the ticket and a window seat.`, [], 'travel'); save(); toast(`You're now at ${to}.`); render(); window.scrollTo(0,0); return; }
     case 'rest': { const net = rest(st); save(); toast(net!=null ? `New day. Company net yesterday: ${money(net)}` : `New day. Fresh jobs are posted.`); render(); window.scrollTo(0,0); return; }
     case 'start': st.active.started = Date.now(); save(); S.keepScroll=true; render(); simArm(); return;
     case 'open': S.confirm='open'; S.keepScroll=true; render(); return;
@@ -2587,7 +2587,7 @@ function companyView(){
       <p class="label">Own wings</p><h1 style="font-size:32px">Start your own company</h1>
       <p class="brief">An Air Operator Certificate lets you buy aircraft, fly charters under your own name, and put hired pilots on scheduled routes that earn while you rest. Revenue is much bigger. So are the bills: fuel, maintenance, insurance, hangar fees, wages and loan payments.</p>
       ${st.voucher?`<div class="notice"><b>Mari's partnership discount:</b> ${Math.round(st.voucher*100)}% off your first aircraft.</div>`:''}
-      <ul class="tight"><li>Commercial Pilot license ${st.ratings.COMM?'<span class="chip good">Done</span>':''}</li><li>${R.req.hours} hours flown here <span class="mono small">(${(st.minutes/60).toFixed(1)})</span></li><li>${money(R.req.cash)} in the bank <span class="mono small">(${money(st.cash)})</span></li><li>Certificate fee: ${money(R.fee)}</li></ul>
+      <ul class="tight"><li>Commercial Pilot license ${st.ratings.COMM?'<span class="chip good">Done</span>':''}</li><li>${R.req.hours} hours flown here <span class="mono small">(${(st.minutes/60).toFixed(1)})</span></li><li>${money(R.req.cash)} cash on hand <span class="mono small">(${money(st.cash)}${(st.fin&&st.fin.savings>=1)?`, plus ${money(st.fin.savings)} in savings`:''})</span></li><li>Certificate fee: ${money(R.fee)}</li></ul>
       ${chk.ok ? `<form id="co-form" class="form-grid" style="align-items:end"><label class="field"><span>Company name</span><input id="coname" type="text" required maxlength="40" placeholder="e.g. Leeward Air Charter"></label><div><button class="btn action" type="submit">Apply and pay ${money(R.fee)}</button></div></form>` : `<p class="small muted">Not yet: ${esc((chk.miss||[]).join(' · '))}</p>`}
     </section></main>`;
   }
@@ -3299,14 +3299,15 @@ const WEEKLY = [
 ];
 function isoWeek(d=new Date()){ const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); const day=t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-day); const y=t.getUTCFullYear(); const w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7); return `${y}-W${String(w).padStart(2,'0')}`; }
 function weekEnds(){ const d=new Date(); const day=d.getDay()||7; const end=new Date(d); end.setDate(d.getDate()+(7-day)); end.setHours(23,59,0,0); const h=Math.max(0,Math.round((end-d)/36e5)); return h>48?`${Math.round(h/24)} days left`:`${h} h left`; }
-function weekPicks(key){ let h=0; for(const ch of key) h=(h*131+ch.charCodeAt(0))>>>0; const pool=WEEKLY.slice(); const out=[]; while(out.length<3){ h=(h*1103515245+12345)>>>0; out.push(pool.splice(h%pool.length,1)[0]); } return out; }
+function weekPicks(key, st){ if(st && st.weekly && st.weekly.key===key && Array.isArray(st.weekly.picks)){ const P=st.weekly.picks.map(id=>WEEKLY.find(w=>w.id===id)).filter(Boolean); if(P.length===3) return P; }
+  let h=0; for(const ch of key) h=(h*131+ch.charCodeAt(0))>>>0; const pool=WEEKLY.filter(w=> !st || ((w.id!=='record' && w.id!=='weather') || window.TW_STANDALONE || (st.weekly&&st.weekly.prog&&st.weekly.prog[w.id])) && (w.id!=='chapter' || (typeof STORY!=='undefined' && STORY.some(m=>!(st.story&&st.story.done||{})[m.id])))); const out=[]; while(out.length<3){ h=(h*1103515245+12345)>>>0; out.push(pool.splice(h%pool.length,1)[0]); } if(st && st.weekly && st.weekly.key===key) st.weekly.picks=out.map(c=>c.id); return out; }
 function weeklyState(st){ const key=isoWeek(); if(!st.weekly || st.weekly.key!==key) st.weekly={key, prog:{}, sets:{}, done:{}, champ:false}; return st.weekly; }
 function seasonOf(st){ const d=new Date(Date.UTC(2026,5,1)+ (st.day-1)*864e5); const m=d.getUTCMonth();
   return m>=5 && m<=10 ? {n:`Hurricane season`, d:`June to November. Tropical waves and storms roll through. Relief flights pay well; watch the forecasts.`, c:'#3d5a80'}
     : m===11 || m<=3 ? {n:`High season`, d:`Winter tourists flood the islands. More VIP and charter work, busier airports.`, c:'#d9532f'}
     : {n:`Shoulder season`, d:`Quieter skies between the winter rush and the storms.`, c:'#0b746f'}; }
 function weeklyBase(st){
-  const W=weeklyState(st); const picks=weekPicks(W.key); const s=seasonOf(st);
+  const W=weeklyState(st); const picks=weekPicks(W.key, st); const s=seasonOf(st);
   return `<section class="panel stack weekly"><div class="row between"><div><p class="label">This week · ${esc(W.key)}</p><h3>Weekly challenges</h3></div><span class="chip">${weekEnds()}</span></div>
     ${picks.map(ch=>{ const p=Math.min(ch.goal, W.prog[ch.id]||0); const done=!!W.done[ch.id]; return `<div class="wk ${done?'done':''}"><div class="row between" style="gap:6px"><b>${done?'✓ ':''}${esc(ch.n)}</b><span class="mono small">${p}/${ch.goal}</span></div><p class="tiny muted">${esc(ch.d)} Reward ${money(ch.cash)}.</p><div class="meter"><i style="width:${p/ch.goal*100}%"></i></div></div>`; }).join('')}
     <p class="tiny muted">${W.champ?'You\'re this week\'s champion. New challenges arrive Monday.':'Finish all three for a $1,000 champion bonus.'}</p>
@@ -3735,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.65';
+const TW_VERSION = '0.99.66';
 
 /* ---------- live map ---------- */
 
@@ -4918,7 +4919,7 @@ function chapterAction(st, m, availSet, small){
 
 /* deadhead to the start airport and open the chapter in one tap */
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="story-go"]'); if(!b||!S.st) return; e.stopImmediatePropagation(); const st=S.st; const m=STORY.find(x=>x.id===b.dataset.id); if(!m || st.active) return;
-  const to=m.from; if(st.loc!==to){ const d=deadheadCost(st,to); if(st.cash<d.cost){ toast(`You need ${money(d.cost)} for the ticket to ${to}.`); return; } txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${AP[to].isl}`, `Rode in the back of an airliner to ${AP[to].n} for "${m.title}".`, [], 'travel'); }
+  const to=m.from; if(st.loc!==to){ const d=deadheadCost(st,to); if(st.cash<d.cost){ toast(`You need ${money(d.cost)} for the ticket to ${to}.`); return; } txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${AP[to].isl}`, `Rode in the back of ${longestRwy(AP[to])>=5000&&!AP[to].water?'an airliner':'a commuter plane'} to ${AP[to].n} for "${m.title}".`, [], 'travel'); }
   const acs=storyAircraft(st,m); if(!acs.length){ save(); toast(`You're at ${to}, but none of the aircraft for this chapter are in your Hangar.`); render(); return; }
   st.active={job:storyJob(st,m,acs[0]), accepted:Date.now()}; save(); S.showResult=false; go('flight'); toast(`You're at ${to}. "${m.title}" is ready.`); }, true);
 /* a failed checkride shouldn't stop the story */
@@ -6529,6 +6530,8 @@ function coldOpenShots(){ const st=S.st; if(!st || (st.log||[]).length>0 || st.s
 /* ---- units: imperial or metric everywhere ---- */
 function toMetric(t){ return t.replace(/(\d[\d,]*(?:\.\d+)?)\s?lb\b/g,(m,n)=>`${Math.round(Number(n.replace(/,/g,''))*0.4536).toLocaleString()} kg`).replace(/(\d[\d,]*(?:\.\d+)?)\s?gal\b/g,(m,n)=>`${Math.round(Number(n.replace(/,/g,''))*3.785).toLocaleString()} L`); }
 
+function perVol(p){ const met=(typeof uiP==='function')&&S.st&&uiP().metric; return met?`$${(p/3.785).toFixed(2)}/L`:`$${p.toFixed(2)}/gal`; }
+
 /* ---- volume per channel: voices, music, effects ---- */
 function voiceVol(){ return voiceVolBase()*volOf('voice')/0.8*0.8; }
 
@@ -6998,6 +7001,7 @@ WHATS_NEW.unshift(['0.99.62','The Pilot page shows the Instrument Rating as your
 WHATS_NEW.unshift(['0.99.63','No more jobs departing from runways too short for the aircraft (an A330 out of St. Barth, a 737 out of Statia). Heat explanations use your difficulty\'s real customs threshold (70 on Casual, 50 on Expert), the "customs is searching" warning matches it, and the flight page counts a paid-off customs officer. Used aircraft come with believable histories. Hard-landing reactions fit the cabin (no "child in the back" with one passenger or with Castillo in the jump seat). After Castillo turns on you, the Heat block stops calling the next chapter "Castillo\'s next job".']);
 WHATS_NEW.unshift(['0.99.64','Story choices that cost money now need the money: dirty cash can cover it, otherwise the choice is marked out of reach (no more overdraft rescues after paying for Dez\'s lawyer). The manual landing log uses the same fpm bands as the grading. The keyboard help lists every shortcut. Racehorse flights carry their grooms and vet, heavy relief cargo and the "After Odalys" charter only happen in hurricane season.']);
 WHATS_NEW.unshift(['0.99.65','Bonus lines name who pays (Castillo, your buyers, the owner, the shipper); backcountry and Phenom guides; flight levels above 18,000 ft; customs hint matches your Heat; dawn and sunset flights show their departure; the island tour no longer books jets; the overdraft no longer leaves you at -$35.']);
+WHATS_NEW.unshift(['0.99.66','No bush runs after dark; evening and night weather is named for the time; no tropical waves in winter; no scenic detour on night or urgent jobs; the waybill lists what is aboard; Dez\'s pre-flight line fits night, new-type and urgent flights; fuel shows $/L in metric; weekly challenges you can finish in the browser; savings count toward Six Figures; the VIP & specials tab; correct emergency advice for diesel, turbine and twin engines.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7343,12 +7347,12 @@ function capWear(st, job, res, out, before){
 /* Weekly challenges and personal records (not after a crash). */
 function weeklyAndRecords(st, job, f, res, out){
   const W=weeklyState(st); const to=st.log[0]?st.log[0].to:job.to; const c={st,job,f,res,out,to,fpm:f.verified?f.simFpm:null};
-  for(const ch of weekPicks(W.key)){ if(W.done[ch.id]) continue;
+  for(const ch of weekPicks(W.key, st)){ if(W.done[ch.id]) continue;
     if(ch.set){ W.sets[ch.id]=W.sets[ch.id]||[]; const k=ch.key(c); if(k && !W.sets[ch.id].includes(k)) W.sets[ch.id].push(k); W.prog[ch.id]=W.sets[ch.id].length; }
     else if(ch.test(c)) W.prog[ch.id]=(W.prog[ch.id]||0)+1;
     if((W.prog[ch.id]||0)>=ch.goal){ W.done[ch.id]=true; txn(st, ch.cash, 'Gifts & windfalls', `Weekly challenge: ${ch.n}`); st.reputation=clamp(st.reputation+2,0,100); out.pay+=ch.cash; out.gift=(out.gift||0)+ch.cash; out.notes.push(`Weekly challenge complete: ${ch.n}! +${money(ch.cash)}, reputation +2.`); }
   }
-  if(!W.champ && weekPicks(W.key).every(ch=>W.done[ch.id])){ W.champ=true; txn(st, 1000, 'Gifts & windfalls', 'Weekly champion'); out.pay+=1000; out.gift=(out.gift||0)+1000; out.notes.push(`All three weekly challenges done. Weekly champion bonus: ${money(1000)}.`); st.weeksWon=(st.weeksWon||0)+1; }
+  if(!W.champ && weekPicks(W.key, st).every(ch=>W.done[ch.id])){ W.champ=true; txn(st, 1000, 'Gifts & windfalls', 'Weekly champion'); out.pay+=1000; out.gift=(out.gift||0)+1000; out.notes.push(`All three weekly challenges done. Weekly champion bonus: ${money(1000)}.`); st.weeksWon=(st.weeksWon||0)+1; }
   const R = st.records = st.records || {};
   const nm = plan(job).dist;
   if(f.verified && !f.watched && f.landing!=='hard' && f.landing!=='crash' && (R.fpm==null || f.simFpm < R.fpm.v)) { const had=R.fpm!=null; R.fpm={v:f.simFpm, at:`${job.from}→${to}`, day:st.day}; if(had) out.notes.push(`New personal record: softest landing, ${f.simFpm} fpm.`); }
@@ -7901,7 +7905,7 @@ function takeover(o){ document.querySelectorAll('.takeover').forEach(x=>x.remove
 function openOrders(a, how){
   if(a && !a.opened && nearDestination(a)) return;   // too late in the flight: it stays sealed
   /* a weather emergency under a clear sky becomes a different emergency */
-  if(a && !a.opened && WX_SCEN.has(a.job.scen) && skyIsClear()){ const alt=['rough_engine','electrical','pax_medical','runway_closed'].filter(k=>SCEN[k] && (SCEN[k].cls==='*' || SCEN[k].cls.includes(AC[a.job.ac].cls)) && (!SCEN[k].pax || a.job.pax>0));
+  if(a && !a.opened && WX_SCEN.has(a.job.scen) && skyIsClear()){ const alt=['rough_engine','electrical','pax_medical','runway_closed'].filter(k=>SCEN[k] && (SCEN[k].cls==='*' || SCEN[k].cls.includes(AC[a.job.ac].cls)) && (!SCEN[k].pax || a.job.pax>0) && (k!=='pax_medical' || (a.job.pax||0)>=2) && (k!=='vip_change' || a.job.vip));
     if(alt.length) a.job.scen=pick(alt); else { a.job.scen=null; return; } }
   if(testMode()) return;
   if(a.opened) return; a.opened=true; a.scenAt=Date.now(); a.scenPlan=scenarioPlan(a); save();
@@ -8095,7 +8099,7 @@ function resultView(){
       ${failedCheckride?`<section class="panel signoff"><div><p class="label">Didn't pass this time</p><h3>Retest tomorrow, or keep the story moving</h3><p class="small muted">The examiner can sign you off now so the next chapters open. You can still retake the checkride any time for the practice.</p></div><button class="btn primary" data-act="signoff" data-r="${job.rating}">Sign me off and continue</button></section>`:''}
       <div class="calm-more-in"><div class="grid-2">
         <section class="panel"><h2>Scorecard</h2><div class="scroll-x" style="margin-top:8px"><table><thead><tr><th>Item</th><th class="num">Points</th><th class="num">Max</th></tr></thead><tbody>${res.parts.map(p=>`<tr><td style="white-space:normal">${esc(p[0])}</td><td class="num">${p[1]}</td><td class="num">${p[2]}</td></tr>`).join('')}</tbody></table></div></section>
-        ${sc?`<section class="teach"><h3>By the book: ${esc(sc.n)}</h3><ul class="tight small">${sc.book.map(b=>`<li>${esc(b)}</li>`).join('')}</ul></section>`:'<div></div>'}
+        ${sc?`<section class="teach"><h3>By the book: ${esc(sc.n)}</h3><ul class="tight small">${sc.book.map(b=>`<li>${esc((AC[job.ac]&&AC[job.ac].fuel!=='avgas'&&/carb heat \(if fitted\), mixture/.test(b))?'Run the rough-engine checklist: fuel selector and fuel pump, ignition on, check the engine instruments and warnings, then hold a gentle power setting.':b)}</li>`).join('')}</ul></section>`:'<div></div>'}
       </div></div>
       <div class="calm-more-in">${cardSection()}</div>
     </div></details></main>`;
@@ -8464,7 +8468,7 @@ function boardView(){
   if(tab!=='all') jobs=jobs.filter(j=>jobTabOf(j)===tab);
   const sort=S.jobSort||'pay'; if(sort==='pay') jobs.sort((a,b)=>b.pay-a.pay); else if(sort==='short') jobs.sort((a,b)=>(a.est||plan(a).est)-(b.est||plan(b).est)); else jobs.sort((a,b)=>a.dep-b.dep);
   const lim=S.allJobs?999:6; const shown=jobs.slice(0,lim);
-  const tabs=[['all','All'],['network','Network runs'],['legit','Legit'],['special','Charters']].filter(([k])=>k==='all'||(count(k)&&count(k)<count('all'))).map(([k,n])=>`<button class="${tab===k?'on':''}" data-act="job-tab" data-v="${k}">${n} <small>${count(k)}</small></button>`).join('');
+  const tabs=[['all','All'],['network','Network runs'],['legit','Legit'],['special','VIP & specials']].filter(([k])=>k==='all'||(count(k)&&count(k)<count('all'))).map(([k,n])=>`<button class="${tab===k?'on':''}" data-act="job-tab" data-v="${k}">${n} <small>${count(k)}</small></button>`).join('');
   const rows=shown.filter(j=>canAcceptJob(st,j));
   /* rows you can accept; with a flight already booked, the jobs are shown as cards to browse */
   const list = rows.length ? `<div class="jlist"><div class="jl-head"><span>Departs</span><span>To</span><span>Job</span><span>Aircraft</span><span>Time</span><span>Pay</span></div>${rows.map(j=>jobRow(st,j)).join('')}</div>`
@@ -8655,7 +8659,7 @@ function moneyView(){
         </tbody></table></div>
         </section>
       <aside class="stack">
-        <section class="panel stack"><h3>Fuel today at ${esc(st.loc)}</h3><dl class="kv small"><dt>Avgas</dt><dd class="mono">$${fuelPrice(st,st.loc,'avgas').toFixed(2)}/gal</dd><dt>Jet-A</dt><dd class="mono">$${fuelPrice(st,st.loc,'jeta').toFixed(2)}/gal</dd><dt>Oil index</dt><dd class="mono">${F.oil.toFixed(2)}</dd></dl><p class="tiny muted">You only pay for fuel on your own company's planes.</p></section>
+        <section class="panel stack"><h3>Fuel today at ${esc(st.loc)}</h3><dl class="kv small"><dt>Avgas</dt><dd class="mono">${perVol(fuelPrice(st,st.loc,'avgas'))}</dd><dt>Jet-A</dt><dd class="mono">${perVol(fuelPrice(st,st.loc,'jeta'))}</dd><dt>Oil index</dt><dd class="mono">${F.oil.toFixed(2)}</dd></dl><p class="tiny muted">You only pay for fuel on your own company's planes.</p></section>
       </aside>
     </div>
     <section class="panel"><div class="section-title"><h2>Transactions</h2><span class="small muted">Most recent first</span></div><div class="scroll-x" tabindex="0"><table><thead><tr><th>Day</th><th>Category</th><th>Details</th><th class="num">Amount</th></tr></thead><tbody>${F.ledger.slice(0,S._txAll?60:12).map(e=>`<tr><td class="mono">${e.d} · ${hhmm(e.t)}</td><td>${esc(e.c)}${e.transfer?' <span class="chip">transfer</span>':''}</td><td style="white-space:normal">${esc(e.m)}</td><td class="num" style="color:${e.a<0?'var(--bad)':'var(--good)'}">${money(e.a)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No transactions yet. Fly a job.</td></tr>'}</tbody></table></div>${F.ledger.length>12?`<button class="btn ghost sm" data-act="tx-all" style="margin-top:10px">${S._txAll?'Show the latest 12':`Show the last ${Math.min(60,F.ledger.length)}`}</button>`:''}</section>
@@ -9619,6 +9623,7 @@ function bushJob(st){ const acs=eligibleAircraft(st).filter(k=>['stol','bush'].i
   const dep=Math.round((st.clock+20+Math.floor(Math.random()*180))/5)*5;
   const job={ id:uid(), kind:'gen', arch:'bush', label:'Bush run', cat:'cargo', bush:true, from:st.loc, to, local:false, tourNm:0, ac:acId, pax:0, cargo:200+Math.floor(Math.random()*5)*60, dep:Math.max(dep, isNight(dep)?st.clock+20:dep), wx:genWx(st,to,null,dep), urgent:false, vip:false, airline:false, company:false };
   let p=plan(job); if(p.over>0){ job.cargo=Math.max(60, job.cargo-p.over-20); p=plan(job); } if(p.over>0 || !p.range) return null;
+  if(isNight(job.dep) || isNight(job.dep+(p.est||60))) return null;
   job.title=R.t; job.client=R.c; job.paras=[R.p, `${AP[to].n} has ${len.toLocaleString()} ft of runway. Touch down in the first third and you'll stop with room to spare.`];
   job.pay=Math.round(payFor(st,job)*1.3/10)*10; job.est=p.est; return job; }
 GEN_JOB_STEPS.push(function bushJobs(st, L){ if(!L) return; if(L.some(j=>j.bush)) return L; const out=L.slice(); for(let i=0;i<2;i++){ const j=bushJob(st); if(j && !out.some(x=>x.to===j.to && x.bush)) out.push(j); } return out; });
@@ -11096,7 +11101,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="own
 
 /* ---- 3. cheapest fuel nearby (map) ---- */
 function cheapFuelHTML(st,k){ try{ const near=Object.keys(AP).filter(x=>!AP[x].water && distNm(AP[k],AP[x])<=120).map(x=>[x,fuelPrice(st,x,'avgas')]).sort((a,b)=>a[1]-b[1]); const here=fuelPrice(st,k,'avgas'), best=near[0]; if(!best) return '';
-  return `<p class="muted" style="margin:4px 0 0">Avgas here: $${here.toFixed(2)}/gal.${best[0]!==k?` Cheapest within 120 nm: ${esc(AP[best[0]].isl)} (${best[0]}), $${best[1].toFixed(2)}.`:' The cheapest around.'}</p>`; }catch(_){ return ''; } }
+  return `<p class="muted" style="margin:4px 0 0">Avgas here: ${perVol(here)}.${best[0]!==k?` Cheapest within 120 nm: ${esc(AP[best[0]].isl)} (${best[0]}), ${perVol(best[1])}.`:' The cheapest around.'}</p>`; }catch(_){ return ''; } }
 (function(){ const o=apInfoHTML; apInfoHTML=function(st,k){ return o(st,k).replace(/<\/div>$/, cheapFuelHTML(st,k)+'</div>'); }; })();
 
 /* ---- 6. Reyes warns you when customs sets up ---- */
@@ -12172,7 +12177,7 @@ const I18N_ES = {
   // title and setup
   'Continue':'Continuar','New game':'Nueva partida','Careers':'Carreras','Credits':'Créditos','Who made this':'Quién lo hizo','Keep up to four careers':'Guarda hasta cuatro carreras','Sound, units, cutscenes':'Sonido, unidades, escenas',"Who's flying?":'¿Quién vuela?','Your name':'Tu nombre','(optional)':'(opcional)','Difficulty':'Dificultad','Start the story':'Empezar la historia','Import career file':'Importar carrera','Already flying Calm Hands somewhere else?':'¿Ya juegas Calm Hands en otro equipo?','You can change it any time in Settings.':'Puedes cambiarlo cuando quieras en Ajustes.','Casual':'Relajado','Standard':'Estándar','Expert':'Experto',
   // board
-  'Sleep until tomorrow':'Dormir hasta mañana','Checkride':'Examen de vuelo','Book checkride':'Reservar examen','Weather':'Tiempo','All':'Todos','Network runs':'Vuelos de la red','Legit':'Legales','Charters':'Chárter','Best pay':'Mejor paga','Shortest':'Más corto','Soonest':'Más pronto','Compact view':'Vista compacta','Departs':'Sale','To':'Destino','Job':'Trabajo','Time':'Tiempo','Pay':'Paga','Accept':'Aceptar','Take the run':'Aceptar el vuelo','Night drop':'Entrega nocturna','Network run':'Vuelo de la red','Travel as a passenger':'Viajar como pasajero','Destination':'Destino','Book the seat':'Reservar asiento','Practice and testing':'Práctica y pruebas','Start a test session':'Empezar una prueba','All jobs':'Todos los trabajos','Bonus':'Extra','This week':'Esta semana',
+  'Sleep until tomorrow':'Dormir hasta mañana','Checkride':'Examen de vuelo','Book checkride':'Reservar examen','Weather':'Tiempo','All':'Todos','Network runs':'Vuelos de la red','Legit':'Legales','Charters':'Chárter','VIP & specials':'VIP y especiales','Best pay':'Mejor paga','Shortest':'Más corto','Soonest':'Más pronto','Compact view':'Vista compacta','Departs':'Sale','To':'Destino','Job':'Trabajo','Time':'Tiempo','Pay':'Paga','Accept':'Aceptar','Take the run':'Aceptar el vuelo','Night drop':'Entrega nocturna','Network run':'Vuelo de la red','Travel as a passenger':'Viajar como pasajero','Destination':'Destino','Book the seat':'Reservar asiento','Practice and testing':'Práctica y pruebas','Start a test session':'Empezar una prueba','All jobs':'Todos los trabajos','Bonus':'Extra','This week':'Esta semana',
   // story
   'Endings in reach':'Finales a tu alcance','In reach':'A tu alcance','Chapters':'Capítulos','Flights':'Vuelos','Hours':'Horas','Earned':'Ganado','Best landing':'Mejor aterrizaje','Money cleaned':'Dinero lavado','The story so far':'La historia hasta ahora','▶ Replay':'▶ Repetir','The five acts':'Los cinco actos','What they have on you':'Lo que tienen contra ti','Home':'Casa',"Castillo's mood":'El humor de Castillo','The people':'Los personajes','Your path':'Tu camino','No flight booked':'Ningún vuelo reservado','▶ Play':'▶ Jugar','See last result':'Ver último resultado',
   // flight
@@ -12624,7 +12629,7 @@ const LOADS={
 function loadKind(job){ return job.network ? 'network' : (job.cat==='cargo' || (!job.pax && job.cargo)) ? 'cargo' : 'pax'; }
 function loadEligible(job){ return job && job.kind!=='story' && job.kind!=='check' && !job.practice && !job.company && !job.airline && !job.request && !job.scen; }
 function loadOpts(job){ const A=AC[job.ac]||{}; const L=LOADS[loadKind(job)]||[];
-  return L.filter(o=>{ if(o.heavy){ const free=(A.useful||0)-(job.pax||0)*200-(job.cargoBase!=null?job.cargoBase:(job.cargo||0)); return free>350; } if(o.k==='fresh' && (job.local || ['catch','chef'].includes(job.arch))) return false; if(o.k==='premium' && ['medevac_jet','school','medical','relief','priest'].includes(job.arch)) return false; if(o.k==='mail' && job.arch==='mail') return false; return true; }); }
+  return L.filter(o=>{ if(o.heavy){ const free=(A.useful||0)-(job.pax||0)*200-(job.cargoBase!=null?job.cargoBase:(job.cargo||0)); return free>350; } if(o.k==='fresh' && (job.local || ['catch','chef'].includes(job.arch))) return false; if(o.k==='premium' && ['medevac_jet','school','medical','relief','priest'].includes(job.arch)) return false; if(o.k==='mail' && job.arch==='mail') return false; if(o.k==='scenic' && (job.urgent || job.local || (job.dep!=null && typeof isNight==='function' && isNight(job.dep)))) return false; return true; }); }
 function loadOf(a){ const job=a&&a.job; if(!job||!job.load) return null; return (LOADS[loadKind(job)]||[]).find(o=>o.k===job.load)||null; }
 function loadPick(k){ const a=S.st&&S.st.active; if(!a||a.started||!loadEligible(a.job)) return; const job=a.job; const o=loadOpts(job).find(x=>x.k===k); if(!o) return;
   if(job.payBase==null) job.payBase=job.pay; if(job.cargoBase==null) job.cargoBase=job.cargo||0;
@@ -12644,7 +12649,7 @@ AFTER_RENDER.push(function loadSheet(){ const st=S.st, a=st&&st.active; if(S.vie
 /* the printed waybill */
 AFTER_RENDER.push(function waybill(){ const st=S.st, a=st&&st.active; if(S.view!=='flight'||!a||a.started||S.showResult||S.debrief||!loadEligible(a.job)) return; const m=document.querySelector('main'); if(!m||m.querySelector('.waybill')) return; const ls=m.querySelector('.load-sheet'); if(!ls) return;
   const j=a.job, o=loadOf(a), to=j.local?j.from:j.to; const net=!!j.network; const no=('000000'+(hashStr(j.id)%1000000)).slice(-6);
-  const contents=[net?'unmarked bags':j.cargoLabel||j.label||(j.pax?`${j.pax} passenger${j.pax>1?'s':''}`:'general freight')].concat(o&&o.label?[o.label]:[]);
+  const contents=[net?'unmarked bags':j.cargoLabel||(j.pax?`${j.pax} passenger${j.pax>1?'s':''} and bags`:j.label||'general freight')].concat(o&&o.label?[o.label]:[]);
   ls.insertAdjacentHTML('beforeend', `<div class="waybill${net?' wb-net':''}" aria-label="Waybill"><div class="wb-top"><span>${net?'NO PAPERWORK':'AIR WAYBILL'}</span><span class="mono">${net?'— — —':'CW '+no}</span></div>
     <div class="wb-row"><span>From</span><b class="mono">${esc(j.from)}</b><span>To</span><b class="mono">${esc(to)}</b></div>
     <div class="wb-row"><span>Contents</span><b>${contents.map(esc).join(' + ')}</b></div>
@@ -12806,7 +12811,9 @@ function gazetteToday(st){ const done=st.story.done||{}; const f=flagsOf(st); co
   if(last && GAZETTE[last.id] && (st.day||0)-(w.gz.day||0)<=2) return GAZETTE[last.id](f);
   const c=crime(st); if(c.on && c.heat>=70) return ['Customs steps up searches across the Leewards','"We know someone is flying at night," a spokesman said.'];
   if(typeof stormOn==='function' && stormOn(st.day||0)) return ['Storm warning for the islands today','Small aircraft advised to stay on the ground. Some won\'t.'];
-  return GAZETTE_FILLER[hashStr('gz'+(st.day||0))%GAZETTE_FILLER.length]; }
+  const g=GAZETTE_FILLER[hashStr('gz'+(st.day||0))%GAZETTE_FILLER.length];
+  if(/^Fuel prices steady/.test(g[0])){ const oil=((typeof fin==='function'?fin(st):st.fin)||{}).oil||1; if(oil>=1.1) return ['Fuel prices climb at Juliana','Operators pass the cost on.']; if(oil<=0.9) return ['Fuel prices fall at Juliana','Pilots fill the tanks while it lasts.']; }
+  return g; }
 AFTER_RENDER.push(function gazette(){ const st=S.st; if(S.view!=='board'||!st||!st.flights) return; const m=document.querySelector('main'); if(!m||m.querySelector('.gazette')) return; const h=m.querySelector('.b2-head'); if(!h) return; let g; try{ g=gazetteToday(st); }catch(_){ return; } if(!g) return;
   h.insertAdjacentHTML('beforebegin', `<aside class="gazette" aria-label="The Island Gazette"><span class="gz-name">The Island Gazette · Day ${st.day||1}</span><b class="gz-h">${esc(g[0])}</b><span class="gz-s">${esc(g[1]||'')}</span></aside>`); });
 
@@ -12846,7 +12853,7 @@ storyText('CR5', f=> f.skim ? {from:'dez', fromName:'Dez', text:`The broker in N
 
 /* ---------- 6. a dispatcher line before the flight, an arrival moment after ---------- */
 function dispatchLine(st, job){ const done=(st.story&&st.story.done)||{}; const f=flagsOf(st); const dezHere=(!done.CR11 && !done.CR12) || !!f.dezFree; const mariHere=!done.CR13 || f.mari || f.mariBooks; const pool=[mariHere&&'Mari', dezHere&&'Dez'].filter(Boolean); const k=job.load||'std'; const shady = job.network || k==='extra'; const who = shady ? (dezHere ? 'Dez' : 'Castillo\'s man') : pool.length ? pool[hashStr(job.id)%pool.length] : (done.CR15 ? 'Caribe Ops' : 'Ops');
-  const L={ fresh:'Fish are on ice. Ice doesn\'t last. Don\'t stop for coffee.', fragile:'That crate is glass. Land it like there\'s an egg under each wheel.', heavy:'She\'s heavy today. Use the whole runway and don\'t rush the rotation.', mail:'Birthday cards and electric bills. Somebody\'s waiting on every one.', premium:'Champagne\'s chilled. Smooth air and they\'ll love you.', scenic:'Take them the pretty way. Keep it smooth and keep the bank gentle.', extra:'That second bag wasn\'t on any list. Neither were you.', light:'Good. Nothing on board you didn\'t see.', std: job.network ? 'Lights off, mouth shut, on time.' : job.wx&&job.wx.ifr ? 'Weather\'s down. Brief the approach twice.' : 'Easy one. Fly it like the boss is watching.' }[k];
+  const L={ fresh:'Fish are on ice. Ice doesn\'t last. Don\'t stop for coffee.', fragile:'That crate is glass. Land it like there\'s an egg under each wheel.', heavy:'She\'s heavy today. Use the whole runway and don\'t rush the rotation.', mail:'Birthday cards and electric bills. Somebody\'s waiting on every one.', premium:'Champagne\'s chilled. Smooth air and they\'ll love you.', scenic:'Take them the pretty way. Keep it smooth and keep the bank gentle.', extra:'That second bag wasn\'t on any list. Neither were you.', light:'Good. Nothing on board you didn\'t see.', std: job.network ? 'Lights off, mouth shut, on time.' : job.wx&&job.wx.ifr ? 'Weather\'s down. Brief the approach twice.' : (j=>{ const nt=j.dep!=null&&typeof isNight==='function'&&isNight(j.dep); const nw=S.st&&S.st.types&&!S.st.types[j.ac]; return nt ? 'Night flight. Lights on, fuel checked, and trust the instruments over your eyes.' : nw ? 'New type for you. Read the guide, then fly it by the numbers.' : j.urgent ? 'They\'re in a hurry. You aren\'t. Same checklist as always.' : 'Easy one. Fly it like the boss is watching.'; })(job) }[k];
   return L ? [who, L] : null; }
 AFTER_RENDER.push(function dispatcher(){ const st=S.st, a=st&&st.active; if(S.view!=='flight'||!a||a.started||S.showResult||!loadEligible(a.job)) return; const ls=document.querySelector('main .load-sheet'); if(!ls||ls.querySelector('.ls-disp')) return; const d=dispatchLine(st,a.job); if(!d) return;
   ls.insertAdjacentHTML('beforeend', `<p class="ls-disp"><b>${esc(d[0])}:</b> “${esc(d[1])}”</p>`); });
@@ -13965,7 +13972,7 @@ AFTER_RENDER.push(function ngFresh(){ const st=S.st; if(!st) return; const c=cri
   w.ngReset=c.ng; const keep=new Set(['b1']); (typeof PHONE_POOL!=='undefined'?PHONE_POOL:[]).forEach(p=>{ if(!keep.has(p.id)) delete w.phone.seen[p.id]; });
   w.st2={}; w.st2p={}; w.halcon={w:0,l:0}; w.gz={}; w.loan=null; try{ save(); }catch(_){} });
 /* jobs whose departure moves after the weather was drawn (night drops) keep the right "calm" label */
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function calmLabel(st, L){ if(!L) return L; for(const j of L){ const w=j.wx; if(!w || w.key!=='calm' || j.dep==null) continue; const m=j.dep%1440; w.n = (m<660 && m>=300) ? 'Calm, glassy morning' : (m<1080 && m>=660) ? 'Calm, glassy afternoon' : (m>=1080 && m<1260) ? 'Calm, glassy evening' : 'Calm, still night'; } return L; });
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function calmLabel(st, L){ if(!L) return L; for(const j of L){ const w=j.wx; if(!w || j.dep==null) continue; const mm=j.dep%1440; if(w.key==='tstorm'){ w.n=(mm>=660&&mm<1080)?'Afternoon thunderstorms':(mm>=1080&&mm<1260)?'Evening thunderstorms':(mm>=300&&mm<660)?'Morning thunderstorms':'Night thunderstorms'; continue; } if(w.key==='trades'){ w.n=(mm>=360&&mm<1140)?'Classic trade-wind day':'Classic trade-wind night'; continue; } if(w.key!=='calm') continue; const m=j.dep%1440; w.n = (m<660 && m>=300) ? 'Calm, glassy morning' : (m<1080 && m>=660) ? 'Calm, glassy afternoon' : (m>=1080 && m<1260) ? 'Calm, glassy evening' : 'Calm, still night'; } return L; });
 /* jobs whose story names a time of day leave at a time that fits it: the morning mail in the morning, the eye surgeon
    before his 7 a.m. clinic, tonight's fish before tonight, this afternoon's deal before the afternoon */
 const ARCH_WINDOW={doctor:[300,540], vip_ceo:[360,840], catch:[420,1050], chef:[420,1050], band:[420,1140], mail:[300,720], rosa:[300,660], vip_celeb:[240,480], sail:[360,1020], election:[420,1140], divers:[420,960]};
@@ -14016,6 +14023,16 @@ window.addEventListener('click', e=>{ const b=e.target.closest('[data-act="crime
   Object.defineProperty(LANDING.smooth,'n',{configurable:true,get(){ const t=T(); return `Smooth (${t[0]}–${t[1]} fpm)`; }});
   Object.defineProperty(LANDING.firm,'n',{configurable:true,get(){ const t=T(); return `Firm (${t[1]}–${t[2]} fpm)`; }});
   Object.defineProperty(LANDING.hard,'n',{configurable:true,get(){ return `Hard (${T()[2]} fpm or more)`; }}); })();
+/* electrical failure wording: turbine aircraft have starter-generators, not an alternator and ammeter */
+(function(){ try{ const E=SCEN.electrical; if(!E) return; const base={text:E.text, book:E.book.slice()};
+  const turb=()=>{ const st=S&&S.st; const j=st&&((st.active&&st.active.job)||(st.last&&st.last.job)); const a=j&&AC[j.ac]; return !!a && (a.cls==='turbo'||a.cls==='jet'||j.ac==='PC6'); };
+  const sw=t=>t.replace(/alternator warning comes on and the ammeter shows a discharge/,'generator warning comes on and the load meter drops to zero').replace(/Reset the alternator/,'Reset the generator');
+  Object.defineProperty(E,'text',{get(){ return turb()?sw(base.text):base.text; }, configurable:true});
+  Object.defineProperty(E,'book',{get(){ return turb()?base.book.map(sw):base.book; }, configurable:true}); }catch(_){} })();
+/* rough engine in a twin (the Goose): you still have the other engine, so the single-engine glide advice doesn't fit */
+(function(){ try{ const E=SCEN.rough_engine; if(!E) return; const base=E.book.slice();
+  const twin=()=>{ const st=S&&S.st; const j=st&&((st.active&&st.active.job)||(st.last&&st.last.job)); return !!j && (['GOOSE','DC3','DHC6','KA350','DA62'].includes(j.ac) || (AC[j.ac]&&AC[j.ac].cls==='twin')); };
+  Object.defineProperty(E,'book',{get(){ return twin() ? [`Fly the airplane first: hold blue line (Vyse), keep it straight with rudder and trim.`, `Run the rough-engine checklist on the sick engine: mixture, fuel selector and magnetos. If it gets worse, shut it down and feather it.`, base[2], `Plan your arrival for one engine: a longer runway, a wider pattern and no go-around if you can help it.`] : base; }, configurable:true}); }catch(_){} })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
