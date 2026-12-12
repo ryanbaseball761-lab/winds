@@ -215,7 +215,7 @@ function fleetTypes(st){ if(!st.company) return []; return [...new Set(st.compan
 
 function regFor(st){ const c=st.company; const pre = {SXM:'PJ-',MAF:'F-O',BLM:'F-O',AIA:'VP-A',ATG:'V2-',KNA:'V4-',BRB:'8P-',LCA:'J6-',VCT:'J8-',GRD:'J3-',TTO:'9Y-',ABW:'P4-',CUW:'PJ-',BES:'PJ-',MSR:'VP-M',GLP:'F-O',MTQ:'F-O',DMA:'J7-',VGB:'VP-L',BHS:'C6-',TCA:'VQ-T',CYM:'VP-C',JAM:'6Y-',DOM:'HI'}[AP[c.base].c]||'N';
   const n = c.fleet.length+1; const letters = (c.name.replace(/[^A-Za-z]/g,'').toUpperCase()+'XXX').slice(0,2);
-  return pre==='N' ? `N${100+n*7}${letters}` : `${pre}${letters}${String.fromCharCode(64+((n-1)%26)+1)}`; }
+  const seq=String.fromCharCode(64+((n-1)%26)+1); return pre==='N' ? `N${100+n*7}${letters}` : pre==='HI' ? `HI${1000+n*7}` : /^V[PQ]-/.test(pre) ? `${pre}${letters[0]}${seq}` : `${pre}${letters}${seq}`; }
 
 /* ---------- Debrief & scoring ---------- */
 const LANDING = { butter:{n:`Butter (under 100 fpm)`,pts:30}, smooth:{n:`Smooth (100–200 fpm)`,pts:26}, firm:{n:`Firm (200–350 fpm)`,pts:18}, hard:{n:`Hard (350–600 fpm)`,pts:6}, crash:{n:`Damage or crash`,pts:-40} };

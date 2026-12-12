@@ -206,7 +206,7 @@ AFTER_RENDER.push(function metricLast(){ try{ if(!uiP().metric || typeof toMetri
    the honeymooners, not two strangers */
 (function(){ const base=makeManifest; makeManifest=function(job){ const M=base.apply(this, arguments); try{ if(M && ['horses','medevac_jet','rig'].includes(job.arch)) M.forEach((p,i)=>{ if(p.trait==='kid'||p.trait==='photo'||p.trait==='vip') p.trait=i%2?'sleeper':'business'; }); if(!M || !M.length || !job.client) return M;
   const c=String(job.client).replace(/\s*\(.*\)\s*$/,'').replace(/^((?:Dr\.|Mr\.|Mrs\.|Ms\.|Captain|Father|Chef)?\s*[A-ZÀ-Ý][^\s,]*(?: [A-ZÀ-Ý][^\s,]*){0,2}), [a-z][\w ]+$/,'$1').trim();
-  if(/^(The |Clinic|Post office|Restaurant|Airline|Caribbean |Name withheld|Island |Sea turtle|Your |A |An )/i.test(c) || /,/.test(c) || /\b(club|team|family|party|orchestra|school|crew|office|center|station|trust|fund|studio|group)\b/i.test(c)) return M;
+  if(/^(The |Clinic|Post office|Restaurant|Airline|Caribbean |Name withheld|Island |Sea turtle|Your |A |An )/i.test(c) || /,/.test(c) || /\b(club|team|family|party|orchestra|school|crew|office|center|station|trust|fund|studio|group|energy|divers|radio|bloodstock|council|store|market|fishermen|observatory|maintenance|medical|airways|airlines|cargo|logistics|FM)\b/i.test(c)) return M;
   const pair=c.match(/^(.+?)\s+(?:&|and)\s+(.+?)\s+(\S+)$/); if(pair && M.length>=2){ M[0].name=`${pair[1]} ${pair[3]}`; M[1].name=`${pair[2]} ${pair[3]}`; return M; }
   if(/^[A-ZÀ-Ý][^\s,]*( [A-ZÀ-Ý][^\s,]*){1,3}$/.test(c)) M[0].name=c; }catch(_){} return M; }; })();
 /* nothing is offered out of a runway it can't use: no A330 charter out of St. Barth's 2,119 ft or a 737 out of Statia */
@@ -271,3 +271,9 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function islandErrands
 
 /* New Game+ promises bigger network pay (+50%): honour it */
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function ngNetPay(st, L){ if(!L) return L; const c=crime(st); if(!c.ng) return L; for(const j of L){ if(j.network && !j.ngPay){ j.ngPay=1; j.pay=Math.round(j.pay*1.5/10)*10; } } return L; });
+
+/* passenger manifests that fit the flight: no duplicate names, no kids on a proposal or with the cricket team */
+(function(){ const base=makeManifest; makeManifest=function(job){ const M=base.apply(this, arguments); try{ if(!M) return M; const seen=new Set(); M.forEach((p,i)=>{ let n=p.name, k=0; while(seen.has(n) && k<20){ n=`${NAMES.first[(hashStr(job.id+i+k)%NAMES.first.length)]} ${p.name.split(' ').slice(-1)[0]}`; k++; } p.name=n; seen.add(n); });
+  const adults={proposal:['photo','nervous'],honeymoon:['photo','sleeper','nervous'],cricket:['sleeper','nervous','photo','business'],team:['sleeper','nervous','photo'],vip_ceo:['business','vip','nervous'],doctor:['business','sleeper'],film:['photo','business'],surveyor:['photo','business'],sail:['sleeper','nervous','photo'],kite:['photo','sleeper','nervous']}[job.arch];
+  if(adults) M.forEach((p,i)=>{ if(!adults.includes(p.trait)) p.trait=adults[i%adults.length]; });
+  if(job.arch==='school') M.forEach((p,i)=>{ p.trait = i<2 ? 'business' : (p.trait==='business'||p.trait==='elder'||p.trait==='vip') ? 'kid' : p.trait; }); }catch(_){} return M; }; })();

@@ -1,6 +1,6 @@
 /* ===================== FINANCE: ledger, banking, housing, fuel, seasons, training, fleet finance, routes ===================== */
 const CAT_GROUP = {
-  'Flight pay':'in','Company revenue':'in','Route revenue':'in','Tips & bonuses':'in','Gifts & windfalls':'in','Interest earned':'in','Story':'in','Network':'in','Laundered':'in',
+  'Flight pay':'in','Business':'in','Charter':'in','Catering':'op','Claims':'op','Legal':'op','Training':'op','Investments':'inv','Company revenue':'in','Route revenue':'in','Tips & bonuses':'in','Gifts & windfalls':'in','Interest earned':'in','Story':'in','Network':'in','Laundered':'in',
   'Fuel':'op','Maintenance':'op','Repairs':'op','Crew wages':'op','Landing & handling fees':'op','Insurance':'op','Hangar & parking':'op','Rent':'op','Travel':'op','Licenses & training':'op','Accidents & fines':'op','Loan interest':'op','Credit interest':'op','Crew':'op','Safehouse':'op','Payoffs':'op','Operation':'op','Overdraft fees':'op',
   'Aircraft purchases':'inv','Aircraft sales':'inv','Property':'inv','Property income':'in','Loan principal':'fin','Training bond':'fin','Credit line':'fin','Savings':'fin','Owed to Castillo':'fin','Owed to the network':'fin','Owed to Coral Wing':'fin'
 };
@@ -174,7 +174,7 @@ function finAfterFlight(st, job, f, res, out){
   if(F.bond>0 && out.pay>0 && !job.company){ const cut=Math.min(F.bond, Math.round(out.pay*0.2)); F.bond-=cut; txn(st,-cut,'Training bond','20% of flight pay'); out.notes.push(`Training bond repayment: ${money(cut)} (${money(F.bond)} left).`); if(F.bond<=0){ out.notes.push(`Training bond paid off.`); scoreDelta(st, 15); } }
   if(job.company && out.costBreak){ out.notes.push(`Operating costs: fuel ${money(out.costBreak.fuel)} at ${job.from}, maintenance ${money(out.costBreak.maint)}, fees ${money(out.costBreak.fees)}.`); }
 }
-function netWorth(st){ const F=fin(st); const fleet = st.company ? st.company.fleet.reduce((s,f)=>s+fairValue(f)-(f.loan?f.loan.bal:0),0) : 0; return st.cash + F.savings + fleet - F.credit - F.bond; }
+function netWorth(st){ const F=fin(st); const fleet = st.company ? st.company.fleet.reduce((s,f)=>s+fairValue(f)-(f.loan?f.loan.bal:0),0) : 0; let own=0; try{ own += Object.keys(st.owned||{}).filter(k=>AC[k]).reduce((t,k)=>t+Math.round((AC[k].price||0)*0.8),0); const P=(st.w&&st.w.props)||{}; if(typeof PROPS!=='undefined') own += PROPS.filter(p=>P[p.id]).reduce((t,p)=>t+Math.round(p.price*0.6),0); }catch(_){} return st.cash + F.savings + fleet + own - F.credit - F.bond; }
 function debtTotal(st){ const F=fin(st); return F.credit + F.bond + (st.company ? st.company.fleet.reduce((s,f)=>s+(f.loan?f.loan.bal:0),0) : 0); }
 
 /* ---------- migration ---------- */

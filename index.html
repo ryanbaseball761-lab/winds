@@ -1592,7 +1592,7 @@ function fleetTypes(st){ if(!st.company) return []; return [...new Set(st.compan
 
 function regFor(st){ const c=st.company; const pre = {SXM:'PJ-',MAF:'F-O',BLM:'F-O',AIA:'VP-A',ATG:'V2-',KNA:'V4-',BRB:'8P-',LCA:'J6-',VCT:'J8-',GRD:'J3-',TTO:'9Y-',ABW:'P4-',CUW:'PJ-',BES:'PJ-',MSR:'VP-M',GLP:'F-O',MTQ:'F-O',DMA:'J7-',VGB:'VP-L',BHS:'C6-',TCA:'VQ-T',CYM:'VP-C',JAM:'6Y-',DOM:'HI'}[AP[c.base].c]||'N';
   const n = c.fleet.length+1; const letters = (c.name.replace(/[^A-Za-z]/g,'').toUpperCase()+'XXX').slice(0,2);
-  return pre==='N' ? `N${100+n*7}${letters}` : `${pre}${letters}${String.fromCharCode(64+((n-1)%26)+1)}`; }
+  const seq=String.fromCharCode(64+((n-1)%26)+1); return pre==='N' ? `N${100+n*7}${letters}` : pre==='HI' ? `HI${1000+n*7}` : /^V[PQ]-/.test(pre) ? `${pre}${letters[0]}${seq}` : `${pre}${letters}${seq}`; }
 
 /* ---------- Debrief & scoring ---------- */
 const LANDING = { butter:{n:`Butter (under 100 fpm)`,pts:30}, smooth:{n:`Smooth (100–200 fpm)`,pts:26}, firm:{n:`Firm (200–350 fpm)`,pts:18}, hard:{n:`Hard (350–600 fpm)`,pts:6}, crash:{n:`Damage or crash`,pts:-40} };
@@ -2391,7 +2391,7 @@ function pilotExtras(st){
 document.addEventListener('keydown', e=>{ if((e.key==='Enter'||e.key===' ') && e.target.matches && e.target.matches('g[data-act]')){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click',{bubbles:true})); } });
 /* ===================== FINANCE: ledger, banking, housing, fuel, seasons, training, fleet finance, routes ===================== */
 const CAT_GROUP = {
-  'Flight pay':'in','Company revenue':'in','Route revenue':'in','Tips & bonuses':'in','Gifts & windfalls':'in','Interest earned':'in','Story':'in','Network':'in','Laundered':'in',
+  'Flight pay':'in','Business':'in','Charter':'in','Catering':'op','Claims':'op','Legal':'op','Training':'op','Investments':'inv','Company revenue':'in','Route revenue':'in','Tips & bonuses':'in','Gifts & windfalls':'in','Interest earned':'in','Story':'in','Network':'in','Laundered':'in',
   'Fuel':'op','Maintenance':'op','Repairs':'op','Crew wages':'op','Landing & handling fees':'op','Insurance':'op','Hangar & parking':'op','Rent':'op','Travel':'op','Licenses & training':'op','Accidents & fines':'op','Loan interest':'op','Credit interest':'op','Crew':'op','Safehouse':'op','Payoffs':'op','Operation':'op','Overdraft fees':'op',
   'Aircraft purchases':'inv','Aircraft sales':'inv','Property':'inv','Property income':'in','Loan principal':'fin','Training bond':'fin','Credit line':'fin','Savings':'fin','Owed to Castillo':'fin','Owed to the network':'fin','Owed to Coral Wing':'fin'
 };
@@ -2565,7 +2565,7 @@ function finAfterFlight(st, job, f, res, out){
   if(F.bond>0 && out.pay>0 && !job.company){ const cut=Math.min(F.bond, Math.round(out.pay*0.2)); F.bond-=cut; txn(st,-cut,'Training bond','20% of flight pay'); out.notes.push(`Training bond repayment: ${money(cut)} (${money(F.bond)} left).`); if(F.bond<=0){ out.notes.push(`Training bond paid off.`); scoreDelta(st, 15); } }
   if(job.company && out.costBreak){ out.notes.push(`Operating costs: fuel ${money(out.costBreak.fuel)} at ${job.from}, maintenance ${money(out.costBreak.maint)}, fees ${money(out.costBreak.fees)}.`); }
 }
-function netWorth(st){ const F=fin(st); const fleet = st.company ? st.company.fleet.reduce((s,f)=>s+fairValue(f)-(f.loan?f.loan.bal:0),0) : 0; return st.cash + F.savings + fleet - F.credit - F.bond; }
+function netWorth(st){ const F=fin(st); const fleet = st.company ? st.company.fleet.reduce((s,f)=>s+fairValue(f)-(f.loan?f.loan.bal:0),0) : 0; let own=0; try{ own += Object.keys(st.owned||{}).filter(k=>AC[k]).reduce((t,k)=>t+Math.round((AC[k].price||0)*0.8),0); const P=(st.w&&st.w.props)||{}; if(typeof PROPS!=='undefined') own += PROPS.filter(p=>P[p.id]).reduce((t,p)=>t+Math.round(p.price*0.6),0); }catch(_){} return st.cash + F.savings + fleet + own - F.credit - F.bond; }
 function debtTotal(st){ const F=fin(st); return F.credit + F.bond + (st.company ? st.company.fleet.reduce((s,f)=>s+(f.loan?f.loan.bal:0),0) : 0); }
 
 /* ---------- migration ---------- */
@@ -3620,7 +3620,7 @@ function academyTick(){
 }
 function advance(st, L, how){
   const A=acad(st); A.step++; if(how==='live'){ toast(`✓ ${L.steps[A.step-1].live || 'Step complete'}`); try{ if(window.speechSynthesis && voiceOn()){ const u=new SpeechSynthesisUtterance(L.steps[A.step]? 'Nice. Next: '+L.steps[A.step].t.split('.')[0] : 'Lesson complete. Well flown.'); u.volume=voiceVol(); speechSynthesis.speak(u); } }catch(_){} }
-  if(A.step>=L.steps.length){ if(!A.done[L.id]){ A.done[L.id]=true; txn(st,150,'Licenses & training',`Academy: ${L.n}`); const metAbe=!!(st.story.done.VJ1); addJournal(st,`Academy: ${L.n}`, metAbe?`Lesson complete. Abe signs the training record without looking up from his crossword.`:`Lesson complete. The instructor signs your training record.`, metAbe?['abe']:[],'milestone');
+  if(A.step>=L.steps.length){ if(!A.done[L.id]){ A.done[L.id]=true; txn(st,150,'Gifts & windfalls',`Academy: ${L.n}`); const metAbe=!!(st.story.done.VJ1); addJournal(st,`Academy: ${L.n}`, metAbe?`Lesson complete. Abe signs the training record without looking up from his crossword.`:`Lesson complete. The instructor signs your training record.`, metAbe?['abe']:[],'milestone');
       if(LESSONS.every(l=>A.done[l.id])) { const mg=castGone(st,'mari'); addJournal(st,`Flight Academy graduate`, mg?`Every lesson complete. The school pins a pair of wings on your shirt.`:`Every lesson complete. Mari pins a pair of wings on your shirt. "Now go fly something real someday," she says.`, mg?[]:['mari'],'milestone'); } }
     A.cur=null; A.step=0; toast(`Lesson complete: ${L.n}. +$150`); }
   save(); S.keepScroll=true; if(S.view==='academy') render();
@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.74';
+const TW_VERSION = '0.99.75';
 
 /* ---------- live map ---------- */
 
@@ -4978,7 +4978,7 @@ function go(v){ trail('page', v); if(v!=='board') S.allJobs=false; return goBase
 
 /* ===================== SIMPLER: fewer steps, fewer systems, fewer storylines ===================== */
 /* ---- bonus objectives are all checked from MSFS, so no debrief form ---- */
-function makeBonus(job){ const amt=Math.max(30, Math.round(job.pay*0.2/10)*10); const opts=['butter','ontime','zone','center']; if(job.pax>0) opts.push('comfort');
+function makeBonus(job){ const amt=Math.max(30, Math.round(job.pay*0.2/10)*10); const dest=AP[job.local?job.from:job.to]; const opts=['butter','ontime']; if(dest && !dest.water){ opts.push('center'); if(longestRwy(dest)>=3000) opts.push('zone'); } if(job.pax>0) opts.push('comfort');
   const k=pick(opts);
   return ({ butter:{k, amt, text:`Grease it: touch down under 150 fpm`, auto:'fpm'}, ontime:{k, amt, text:`Arrive on time: block time within 10% of the plan`, auto:'block'},
     zone:{k, amt, text:`Put it on the aiming point: touch down 400–1,800 ft past the threshold`, auto:'zone'}, center:{k, amt, text:`Land on the centerline: within 10 ft`, auto:'center'},
@@ -7010,6 +7010,7 @@ WHATS_NEW.unshift(['0.99.71','No forgotten-passport twist after domestic hops; p
 WHATS_NEW.unshift(['0.99.72','Cargo texts and the mail fee only come when the load actually arrives; fragile-crate results and the shipper agree; Mari\'s tower text and the short-field bonus follow where you really landed; browser players no longer get Halcón races that can\'t start; round credit limits; after-midnight departures show +1; Vivienne\'s trips carry the right number of people and keep lunch at lunchtime and sunset before dark.']);
 WHATS_NEW.unshift(['0.99.73','Night story chapters get night weather names; Tortola is called Tortola (not "Beef Island"); no more raw labels like "Bahamas (Abaco)" or "New York (JFK)" in job titles; long-haul airports always have real work on the board.']);
 WHATS_NEW.unshift(['0.99.74','After you leave the network, leftover dirty cash stops raising Heat (no surprise raid), and the weekly report and Story page stop showing Power and Heat; New Game+ really pays +50% on network runs and builds Heat faster, and says it keeps a quarter of your cash; same-city airports are told apart in the travel list; custom aircraft can have zero seats; Mari only warns about rain when storms are forecast.']);
+WHATS_NEW.unshift(['0.99.75','Airline registrations follow each country\'s format; bonus objectives fit the landing spot (no centerline on water, no aiming point on tiny strips); academy pay, flight-school income and cancellation fees land in the right money categories; net worth counts your own planes and businesses; passenger manifests list real people, without duplicates, and with traits that fit the trip.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -14014,7 +14015,7 @@ AFTER_RENDER.push(function metricLast(){ try{ if(!uiP().metric || typeof toMetri
    the honeymooners, not two strangers */
 (function(){ const base=makeManifest; makeManifest=function(job){ const M=base.apply(this, arguments); try{ if(M && ['horses','medevac_jet','rig'].includes(job.arch)) M.forEach((p,i)=>{ if(p.trait==='kid'||p.trait==='photo'||p.trait==='vip') p.trait=i%2?'sleeper':'business'; }); if(!M || !M.length || !job.client) return M;
   const c=String(job.client).replace(/\s*\(.*\)\s*$/,'').replace(/^((?:Dr\.|Mr\.|Mrs\.|Ms\.|Captain|Father|Chef)?\s*[A-ZÀ-Ý][^\s,]*(?: [A-ZÀ-Ý][^\s,]*){0,2}), [a-z][\w ]+$/,'$1').trim();
-  if(/^(The |Clinic|Post office|Restaurant|Airline|Caribbean |Name withheld|Island |Sea turtle|Your |A |An )/i.test(c) || /,/.test(c) || /\b(club|team|family|party|orchestra|school|crew|office|center|station|trust|fund|studio|group)\b/i.test(c)) return M;
+  if(/^(The |Clinic|Post office|Restaurant|Airline|Caribbean |Name withheld|Island |Sea turtle|Your |A |An )/i.test(c) || /,/.test(c) || /\b(club|team|family|party|orchestra|school|crew|office|center|station|trust|fund|studio|group|energy|divers|radio|bloodstock|council|store|market|fishermen|observatory|maintenance|medical|airways|airlines|cargo|logistics|FM)\b/i.test(c)) return M;
   const pair=c.match(/^(.+?)\s+(?:&|and)\s+(.+?)\s+(\S+)$/); if(pair && M.length>=2){ M[0].name=`${pair[1]} ${pair[3]}`; M[1].name=`${pair[2]} ${pair[3]}`; return M; }
   if(/^[A-ZÀ-Ý][^\s,]*( [A-ZÀ-Ý][^\s,]*){1,3}$/.test(c)) M[0].name=c; }catch(_){} return M; }; })();
 /* nothing is offered out of a runway it can't use: no A330 charter out of St. Barth's 2,119 ft or a 737 out of Statia */
@@ -14079,6 +14080,12 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function islandErrands
 
 /* New Game+ promises bigger network pay (+50%): honour it */
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function ngNetPay(st, L){ if(!L) return L; const c=crime(st); if(!c.ng) return L; for(const j of L){ if(j.network && !j.ngPay){ j.ngPay=1; j.pay=Math.round(j.pay*1.5/10)*10; } } return L; });
+
+/* passenger manifests that fit the flight: no duplicate names, no kids on a proposal or with the cricket team */
+(function(){ const base=makeManifest; makeManifest=function(job){ const M=base.apply(this, arguments); try{ if(!M) return M; const seen=new Set(); M.forEach((p,i)=>{ let n=p.name, k=0; while(seen.has(n) && k<20){ n=`${NAMES.first[(hashStr(job.id+i+k)%NAMES.first.length)]} ${p.name.split(' ').slice(-1)[0]}`; k++; } p.name=n; seen.add(n); });
+  const adults={proposal:['photo','nervous'],honeymoon:['photo','sleeper','nervous'],cricket:['sleeper','nervous','photo','business'],team:['sleeper','nervous','photo'],vip_ceo:['business','vip','nervous'],doctor:['business','sleeper'],film:['photo','business'],surveyor:['photo','business'],sail:['sleeper','nervous','photo'],kite:['photo','sleeper','nervous']}[job.arch];
+  if(adults) M.forEach((p,i)=>{ if(!adults.includes(p.trait)) p.trait=adults[i%adults.length]; });
+  if(job.arch==='school') M.forEach((p,i)=>{ p.trait = i<2 ? 'business' : (p.trait==='business'||p.trait==='elder'||p.trait==='vip') ? 'kid' : p.trait; }); }catch(_){} return M; }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
