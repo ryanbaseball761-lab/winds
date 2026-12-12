@@ -23,12 +23,8 @@ jobs:
         continue-on-error: true
         run: |
           set +e; mkdir -p /tmp/res
-          node tests/diag-choice.js > /tmp/res/diag-current.txt 2>&1
-          for c in fccbcee 962f15b af281e4 6c26794 daa88bc 5c65eb5 307edef 6f85ea6; do
-            mkdir -p /tmp/b/$c && git show $c:index.html > /tmp/b/$c/index.html
-            (cd /tmp/b/$c && timeout 600 node $GITHUB_WORKSPACE/tests/playthrough.js > /tmp/res/pt-$c.txt 2>&1)
-            echo "$c $(git log -1 --format=%s $c | cut -c1-40): $(grep -E '"chapters"|"flights"' /tmp/res/pt-$c.txt | tr -d ' \n')" >> /tmp/res/summary.txt
-          done
+          for c in 0 1 2; do timeout 900 node tests/playthrough.js $c > /tmp/res/pt-c$c.txt 2>&1; echo "pick $c exit $?: $(tail -1 /tmp/res/pt-c$c.txt)" >> /tmp/res/summary.txt; done
+          W=400 timeout 900 node tests/playthrough.js > /tmp/res/pt-400.txt 2>&1; echo "phone exit $?: $(tail -1 /tmp/res/pt-400.txt)" >> /tmp/res/summary.txt
           cat /tmp/res/summary.txt
       - name: Publish
         run: |
