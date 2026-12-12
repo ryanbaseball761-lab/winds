@@ -3,7 +3,7 @@ name: Visual audit
 # uploaded as artifacts. Runs on pushes to claude/* branches and by hand. Never publishes anything to players.
 on:
   push:
-    branches: ['claude/**', '!claude/diag']
+    branches: ['claude/**']
   workflow_dispatch:
 permissions:
   contents: write
@@ -44,8 +44,8 @@ jobs:
           for s in 3 11 29; do { node tests/soak.js $s; echo "soak $s exit $?"; } > out/soak-$s.txt 2>&1; done
           for c in 1 2; do { node tests/playthrough.js $c; echo "playthrough choice $c exit $?"; } > out/playthrough-c$c.txt 2>&1; done
           { node server/test.js; echo "server exit $?"; } > out/server.txt 2>&1
-          for s in 1 2; do { timeout 900 node tests/monkey.js $s; echo "monkey $s exit $?"; } > out/monkey-$s.txt 2>&1; done
-          { W=400 timeout 900 node tests/monkey.js 3; echo "monkey400 exit $?"; } > out/monkey400.txt 2>&1
+          for s in 1 2 4; do { timeout 1200 node tests/monkey.js $s; echo "monkey $s exit $?"; } > out/monkey-$s.txt 2>&1; done
+          { W=400 timeout 1200 node tests/monkey.js 3; echo "monkey400 exit $?"; } > out/monkey400.txt 2>&1
           cp tests/snapshots/baseline.json out/old-baseline.json
           { node tests/snapshot.js save; echo "save exit $?"; } > out/save.txt 2>&1
           cp tests/snapshots/baseline.json out/new-baseline.json

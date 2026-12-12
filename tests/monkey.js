@@ -12,8 +12,8 @@ for(const start of ['fixture','fresh','mid']){
   await p.goto('file://'+ROOT+'/index.html'); await p.evaluate(([s,start])=>{ localStorage.clear(); if(start!=='fresh') localStorage.setItem('tradewinds.career.v1',s); },[FIX,start]); await p.reload(); await p.waitForTimeout(1500);
   const reloads=[]; let r={found:[],trail:[]}; const runChunk=([seed,n,start])=>p.evaluate(async([seed,n,start])=>{ const Wt=ms=>new Promise(r=>setTimeout(r,ms)); let x=seed*7919+start.length; const R=()=>{ x=(x*1103515245+12345)&0x7fffffff; return x/0x7fffffff; };
     const found=[]; const trail=[];
-    // never leave the page, wipe the career, or open files and system dialogs
-    const SKIP=/del|reset|wipe|new-career|ng-start|quit|bug-copy|export|import|open-logs|open-folder|copy|share|download|print|panel-install|panel-setup|restart|twitch|stream-|mk-|market|login|sign|license-key|lic-|tts-key|choose-sync|sync-dir|file/i;
+    // never leave the page, wipe the career, or open files and system dialogs (switching language and replaying the welcome walkthrough reload the page on purpose)
+    const SKIP=/\blang\b|walk-again|del|reset|wipe|new-career|ng-start|quit|bug-copy|export|import|open-logs|open-folder|copy|share|download|print|panel-install|panel-setup|restart|twitch|stream-|mk-|market|login|sign|license-key|lic-|tts-key|choose-sync|sync-dir|file/i;
     const scan=tag=>{ const t=document.body.innerText; const m=t.match(/.{0,40}(\bundefined\b|\bNaN\b|\bInfinity\b|\[object [A-Za-z]+\]).{0,40}/); if(m) found.push(tag+': '+m[0].replace(/\s+/g,' ')); };
     if(start==='mid' && S.st){ try{ for(const m of mainChapters().slice(0,9)) S.st.story.done[m.id]=1; const c=crime(S.st); c.on=true; c.heat=55; c.dirty=30000; Object.assign(S.st.ratings,{PPL:1,COMM:1,IR:1,ME:1,JET:1}); S.st.cash=400000; }catch(e){ found.push('setup '+e.message); } render(); }
     for(let i=0;i<n;i++){
