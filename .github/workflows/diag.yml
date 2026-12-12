@@ -1,0 +1,37 @@
+name: Diagnose
+# Temporary bug-hunt diagnostics. Runs only on the claude/diag branch and publishes to the diag-out branch.
+on:
+  push:
+    branches: ['claude/diag']
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run
+        continue-on-error: true
+        run: |
+          set +e; mkdir -p /tmp/res
+          node tests/diag-choice.js > /tmp/res/diag-current.txt 2>&1
+          for c in fccbcee 962f15b af281e4 6c26794 daa88bc 5c65eb5 307edef 6f85ea6; do
+            mkdir -p /tmp/b/$c && git show $c:index.html > /tmp/b/$c/index.html
+            (cd /tmp/b/$c && timeout 600 node $GITHUB_WORKSPACE/tests/playthrough.js > /tmp/res/pt-$c.txt 2>&1)
+            echo "$c $(git log -1 --format=%s $c | cut -c1-40): $(grep -E '"chapters"|"flights"' /tmp/res/pt-$c.txt | tr -d ' \n')" >> /tmp/res/summary.txt
+          done
+          cat /tmp/res/summary.txt
+      - name: Publish
+        run: |
+          cd /tmp/res && git init -q -b diag-out && git add -A
+          git -c user.name=audit -c user.email=audit@users.noreply.github.com commit -qm "diag ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" diag-out

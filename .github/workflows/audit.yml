@@ -3,7 +3,7 @@ name: Visual audit
 # uploaded as artifacts. Runs on pushes to claude/* branches and by hand. Never publishes anything to players.
 on:
   push:
-    branches: ['claude/**']
+    branches: ['claude/**', '!claude/diag']
   workflow_dispatch:
 permissions:
   contents: write
