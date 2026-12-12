@@ -55,7 +55,7 @@ function epilogueExtra(st, L){ const c=crime(st), f=flagsOf(st), w=st.w||{};
   if(c.ending==='walk') L.push(`Castillo was arrested two years later for something else entirely. Your name never came up.`, `You still fly. Mostly sunsets over Saba, for honeymooners who think you're just a pilot.`);
   if(c.ending==='home') L.push((f.mari||f.mariBooks)?`Coral Wing Air has two Cessnas now and a third on order. Mari says it's your fault.`:`Coral Wing Air has two Cessnas now and a third on order. Nobody calls it your airline. You like that.`, `Castillo sent one message, the day you quit: "A waste." You had it framed.`);
   // Halcón
-  const hw=(w.halcon&&w.halcon.w)||0, hl=(w.halcon&&w.halcon.l)||0; if(hw+hl>0) L.push(hw>hl ? `Halcón flies for an air ambulance company in Colombia now. He still says he let you win.` : `Halcón got Medina's best routes. He sends you a photo of every new airplane.`);
+  const hw=(w.halcon&&w.halcon.w)||0, hl=(w.halcon&&w.halcon.l)||0; if(hw+hl>0) L.push(hw>hl ? `Halcón flies for an air ambulance company in Colombia now. He still says he let you win.` : f.medinaBurned ? `Halcón flies freight out of Panama now. Legal freight, he swears.` : `Halcón got Medina's best routes. He sends you a photo of every new airplane.`);
   // the islands and your businesses
   const best=Object.entries(w.isl||{}).sort((a,b)=>b[1]-a[1])[0]; if(best && best[1]>=20) L.push(`On ${best[0]}, they still tell stories about the pilot who always landed soft.`);
   if(w.props && w.props.bar) L.push(f.dezJail?`The beach bar on Anguilla is still open. There's a stool nobody sits on, for Dez.`:`The beach bar on Anguilla is still open. Dez still drinks for free.`);
@@ -97,7 +97,7 @@ AFTER_RESULT.push(function halconResult(st, job){ if(!job.rival) return; const a
 const HALCON_MSGS = [
   {id:'hal1', from:'unknown', fromName:'Halcón', need:['CRM'], not:['CRT'], crime:true, text:`Saw you at Kingston. Still flying like an old man. Next time, we race.`},
   {id:'hal2', from:'unknown', fromName:'Halcón', need:['CRT'], crime:true, gate:f=>!f.medinaBurned && halcon().w>halcon().l, text:`Medina fired me. Because of you, amigo. If you ever need a pilot who's fast, I'm free now.`},
-  {id:'hal3', from:'unknown', fromName:'Halcón', need:['CRT'], crime:true, gate:f=>!f.medinaBurned && halcon().w<=halcon().l, text:`Medina gave me your routes. No hard feelings. Actually, a few.`},
+  {id:'hal3', from:'unknown', fromName:'Halcón', need:['CRT'], crime:true, gate:f=>!f.medinaBurned && halcon().w<=halcon().l, get text(){ const f=(typeof flagsOf==='function'&&S.st)?flagsOf(S.st):{}; return f.medinaAlly ? `Medina says we work together now. Fine. I'm still faster.` : `Medina gave me your routes. No hard feelings. Actually, a few.`; }},
   {id:'hal4', from:'unknown', fromName:'Halcón', need:['CRT'], crime:true, gate:f=>!!f.medinaBurned, text:`The DEA took every Medina route in one night. I'm out of work, amigo. If you ever need a fast pilot, I'm free now.`},
 ];
 HALCON_MSGS.forEach(m=>PHONE_POOL.push(m));

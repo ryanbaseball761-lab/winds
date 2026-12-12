@@ -133,3 +133,23 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function daylightWork(
 const TOWNS_IN=['Castries','Vieux Fort','San Juan','Punta Cana','Santo Domingo','Puerto Plata','La Romana','Montego Bay','Kingston','Nassau','Fort Lauderdale','Miami','West Palm Beach','Key West','Cancún','Liberia','Teterboro','Roosevelt Roads'];
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function townsIn2(st, L){ if(!L) return L; const rx=new RegExp('\\b([Oo])n ('+TOWNS_IN.join('|')+')\\b(?!,? (Airport|Intl|International))','g'); const fix=s=>typeof s==='string'?s.replace(rx,(m,o,t)=>(o==='O'?'In ':'in ')+t):s;
   for(const j of L){ if(j.kind==='story') continue; if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); j.title=fix(j.title); if(j.blurb) j.blurb=fix(j.blurb); if(j.client) j.client=fix(j.client); } return L; });
+/* passenger requests that fit the flight: no "youngest passenger's birthday" with one passenger, no proposal or sightseeing
+   detour on an air ambulance, a crew change or a board meeting */
+const NO_REQUEST_ARCH=new Set(['medevac_jet','medical','doctor','aog','vet','rig','vip_ceo','checkout','priest','missed_ship','lost','ferry','radio','bush','crewswap','airline']);
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function sensibleRequests(st, L){ if(!L) return L; for(const j of L){ if(!j.request) continue;
+  const p=j.pax||0; if(NO_REQUEST_ARCH.has(j.arch) || j.urgent || j.regular || (['birthday','cockpit','propose'].includes(j.request) && p<2)) delete j.request; } return L; });
+/* once you've left the network (any ending but Kingpin), Castillo's jets, the leased 737, the 747 and the network crew are gone:
+   no upkeep, no wages, and no "hire a loading crew" for runs that no longer exist */
+(function(){ const dc=dailyCosts; dailyCosts=function(st){ const L=dc(st); const e=crime(st).ending; return (e && e!=='kingpin') ? L.filter(x=>!/upkeep|wages/i.test(x[0])) : L; }; })();
+(function(){ const f=fleetCrewHTML; fleetCrewHTML=function(st){ const e=crime(st).ending; if(e && e!=='kingpin') return ''; return f.apply(this, arguments); }; })();
+/* the Ghost vanished: nobody can send them postcards, letters, rum or drawings, and nobody can call */
+(function(){ const base=epilogue; epilogue=function(st){ const L=base.apply(this, arguments)||[]; if(crime(st).ending!=='ghost') return L;
+  const swap=[[/^Mari sends a postcard once a year.*$/, `Mari kept writing to the hangar for a year. Nobody was there to read the postcards.`],
+    [/He wrote once, to say thank you\.$/, `He wrote once, to an address you no longer use.`],
+    [/Every Christmas his daughter mails you a drawing of an airplane\.$/, `His daughter still draws airplanes. Nobody knows where to send them.`],
+    [/^Medina moved to Panama\. He sends a bottle of rum every Christmas, with no card\.$/, `Medina moved to Panama. He never found out where you went.`],
+    [/^Vivienne still calls whenever the Vision Jet needs a pilot\.$/, `Vivienne still calls your old number sometimes. It just rings.`],
+    [/^Vivienne flies the Starling II herself now\. She calls when she needs a second pilot.*$/, `Vivienne flies the Starling II herself now. She kept the right seat empty for a while.`],
+    [/^Mari's postcards never mention the bank letter\. You never ask\.$/, `Mari never found out who paid off the bank.`],
+    [/He keeps your old headset on a hook, in case\.$/, `He keeps your old headset on a hook. Just in case.`]];
+  return L.map(t=>{ for(const [rx,r] of swap) if(rx.test(t)) return t.replace(rx, r); return t; }); }; })();

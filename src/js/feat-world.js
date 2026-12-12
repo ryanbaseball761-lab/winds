@@ -134,20 +134,20 @@ function islPayMul(code){ return 1 + clamp(islRep(islOf(code))/500, -0.1, 0.1); 
    MARKET EVENTS (one at a time, about a week each)
    ===================================================================== */
 const MKT = [
-  {id:'storm', n:'Tropical storm', reg:['LEE','WIN','VIR'], cats:['cargo'], mul:1.6, txt:r=>`A tropical storm hit ${r}. Relief and cargo flights there pay 60% more this week.`, from:'mari'},
+  {id:'storm', n:'Tropical storm', reg:['LEE','WIN','VI'], cats:['cargo'], mul:1.6, txt:r=>`A tropical storm hit ${r}. Relief and cargo flights there pay 60% more this week.`, from:'mari'},
   {id:'crack', n:'Customs crackdown', isl:true, mul:1, heat:6, txt:i=>`Customs is cracking down in ${i} this week. Network runs there add 6 more Heat.`, from:'dez', crime:true},
-  {id:'fest', n:'Film festival', isl:true, cats:['vip','pax'], mul:1.4, txt:i=>`Film festival in ${i}. Charters going there pay 40% more.`, from:'hartwell'},
+  {id:'fest', n:'Film festival', isl:true, cats:['vip','pax'], mul:1.4, txt:i=>`Film festival in ${i}. Charters going there pay 40% more.`, from:'mari'},
   {id:'regatta', n:'Regatta week', isl:true, cats:['pax'], mul:1.3, txt:i=>`Regatta week in ${i}: sailors everywhere and every seat sold. Passenger flights there pay 30% more.`, from:'mari'},
   {id:'fuel', n:'Fuel strike', isl:true, cats:null, mul:1.25, txt:i=>`Fuel workers are on strike in ${i}. Anyone who flies there anyway gets paid 25% more.`, from:'dez'},
   {id:'cruise', n:'Cruise ship stranded', isl:true, cats:['pax'], mul:1.5, txt:i=>`A cruise ship broke down off ${i}. Six hundred tourists need flights home. Passenger work there pays 50% more.`, from:'mari'},
 ];
 function mktNow(){ const w=twW(); return (w.mkt && w.mkt.until>=S.st.day) ? w.mkt : null; }
 function mktRoll(st){ const w=twW(); if(mktNow()) return; if(w.mktNext && st.day<w.mktNext) return; const r=wSeed(11); if(r()<0.5){ w.mktNext=st.day+2; return; }
-  const c=crime(st); const pool=MKT.filter(m=>!m.crime||c.on); const m=pool[Math.floor(r()*pool.length)];
-  const islands=[...new Set(Object.keys(AP).filter(k=>AP[k].r && ['LEE','WIN','VIR','ABC','GA'].includes(AP[k].r)).map(k=>AP[k].isl))].filter(Boolean);
+  const c=crime(st); const mo=monthOf(st.day); const pool=MKT.filter(m=>(!m.crime||c.on) && !(m.id==='storm' && (mo<5||mo>10)));   /* tropical storms only in hurricane season (June to November) */ const m=pool[Math.floor(r()*pool.length)];
+  const islands=[...new Set(Object.keys(AP).filter(k=>AP[k].r && ['LEE','WIN','VI','ABC','GA'].includes(AP[k].r)).map(k=>AP[k].isl))].filter(Boolean);
   const isl=islands[Math.floor(r()*islands.length)]||'Antigua';
   const reg=m.reg ? m.reg[Math.floor(r()*m.reg.length)] : null;   // storms hit any of their regions, not always the first
-  const regName={LEE:'the Leeward Islands',WIN:'the Windward Islands',VIR:'the Virgin Islands'}[reg||'']||'';
+  const regName={LEE:'the Leeward Islands',WIN:'the Windward Islands',VI:'Puerto Rico and the Virgin Islands'}[reg||'']||'';
   w.mkt={id:m.id, isl:m.isl?isl:null, reg, until:st.day+6, text:m.txt(m.isl?String(isl).replace(/\s*\(.*?\)/,''):regName)}; w.mktNext=st.day+9;
   phonePush({from:m.from, text:w.mkt.text, generic:1}); }
 function mktHit(job){ const e=mktNow(); if(!e) return null; const m=MKT.find(x=>x.id===e.id); const ap=AP[job.to]; if(!ap||!m) return null;
@@ -194,7 +194,7 @@ function loanNow(){ return twW().loan||null; }
 function loanTake(amt){ const w=twW(); if(w.loan) return; w.loan={amt, owe:Math.round(amt*1.2), due:S.st.day+14, warned:0}; S.st.cash+=Math.round(amt); move(S.st, amt, 'Loan', 'Loan from Castillo');   /* borrowed money isn't income */
   phonePush({from:'castillo', text:`${money(Math.round(amt*1.2))} in two weeks. I'm generous, not patient.`}); save(); }
 function loanRepay(){ const w=twW(), L=w.loan; if(!L || S.st.cash<L.owe) return false; S.st.cash-=Math.round(L.amt); move(S.st, -L.amt, 'Loan', 'Loan repaid to Castillo'); txn(S.st, -(L.owe-L.amt), 'Owed to Castillo', 'Castillo\'s interest'); w.loan=null; wRep('castillo',2); phonePush({from:'castillo', text:`Paid in full. You see? We understand each other.`}); save(); return true; }
-DAY_HOOKS.push(st=>{ const w=twW(), L=w.loan; if(!L) return; const left=L.due-st.day; const c=crime(st);
+DAY_HOOKS.push(st=>{ const w=twW(), L=w.loan; if(!L) return; const left=L.due-st.day; const c=crime(st); if(['witness','ghost','kingpin'].includes(c.ending)){ w.loan=null; return; }   /* with Castillo in prison or replaced, nobody collects his loan */
   if(left===3 && L.warned<1){ L.warned=1; phonePush({from:'castillo', text:`Three days. ${money(L.owe)}.`}); }
   if(left===0 && L.warned<2){ L.warned=2; phonePush({from:'unknown', fromName:'Unknown number', text:`Mr. Castillo asked us to remind you. Nicely, this time.`}); }
   if(left<0){ const take=Math.min(Math.max(st.cash,0), Math.round(L.owe*1.5)); if(take>0){ const prin=Math.min(take, L.amt); st.cash-=prin; move(st,-prin,'Loan','Castillo\'s collector (the loan)'); if(take>prin) txn(st,-(take-prin),'Owed to Castillo','Castillo\'s collector (his "interest")'); } w.loan=null;
@@ -207,10 +207,10 @@ DAY_HOOKS.push(st=>{ const w=twW(), L=w.loan; if(!L) return; const left=L.due-st
    ===================================================================== */
 const PROPS = [
   {id:'office', n:'Hangar office', price:18000, inc:60, launder:0, home:'A desk, a kettle and a window onto the ramp.', note:'Your own desk at the airport. +1 reputation a week.'},
-  {id:'dive', n:'Dive shop on Saba', price:45000, inc:180, launder:3000, front:true, home:'Wetsuits drying on the rail outside.', note:'Pays a little. Washes up to $3,000 of dirty cash a day, for 8%.'},
-  {id:'bar', n:'Beach bar, Anguilla', price:90000, inc:320, launder:7000, front:true, get home(){ const st=S.st; return (st && typeof castGone==='function' && castGone(st,'dez')) ? 'Your bar. There\'s a stool at the end nobody sits on. Dez\'s.' : 'Your bar. Dez drinks there for free, which costs you more than you think.'; }, note:'Washes up to $7,000 a day, for 8%. Busy bars draw a little attention.'},
+  {id:'dive', n:'Dive shop on Saba', price:45000, inc:180, launder:3000, front:true, home:'Wetsuits drying on the rail outside.', note:'Pays a little. Washes up to $3,000 of dirty cash a day, for 8%.', cleanNote:'A small business that pays a little every day.'},
+  {id:'bar', n:'Beach bar, Anguilla', price:90000, inc:320, launder:7000, front:true, get home(){ const st=S.st; return (st && typeof castGone==='function' && castGone(st,'dez')) ? 'Your bar. There\'s a stool at the end nobody sits on. Dez\'s.' : 'Your bar. Dez drinks there for free, which costs you more than you think.'; }, note:'Washes up to $7,000 a day, for 8%. Busy bars draw a little attention.', cleanNote:'Good income, and Dez will want a stool.'},
   {id:'desk', n:'Charter desk at Juliana', price:140000, inc:520, launder:0, home:'Your name on a desk in the terminal, between a car rental and a rum shop.', note:'Steady income, and island work pays a little more: +1 reputation every week.'},
-  {id:'fbo', n:'FBO lounge, St. Barth', price:250000, inc:900, launder:20000, front:true, home:'Leather sofas, espresso, a guestbook full of famous names.', note:'Real money, and washes up to $20,000 a day, for 8%.'},
+  {id:'fbo', n:'FBO lounge, St. Barth', price:250000, inc:900, launder:20000, front:true, home:'Leather sofas, espresso, a guestbook full of famous names.', note:'Real money, and washes up to $20,000 a day, for 8%.', cleanNote:'Real money, every day.'},
 ];
 function propOwned(id){ return !!twW().props[id]; }
 function propBuy(id){ const p=PROPS.find(x=>x.id===id); if(!p || propOwned(id) || S.st.cash<p.price) return false; txn(S.st,-p.price,'Property',p.n); twW().props[id]={since:S.st.day}; save(); return true; }
@@ -317,10 +317,10 @@ function moneyWorldHTML(){ const st=S.st, w=twW(), c=crime(st), L=loanNow();
   const grp=(t,cls)=>`<tr class="w-pgroup${cls?' '+cls:''}"><th colspan="3">${t}</th></tr>`;
   const home=grp('Where you live')+`<tr><td><b>${esc(H.n)}</b><br><span class="small muted">${esc(H.blurb)}</span></td><td class="mono">${money(H.rent)}/day</td><td><select id="fin-house" aria-label="Move house">${Object.entries(HOUSING).map(([k,h])=>`<option value="${k}" ${k===F.housing?'selected':''}>${esc(h.n)} · ${money(h.rent)}/day${h.rep?` · +${h.rep} rep/week`:''}</option>`).join('')}</select></td></tr>`;
   const safe=c.on ? grp('Safehouses')+SAFEHOUSES.map((s,i)=>`<tr><td><b>${esc(s.n)}</b><br><span class="small muted">${esc(s.perk)}</span></td><td class="mono">${money(s.cost)}</td><td>${safeBuy(s,i)}</td></tr>`).join('') : '';
-  const biz=grp('Businesses','w-biz')+PROPS.map(p=>`<tr class="w-biz"><td><b>${esc(p.n)}</b><br><span class="small muted">${esc(p.note)}</span></td><td class="mono">${money(p.price)}</td><td>${propOwned(p.id)?`<span class="chip good">Yours</span> <button class="btn sm ghost" data-act="w-sell" data-id="${p.id}" title="Sell for ${money(Math.round(p.price*0.6))}">Sell</button>`:`<button class="btn sm" data-act="w-buy" data-id="${p.id}" ${st.cash<p.price?`disabled title="You need ${money(p.price-st.cash)} more"`:''}>Buy</button>${st.cash<p.price?short(p.price):''}`}</td></tr>`).join('');
+  const biz=grp('Businesses','w-biz')+PROPS.map(p=>`<tr class="w-biz"><td><b>${esc(p.n)}</b><br><span class="small muted">${esc(crime(st).on ? p.note : (p.cleanNote||p.note))}</span></td><td class="mono">${money(p.price)}</td><td>${propOwned(p.id)?`<span class="chip good">Yours</span> <button class="btn sm ghost" data-act="w-sell" data-id="${p.id}" title="Sell for ${money(Math.round(p.price*0.6))}">Sell</button>`:`<button class="btn sm" data-act="w-buy" data-id="${p.id}" ${st.cash<p.price?`disabled title="You need ${money(p.price-st.cash)} more"`:''}>Buy</button>${st.cash<p.price?short(p.price):''}`}</td></tr>`).join('');
   const props=`<section class="panel w-props"><div class="section-title"><h2>Property</h2></div><table class="w-tab"><tbody>${home}${safe}${biz}</tbody></table></section>`;
   const loan = (c.on && (L || !st.story.done.CRB)) ? `<section class="panel w-loan"><div class="section-title"><h2>Castillo's money</h2></div>${L?`<p>You owe <b class="mono">${money(L.owe)}</b> by day ${L.due} (${Math.max(0,L.due-st.day)} days).</p><button class="btn sm" data-act="w-repay" ${st.cash<L.owe?'disabled':''}>Pay him back</button>`:`<p class="muted">Castillo lends at 20% for two weeks. Late, and he sends someone.</p><div class="row" style="gap:8px;flex-wrap:wrap">${[10000,25000,50000].map(a=>`<button class="btn sm" data-act="w-loan" data-a="${a}">Borrow ${money(a)}</button>`).join('')}</div>`}</section>` : '';
-  const here=st.loc; const br = c.on ? `<section class="panel w-bribe"><div class="section-title"><h2>Customs at ${esc(here)}</h2></div>${bribeActive(here)?`<p>Your man at ${esc(here)} is looking the other way until day ${w.bribes[here].until}.</p>`:`<p class="muted">For ${money(bribeCost(here))}, an officer here waves you through for a week, even when you're hot. Every time he does, the chance he gets caught goes up.</p><button class="btn sm" data-act="w-bribe" ${st.cash<bribeCost(here)?'disabled':''}>Pay him · ${money(bribeCost(here))}</button>`}</section>` : '';
+  const here=st.loc; const br = (c.on && (!c.ending || c.ending==='kingpin')) ? `<section class="panel w-bribe"><div class="section-title"><h2>Customs at ${esc(here)}</h2></div>${bribeActive(here)?`<p>Your man at ${esc(here)} is looking the other way until day ${w.bribes[here].until}.</p>`:`<p class="muted">For ${money(bribeCost(here))}, an officer here waves you through for a week, even when you're hot. Every time he does, the chance he gets caught goes up.</p><button class="btn sm" data-act="w-bribe" ${st.cash<bribeCost(here)?'disabled':''}>Pay him · ${money(bribeCost(here))}</button>`}</section>` : '';
   return goalHTML(st)+props+loan+br; }
 
 /* Hangar: aircraft logbooks */

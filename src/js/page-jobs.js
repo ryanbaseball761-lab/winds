@@ -97,7 +97,7 @@ function boardView(){
     ${status}${strip}${booked}${checkrideReadyNote(st)}
     ${dirty}${fedsHTML(st)}<div class="b2-head"><h2>Jobs at ${esc(st.loc)}</h2><div class="b2-tabs">${tabs}</div>
       <select data-act="job-sort" aria-label="Sort jobs"><option value="pay" ${sort==='pay'?'selected':''}>Best pay</option><option value="short" ${sort==='short'?'selected':''}>Shortest</option><option value="soon" ${sort==='soon'?'selected':''}>Soonest</option></select></div>
-    ${c.on?`<p class="small muted b2-hint">Network runs pay more and raise your Heat. Legit jobs cool it down.</p>`:''}
+    ${(c.on && (!c.ending || c.ending==='kingpin'))?`<p class="small muted b2-hint">Network runs pay more and raise your Heat. Legit jobs cool it down.</p>`:''}
     ${list}
     ${jobs.length>lim?`<button class="btn ghost calm-showmore" data-act="all-jobs">Show all ${jobs.length} jobs</button>`:''}
     <div class="b2-foot">

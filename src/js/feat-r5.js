@@ -50,12 +50,14 @@ AFTER_RESULT.push(function netKindHeat(st, job){ if(!job.network) return; const 
 /* ---- 7. after the story: a clean airline career ---- */
 const CW_LADDER=[[0,'Starting over'],[10,'A regular again'],[30,'A known name'],[60,'Island legend'],[100,'The pilot everyone asks for']];
 function storyDone(st){ return mainChapters().every(m=>st.story.done[m.id]); }
+const CW_KING=['A front, for now','A respectable operator','A known name','Island legend','The pilot everyone asks for'];
+function ladderLabel(st,r){ const i=CW_LADDER.indexOf(r); return (crime(st).ending==='kingpin' && i>=0) ? CW_KING[i] : r[1]; }
 function ladderRank(n){ let r=CW_LADDER[0]; for(const x of CW_LADDER) if(n>=x[0]) r=x; return r; }
 AFTER_RESULT.push(function ladderStep(st, job, f, res){ if(!storyDone(st) || job.network || job.kind==='story' || res.crash) return; const R=r5(); const before=ladderRank(R.post||0); R.post=(R.post||0)+1; const now=ladderRank(R.post);
-  if(now!==before){ const o=st.last&&st.last.out; if(o) o.notes.push(`Your clean reputation: ${now[1]}. Clean jobs now pay ${CW_LADDER.indexOf(now)*10}% more.`); addJournal(st,`Clean reputation: ${now[1]}`,`Built the honest way, after the story.`,[],'milestone'); } });
+  if(now!==before){ const o=st.last&&st.last.out; if(o) o.notes.push(`Your clean reputation: ${ladderLabel(st,now)}. Clean jobs now pay ${CW_LADDER.indexOf(now)*10}% more.`); addJournal(st,`Clean reputation: ${ladderLabel(st,now)}`,crime(st).ending==='kingpin'?`The legitimate side of the business.`:`Built the honest way, after the story.`,[],'milestone'); } });
 GEN_JOB_STEPS.push(function ladderPay(st, L){ if(!L || !storyDone(st)) return L; const i=CW_LADDER.indexOf(ladderRank(r5().post||0)); if(!i) return L; for(const j of L){ if(!j.network && j.kind!=='story' && !j.ladder){ j.ladder=1; j.pay=Math.round(j.pay*(1+i*0.1)/10)*10; } } return L; });
 function ladderHTML(st){ if(!storyDone(st)) return ''; const n=r5().post||0, r=ladderRank(n), nx=CW_LADDER[CW_LADDER.indexOf(r)+1];
-  return `<section class="panel r5-ladder"><p class="label">After the story</p><h3>Clean reputation · ${esc(r[1])}</h3><p class="small muted">${n} clean flight${n===1?'':'s'} since the ending.${nx?` ${nx[0]-n} more to ${esc(nx[1])}.`:' The top of the ladder.'} Each step adds 10% to clean pay.</p></section>`; }
+  return `<section class="panel r5-ladder"><p class="label">After the story</p><h3>Clean reputation · ${esc(ladderLabel(st,r))}</h3><p class="small muted">${n} clean flight${n===1?'':'s'} since the ending.${nx?` ${nx[0]-n} more to ${esc(ladderLabel(st,nx))}.`:' The top of the ladder.'} Each step adds 10% to clean pay.</p></section>`; }
 
 /* ---- 8. cash over the last 30 days ---- */
 DAY_HOOKS.push(function cashHist(st){ const R=r5(); R.cash.push([st.day, Math.round(st.cash)]); if(R.cash.length>30) R.cash.splice(0,R.cash.length-30); });

@@ -35,7 +35,7 @@ const TIPS = [
   `A METAR ceiling is the lowest BKN or OVC layer. FEW and SCT don't count, however low they are.`,
   `Gusty crosswind? Add half the gust factor to your approach speed. 15 kt gusting 25 means +5 kt.`,
   `Trade-wind cumulus tops are usually around 6,000–8,000 ft. Climb above them for a smoother ride.`,
-  `Mixing up wind direction: METARs and tower winds are true or magnetic depending on source. In the Caribbean the difference is about 13–15°.`,
+  `METAR winds are true; tower and ATIS winds are magnetic. In the islands the difference is about 13–15°.`,
   `Over water, glide distance is your life raft. At 5,000 ft a Cessna 172 glides roughly 8 nm.`,
   `Density altitude eats performance. At 32 °C on a sea-level island you're effectively taking off from about 2,000 ft.`,
   `"Clear of the active" isn't done until the whole airplane, tail included, is past the hold-short line.`,

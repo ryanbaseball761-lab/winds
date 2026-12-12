@@ -14,7 +14,7 @@ creditStripHTML=function(){ return ''; };
 /* money tabs */
 const MONEY_TABS=[['overview','Overview'],['planes','Your planes'],['property','Property'],['network','Network']];
 function moneyTabOf(el){ const c=el.classList; if(c.contains('sh-grid')) return 'network'; if(c.contains('w-ins')||c.contains('w-goal')||c.contains('r6-shelf')) return 'planes'; if(c.contains('w-props')||c.contains('r4-inv')) return 'property'; if(c.contains('launder')||c.contains('w-loan')||c.contains('w-bribe')) return 'network'; return 'overview'; }
-AFTER_RENDER.push(function moneyTabs(){ const st=S.st; if(!st || S.view!=='money' || S.showResult) return; const m=document.querySelector('main'); if(!m) return; const on=crime(st).on; const tabs=MONEY_TABS.filter(t=>t[0]!=='network'||on); let cur=S.moneyTab||'overview'; if(!tabs.some(t=>t[0]===cur)) cur='overview';
+AFTER_RENDER.push(function moneyTabs(){ const st=S.st; if(!st || S.view!=='money' || S.showResult) return; const m=document.querySelector('main'); if(!m) return; const cc=crime(st); const on=cc.on && (!cc.ending || cc.ending==='kingpin' || (cc.dirty||0)>0 || !!twW().loan); const tabs=MONEY_TABS.filter(t=>t[0]!=='network'||on); let cur=S.moneyTab||'overview'; if(!tabs.some(t=>t[0]===cur)) cur='overview';
   const items=[]; [...m.children].forEach(el=>{ if(el.classList.contains('subtabs')||el.classList.contains('calm-tabs')) return; if(el.classList.contains('w-added')) [...el.children].forEach(x=>items.push(x)); else items.push(el); });
   items.forEach(el=>{ el.style.display = moneyTabOf(el)!==cur ? 'none' : ''; });
   const fl=m.querySelector('.sh-grid .fleet'); if(fl) fl.style.display='none'; const gr=m.querySelector('.sh-grid'); if(gr) gr.style.gridTemplateColumns='1fr';

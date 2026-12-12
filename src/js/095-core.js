@@ -45,7 +45,7 @@ function coldOpenShots(){ const st=S.st; if(!st || (st.log||[]).length>0 || st.s
   return [{card:true,kicker:'Sint Maarten · the Caribbean',title:'Calm Hands',sub:'<p>One pilot. One small favor. And how far it goes.</p>'},
     ['Princess Juliana Airport · 7:15 AM', null, `You're ${nm}, ${(st.backstory||'school')==='school'?'a newly licensed commercial pilot':'a commercial pilot'}, ${back}. Three weeks ago you answered an ad: "Charter pilot wanted. Low pay. Great views."`],
     ['Coral Wing Air', null, `Coral Wing Air is one hangar, two old Cessnas, whatever else Mari can rent that week, and a stack of unpaid bills. It flies mail, tourists and anything else that pays between the islands.`],
-    ['Coral Wing Air', 'mari', `Morning. I'm Mari. I own this place, I fly the seven o'clock mail run, and I'm the reason the lights are still on. Mostly.`],
+    ['Coral Wing Air', 'mari', `Morning. I'm Mari. I own this place, I fly the mail run every morning, and I'm the reason the lights are still on. Mostly.`],
     ['Coral Wing Air', null, `Mari took over the business when her father died. The bank wants it back. Every flight you fly helps keep it alive.`],
     ['The hangar', 'dez', `Dez. I fix the planes, I fuel the planes, and I know everybody on this island. You need something, you ask me first.`],
     ['The hangar', null, `Dez has been Coral Wing's mechanic for twelve years. He always seems to have a little extra cash. You haven't asked why. Yet.`],

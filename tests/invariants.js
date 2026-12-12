@@ -56,7 +56,7 @@ const ROOT=path.join(__dirname,'..'); const FIX=fs.readFileSync(path.join(__dirn
       for(const m of PHONE_POOL){ let e=false; try{ e=phoneEligible(m); }catch(_){} if(e && m.from && castGone(st,m.from)) F('end:'+end,'text from '+m.from+' after the '+end+' ending'); }
       for(let i=0;i<4;i++){ newDayBrief(st); for(const m of (st.brief&&st.brief.msgs)||[]) if(castGone(st,m.from)) F('end:'+end,'daily message from '+m.from+' after the '+end+' ending'); } }
     // 8. random passengers and regular clients never share a name with the cast
-    const castWords=new Set(); Object.values(CAST).forEach(c=>String(c.n||'').replace(/["“”]/g,' ').split(/\s+/).forEach(w=>{ w=w.replace(/[^A-Za-zÀ-ÿ'-]/g,''); if(w.length>2 && !/^(Dr|Mr|Mrs|Lt|Captain|Agent|The)$/.test(w)) castWords.add(w); }));
+    const castWords=new Set(); Object.values(CAST).forEach(c=>String(c.n||'').replace(/["“”]/g,' ').split(/\s+/).forEach(w=>{ w=w.replace(/[^A-Za-zÀ-ÿ'-]/g,''); if(w.length>2 && !/^(Dr|Mr|Mrs|Lt|Captain|Agent|The)$/.test(w)) castWords.add(w); })); ['Kelsey','Marcus','Lindqvist','Josephine','Paloma','Eddie','Bain','Lucille','Abernathy','Blackwood','Arnaud','Ruben','Priya','Calloway','Celeste','Delgado','Wilkins'].forEach(w=>castWords.add(w));
     for(const n of [...(NAMES.first||[]),...(NAMES.last||[])]) if(castWords.has(n)) F('names','random name matches a cast member: '+n);
     if(typeof REGULARS!=='undefined') for(const r of REGULARS) String(r[1]).split(/\s+/).forEach(w=>{ if(castWords.has(w)) F('names','regular client shares a cast name: '+r[1]); });
     S.st=base; return fails; });
