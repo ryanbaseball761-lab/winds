@@ -3731,7 +3731,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.53';
+const TW_VERSION = '0.99.54';
 
 /* ---------- live map ---------- */
 
@@ -6982,6 +6982,7 @@ WHATS_NEW.unshift(['0.99.50','Bank, credit, training-bond and investment buttons
 WHATS_NEW.unshift(['0.99.51','The 747 is the MSFS 747-8 Intercontinental, so the story now strips its passenger seats instead of calling it a freighter, and the last run carries 85 tons, which is about all a stripped 747-8 can lift. Butter Cup runways now match the airport data (Bequia 12, Anguilla 11) and the Start buttons line up. The job list shows short aircraft names, so you can tell a Beaver from a Twin Otter. The pilot license card spells "license" like the rest of the game.']);
 WHATS_NEW.unshift(['0.99.52','Cancelling a network run now costs Power instead of public reputation, and the confirm says so. Story buttons say "free" instead of "$0". The job board never lists the same job twice. People only join your People list once you\'ve actually met them. Reyes no longer says Dez "isn\'t talking" after you bailed him out. Castillo\'s first text fits the story, Dez\'s money-washing tip waits until you work for Castillo, the No Questions Asked achievement needs you to keep quiet, and the closing card stops sending you to a Starling story you\'ve already finished.']);
 WHATS_NEW.unshift(['0.99.53','Sightseeing, proposal, survey, film-scouting, kitesurf and school flights only depart in daylight. Jobs say "a restaurant in Kingston", not "on Kingston", and Ken Jones is listed as Port Antonio. "Fresh red to Kingston" is now "Fresh snapper". Event weekends no longer turn air ambulances into "Fly-In" jobs. Your first journal entry matches the backstory you picked, and older careers get paid back for both the instrument and jet ratings.']);
+WHATS_NEW.unshift(['0.99.54','Regular clients travel as themselves: Mrs. Baptiste, Mr. Lin, Dr. Mendes and Captain Silva fly alone with a bag, not with three strangers and 300 lb of cargo. Jobs say "in San Juan", "in Nassau" and "in Montego Bay" instead of "on".']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -11198,7 +11199,7 @@ const SCENE8={office:officeArt, bar:barArt, miami:miamiArt};
 /* ---- 2. regular clients ---- */
 const REGULARS=[['baptiste','Mrs. Baptiste','a retired schoolteacher who visits her grandchildren'],['ortiz','Dr. Mendes','a doctor who runs clinics on the small islands'],['lin','Mr. Lin','a hotel owner who never stops checking his phone'],['moreau','The Ashby family','two parents, three kids, too many suitcases'],['silva','Captain Silva','a retired airline captain who watches every landing']];
 GEN_JOB_STEPS.push(function regulars(st, L){ if(!L || st.flights<4) return L; const R=r8(); if(L.some(j=>j.regular)) return L; const pax=L.filter(j=>!j.network && j.kind!=='story' && (j.pax||0)>0 && !j.lesson && !j.side && !j.checkout && !j.urgent && !['checkout','medevac_jet','airline','rig','crewswap','vet','doctor','school','cricket','team','band','film','surveyor','record'].includes(j.arch)); if(!pax.length) return L;
-  const j=pax[hashStr('reg'+st.day)%pax.length]; let c=REGULARS[hashStr('who'+st.day)%REGULARS.length]; if(c[0]==='moreau' && (j.pax||0)<3) c=REGULARS[0]; const n=R.reg[c[0]]||0; j.regular=c[0]; j.client=c[1]; j.pay=Math.round(j.pay*(1+Math.min(n,5)*0.03)/10)*10;
+  const j=pax[hashStr('reg'+st.day)%pax.length]; let c=REGULARS[hashStr('who'+st.day)%REGULARS.length]; if(c[0]==='moreau' && (j.pax||0)<3) c=REGULARS[0]; const n=R.reg[c[0]]||0; j.regular=c[0]; j.client=c[1]; if(c[0]!=='moreau'){ j.pax=1; j.cargo=Math.min(j.cargo||0, 60); } j.cat='pax'; j.pay=Math.round(j.pay*(1+Math.min(n,5)*0.03)/10)*10;
   /* a regular is the whole job, not a name pasted on top of someone else's story */
   const isl=AP[j.to]?AP[j.to].isl:j.to; j.title=j.local?`A scenic hour for ${c[1]}`:`${c[1]} to ${isl}`; j.label='Regular client';
   j.paras=[n?`${c[1]} asked for you by name${n>=3?', again':''}. ${n>=3?'"My favourite pilot."':'"The one with the smooth landings."'}`:`A new client: ${c[1]}, ${c[2]}. Fly well and they'll ask for you again.`, j.local?`A loop around the island and back. Keep it smooth.`:`They need to be on ${isl} today. Nothing fancy: on time, smooth, and a landing they won't spill their coffee on.`]; return L; });
@@ -13859,6 +13860,10 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function townsIn(st, L
 /* sightseeing, proposals, photo surveys, location scouting and kitesurf runs need daylight: none departing after dark */
 const DAYLIGHT_ARCH=new Set(['sunset','proposal','surveyor','film','kite','school']);
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function daylightWork(st, L){ if(!L) return L; return L.filter(j=>!(DAYLIGHT_ARCH.has(j.arch) && j.dep!=null && (isNight(j.dep) || isNight(j.dep+(j.est||60))))); });
+/* the same for towns that come from "Country (Town)" names: "in Kingston", "in San Juan", "in Nassau" */
+const TOWNS_IN=['Castries','Vieux Fort','San Juan','Punta Cana','Santo Domingo','Puerto Plata','La Romana','Montego Bay','Kingston','Nassau','Fort Lauderdale','Miami','West Palm Beach','Key West','Cancún','Liberia','Teterboro','Roosevelt Roads'];
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function townsIn2(st, L){ if(!L) return L; const rx=new RegExp('\\b([Oo])n ('+TOWNS_IN.join('|')+')\\b(?!,? (Airport|Intl|International))','g'); const fix=s=>typeof s==='string'?s.replace(rx,(m,o,t)=>(o==='O'?'In ':'in ')+t):s;
+  for(const j of L){ if(j.kind==='story') continue; if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); j.title=fix(j.title); if(j.blurb) j.blurb=fix(j.blurb); if(j.client) j.client=fix(j.client); } return L; });
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

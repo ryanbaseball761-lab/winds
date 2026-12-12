@@ -129,3 +129,7 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function townsIn(st, L
 /* sightseeing, proposals, photo surveys, location scouting and kitesurf runs need daylight: none departing after dark */
 const DAYLIGHT_ARCH=new Set(['sunset','proposal','surveyor','film','kite','school']);
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function daylightWork(st, L){ if(!L) return L; return L.filter(j=>!(DAYLIGHT_ARCH.has(j.arch) && j.dep!=null && (isNight(j.dep) || isNight(j.dep+(j.est||60))))); });
+/* the same for towns that come from "Country (Town)" names: "in Kingston", "in San Juan", "in Nassau" */
+const TOWNS_IN=['Castries','Vieux Fort','San Juan','Punta Cana','Santo Domingo','Puerto Plata','La Romana','Montego Bay','Kingston','Nassau','Fort Lauderdale','Miami','West Palm Beach','Key West','Cancún','Liberia','Teterboro','Roosevelt Roads'];
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function townsIn2(st, L){ if(!L) return L; const rx=new RegExp('\\b([Oo])n ('+TOWNS_IN.join('|')+')\\b(?!,? (Airport|Intl|International))','g'); const fix=s=>typeof s==='string'?s.replace(rx,(m,o,t)=>(o==='O'?'In ':'in ')+t):s;
+  for(const j of L){ if(j.kind==='story') continue; if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); j.title=fix(j.title); if(j.blurb) j.blurb=fix(j.blurb); if(j.client) j.client=fix(j.client); } return L; });
