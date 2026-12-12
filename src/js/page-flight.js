@@ -80,7 +80,7 @@ function boardingPass(st, job, p, a, started, mins, ai){
         ${started ? `<span class="chip good">Block timer running: ${durTxt(mins)}</span>` : startBtn}
         ${started ? `<button class="btn primary" data-act="debrief">${S.simState==='live'?'Finish flight':'Log the landing'}</button>` : ''}
         <button class="btn" data-act="nav" data-v="cockpit">Open cockpit checklist</button>
-        ${S.confirm==='cancel' ? `<span class="small">Cancel this job? ${job.kind==='story'||job.kind==='check'?'You can pick it up again later.':'The client will remember.'}</span><button class="btn danger sm" data-act="cancel-yes">Yes, cancel</button><button class="btn sm" data-act="confirm-no">Keep it</button>` : `<button class="btn ghost" data-act="cancel">${job.kind==='story'?'Cancel chapter (play it again any time)':'Cancel job'}</button>`}
+        ${S.confirm==='cancel' ? `<span class="small">Cancel this job? ${job.kind==='story'||job.kind==='check'?'You can pick it up again later.':job.network?'The network will remember (Power −2).':'The client will remember (reputation −3).'}</span><button class="btn danger sm" data-act="cancel-yes">Yes, cancel</button><button class="btn sm" data-act="confirm-no">Keep it</button>` : `<button class="btn ghost" data-act="cancel">${job.kind==='story'?'Cancel chapter (play it again any time)':'Cancel job'}</button>`}
       </div>
       ${planLinks(job)}
     </div>

@@ -20,6 +20,7 @@ const ROOT=path.join(__dirname,'..'); const FIX=fs.readFileSync(path.join(__dirn
       const av=storyAvailable(st).filter(m=>CRIME_IDS.has(m.id)&&m.id!=='SX1'); if(av.length>1) F(tag,'several main chapters open: '+av.map(m=>m.id)); if(av[0] && MC.indexOf(av[0])!==K) F(tag,'chapter out of order: '+av[0].id);
       // 2. generated jobs, several airports and times
       for(const loc of ['TNCM','TJSJ','MKJS','TAPA','KMIA','EGKK','TFFR']){ if(!AP[loc]) continue; st.loc=loc; for(const clock of [420,780,1260]){ st.clock=clock; let L=[]; try{ L=genJobs(st)||[]; }catch(e){ F(tag,'genJobs threw at '+loc+': '+e.message); continue; }
+        { const seenJ={}; for(const j of L){ if(j.kind==='story'||j.special) continue; const k=j.title+'|'+j.to; if(seenJ[k]) F(tag,'the same job twice on one board: '+j.title); seenJ[k]=1; } }
         for(const j of L){ const t=texts(j); if(BAD.test(t)) F(tag,'broken job text '+j.arch+': '+t.slice(0,120));
           if(j.network && !c.on) F(tag,'network run before Castillo');
           if(j.special && !specialOk(st, SPECIALS.find(m=>m.id===j.special))) F(tag,'special out of order or with a gone character: '+j.special);

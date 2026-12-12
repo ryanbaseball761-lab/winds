@@ -27,7 +27,7 @@ function unlocked(k){ const st=S.st; if(!st) return false; const c=crime(st), w=
 
 /* the text that introduces each system, once */
 const UNLOCK_TEXT = {
-  props: st=> crime(st).on ? {from:'dez', text:`dive shop on saba is for sale. nice little earner. good for washing money too, if u know what i mean. money page`} : {from:'mari', text:`The office next to ours is for rent. You've got the money now. Have a look on the Money page.`},
+  props: st=> (crime(st).on && crime(st).choice.CR4!=null && !castGone(st,'dez')) ? {from:'dez', text:`dive shop on saba is for sale. nice little earner. good for washing money too, if u know what i mean. money page`} : {from:'mari', text:`The office next to ours is for rent. You've got the money now. Have a look on the Money page.`},
   insurance: ()=>({from:'mari', text:`Your own airplane! Now please tell me you've got hull insurance. Money page. I'm not asking twice.`}),
   bribe: ()=>({from:'dez', text:`heat's getting up there rookie. i know a customs guy at most of these airports. money page. careful tho`}),
   loan: ()=>({from:'castillo', text:`If you ever need money quickly, ask me. I'm a reasonable lender. Mostly.`}),

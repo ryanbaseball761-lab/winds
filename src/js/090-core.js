@@ -6,7 +6,7 @@ function brg(a,b){ const r=Math.PI/180, y=Math.sin((b.lon-a.lon)*r)*Math.cos(b.l
 
 /* ---- 3. story achievements ---- */
 ACH.push(
-  {id:'cx_box',n:`No Questions Asked`,d:`Deliver Dez's box without opening it.`,t:s=>!!(s.story&&s.story.done.CW1)},
+  {id:'cx_box',n:`No Questions Asked`,d:`Take Dez's money for the box and keep quiet.`,t:s=>!!(s.story&&s.story.done.CW1&&s.crime&&s.crime.choice&&s.crime.choice.CW1===0)},
   {id:'cx_jet',n:`Fast Money`,d:`Fly Castillo's Vision Jet.`,t:s=>!!s.story.done.CR5},
   {id:'cx_storm',n:`Nobody Else Would`,d:`Fly through the storm in Into the Storm.`,t:s=>!!s.story.done.CR8},
   {id:'cx_heavy',n:`Heavy Metal`,d:`Fly your first airliner chapter.`,t:s=>!!s.story.done.CR14},

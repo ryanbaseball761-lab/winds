@@ -209,7 +209,7 @@ document.addEventListener('click', e=>{
     case 'ai-surprise': aiSurprise(); return;
     case 'open-yes': st.active.opened=true; S.confirm=null; save(); S.keepScroll=true; render(); return;
     case 'cancel': S.confirm='cancel'; S.keepScroll=true; render(); return;
-    case 'cancel-yes': { const j=st.active.job; if(j.kind==='gen'){ st.reputation=clamp(st.reputation-3,0,100); } st.active=null; S.confirm=null; save(); toast('Job cancelled.'); go('board'); return; }
+    case 'cancel-yes': { const j=st.active.job; let msg='Job cancelled.'; if(j.network){ try{ crBump(crime(st),'power',-2); }catch(_){} msg='Run cancelled. The network noticed: Power −2.'; } else if(j.kind==='gen'){ st.reputation=clamp(st.reputation-3,0,100); msg='Job cancelled. Reputation −3.'; } st.active=null; S.confirm=null; save(); toast(msg); go('board'); return; }
     case 'confirm-no': S.confirm=null; S.keepScroll=true; render(); return;
     case 'debrief': S.debrief=true; render(); { const fm=document.getElementById('debrief'); if(fm) simPrefill(fm); } window.scrollTo(0,0); return;
     case 'sim-retry': S.simState = S.mcp ? 'checking' : 'off'; renderSimBits(); simPoll(true); return;

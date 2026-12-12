@@ -2328,7 +2328,7 @@ document.addEventListener('click', e=>{
     case 'ai-surprise': aiSurprise(); return;
     case 'open-yes': st.active.opened=true; S.confirm=null; save(); S.keepScroll=true; render(); return;
     case 'cancel': S.confirm='cancel'; S.keepScroll=true; render(); return;
-    case 'cancel-yes': { const j=st.active.job; if(j.kind==='gen'){ st.reputation=clamp(st.reputation-3,0,100); } st.active=null; S.confirm=null; save(); toast('Job cancelled.'); go('board'); return; }
+    case 'cancel-yes': { const j=st.active.job; let msg='Job cancelled.'; if(j.network){ try{ crBump(crime(st),'power',-2); }catch(_){} msg='Run cancelled. The network noticed: Power −2.'; } else if(j.kind==='gen'){ st.reputation=clamp(st.reputation-3,0,100); msg='Job cancelled. Reputation −3.'; } st.active=null; S.confirm=null; save(); toast(msg); go('board'); return; }
     case 'confirm-no': S.confirm=null; S.keepScroll=true; render(); return;
     case 'debrief': S.debrief=true; render(); { const fm=document.getElementById('debrief'); if(fm) simPrefill(fm); } window.scrollTo(0,0); return;
     case 'sim-retry': S.simState = S.mcp ? 'checking' : 'off'; renderSimBits(); simPoll(true); return;
@@ -3731,7 +3731,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.51';
+const TW_VERSION = '0.99.52';
 
 /* ---------- live map ---------- */
 
@@ -4903,7 +4903,7 @@ function chapterAction(st, m, availSet, small){
   if(busy && st.active.job.story===m.id) return `<button class="btn action ${sz}" data-act="nav" data-v="flight">Go to this flight</button>`;
   if(busy && (s.k==='ready'||s.k==='travel')) return `<span class="chip">Finish your current flight first</span>`;
   if(s.k==='ready') return `<button class="btn action ${sz}" data-act="accept-story" data-id="${m.id}">Fly this chapter</button>`;
-  if(s.k==='travel'){ const d=deadheadCost(st,s.at); return `<button class="btn action ${sz}" data-act="story-go" data-id="${m.id}" ${st.cash<d.cost?'disabled':''}>Fly in to ${esc(s.at)} &amp; start · ${money(d.cost)}</button>`; }
+  if(s.k==='travel'){ const d=deadheadCost(st,s.at); return `<button class="btn action ${sz}" data-act="story-go" data-id="${m.id}" ${st.cash<d.cost?'disabled':''}>Fly in to ${esc(s.at)} &amp; start · ${d.cost>0?money(d.cost):'free'}</button>`; }
   if(s.k==='aircraft' && s.need && RATINGS[s.need]) return `<span class="chip">Needs your ${esc(RATINGS[s.need].n||s.need)} first</span> <button class="btn ${sz}" data-act="nav" data-v="pilot">Open Pilot</button>`;
   if(s.k==='aircraft') return `<button class="btn ${sz}" data-act="nav" data-v="hangar">Add an aircraft in the Hangar</button>`;
   if(s.k==='locked'){ const btns=[]; for(const r of ((m.req||{}).ratings||[])){ if(st.ratings[r]) continue; const cr=checkrideReady(st,r);
@@ -5695,7 +5695,7 @@ function personStatus(st, k){ const f=flagsOf(st), c=crime(st), d=st.story.done;
     tico: f.ticoRan?'Ran. Alive, somewhere.':f.ticoHidden?'Hiding on Cayman Brac under another name.':d.CR11?'Never seen again.':'Your loader. Wants to be a pilot.',
     reyes: c.ending==='witness'?'Got her promotion. Calls on your birthday.':c.ending==='kingpin'?((f.informant||f.ledgers)?'Never forgave you.':'Still chasing planes. Now they\'re yours.'):f.informant?'Your handler. You wear her wire.':d.CR9?'Watching you. Patiently.':'Left a card on your desk: "See you soon, pilot."',
     medina: f.medinaBurned?'Arrested by the DEA, thanks to you.':f.medinaAlly?'Your partner, for now.':f.medinaDeal?'Thinks you work for him.':'Castillo\'s rival.' })[k]||''; }
-function metPeople(st){ const seen=new Set(); mainChapters().forEach(m=>{ if(st.story.done[m.id]) dynM(st,m).chars.forEach(k=>seen.add(k)); }); const next=mainChapters().find(m=>!st.story.done[m.id]); if(next) dynM(st,next).chars.forEach(k=>seen.add(k)); return PEOPLE.filter(k=>seen.has(k)); }
+function metPeople(st){ const seen=new Set(); mainChapters().forEach(m=>{ if(st.story.done[m.id]) dynM(st,m).chars.forEach(k=>seen.add(k)); }); const next=mainChapters().find(m=>!st.story.done[m.id]); if(next && (!seen.size || (st.active && st.active.job && st.active.job.story===next.id))) dynM(st,next).chars.forEach(k=>seen.add(k)); /* the next chapter's cast only once it's under way: no meeting people early */ return PEOPLE.filter(k=>seen.has(k)); }
 /* the story card uses the right cast, and the nerve line */
 
 /* nav: "Main story" first; the app opens on it */
@@ -6368,7 +6368,7 @@ function brg(a,b){ const r=Math.PI/180, y=Math.sin((b.lon-a.lon)*r)*Math.cos(b.l
 
 /* ---- 3. story achievements ---- */
 ACH.push(
-  {id:'cx_box',n:`No Questions Asked`,d:`Deliver Dez's box without opening it.`,t:s=>!!(s.story&&s.story.done.CW1)},
+  {id:'cx_box',n:`No Questions Asked`,d:`Take Dez's money for the box and keep quiet.`,t:s=>!!(s.story&&s.story.done.CW1&&s.crime&&s.crime.choice&&s.crime.choice.CW1===0)},
   {id:'cx_jet',n:`Fast Money`,d:`Fly Castillo's Vision Jet.`,t:s=>!!s.story.done.CR5},
   {id:'cx_storm',n:`Nobody Else Would`,d:`Fly through the storm in Into the Storm.`,t:s=>!!s.story.done.CR8},
   {id:'cx_heavy',n:`Heavy Metal`,d:`Fly your first airliner chapter.`,t:s=>!!s.story.done.CR14},
@@ -6980,6 +6980,7 @@ WHATS_NEW.unshift(['0.99.48','After you walk away, go home, testify or vanish, t
 WHATS_NEW.unshift(['0.99.49','A new commercial pilot is now a Junior Pilot, not a Trainee. The Witness ending seizes your dirty cash as part of the deal, and Vivienne\'s epilogue no longer contradicts your license coming back.']);
 WHATS_NEW.unshift(['0.99.50','Bank, credit, training-bond and investment buttons now tell you why nothing happened instead of doing nothing. MSFS "Check again" reports the result. The raid offers a San Juan lawyer once Castillo has turned on you. Dez and Mari only show up in random events, empty screens, crash texts, damage reports and the Coral Wing chat while they are actually around. Abe only signs your academy lessons once you have met him, and the radio voice falls back to the examiner instead. Hour milestones count hours in the islands, the Loyal to the End achievement counts both ways of saving Tico, and the Jobs page lists the instrument and multi-engine checkrides as story checkrides.']);
 WHATS_NEW.unshift(['0.99.51','The 747 is the MSFS 747-8 Intercontinental, so the story now strips its passenger seats instead of calling it a freighter, and the last run carries 85 tons, which is about all a stripped 747-8 can lift. Butter Cup runways now match the airport data (Bequia 12, Anguilla 11) and the Start buttons line up. The job list shows short aircraft names, so you can tell a Beaver from a Twin Otter. The pilot license card spells "license" like the rest of the game.']);
+WHATS_NEW.unshift(['0.99.52','Cancelling a network run now costs Power instead of public reputation, and the confirm says so. Story buttons say "free" instead of "$0". The job board never lists the same job twice. People only join your People list once you\'ve actually met them. Reyes no longer says Dez "isn\'t talking" after you bailed him out. Castillo\'s first text fits the story, Dez\'s money-washing tip waits until you work for Castillo, the No Questions Asked achievement needs you to keep quiet, and the closing card stops sending you to a Starling story you\'ve already finished.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -8032,7 +8033,7 @@ function resultNextBar(st){
   const upNext=MC.find(m=>!st.story.done[m.id]); const n=MC.indexOf(upNext)+1;
   let btn='';
   if(next){ const lead = upNext ? `Chapter ${n}: ` : 'Next: ';
-    btn=chapterAction(st,next,availSet,false).replace('Fly this chapter',`${lead}${esc(next.title)}`).replace(/Fly in to (\w+) &amp; start · \$0/, (m,ap)=>`${lead}${esc(next.title)} (free flight to ${ap})`).replace(/Fly in to (\w+) &amp; start · (\$[\d,]+)/, (m,ap,cost)=>`${lead}${esc(next.title)} (seat to ${ap}, ${cost})`);
+    btn=chapterAction(st,next,availSet,false).replace('Fly this chapter',`${lead}${esc(next.title)}`).replace(/Fly in to (\w+) &amp; start · (?:\$0|free)/, (m,ap)=>`${lead}${esc(next.title)} (free flight to ${ap})`).replace(/Fly in to (\w+) &amp; start · (\$[\d,]+)/, (m,ap,cost)=>`${lead}${esc(next.title)} (seat to ${ap}, ${cost})`);
     if(upNext) btn=btn.replace('>Add an aircraft in the Hangar<', `>Chapter ${n} needs the ${esc(AC[upNext.ac[0]]?AC[upNext.ac[0]].n:upNext.ac[0])}: open Hangar<`); }
   /* the next chapter is waiting on a license: offer the checkride */
   if(!btn && upNext){ const pa=playAction(st,upNext,availSet,n); btn=pa.btn.replace('btn action big','btn action'); }
@@ -8164,7 +8165,7 @@ function boardingPass(st, job, p, a, started, mins, ai){
         ${started ? `<span class="chip good">Block timer running: ${durTxt(mins)}</span>` : startBtn}
         ${started ? `<button class="btn primary" data-act="debrief">${S.simState==='live'?'Finish flight':'Log the landing'}</button>` : ''}
         <button class="btn" data-act="nav" data-v="cockpit">Open cockpit checklist</button>
-        ${S.confirm==='cancel' ? `<span class="small">Cancel this job? ${job.kind==='story'||job.kind==='check'?'You can pick it up again later.':'The client will remember.'}</span><button class="btn danger sm" data-act="cancel-yes">Yes, cancel</button><button class="btn sm" data-act="confirm-no">Keep it</button>` : `<button class="btn ghost" data-act="cancel">${job.kind==='story'?'Cancel chapter (play it again any time)':'Cancel job'}</button>`}
+        ${S.confirm==='cancel' ? `<span class="small">Cancel this job? ${job.kind==='story'||job.kind==='check'?'You can pick it up again later.':job.network?'The network will remember (Power −2).':'The client will remember (reputation −3).'}</span><button class="btn danger sm" data-act="cancel-yes">Yes, cancel</button><button class="btn sm" data-act="confirm-no">Keep it</button>` : `<button class="btn ghost" data-act="cancel">${job.kind==='story'?'Cancel chapter (play it again any time)':'Cancel job'}</button>`}
       </div>
       ${planLinks(job)}
     </div>
@@ -8521,7 +8522,7 @@ function campaignCard(st){ const c=crime(st); const MC=mainChapters(); const ava
       <div class="sc-meta ro-strip"><div><small>Route</small><b class="mono">${esc(next.from)} → ${esc(next.to)}</b></div>${length?`<div><small>Flight</small><b class="mono">${length.replace(/<\/?span>/g,'')}</b></div>`:''}<div><small>Aircraft</small><b>${esc(AC[acN]?AC[acN].n:acN)}</b></div><div><small>Time of day</small><b>${esc({dawn:'At dawn',day:'In daylight',dusk:'At dusk',night:'At night'}[next.time]||'Any time')}</b></div></div>
       ${who?`<div class="sc-whos"><small>With</small>${who}</div>`:''}
       <div class="sc-go">${pa.btn}${pa.note?`<span class="small muted">${pa.note}</span>`:''}</div></div>`; }
-  else { const end={kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',home:'Coming Home'}[c.ending]||'The end'; body=`<div class="sc-next"><p class="sc-k">Story complete</p><h2>Ending: ${esc(end)}</h2><p class="sc-hook">${(typeof crime==='function'&&crime(S.st).ending==='witness')?'Years later your licenses came back, on probation. ':(typeof crime==='function'&&crime(S.st).ending==='ghost')?'Under your new name, you still fly. ':''}Side jobs and the Starling story are still out there.</p></div>`; }
+  else { const end={kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',home:'Coming Home'}[c.ending]||'The end'; body=`<div class="sc-next"><p class="sc-k">Story complete</p><h2>Ending: ${esc(end)}</h2><p class="sc-hook">${(typeof crime==='function'&&crime(S.st).ending==='witness')?'Years later your licenses came back, on probation. ':(typeof crime==='function'&&crime(S.st).ending==='ghost')?'Under your new name, you still fly. ':''}${(typeof afterStoryLine==='function')?afterStoryLine(S.st):'Side jobs and the Starling story are still out there.'}</p></div>`; }
   const artK=['ramp','hangar','office','villa','cockpit'][Math.max(0,ai)]||'ramp'; const art=(typeof SCENES!=='undefined'&&SCENES[artK])?SCENES[artK]():'';
   return `<section class="panel campaign story-card fade" style="--arc:${act.col}"><div class="sc-art" aria-hidden="true">${art}</div>
     <div class="sc-top"><p class="sc-act">Act ${ai+1}: ${esc(act.arc)}</p>${meters}</div>
@@ -8564,7 +8565,7 @@ function storyView(){
   /* three tabs instead of one long scroll: the chapter you're on, the case file, and the people */
   const tab=S.storyTab||'chapter';
   const tabs=`<nav class="sh-tabs" role="tablist">${[['chapter','Chapter'],['case','Case file'],['people','People']].map(([k,n])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-act="story-tab" data-v="${k}">${n}</button>`).join('')}</nav>`;
-  const sideHTML = sNext?`<section class="panel sh-side"><p class="label">Side story</p><h3>${esc(sNext.title)}</h3><p class="small muted">${st.story.done.CR4?'Vivienne\'s private jet charters. Clean money, nothing to do with Castillo.':'Vivienne Okafor-Lang needs a pilot for her Vision Jet, with her instructor in the right seat. Clean, legal flying.'}</p><div class="row" style="margin-top:8px">${chapterAction(st,sNext,availSet,true).replace(' &amp; start · $0',' &amp; start (free)')}</div></section>`:'';
+  const sideHTML = sNext?`<section class="panel sh-side"><p class="label">Side story</p><h3>${esc(sNext.title)}</h3><p class="small muted">${st.story.done.CR4?'Vivienne\'s private jet charters. Clean money, nothing to do with Castillo.':'Vivienne Okafor-Lang needs a pilot for her Vision Jet, with her instructor in the right seat. Clean, legal flying.'}</p><div class="row" style="margin-top:8px">${chapterAction(st,sNext,availSet,true).replace(' &amp; start · free',' &amp; start (free)')}</div></section>`:'';
   let pane='';
   if(tab==='chapter') pane=`${ngHTML(st)||''}${campaignCard(st)}
     ${epi.length?`<section class="panel"><h3>What became of everyone</h3><ul class="tight">${epi.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`:''}
@@ -8942,7 +8943,7 @@ function playAftermath(){
   shots.push({card:true, kicker:`${m.title} · ${here}`, title:`Grade ${L.res.grade}`, sub:`<p>${esc(L.out.pay?`You earned ${money(L.out.pay)}`:'')}</p>`, auto:1800});
   splitOut(L.out.story).forEach(t=>shots.push([here, null, t]));
   const nextCard=()=>{ const nx=MC.find(x=>!st.story.done[x.id]); const cc=crime(st); const out=[];
-    if(cc.ending){ epilogue(st).forEach(t=>out.push(['Years later', null, t])); out.push({card:true, kicker:'The end', title:{kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',home:'Coming Home'}[cc.ending]||'The end', sub:`<p>Thank you for playing the main story. ${(typeof crime==='function'&&crime(S.st).ending==='witness')?'Years later your licenses came back, on probation. ':(typeof crime==='function'&&crime(S.st).ending==='ghost')?'Under your new name, you still fly. ':''}Side jobs and the Starling story are still out there.</p>`}); return out; }
+    if(cc.ending){ epilogue(st).forEach(t=>out.push(['Years later', null, t])); out.push({card:true, kicker:'The end', title:{kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',home:'Coming Home'}[cc.ending]||'The end', sub:`<p>Thank you for playing the main story. ${(typeof crime==='function'&&crime(S.st).ending==='witness')?'Years later your licenses came back, on probation. ':(typeof crime==='function'&&crime(S.st).ending==='ghost')?'Under your new name, you still fly. ':''}${(typeof afterStoryLine==='function')?afterStoryLine(S.st):'Side jobs and the Starling story are still out there.'}</p>`}); return out; }
     if(m.id==='CR4' && st.jetPaid) out.push([`Text message`, 'castillo', (st.jetPaidIR?`Your instrument and jet training is taken care of. `:`Your jet training is taken care of. `)+`${money(st.jetPaid)} is in your account. Book the checkride${st.jetPaidIR?'s':''}. I don't like waiting.`]);
     if(m.id==='CR4') out.push({card:true, kicker:'New: you work for Castillo', title:'Power, Heat and dirty cash', sub:`<p><b>Power</b> grows with every chapter and hard choice, and unlocks rewards.</p><p><b>Heat</b> is how close the law is. Network runs raise it, legit jobs cool it. At 60 customs starts searching your plane; at 80 the feds are watching and the story waits until you cool off. It's always shown at the top of the screen.</p><p><b>Dirty cash</b> from network runs has to be laundered on the Money page before you can spend it.</p>`});
     out.push({card:true, kicker:'Chapter complete', title:m.title, sub:`${cc.on?`<p class="cut-meters"><span>Power ${cc.power}</span><span>Heat ${cc.heat}</span><span>${esc(crimeRank(cc))}</span></p>`:''}${nx?`<p>Next: <b>${esc(nx.title)}</b> · ${esc(nx.hook||'')}</p>`:''}`}); return out; };
@@ -9248,7 +9249,7 @@ const PHONE_POOL = [
   {id:'d2', from:'dez', need:['CR2'], not:['CR4'], text:`my friend says ur the calmest pilot hes had. thats worth money in this business`},
   {id:'m2', from:'mari', need:['CR2'], not:['CR3'], text:`Customs called the office asking about your Anguilla flights. I told them you're new. Are you ok?`,
     opts:[{t:`I'm fine. Just paperwork`, reply:`Ok. Just be careful who you fly for.`, rep:{mari:-1}}, {t:`I'll tell you later`, reply:`I'm holding you to that.`, rep:{mari:2}, flag:'promisedMari'}]},
-  {id:'c1', from:'castillo', need:['CR4'], not:['CR6'], text:`Thank you for the flight. Next time I choose the airport. Expect a call.`},
+  {id:'c1', from:'castillo', need:['CR4'], not:['CR5'], text:`The jet is fueled and waiting in San Juan. I don't like it waiting.`},
   {id:'h1', from:'hartwell', need:['CR5'], not:['CR8'], text:`Do look after the Vision Jet. She's the only thing in my life that does exactly what she's told. — L.H.`},
   {id:'r0', from:'unknown', need:['CR6'], not:['CR9'], text:`Nice landing in Tortola. We should talk sometime.`,
     opts:[{t:`Who is this?`, reply:`Someone who reads flight plans.`}, {t:`(Delete it)`, reply:null}]},
@@ -9265,7 +9266,7 @@ const PHONE_POOL = [
     opts:[{t:`Not interested`, reply:`Everybody is interested eventually.`, rep:{medina:-2, castillo:1}}, {t:`What's the offer?`, reply:`When you're ready, you'll know.`, rep:{medina:3}, heat:2, flag:'medinaCurious'}]},
   {id:'m3', from:'mari', need:['CR11'], not:['CR12'], text:`They took Dez. I don't understand any of this. Please call me.`,
     opts:[{t:`I'm coming over`, reply:`Thank you.`, rep:{mari:4}}, {t:`I can't talk right now`, reply:`...`, rep:{mari:-3}}]},
-  {id:'r2', from:'reyes', need:['CR12'], not:['CR14'], crime:true, text:`Dez still isn't talking. Loyalty like that should go both ways.`},
+  {id:'r2', from:'reyes', need:['CR12'], not:['CR14'], crime:true, gate:f=>!!f.dezJail, text:`Dez still isn't talking. Loyalty like that should go both ways.`},
   {id:'h2', from:'hartwell', need:['CR13'], not:['CR14'], text:`I'm told you'll be flying airliners soon. When you are, might I borrow you for a day? I have some papers that need a quiet trip.`},
   {id:'c3', from:'castillo', need:['CR15'], not:['CRB'], crime:true, gate:f=>!!f.defied, text:`Congratulations on the airline. I mean it. Let's see how long you keep it.`,
     opts:[{t:`We'll talk`, reply:`We will.`}, {t:`It's mine`, reply:`Enjoy it while it is.`, rep:{castillo:-4}, heat:2}]},
@@ -10443,7 +10444,7 @@ function unlocked(k){ const st=S.st; if(!st) return false; const c=crime(st), w=
 
 /* the text that introduces each system, once */
 const UNLOCK_TEXT = {
-  props: st=> crime(st).on ? {from:'dez', text:`dive shop on saba is for sale. nice little earner. good for washing money too, if u know what i mean. money page`} : {from:'mari', text:`The office next to ours is for rent. You've got the money now. Have a look on the Money page.`},
+  props: st=> (crime(st).on && crime(st).choice.CR4!=null && !castGone(st,'dez')) ? {from:'dez', text:`dive shop on saba is for sale. nice little earner. good for washing money too, if u know what i mean. money page`} : {from:'mari', text:`The office next to ours is for rent. You've got the money now. Have a look on the Money page.`},
   insurance: ()=>({from:'mari', text:`Your own airplane! Now please tell me you've got hull insurance. Money page. I'm not asking twice.`}),
   bribe: ()=>({from:'dez', text:`heat's getting up there rookie. i know a customs guy at most of these airports. money page. careful tho`}),
   loan: ()=>({from:'castillo', text:`If you ever need money quickly, ask me. I'm a reasonable lender. Mostly.`}),
@@ -13844,6 +13845,10 @@ if(typeof briefDyn==='function') briefDyn('VJ3', (f,B)=>{ const st=S.st; const a
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noNetworkAfterEnding(st, L){ const e=crime(st).ending; if(!L || !e || e==='kingpin') return L; return L.filter(j=>!j.network); });
 /* small labels on dark panels: enough contrast to read (WCAG AA) */
 (function(){ try{ const s=document.createElement('style'); s.id='tw-label-contrast'; s.textContent='.label:not(#z){opacity:1!important}.cup-card{display:flex;flex-direction:column}.cup-card>.stack{flex:1}.cup-card>.stack>[data-act="cup-start"]{margin-top:auto}'; document.head.appendChild(s); }catch(_){} })();
+/* no two identical jobs on one board ("Charter to Miami" twice): keep the better-paying one */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noDupJobs(st, L){ if(!L) return L; const best={}; L.forEach(j=>{ if(j.kind==='story'||j.special) return; const k=j.title+'|'+j.to; if(!best[k] || (j.pay||0)>(best[k].pay||0)) best[k]=j; }); return L.filter(j=> j.kind==='story'||j.special || best[j.title+'|'+j.to]===j); });
+/* the closing card doesn't send you to a Starling story you've already finished */
+function afterStoryLine(st){ const d=(st&&st.story&&st.story.done)||{}; if(d.VJ8) return 'Side jobs are still out there, and so is Vivienne.'; if(d.VJ1) return 'Side jobs are still out there, and the Starling story isn’t finished yet.'; return 'Side jobs and the Starling story are still out there.'; }
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

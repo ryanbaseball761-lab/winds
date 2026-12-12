@@ -8,7 +8,7 @@ function chapterAction(st, m, availSet, small){
   if(busy && st.active.job.story===m.id) return `<button class="btn action ${sz}" data-act="nav" data-v="flight">Go to this flight</button>`;
   if(busy && (s.k==='ready'||s.k==='travel')) return `<span class="chip">Finish your current flight first</span>`;
   if(s.k==='ready') return `<button class="btn action ${sz}" data-act="accept-story" data-id="${m.id}">Fly this chapter</button>`;
-  if(s.k==='travel'){ const d=deadheadCost(st,s.at); return `<button class="btn action ${sz}" data-act="story-go" data-id="${m.id}" ${st.cash<d.cost?'disabled':''}>Fly in to ${esc(s.at)} &amp; start · ${money(d.cost)}</button>`; }
+  if(s.k==='travel'){ const d=deadheadCost(st,s.at); return `<button class="btn action ${sz}" data-act="story-go" data-id="${m.id}" ${st.cash<d.cost?'disabled':''}>Fly in to ${esc(s.at)} &amp; start · ${d.cost>0?money(d.cost):'free'}</button>`; }
   if(s.k==='aircraft' && s.need && RATINGS[s.need]) return `<span class="chip">Needs your ${esc(RATINGS[s.need].n||s.need)} first</span> <button class="btn ${sz}" data-act="nav" data-v="pilot">Open Pilot</button>`;
   if(s.k==='aircraft') return `<button class="btn ${sz}" data-act="nav" data-v="hangar">Add an aircraft in the Hangar</button>`;
   if(s.k==='locked'){ const btns=[]; for(const r of ((m.req||{}).ratings||[])){ if(st.ratings[r]) continue; const cr=checkrideReady(st,r);

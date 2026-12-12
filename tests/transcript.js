@@ -8,7 +8,7 @@ const log=await p.evaluate(async(PICK)=>{ const W=ms=>new Promise(r=>setTimeout(
   const calls=[]; const _c=window.cutscene; window.cutscene=function(o){ calls.push({sig:cutSig(o.shots).slice(0,60), shown:false, view:S.view, t:Date.now()}); const before=document.querySelectorAll('.cut').length; const r=_c.apply(this,arguments); if(document.querySelectorAll('.cut').length>before) calls[calls.length-1].shown=true; return r; };
   const _t=window.toast; window.toast=function(m){ seenToasts[m]=(seenToasts[m]||0)+1; return _t.apply(this,arguments); };
   const T=[]; window.__T=T; const cur=()=>{ const st=S.st; const n=mainChapters().filter(m=>st.story.done[m.id]).length; return 'ch'+(n+1)+(st.active?' ['+st.active.job.title+']':''); };
-  const _pp=window.phonePush; window.phonePush=function(m){ try{ T.push('PHONE '+cur()+' | '+((m&&(m.from||m.who))||'?')+': '+String((m&&(m.text||m.t||m.body))||JSON.stringify(m)).slice(0,300)); }catch(_){} return _pp.apply(this,arguments); };
+  const _pp=window.phonePush; window.phonePush=function(m){ let before=null; try{ before=twW().phone.msgs[0]; }catch(_){} const r=_pp.apply(this,arguments); try{ const got=twW().phone.msgs[0]; if(got && got!==before) T.push('PHONE '+cur()+' | '+(got.fromName&&got.from==='contact'?got.fromName:(got.from||'?'))+': '+String(got.text||'').slice(0,300)); }catch(_){} return r; };
   const _tt=window.toast; window.toast=function(m){ T.push('TOAST '+String(m).slice(0,160)); return _tt.apply(this,arguments); };
   let lastLine='';
   const clickCuts=async()=>{ for(let k=0;k<400;k++){ const c=document.querySelector('.cut'); if(!c) { await W(120); if(!document.querySelector('.cut')) return; continue; } await W(760);

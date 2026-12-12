@@ -116,3 +116,7 @@ if(typeof briefDyn==='function') briefDyn('VJ3', (f,B)=>{ const st=S.st; const a
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noNetworkAfterEnding(st, L){ const e=crime(st).ending; if(!L || !e || e==='kingpin') return L; return L.filter(j=>!j.network); });
 /* small labels on dark panels: enough contrast to read (WCAG AA) */
 (function(){ try{ const s=document.createElement('style'); s.id='tw-label-contrast'; s.textContent='.label:not(#z){opacity:1!important}.cup-card{display:flex;flex-direction:column}.cup-card>.stack{flex:1}.cup-card>.stack>[data-act="cup-start"]{margin-top:auto}'; document.head.appendChild(s); }catch(_){} })();
+/* no two identical jobs on one board ("Charter to Miami" twice): keep the better-paying one */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noDupJobs(st, L){ if(!L) return L; const best={}; L.forEach(j=>{ if(j.kind==='story'||j.special) return; const k=j.title+'|'+j.to; if(!best[k] || (j.pay||0)>(best[k].pay||0)) best[k]=j; }); return L.filter(j=> j.kind==='story'||j.special || best[j.title+'|'+j.to]===j); });
+/* the closing card doesn't send you to a Starling story you've already finished */
+function afterStoryLine(st){ const d=(st&&st.story&&st.story.done)||{}; if(d.VJ8) return 'Side jobs are still out there, and so is Vivienne.'; if(d.VJ1) return 'Side jobs are still out there, and the Starling story isn’t finished yet.'; return 'Side jobs and the Starling story are still out there.'; }

@@ -8,7 +8,7 @@ function personStatus(st, k){ const f=flagsOf(st), c=crime(st), d=st.story.done;
     tico: f.ticoRan?'Ran. Alive, somewhere.':f.ticoHidden?'Hiding on Cayman Brac under another name.':d.CR11?'Never seen again.':'Your loader. Wants to be a pilot.',
     reyes: c.ending==='witness'?'Got her promotion. Calls on your birthday.':c.ending==='kingpin'?((f.informant||f.ledgers)?'Never forgave you.':'Still chasing planes. Now they\'re yours.'):f.informant?'Your handler. You wear her wire.':d.CR9?'Watching you. Patiently.':'Left a card on your desk: "See you soon, pilot."',
     medina: f.medinaBurned?'Arrested by the DEA, thanks to you.':f.medinaAlly?'Your partner, for now.':f.medinaDeal?'Thinks you work for him.':'Castillo\'s rival.' })[k]||''; }
-function metPeople(st){ const seen=new Set(); mainChapters().forEach(m=>{ if(st.story.done[m.id]) dynM(st,m).chars.forEach(k=>seen.add(k)); }); const next=mainChapters().find(m=>!st.story.done[m.id]); if(next) dynM(st,next).chars.forEach(k=>seen.add(k)); return PEOPLE.filter(k=>seen.has(k)); }
+function metPeople(st){ const seen=new Set(); mainChapters().forEach(m=>{ if(st.story.done[m.id]) dynM(st,m).chars.forEach(k=>seen.add(k)); }); const next=mainChapters().find(m=>!st.story.done[m.id]); if(next && (!seen.size || (st.active && st.active.job && st.active.job.story===next.id))) dynM(st,next).chars.forEach(k=>seen.add(k)); /* the next chapter's cast only once it's under way: no meeting people early */ return PEOPLE.filter(k=>seen.has(k)); }
 /* the story card uses the right cast, and the nerve line */
 
 /* nav: "Main story" first; the app opens on it */
