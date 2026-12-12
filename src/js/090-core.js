@@ -15,7 +15,7 @@ ACH.push(
   {id:'cx_witness',n:`Witness`,d:`Bring Castillo down.`,t:s=>!!(s.crime&&s.crime.ending==='witness')},
   {id:'cx_ghost',n:`Ghost`,d:`Vanish with the money.`,t:s=>!!(s.crime&&s.crime.ending==='ghost')},
   {id:'cx_cool',n:`Ice Cold`,d:`Reach Power 60 with Heat under 30.`,t:s=>!!(s.crime&&s.crime.power>=60&&s.crime.heat<30)},
-  {id:'cx_loyal',n:`Loyal to the End`,d:`Save Dez and Tico.`,t:s=>!!(s.crime&&s.crime.flags.dezFree&&s.crime.flags.ticoRan)},
+  {id:'cx_loyal',n:`Loyal to the End`,d:`Save Dez and Tico.`,t:s=>!!(s.crime&&s.crime.flags.dezFree&&(s.crime.flags.ticoRan||s.crime.flags.ticoHidden))},
   {id:'cx_dirty',n:`Washing Machine`,d:`Launder $100,000 in total.`,t:s=>(s.crime&&s.crime.laundered||0)>=100000},
   {id:'cx_radar',n:`Under the Radar`,d:`Earn a low-level bonus on a network run.`,t:s=>!!(s.crime&&s.crime.radar)}
 );

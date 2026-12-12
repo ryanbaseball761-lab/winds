@@ -14,7 +14,7 @@ document.addEventListener('click', e=>{
   if(act==='tour-skip'){ S.wizOpen=false; S.wiz=0; return; }
   if(act==='wiz-next'){ S.wiz=(S.wiz||0)+1; render(); }
   else if(act==='wiz-back'){ S.wiz=Math.max(0,(S.wiz||0)-1); render(); }
-  else if(act==='wiz-recheck'){ simPoll(true); setTimeout(render,1200); }
+  else if(act==='wiz-recheck'){ toast('Checking for MSFS…'); Promise.resolve(simPoll(true)).finally(()=>setTimeout(()=>{ render(); toast(S.simState==='live'?'MSFS is connected.':S.simState==='waiting'?'The bridge is running. Load a flight in MSFS.':'Still no connection to MSFS.'); },600)); }
   else if(act==='wiz-academy'){ S.st.tourDone=true; S.wizOpen=false; S.wiz=0; save(); go('academy'); }
   else if(act==='wiz-fly'){ S.st.tourDone=true; S.wizOpen=false; S.wiz=0; save(); render(); if(!S.st.active){ const bt=document.createElement('button'); bt.dataset.act='accept-story'; bt.dataset.id='CW1'; bt.style.display='none'; document.body.appendChild(bt); bt.click(); bt.remove(); } else go('flight'); }
   else if(act==='wiz-open'){ S.wizOpen=true; render(); }

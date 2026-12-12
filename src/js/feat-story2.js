@@ -194,7 +194,7 @@ const STORY_ABOARD={CW1:['dez'], CR13:['mari']};
 (function(){ const base=coachFor; coachFor=function(job){ const st=S.st; const k=base(job); if(!st||!job) return k;
   const away=c=> castGone(st,c) || (c==='dez' && (job.story==='CR12' || (st.story.done.CR11 && !st.story.done.CR12)));
   if(!away(k)) return k; const alt=(job.chars||[]).find(c=>COACH_PILOTS.includes(c)&&CAST[c]&&!away(c)); if(alt) return alt;
-  if(!away('mari')) return 'mari'; if(!away('dez')) return 'dez'; return 'abe'; }; })();
+  if(!away('mari')) return 'mari'; if(!away('dez')) return 'dez'; return (st.story.done.VJ1 || !CAST.wilkins) ? 'abe' : 'wilkins'; }; })();   /* Abe only once you've met him on the Starling */
 function coachAboard(job){ if(!job||job.kind!=='story') return true; const f=sf(); const on=(STORY_ABOARD[job.story]||[]).slice(); if(job.story==='CR16'&&f.mari) on.push('mari'); return on.includes(coachFor(job)); }
 AFTER_RENDER.push(function coachWhere(){ const a=S.st&&S.st.active; if(!a||coachAboard(a.job)) return; document.querySelectorAll('main p.tiny.muted').forEach(p=>{ if(/ is riding along today\.$/.test(p.textContent)) p.textContent=p.textContent.replace(/ is riding along today\.$/,' is on the radio today.'); }); });
 /* a chapter's decision is never skipped: if the game closed while it was on screen, it waits for you */

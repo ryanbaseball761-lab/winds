@@ -139,8 +139,8 @@ function academyTick(){
 }
 function advance(st, L, how){
   const A=acad(st); A.step++; if(how==='live'){ toast(`✓ ${L.steps[A.step-1].live || 'Step complete'}`); try{ if(window.speechSynthesis && voiceOn()){ const u=new SpeechSynthesisUtterance(L.steps[A.step]? 'Nice. Next: '+L.steps[A.step].t.split('.')[0] : 'Lesson complete. Well flown.'); u.volume=voiceVol(); speechSynthesis.speak(u); } }catch(_){} }
-  if(A.step>=L.steps.length){ if(!A.done[L.id]){ A.done[L.id]=true; txn(st,150,'Licenses & training',`Academy: ${L.n}`); addJournal(st,`Academy: ${L.n}`,`Lesson complete. Abe signs the training record without looking up from his crossword.`,['abe'],'milestone');
-      if(LESSONS.every(l=>A.done[l.id])) addJournal(st,`Flight Academy graduate`,`Every lesson complete. Mari pins a pair of wings on your shirt. "Now go fly something real someday," she says.`,['mari','abe'],'milestone'); }
+  if(A.step>=L.steps.length){ if(!A.done[L.id]){ A.done[L.id]=true; txn(st,150,'Licenses & training',`Academy: ${L.n}`); const metAbe=!!(st.story.done.VJ1); addJournal(st,`Academy: ${L.n}`, metAbe?`Lesson complete. Abe signs the training record without looking up from his crossword.`:`Lesson complete. The instructor signs your training record.`, metAbe?['abe']:[],'milestone');
+      if(LESSONS.every(l=>A.done[l.id])) { const mg=castGone(st,'mari'); addJournal(st,`Flight Academy graduate`, mg?`Every lesson complete. The school pins a pair of wings on your shirt.`:`Every lesson complete. Mari pins a pair of wings on your shirt. "Now go fly something real someday," she says.`, mg?[]:['mari'],'milestone'); } }
     A.cur=null; A.step=0; toast(`Lesson complete: ${L.n}. +$150`); }
   save(); S.keepScroll=true; if(S.view==='academy') render();
 }

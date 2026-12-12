@@ -162,7 +162,7 @@ function finDaily(st){
   // overdraft: draw on the credit line, or Mari's rescue loan
   if(st.cash<0){ const need=-st.cash; const room=creditLimit(st)-F.credit;
     if(room>=need){ F.credit+=need; st.cash+=need; move(st, need,'Credit line','Automatic overdraft draw'); txn(st,-35,'Overdraft fees','Overdraft'); scoreDelta(st,-12); }
-    else if(!F.rescue){ F.rescue=true; const amt=need+3000; st.cash+=amt; F.bond+=amt; move(st, amt,'Training bond','Emergency loan from Mari'); addJournal(st, `Mari bails you out`, `You're broke. Mari slides an envelope across the desk: ${money(amt)}. "Pay me back out of your flights. Twenty percent a flight. And stop buying airplanes you can't afford."`, ['mari'], 'milestone'); }
+    else if(!F.rescue){ F.rescue=true; const amt=need+3000; st.cash+=amt; F.bond+=amt; const mg=(typeof castGone==='function') && castGone(st,'mari'); move(st, amt,'Training bond', mg?'Emergency loan from Coral Wing':'Emergency loan from Mari'); if(mg) addJournal(st, `Coral Wing bails you out`, `You're broke. The Coral Wing office wires you ${money(amt)}: twenty percent of every flight goes back until it's paid.`, [], 'milestone'); else addJournal(st, `Mari bails you out`, `You're broke. Mari slides an envelope across the desk: ${money(amt)}. "Pay me back out of your flights. Twenty percent a flight. And stop buying airplanes you can't afford."`, ['mari'], 'milestone'); }
     else { scoreDelta(st,-20); } }
   ensureMarket(st);
   F.history.push({ d:st.day, cash:Math.round(st.cash), net:Math.round(netWorth(st)) }); if(F.history.length>400) F.history.shift();
@@ -255,11 +255,11 @@ document.addEventListener('click', e=>{
   const done=()=>{ save(); S.keepScroll=true; render(); };
   switch(act){
     case 'fin-period': S.finPeriod = b.dataset.p==='all'?'all':Number(b.dataset.p); done(); break;
-    case 'fin-dep': { const a=Math.min(amtEl(), Math.max(0,st.cash)); if(!a) return; st.cash-=a; F.savings+=a; move(st,-a,'Savings','Deposit'); done(); toast(`Deposited ${money(a)}.`); break; }
-    case 'fin-wd': { const a=Math.min(amtEl(), Math.floor(F.savings)); if(!a) return; F.savings-=a; st.cash+=a; move(st,a,'Savings','Withdrawal'); done(); toast(`Withdrew ${money(a)}.`); break; }
+    case 'fin-dep': { const a=Math.min(amtEl(), Math.max(0,st.cash)); if(!a){ toast(st.cash<1?`No cash to deposit.`:`Enter an amount first.`); return; } st.cash-=a; F.savings+=a; move(st,-a,'Savings','Deposit'); done(); toast(`Deposited ${money(a)}.`); break; }
+    case 'fin-wd': { const a=Math.min(amtEl(), Math.floor(F.savings)); if(!a){ toast(F.savings<1?`Nothing in savings to withdraw.`:`Enter an amount first.`); return; } F.savings-=a; st.cash+=a; move(st,a,'Savings','Withdrawal'); done(); toast(`Withdrew ${money(a)}.`); break; }
     case 'fin-draw': { const a=Math.min(amtEl(), creditLimit(st)-F.credit); if(a<=0){ toast(`You've reached your credit limit.`); return; } F.credit+=a; st.cash+=a; move(st,a,'Credit line','Borrowed'); done(); toast(`Borrowed ${money(a)} at 19.9% APR.`); break; }
-    case 'fin-repay': { const a=Math.min(amtEl(), F.credit, Math.max(0,st.cash)); if(!a) return; F.credit-=a; st.cash-=a; move(st,-a,'Credit line','Repaid'); scoreDelta(st, a>=1000?4:1); done(); toast(`Repaid ${money(a)}.`); break; }
-    case 'fin-bond': { const a=Math.min(amtEl(), F.bond, Math.max(0,st.cash)); if(!a) return; F.bond-=a; txn(st,-a,'Training bond','Early repayment'); if(F.bond<=0) scoreDelta(st,15); done(); break; }
+    case 'fin-repay': { const a=Math.min(amtEl(), F.credit, Math.max(0,st.cash)); if(!a){ toast(F.credit<1?`You don't owe anything on the credit line.`:st.cash<1?`No cash to repay with.`:`Enter an amount first.`); return; } F.credit-=a; st.cash-=a; move(st,-a,'Credit line','Repaid'); scoreDelta(st, a>=1000?4:1); done(); toast(`Repaid ${money(a)}.`); break; }
+    case 'fin-bond': { const a=Math.min(amtEl(), F.bond, Math.max(0,st.cash)); if(!a){ toast(st.cash<1?`No cash to repay with.`:`Enter an amount first.`); return; } F.bond-=a; txn(st,-a,'Training bond','Early repayment'); if(F.bond<=0) scoreDelta(st,15); done(); toast(F.bond<=0?`Training bond paid off.`:`Repaid ${money(a)} of the training bond.`); break; }
     case 'co-buy': { const c=st.company; const [kind,id]=b.dataset.src.split(':'); const first=!c.fleet.length&&!c.bought; const disc=first&&st.voucher?st.voucher:0; let acId,price,cond,value;
       if(kind==='new'){ acId=id; price=acPrice(id); cond=100; value=acPrice(id); } else { const L=(F.market||[]).find(x=>x.id===id); if(!L) return; acId=L.ac; price=L.price; cond=L.cond; value=L.value; }
       price=Math.round(price*(1-disc)); const dp=S.downPct||20, yrs=S.loanYrs||5; const down = dp>=100?price:Math.round(price*dp/100); if(st.cash<down) return; const rate=loanRate(st);

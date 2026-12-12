@@ -57,7 +57,7 @@ function jobRow(st, j){
 /* "Checkride ready": the licenses the story needs first, the optional ones folded into "+N optional". */
 function checkrideReadyNote(st){
   const all=RATING_ORDER.filter(r=>r!=='CO' && !st.ratings[r] && checkrideReady(st,r).ok).map(r=>esc(RATINGS[r].n)); if(!all.length) return '';
-  const storyNeeds=['Jet Type Rating','Airline Transport Pilot','Private Pilot']; const main=all.filter(n=>storyNeeds.some(k=>n.startsWith(k))); const rest=all.filter(n=>!main.includes(n)); const shown=main.length?main:all.slice(0,1); const more=all.length-shown.length;
+  const storyNeeds=['Instrument Rating','Jet Type Rating','Multi-Engine Rating','Airline Transport Pilot']; const main=all.filter(n=>storyNeeds.some(k=>n.startsWith(k))); const rest=all.filter(n=>!main.includes(n)); const shown=main.length?main:all.slice(0,1); const more=all.length-shown.length;
   return `<div class="b2-note"><b>Checkride ready:</b> ${shown.join(', ')}${more?` <span class="small muted" title="${rest.join(', ')}">+${more} optional</span>`:''} <button class="btn sm" data-act="nav" data-v="pilot">Book checkride</button></div>`;
 }
 

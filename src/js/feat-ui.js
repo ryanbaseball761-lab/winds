@@ -135,7 +135,7 @@ const EMPTY_VOICE = [
   [/^Nobody knows you anywhere yet\.$/, `"Fly enough and they'll know your tail number before your name," says Dez.`],
   [/^No messages\. Quiet days are allowed\.$/, `No messages. Dez says no news is good news. Dez is often wrong.`],
 ];
-AFTER_RENDER.push(function voicedEmpty(){ document.querySelectorAll('main p.muted, main p.small, .tw-sheet p.muted').forEach(p=>{ if(p.dataset.v) return; const t=p.textContent.trim(); const m=EMPTY_VOICE.find(([r])=>r.test(t)); if(m){ p.textContent=m[1]; p.dataset.v=1; } }); });
+AFTER_RENDER.push(function voicedEmpty(){ document.querySelectorAll('main p.muted, main p.small, .tw-sheet p.muted').forEach(p=>{ if(p.dataset.v) return; const t=p.textContent.trim(); const m=EMPTY_VOICE.find(([r])=>r.test(t)); if(m){ const st=S.st; const who=(m[1].match(/\b(Mari|Dez)\b/)||[])[1]; const gone=who && st && typeof castGone==='function' && (castGone(st, who.toLowerCase()) || (who==='Dez' && st.story.done.CR11 && !st.story.done.CR12)); if(gone) return; p.textContent=m[1]; p.dataset.v=1; }   /* quotes only from people who are still around */ }); });
 
 /* =====================================================================
    SETTINGS: ambience and big screen

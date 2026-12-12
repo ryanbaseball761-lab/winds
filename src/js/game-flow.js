@@ -267,9 +267,9 @@ function wearAirframe(st, job, f, res, out){
   if(f.landing==='butter' && !res.crash) dmg=Math.max(0,dmg-1);
   if(!res.crash) dmg=Math.min(dmg,12);
   A.h = Math.max(0, A.h - dmg); A.log.unshift({day:st.day, d:dmg, why:why.join(', ')||'normal wear'}); A.log=A.log.slice(0,10);
-  if(dmg>=10 && !job.lend){ const cost=Math.round(dmg*18/10)*10; txn(st,-cost,'Accidents & fines',`Damage deductible: ${AC[job.ac].n}`); out.costs=(out.costs||0)+cost; out.notes.push(`Dez inspected the ${AC[job.ac].n}: ${why.join(', ')}. Your damage deductible is ${money(cost)}.`); }
+  if(dmg>=10 && !job.lend){ const cost=Math.round(dmg*18/10)*10; txn(st,-cost,'Accidents & fines',`Damage deductible: ${AC[job.ac].n}`); out.costs=(out.costs||0)+cost; out.notes.push(`${mech(st)} inspected the ${AC[job.ac].n}: ${why.join(', ')}. Your damage deductible is ${money(cost)}.`); }
   out.notes.push(`${AC[job.ac].n} airframe health: ${A.h}%${dmg>1?` (−${dmg})`:''}.`);
-  if(A.h < 25){ A.grounded = st.day + (A.h<15?3:2); out.notes.push(`It's grounded for repairs until day ${A.grounded}. Dez is not happy.`); addJournal(st, `${AC[job.ac].n} grounded`, `Dez takes one look and reaches for his toolbox. "This one sits until I say so."`, ['dez'], 'flight'); }
+  if(A.h < 25){ A.grounded = st.day + (A.h<15?3:2); if(mech(st)==='Dez'){ out.notes.push(`It's grounded for repairs until day ${A.grounded}. Dez is not happy.`); addJournal(st, `${AC[job.ac].n} grounded`, `Dez takes one look and reaches for his toolbox. "This one sits until I say so."`, ['dez'], 'flight'); } else { out.notes.push(`It's grounded for repairs until day ${A.grounded}.`); addJournal(st, `${AC[job.ac].n} grounded`, `The mechanic takes one look and reaches for the toolbox. It sits until it's fixed.`, [], 'flight'); } }
 }
 /* One flight never costs more than 12% health (unless you crash), and an aircraft at 25%+ can fly. */
 function capWear(st, job, res, out, before){
@@ -383,3 +383,6 @@ function rest(st){
   if(typeof DAY_HOOKS!=='undefined') for(const h of DAY_HOOKS){ try{ h(st); }catch(_){} }   // the systems that tick once a day (feat-world.js and later)
   return net;
 }
+
+/* who looks at your airplane: Dez while he's around, otherwise the hangar's mechanic */
+function mech(st){ return (typeof castGone==='function' && (castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12))) ? 'The mechanic' : 'Dez'; }
