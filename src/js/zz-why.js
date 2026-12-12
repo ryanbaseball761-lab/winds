@@ -238,11 +238,14 @@ window.addEventListener('click', e=>{ const b=e.target.closest('[data-act="crime
   Object.defineProperty(E,'book',{get(){ return twin() ? [`Fly the airplane first: hold blue line (Vyse), keep it straight with rudder and trim.`, `Run the rough-engine checklist on the sick engine: mixture, fuel selector and magnetos. If it gets worse, shut it down and feather it.`, base[2], `Plan your arrival for one engine: a longer runway, a wider pattern and no go-around if you can help it.`] : base; }, configurable:true}); }catch(_){} })();
 /* London, Paris, New York, Chicago, Atlanta: no island errands there (yacht crews, dive shops, coastline surveys, steel bands, turtle releases) */
 const FAR_OK=new Set(['mainland','airline','aog','vip_ceo','vip_celeb','celebrity','medevac_jet','ferry','lost']);
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function farAwayJobs(st, L){ if(!L) return L; return L.filter(j=>{ if(j.lesson || (j.kind!=='gen' && !j.network)) return true; const far=[j.from,j.to].some(k=>AP[k]&&AP[k].r==='LONG'); return !far || (!j.network && FAR_OK.has(j.arch)); }); });
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function farAwayJobs(st, L){ if(!L) return L; const out=L.filter(j=>{ if(j.lesson || (j.kind!=='gen' && !j.network)) return true; const far=[j.from,j.to].some(k=>AP[k]&&AP[k].r==='LONG'); return !far || (!j.network && FAR_OK.has(j.arch)); });
+  /* at a long-haul airport, top the board up with work that belongs there, so you're not stranded */
+  if(AP[st.loc] && AP[st.loc].r==='LONG' && typeof makeJob==='function'){ const pool=ARCH.filter(a=>FAR_OK.has(a.id) && a.id!=='airline' && (typeof archOk!=='function' || archOk(st,a))); for(let t=0;t<30 && out.filter(j=>j.kind==='gen').length<5 && pool.length;t++){ try{ const j=makeJob(st, pool[t%pool.length], false); if(j && j.to!==st.loc && !out.some(x=>x.to===j.to && x.arch===j.arch)) out.push(j); }catch(_){} } }
+  return out; });
 /* city names take "in", and the long-haul airports read as their city ("in JFK" -> "in New York") */
-const PLACE_CITY=['Atlanta','Paris','Amsterdam','Madrid','Belize City','Panama City','New York','Chicago','London','Teterboro'];
+const PLACE_CITY=['Atlanta','Paris','Amsterdam','Madrid','Belize City','Panama City','New York','Chicago','London','Teterboro','Miami','Fort Lauderdale','West Palm Beach','Key West','Cancún','Liberia','San Juan','Santo Domingo','Kingston','Montego Bay','Punta Cana','Puerto Plata','La Romana','Castries','Vieux Fort','Nassau','Freeport'];
 const PLACE_ALIAS={"JFK":'New York',"O'Hare":'Chicago',"Gatwick":'London'};
-function placeTidyText(t){ if(typeof t!=='string') return t;
+function placeTidyText(t){ if(typeof t!=='string') return t; t=t.replace(/\b(New York|Chicago|London) \((JFK|O'Hare|Gatwick)\)/g,'$1').replace(/\b(?:Florida|New Jersey|Mexico|Costa Rica|Bahamas|Turks & Caicos|Dominican Republic|Jamaica|Puerto Rico|St Lucia) \(([^)]+)\)/g,'$1'); t=t.replace(/(^|[^(])\bBeef Island\b(?!\))/g,'$1Tortola').replace(/\bin Tortola\b/g,'on Tortola');
   t=t.replace(/\b(on|in) (JFK|O'Hare|Gatwick)\b/g,(m,p,a)=>'in '+PLACE_ALIAS[a]);
   for(const c of PLACE_CITY) t=t.replace(new RegExp('\\bon '+c.replace(/[.']/g,'\\$&')+'\\b','g'),'in '+c);
   return t; }
@@ -263,3 +266,5 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function islandErrands
     if(!CRICKET_C.has(a.c) && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace('no cricket commentary', ['PRI','DOM'].includes(a.c)?'no baseball scores':'no football commentary'):p); }
   if(j.arch==='medical'){ const a=AP[j.to]; if(!a || ['FL','CAM','LONG'].includes(a.r) || CITY_HOSPITAL.has(j.to)) return false; }
   return true; }); });
+/* story and special flights get the same time-of-day weather names as the job board ("Classic trade-wind night" at 9 PM) */
+(function(){ if(typeof storyJob!=='function' || typeof GEN_JOB_STEPS==='undefined') return; const step=GEN_JOB_STEPS.find(f=>f.name==='calmLabel'); if(!step) return; const base=storyJob; storyJob=function(){ const j=base.apply(this, arguments); try{ if(j && j.wx && j.dep!=null) step(S.st, [j]); }catch(_){} return j; }; })();

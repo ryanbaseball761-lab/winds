@@ -19,7 +19,7 @@ function wRep(k,v){ const st=S.st; if(!st.rep) st.rep={}; st.rep[k]=clamp((st.re
 function wSeed(n){ const st=S.st; return rng(hashStr(`${st.day}|${n||0}|${st.pilot&&st.pilot.name||''}|tw`)); }
 function islOf(code){ return (AP[code] && AP[code].isl) || code; }
 /* a place as people say it: "Dominican Republic (Santo Domingo)" -> "Santo Domingo", "Nevis" -> "Nevis" */
-function placeName(code){ const s=String((AP[code]&&AP[code].isl)||code||''); const m=s.match(/\(([^)]+)\)/); return m?m[1].trim():s; }
+function placeName(code){ const s=String((AP[code]&&AP[code].isl)||code||''); if(/^Tortola \(/.test(s)) return 'Tortola'; const m=s.match(/\(([^)]+)\)/); return m?m[1].trim():s; }
 
 /* a panel that opens over the page (Esc or the button closes it) */
 let twSheetOpener=null;
