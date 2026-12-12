@@ -65,7 +65,7 @@ const TYPE_GUIDES = {
  A321:{ k:'A321', who:'Act 4', sum:`A longer A320. Same cockpit, more weight, more speed on approach, more care with the tail on landing.`,
   setup:`Same as the A320. Takeoff speeds are higher: let the MCDU work them out.`, to:`VR is usually 150-160 kt. Rotate smoothly: the tail is long.`, climb:`Same as the A320.`, cruise:`Mach 0.78.`, desc:`Start a little earlier than the A320: it's heavier.`,
   land:`CONF FULL, Vapp about 140-145 kt. Don't over-flare: tail strikes are easy in the 321.`, oops:[`Pitching up too much in the flare.`], check:`Same as the A320.`, lessons:['TA320'] },
- B748:{ k:'B748', who:'Act 5 finale', sum:`The 747-8. Four engines, huge momentum, and you sit three storeys above the main wheels.`,
+ B748:{ k:'B748', who:'Act 5 finale', sum:`The 747-8. Four engines, huge momentum, and you sit three stories above the main wheels.`,
   setup:`FMC as in the 737: route, PERF, TAKEOFF speeds. Flaps 10 or 20. Autobrake RTO. Check the trim.`,
   to:`TOGA, rotate at VR (about 155-170 kt) slowly: 2° per second. Gear up on a positive climb. Flaps up on schedule.`, climb:`250 kt below 10,000 ft, then 320 kt / Mach 0.85.`,
   cruise:`FL350-410, Mach 0.85.`, desc:`Start early. It takes a long time to slow down and won't descend and slow at once.`,
@@ -125,3 +125,32 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 /* a new plane in the next chapter gets a pointer to its guide */
 AFTER_RENDER.push(function guideOnStory(){ const st=S.st; if(!st || S.view!=='story' || (S.storyTab&&S.storyTab!=='chapter')) return; const m=document.querySelector('main'); if(!m || m.querySelector('.tg-story')) return; const nx=mainChapters().find(c=>!st.story.done[c.id]); const k=nx&&nx.ac&&nx.ac[0]; if(!k||!AC[k]||(st.log||[]).some(l=>l.ac===k)) return;
   const go=m.querySelector('[data-act="story-go"], [data-act="accept-story"]'); const h=`<p class="tg-story small" style="margin:10px 0 0">New plane in this chapter. <button class="btn sm ghost" data-act="tg-open" data-k="${k}">How to fly the ${esc(AC[k].n)}</button></p>`; if(go) go.parentElement.insertAdjacentHTML('afterend',h); });
+/* types that used to borrow a guide that didn't fit them (the A330 got the 747's four engines, the DC-3 got the DA62's diesels,
+   the Goose got the little ICON A5) */
+Object.assign(TYPE_GUIDES, {
+ A333:{ k:'A333', who:'Airline Transport Pilot', sum:`The A330: two big engines, the same Airbus cockpit logic as the A320, and a lot more airplane behind you.`,
+  setup:`MCDU: INIT, F-PLN, PERF. CONF 1+F or 2. Managed (pushed) vs selected (pulled) works exactly as in the A320.`,
+  to:`FLX or TOGA. Rotate at VR (about 150-160 kt) smoothly: it's long. Positive climb: gear up. "LVR CLB" at thrust reduction: levers to CLB.`, climb:`250 kt below 10,000 ft, then about 300 kt / Mach 0.82.`,
+  cruise:`FL350-410, Mach 0.82.`, desc:`Managed descent from the top-of-descent marker. It's heavy: start on time, not late.`,
+  land:`CONF FULL, autobrake LO or MED, ground spoilers armed. Vapp about 135-145 kt. "RETARD" at 20 ft: thrust idle.`,
+  oops:[`Descending late and fighting to slow down with a heavy widebody.`,`Over-flaring a long fuselage.`], check:`Same standard as the A320: stable by 1,000 ft, touchdown in the zone.`, lessons:['TA320'] },
+ DC3:{ k:'DC3', who:'Multi-Engine rating', sum:`A 1930s airliner: two radial engines, a tailwheel, and no computer to help you.`,
+  setup:`Mixtures rich, props full forward, cowl flaps open for the ground. Tailwheel lock on for takeoff. Start one engine at a time.`,
+  to:`Ease the throttles up together, keep it straight with rudder, raise the tail at about 60 kt and let it lift off near 85 kt.`, climb:`About 105-110 kt, power and props back to climb settings.`,
+  cruise:`About 150 kt at 6,000-8,000 ft. Lean the mixtures and close the cowl flaps.`, desc:`Plan it early and reduce power gradually so the radials cool slowly.`,
+  land:`Gear down on downwind, flaps on base, about 85 kt on final. Wheel landing or three-point, then keep it straight: it's a tailwheel twin.`,
+  oops:[`Big power changes that shock-cool the engines.`,`Letting the tail swing on rollout.`], check:`Multi-Engine standard: symmetric power and a stable approach.`, lessons:['TDA62'] },
+ GOOSE:{ k:'GOOSE', who:'Multi-Engine and Seaplane', sum:`A 1930s twin-engine flying boat. Runways and water, two radials, and a hull that wants a careful touch.`,
+  setup:`Gear UP for water, DOWN for a runway. Say which out loud. Mixtures rich, props forward.`,
+  to:`On water: power up together, yoke back to get on the step, then ease forward and let it fly at about 70 kt.`, climb:`About 100 kt.`,
+  cruise:`About 145 kt. Lean the mixtures.`, desc:`Gentle and early. Keep the engines warm.`,
+  land:`On water: gear UP, about 80 kt, a steady 100-200 fpm until the hull touches. On a runway: gear DOWN and three green.`,
+  oops:[`Landing on water with the wheels down.`,`Glassy water: set a steady descent and wait for it.`], check:`Seaplane standard: a gentle water landing with the gear up.`, lessons:['TDA62'] },
+ KA350:{ k:'KA350', who:'Turbine and Multi-Engine', sum:`A twin turboprop business plane: two PT6s, pressurized, and flown like a small airliner.`,
+  setup:`Condition levers to LOW IDLE for start, HIGH IDLE to taxi. Props forward. Flaps APPROACH for a short runway, else up.`,
+  to:`Power levers up together to takeoff torque, watching ITT. Rotate at about 100 kt. Gear up with a positive climb.`, climb:`About 160 kt, then cruise climb.`,
+  cruise:`FL240-FL300, about 300 kt true.`, desc:`3 nm per 1,000 ft, 250 kt below 10,000 ft.`,
+  land:`Gear down, flaps APPROACH then DOWN, Vref about 105 kt. Props forward, then beta and reverse on the rollout.`,
+  oops:[`Uneven power levers and a yaw you have to fight.`,`Forgetting the props before landing.`], check:`Turbine standard: no limit exceedances and a short landing.`, lessons:['TC208'] }
+});
+TYPE_GUIDES.DHC6=Object.assign({}, TYPE_GUIDES.KA350, { k:'DHC6', sum:`The Twin Otter: two PT6s, a fixed gear and a big wing. Unpressurized, slow and happy on very short runways.`, cruise:`About 150 kt at 6,000-10,000 ft. It isn't pressurized.`, land:`Flaps full on short final, about 75 kt, aim for the numbers, then beta to stop.`, to:`Power up together, rotate at about 75 kt.`, climb:`About 100 kt.` });

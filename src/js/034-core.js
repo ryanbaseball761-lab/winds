@@ -44,10 +44,10 @@ function drawProfileCard(st){
   g.font=`800 72px ${disp}`; g.fillText(st.pilot.name.slice(0,22),80,190); g.fillStyle='rgba(255,255,255,.75)'; g.font=`500 24px ${body}`; g.fillText(`${rankOf(st).name} · ${topRating(st).n}`,82,232);
   const tiles=[['HOURS',P.hours.toFixed(1)],['FLIGHTS',String(P.flights)],['AIRPORTS',`${P.visited.length}/${P.apTotal}`],['BEST LANDING',P.best!=null?P.best+' fpm':'—'],['AVG TOUCHDOWN',P.avgFpm!=null?P.avgFpm+' fpm':'—'],['GRADE A',P.aPct+'%']];
   tiles.forEach((t,i)=>{ const x=80+(i%3)*350, y=290+Math.floor(i/3)*130; g.fillStyle='rgba(255,255,255,.1)'; roundRect(g,x,y,320,110,16); g.fill(); g.fillStyle='rgba(255,255,255,.65)'; g.font=`700 15px ${body}`; g.fillText(t[0],x+22,y+36); g.fillStyle='#fff'; g.font=`600 40px ${mono}`; g.fillText(t[1],x+22,y+86); });
-  g.fillStyle='rgba(255,255,255,.7)'; g.font=`500 18px ${body}`; g.fillText(`${P.ach} achievements · ${P.chapters} story chapters · ${P.nm.toLocaleString()} nm flown in Microsoft Flight Simulator`,80,H-70);
+  g.fillStyle='rgba(255,255,255,.7)'; g.font=`500 18px ${body}`; g.fillText(`${P.ach} achievement${P.ach===1?"":"s"} · ${P.chapters} story chapter${P.chapters===1?"":"s"} · ${P.nm.toLocaleString()} nm flown in Microsoft Flight Simulator`,80,H-70);
   return cv;
 }
-document.addEventListener('click', async e=>{ if(!e.target.closest('[data-act="pf-card"]') || !S.st) return; const cv=drawProfileCard(S.st); const blob=await new Promise(r=>cv.toBlob(r,'image/png')); const name=`TradeWinds-profile-${S.st.pilot.name.replace(/\W+/g,'')}.png`;
+document.addEventListener('click', async e=>{ if(!e.target.closest('[data-act="pf-card"]') || !S.st) return; const cv=drawProfileCard(S.st); const blob=await new Promise(r=>cv.toBlob(r,'image/png')); const name=`CalmHands-profile-${S.st.pilot.name.replace(/\W+/g,'')}.png`;
   try{ if(window.twNative && twNative.saveFile){ const ok=await twNative.saveFile(name,new Uint8Array(await blob.arrayBuffer())); if(ok) toast('Profile card saved.'); return; } }catch(_){}
   try{ const dl=window.claude && await claude.use('downloads'); if(dl){ await dl.save({filename:name, data:blob}); toast('Profile card saved.'); return; } }catch(err){ if(err&&err.code==='declined') return; }
   try{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); }catch(_){} });

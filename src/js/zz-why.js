@@ -189,3 +189,15 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function goneInBriefs(
 AFTER_RENDER.push(function metricLast(){ try{ if(!uiP().metric || typeof toMetric!=='function') return; const w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const L=[]; while(w.nextNode()) L.push(w.currentNode); L.forEach(n=>{ const p=n.parentElement; if(p && /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)) return; if(/\d\s?(lb|gal)\b/.test(n.nodeValue)) n.nodeValue=toMetric(n.nodeValue); }); }catch(_){} });
 (function(){ const conv=n=>{ try{ if(!S.st || !uiP().metric || typeof toMetric!=='function') return; const p=n.parentElement; if(!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.tagName)) return; if(/\d\s?(lb|gal)\b/.test(n.nodeValue)) n.nodeValue=toMetric(n.nodeValue); }catch(_){} };
   try{ new MutationObserver(ms=>{ for(const m of ms){ m.addedNodes.forEach(nd=>{ if(nd.nodeType===3) conv(nd); else if(nd.nodeType===1){ const w=document.createTreeWalker(nd, NodeFilter.SHOW_TEXT); while(w.nextNode()) conv(w.currentNode); } }); if(m.type==='characterData') conv(m.target); } }).observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(_){} })();
+/* after an ending, the People list says what the epilogue says ("Your handler. You wear her wire." stops once it's over) */
+(function(){ const base=personStatus; personStatus=function(st, k){ const s=base.apply(this, arguments); const c=crime(st), e=c.ending; if(!e) return s; const f=flagsOf(st), d=st.story.done||{};
+  if(k==='mari'){ if(f.mari||f.mariBooks) return {kingpin:'Runs the logistics. No kids in the back, ever.', witness:'Testified too. Runs a flight school in Florida under another name.', ghost:'Found the books balanced and a note that said "Sorry."', home:'Runs Coral Wing again. You fly the Monday mail.', walk:'Back on the Juliana mail run. Never asks where you went.'}[e]||s;
+    if(d.CR13) return e==='ghost'?'Wrote to the hangar for a year. Nobody read it.':'Sends a postcard once a year from somewhere cold.'; return s; }
+  if(k==='dez' && f.dezFree) return (e==='kingpin'||e==='home')?'Runs your hangar. Still calls you "rookie".':e==='witness'?'Says he\'s never heard of you.':'Still fixes Coral Wing\'s Cessnas.';
+  if(k==='tico'){ if(f.ticoRan) return 'Flies crop dusters in Belize now.'; if(f.ticoHidden) return 'Flies freight out of Cayman Brac under another name.'; return s; }
+  if(k==='hartwell' && d.CR14) return f.hartwellSafe?'Dives the reefs off Mustique again.':'His foundation closed. Nobody has seen him since.';
+  if(k==='medina') return f.medinaBurned?'In a Florida prison. Says it was you.':f.medinaAlly?(e==='kingpin'?'Kept his half for a year. Then he wanted yours.':'Took the Caribbean after you left. Kept it a year.'):f.medinaDeal?'Never asked for his fifty thousand back.':'Moved to Panama.';
+  if(k==='castillo' && e==='walk') return 'Arrested two years later, for something else.';
+  if(k==='reyes' && ['walk','ghost'].includes(e)) return 'Closed her file on you. Keeps a copy at home.';
+  if(k==='reyes' && e==='home') return 'Still has your photo on a whiteboard, with a question mark.';
+  return s; }; })();

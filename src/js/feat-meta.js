@@ -34,8 +34,8 @@ AFTER_RENDER.push(function hideSecretAch(){ const names=new Set(SECRET_ACH.filte
 /* =====================================================================
    BUTTER CUP SHARE CODES (and friends on your board)
    ===================================================================== */
-function cupCode(cid, fpm, bounces){ const wk=isoWeek(); const raw=`${cid}.${Math.round(fpm)}.${bounces||0}.${wk}`; const chk=(hashStr(raw+'tw')%1296).toString(36).padStart(2,'0'); return `TW-${cid.toUpperCase()}-${Math.round(fpm)}-${bounces||0}-${String(wk).replace(/\W/g,'')}-${chk}`.toUpperCase(); }
-function cupDecode(code){ const m=String(code).trim().toUpperCase().match(/^TW-([A-Z0-9]+)-(\d+)-(\d+)-([A-Z0-9]+)-([A-Z0-9]{2})$/); if(!m) return null; const cid=m[1].toLowerCase(); if(!CUP.some(c=>c.id===cid)) return null;
+function cupCode(cid, fpm, bounces){ const wk=isoWeek(); const raw=`${cid}.${Math.round(fpm)}.${bounces||0}.${wk}`; const chk=(hashStr(raw+'tw')%1296).toString(36).padStart(2,'0'); return `CH-${cid.toUpperCase()}-${Math.round(fpm)}-${bounces||0}-${String(wk).replace(/\W/g,'')}-${chk}`.toUpperCase(); }
+function cupDecode(code){ const m=String(code).trim().toUpperCase().match(/^(?:TW|CH)-([A-Z0-9]+)-(\d+)-(\d+)-([A-Z0-9]+)-([A-Z0-9]{2})$/); if(!m) return null; const cid=m[1].toLowerCase(); if(!CUP.some(c=>c.id===cid)) return null;
   const wk=isoWeek(); if(m[4]!==String(wk).replace(/\W/g,'').toUpperCase()) return {old:true}; const raw=`${cid}.${m[2]}.${m[3]}.${wk}`; const chk=(hashStr(raw+'tw')%1296).toString(36).padStart(2,'0').toUpperCase(); if(chk!==m[5]) return null;
   return {cid, fpm:+m[2], b:+m[3]}; }
 /* friends' codes for this week show under the board (cupBoard in 037-core.js calls this) */
@@ -44,7 +44,7 @@ function cupFriendsHTML(st, c){ const fr=(cupState(st).friends||[]).filter(f=>f.
 AFTER_RENDER.push(function cupShare(){ if(S.view!=='cup'||!S.st) return; const main=document.querySelector('main'); if(!main||main.querySelector('.cup-share')) return; const C=cupState(S.st);
   const mine=CUP.filter(c=>C.best[c.id]).map(c=>`<li><span>${esc(c.n)}</span><code class="mono">${cupCode(c.id, C.best[c.id].fpm, C.best[c.id].bounces)}</code><button class="btn sm" data-act="cup-copy" data-c="${cupCode(c.id, C.best[c.id].fpm, C.best[c.id].bounces)}">Copy</button><button class="btn sm ghost" data-act="share-discord" data-what="cup" data-c="${cupCode(c.id, C.best[c.id].fpm, C.best[c.id].bounces)}" data-n="${esc(c.n)}" data-fpm="${Math.round(C.best[c.id].fpm)}">Discord</button></li>`).join('');
   const d=document.createElement('section'); d.className='panel cup-share'; d.innerHTML=`<div class="section-title"><h2>Race your friends</h2></div>${mine?`<p class="small muted">Your codes for this week. Send one to a friend.</p><ul class="cs-list">${mine}</ul>`:`<p class="small muted">Land on any Cup approach and you'll get a code to send.</p>`}
-    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><input id="cup-friend-n" placeholder="Friend's name" maxlength="20" aria-label="Friend's name" style="width:160px"><input id="cup-friend-c" placeholder="TW-MAHO-84-0-…" maxlength="40" aria-label="Friend's code" style="width:240px"><button class="btn sm" data-act="cup-add">Add to my board</button></div>`;
+    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><input id="cup-friend-n" placeholder="Friend's name" maxlength="20" aria-label="Friend's name" style="width:160px"><input id="cup-friend-c" placeholder="CH-MAHO-84-0-…" maxlength="40" aria-label="Friend's code" style="width:240px"><button class="btn sm" data-act="cup-add">Add to my board</button></div>`;
   main.appendChild(d); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="cup-copy"],[data-act="cup-add"]'); if(!b||!S.st) return;
   if(b.dataset.act==='cup-copy'){ try{ navigator.clipboard.writeText(b.dataset.c); toast('Code copied.'); }catch(_){ toast(b.dataset.c); } return; }

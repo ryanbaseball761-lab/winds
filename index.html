@@ -1122,8 +1122,8 @@ const AC = {
   C208:{n:`Cessna 208B Grand Caravan EX`,cls:'turbo',req:['COMM','TURB'],pax:9,useful:3500,cruise:170,burn:390,fuel:'jeta',range:900,rwy:2500,xw:20,price:2600000,op:650,v:`Vr 70 · Vy 104 · Cruise 170 · Approach 85 KIAS`,note:`Rugged single turboprop. The king of island cargo and commuter work.`},
   DA62:{n:`Diamond DA62`,cls:'twin',req:['COMM','ME'],pax:6,useful:1500,cruise:170,burn:96,fuel:'jeta',range:1200,rwy:2500,xw:25,price:1400000,op:380,v:`Vr 80 · Vmc 76 · Vyse 85 · Cruise 170 · Approach 85 KIAS`,note:`Modern diesel twin and your multi-engine classroom. Learn "dead foot, dead engine" here.`},
   DHC6:{n:`de Havilland Canada DHC-6 Twin Otter`,cls:'turbo',req:['COMM','TURB','ME'],pax:19,useful:4500,cruise:150,burn:600,fuel:'jeta',range:750,rwy:1300,xw:20,price:6500000,op:900,v:`Vr 75 · Cruise 150 · Approach 75 KIAS`,note:`STOL twin turboprop. Island airlines fly these into Saba and St. Barth every day.`},
-  PC12:{n:`Pilatus PC-12 NGX`,cls:'turbo',req:['TURB','IR'],pax:8,useful:4000,cruise:270,burn:400,fuel:'jeta',range:1800,rwy:2700,xw:25,price:5200000,op:800,v:`Vr 87 · Vy 120 · Cruise 270 · Approach 100 KIAS`,note:`Pressurized single turboprop with jet-like comfort. The VIP island shuttle.`},
-  TBM:{n:`Daher TBM 930`,cls:'turbo',req:['TURB','IR'],pax:5,useful:2000,cruise:300,burn:400,fuel:'jeta',range:1700,rwy:2400,xw:25,price:4400000,op:850,v:`Vr 90 · Vy 124 · Cruise 300 · Approach 85 KIAS`,note:`One of the fastest single turboprops anywhere. Respect the torque on the takeoff roll.`},
+  PC12:{n:`Pilatus PC-12 NGX`,cls:'turbo',req:['TURB','IR'],pax:8,useful:4000,cruise:270,burn:400,fuel:'jeta',range:1800,rwy:2700,xw:25,price:5200000,op:800,v:`Vr 87 · Vy 120 · Cruise 280 · Approach 100 KIAS`,note:`Pressurized single turboprop with jet-like comfort. The VIP island shuttle.`},
+  TBM:{n:`Daher TBM 930`,cls:'turbo',req:['TURB','IR'],pax:5,useful:2000,cruise:300,burn:400,fuel:'jeta',range:1700,rwy:2400,xw:25,price:4400000,op:850,v:`Vr 90 · Vy 124 · Cruise 320 · Approach 85 KIAS`,note:`One of the fastest single turboprops anywhere. Respect the torque on the takeoff roll.`},
   KA350:{n:`Beechcraft King Air 350i`,cls:'turbo',req:['TURB','ME','IR'],pax:9,useful:5000,cruise:300,burn:650,fuel:'jeta',range:1800,rwy:3300,xw:25,price:8500000,op:1300,v:`Vr ~100 · Cruise 300 · Vref ~105 KIAS`,note:`Corporate twin turboprop, flown single-pilot with two-crew comfort.`},
   DC3:{n:`Douglas DC-3`,cls:'twin',req:['ME','IR'],pax:21,useful:7000,cruise:150,burn:600,fuel:'avgas',range:1000,rwy:3500,xw:15,price:1200000,op:2400,v:`Lift-off ~85 · Cruise 150 · Approach 85 KIAS`,note:`1930s airliner with a tailwheel and radial engines. Vintage charters love it.`},
   SF50:{n:`Cirrus Vision Jet G2`,cls:'jet',req:['JET'],pax:4,useful:2400,cruise:300,burn:400,fuel:'jeta',range:1200,rwy:3500,xw:16,price:3200000,op:900,v:`Vr ~85 · Cruise 300 · Approach ~90 KIAS`,note:`Single-engine personal jet with a whole-airframe parachute.`},
@@ -3734,7 +3734,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.60';
+const TW_VERSION = '0.99.61';
 
 /* ---------- live map ---------- */
 
@@ -4133,10 +4133,10 @@ function drawProfileCard(st){
   g.font=`800 72px ${disp}`; g.fillText(st.pilot.name.slice(0,22),80,190); g.fillStyle='rgba(255,255,255,.75)'; g.font=`500 24px ${body}`; g.fillText(`${rankOf(st).name} · ${topRating(st).n}`,82,232);
   const tiles=[['HOURS',P.hours.toFixed(1)],['FLIGHTS',String(P.flights)],['AIRPORTS',`${P.visited.length}/${P.apTotal}`],['BEST LANDING',P.best!=null?P.best+' fpm':'—'],['AVG TOUCHDOWN',P.avgFpm!=null?P.avgFpm+' fpm':'—'],['GRADE A',P.aPct+'%']];
   tiles.forEach((t,i)=>{ const x=80+(i%3)*350, y=290+Math.floor(i/3)*130; g.fillStyle='rgba(255,255,255,.1)'; roundRect(g,x,y,320,110,16); g.fill(); g.fillStyle='rgba(255,255,255,.65)'; g.font=`700 15px ${body}`; g.fillText(t[0],x+22,y+36); g.fillStyle='#fff'; g.font=`600 40px ${mono}`; g.fillText(t[1],x+22,y+86); });
-  g.fillStyle='rgba(255,255,255,.7)'; g.font=`500 18px ${body}`; g.fillText(`${P.ach} achievements · ${P.chapters} story chapters · ${P.nm.toLocaleString()} nm flown in Microsoft Flight Simulator`,80,H-70);
+  g.fillStyle='rgba(255,255,255,.7)'; g.font=`500 18px ${body}`; g.fillText(`${P.ach} achievement${P.ach===1?"":"s"} · ${P.chapters} story chapter${P.chapters===1?"":"s"} · ${P.nm.toLocaleString()} nm flown in Microsoft Flight Simulator`,80,H-70);
   return cv;
 }
-document.addEventListener('click', async e=>{ if(!e.target.closest('[data-act="pf-card"]') || !S.st) return; const cv=drawProfileCard(S.st); const blob=await new Promise(r=>cv.toBlob(r,'image/png')); const name=`TradeWinds-profile-${S.st.pilot.name.replace(/\W+/g,'')}.png`;
+document.addEventListener('click', async e=>{ if(!e.target.closest('[data-act="pf-card"]') || !S.st) return; const cv=drawProfileCard(S.st); const blob=await new Promise(r=>cv.toBlob(r,'image/png')); const name=`CalmHands-profile-${S.st.pilot.name.replace(/\W+/g,'')}.png`;
   try{ if(window.twNative && twNative.saveFile){ const ok=await twNative.saveFile(name,new Uint8Array(await blob.arrayBuffer())); if(ok) toast('Profile card saved.'); return; } }catch(_){}
   try{ const dl=window.claude && await claude.use('downloads'); if(dl){ await dl.save({filename:name, data:blob}); toast('Profile card saved.'); return; } }catch(err){ if(err&&err.code==='declined') return; }
   try{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); }catch(_){} });
@@ -6992,6 +6992,7 @@ WHATS_NEW.unshift(['0.99.57','New Game+ replays the story\'s texts and resets Ha
 WHATS_NEW.unshift(['0.99.58','Jobs leave at times that fit their story: the morning mail in the morning, the eye surgeon before his 7 a.m. clinic, tonight\'s fish and tonight\'s gig before tonight, Rosa\'s breakfast pastries before breakfast. Vivienne\'s lunch meetings happen at lunchtime, and after Starling II she no longer books trips in the Vision Jet she sold. Airport pickers use town names ("Long Island", "San Juan") instead of database labels. Mari stops warning you about who you fly for once the story is over.']);
 WHATS_NEW.unshift(['0.99.59','Job details: no scorpionfish antivenom, no X-ray parts "in the cooler", vet calls are one-way like the job, ballot runs carry both officials, air ambulances don\'t all fly "tonight", relief flights only in hurricane season, and job briefs stop quoting Dez while he\'s locked up. Discreet VIP charters use their own famous names, not the celebrities you meet later. Arrival scenes no longer assume the doctor, chef or proposer\'s partner is a man or a woman. Personal texts from unknown numbers sit with People, not Business. Metric units now cover the cargo waybill and every pop-up. Plus "1 flights"-style plurals and a few name clashes.']);
 WHATS_NEW.unshift(['0.99.60','In-flight: the single-engine oil/alternator failure only happens in single pistons, cabin-pressure emergencies only in pressurized aircraft, "a passenger is a nurse" needs two passengers, and the U.S. Coast Guard only intercepts you near U.S. waters. Load sheet: no extra fish on fish runs, no champagne on air ambulances, and the shipper and passengers text what actually happened. Mari\'s night-circuits lesson is back (a filter from the last update hid it). The Money page and Profile agree on the season. Credit can\'t be farmed by borrowing and repaying in a loop. The map names every rating that opens more destinations. Plus spelling, the license number prefix and duplicate challenge names.']);
+WHATS_NEW.unshift(['0.99.61','The People tab matches the epilogue once the story is over. The aircraft guide now has real pages for the A330, DC-3, Goose, King Air and Twin Otter instead of borrowing ones that didn\'t fit. PC-12 and TBM reference speeds match the planning numbers. The last "Trade Winds" leftovers are gone from the license number, the profile card file name and Butter Cup codes (old codes still work). Plus profile-card plurals.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -10001,7 +10002,7 @@ AFTER_RENDER.push(function voicedEmpty(){ document.querySelectorAll('main p.mute
    ===================================================================== */
 AFTER_RENDER.push(function uiSettings(){ if(S.view!=='hangar' || S.hangarTab!=='settings' || !S.st) return; const box=document.querySelector('main'); if(!box || box.querySelector('.ui3-set')) return;
   const u=S.st.ui=S.st.ui||{}; const sec=document.createElement('section'); sec.className='panel ui3-set';
-  sec.innerHTML=`<h3>Screens</h3><label class="row" style="gap:8px"><input type="checkbox" data-act="ui-big" ${u.big?'checked':''}> Big-screen flight display, for a second monitor next to MSFS</label><h3 style="margin-top:16px">Easier to read</h3><label class="row" style="gap:8px"><input type="checkbox" data-act="ui-bigtext" ${u.bigText?'checked':''}> Larger text everywhere</label><label class="row" style="gap:8px;margin-top:6px"><input type="checkbox" data-act="ui-cb" ${u.cb?'checked':''}> Colour-blind friendly colours (blue and orange instead of green and red)</label>`;
+  sec.innerHTML=`<h3>Screens</h3><label class="row" style="gap:8px"><input type="checkbox" data-act="ui-big" ${u.big?'checked':''}> Big-screen flight display, for a second monitor next to MSFS</label><h3 style="margin-top:16px">Easier to read</h3><label class="row" style="gap:8px"><input type="checkbox" data-act="ui-bigtext" ${u.bigText?'checked':''}> Larger text everywhere</label><label class="row" style="gap:8px;margin-top:6px"><input type="checkbox" data-act="ui-cb" ${u.cb?'checked':''}> Color-blind friendly colors (blue and orange instead of green and red)</label>`;
   const first=box.querySelector('section.panel'); if(first) first.after(sec); else box.appendChild(sec); });
 document.addEventListener('change', e=>{ const i=e.target.closest('[data-act="ui-mm"],[data-act="ui-bigtext"],[data-act="ui-cb"]'); if(!i||!S.st) return; const u=S.st.ui=S.st.ui||{};
   if(i.dataset.act==='ui-mm'){ u.menuMusic=i.checked; if(!i.checked) try{ MUSIC.stop(); }catch(_){} } else if(i.dataset.act==='ui-bigtext') u.bigText=i.checked; else u.cb=i.checked; save(); readPrefs(); });
@@ -10323,8 +10324,8 @@ AFTER_RENDER.push(function hideSecretAch(){ const names=new Set(SECRET_ACH.filte
 /* =====================================================================
    BUTTER CUP SHARE CODES (and friends on your board)
    ===================================================================== */
-function cupCode(cid, fpm, bounces){ const wk=isoWeek(); const raw=`${cid}.${Math.round(fpm)}.${bounces||0}.${wk}`; const chk=(hashStr(raw+'tw')%1296).toString(36).padStart(2,'0'); return `TW-${cid.toUpperCase()}-${Math.round(fpm)}-${bounces||0}-${String(wk).replace(/\W/g,'')}-${chk}`.toUpperCase(); }
-function cupDecode(code){ const m=String(code).trim().toUpperCase().match(/^TW-([A-Z0-9]+)-(\d+)-(\d+)-([A-Z0-9]+)-([A-Z0-9]{2})$/); if(!m) return null; const cid=m[1].toLowerCase(); if(!CUP.some(c=>c.id===cid)) return null;
+function cupCode(cid, fpm, bounces){ const wk=isoWeek(); const raw=`${cid}.${Math.round(fpm)}.${bounces||0}.${wk}`; const chk=(hashStr(raw+'tw')%1296).toString(36).padStart(2,'0'); return `CH-${cid.toUpperCase()}-${Math.round(fpm)}-${bounces||0}-${String(wk).replace(/\W/g,'')}-${chk}`.toUpperCase(); }
+function cupDecode(code){ const m=String(code).trim().toUpperCase().match(/^(?:TW|CH)-([A-Z0-9]+)-(\d+)-(\d+)-([A-Z0-9]+)-([A-Z0-9]{2})$/); if(!m) return null; const cid=m[1].toLowerCase(); if(!CUP.some(c=>c.id===cid)) return null;
   const wk=isoWeek(); if(m[4]!==String(wk).replace(/\W/g,'').toUpperCase()) return {old:true}; const raw=`${cid}.${m[2]}.${m[3]}.${wk}`; const chk=(hashStr(raw+'tw')%1296).toString(36).padStart(2,'0').toUpperCase(); if(chk!==m[5]) return null;
   return {cid, fpm:+m[2], b:+m[3]}; }
 /* friends' codes for this week show under the board (cupBoard in 037-core.js calls this) */
@@ -10333,7 +10334,7 @@ function cupFriendsHTML(st, c){ const fr=(cupState(st).friends||[]).filter(f=>f.
 AFTER_RENDER.push(function cupShare(){ if(S.view!=='cup'||!S.st) return; const main=document.querySelector('main'); if(!main||main.querySelector('.cup-share')) return; const C=cupState(S.st);
   const mine=CUP.filter(c=>C.best[c.id]).map(c=>`<li><span>${esc(c.n)}</span><code class="mono">${cupCode(c.id, C.best[c.id].fpm, C.best[c.id].bounces)}</code><button class="btn sm" data-act="cup-copy" data-c="${cupCode(c.id, C.best[c.id].fpm, C.best[c.id].bounces)}">Copy</button><button class="btn sm ghost" data-act="share-discord" data-what="cup" data-c="${cupCode(c.id, C.best[c.id].fpm, C.best[c.id].bounces)}" data-n="${esc(c.n)}" data-fpm="${Math.round(C.best[c.id].fpm)}">Discord</button></li>`).join('');
   const d=document.createElement('section'); d.className='panel cup-share'; d.innerHTML=`<div class="section-title"><h2>Race your friends</h2></div>${mine?`<p class="small muted">Your codes for this week. Send one to a friend.</p><ul class="cs-list">${mine}</ul>`:`<p class="small muted">Land on any Cup approach and you'll get a code to send.</p>`}
-    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><input id="cup-friend-n" placeholder="Friend's name" maxlength="20" aria-label="Friend's name" style="width:160px"><input id="cup-friend-c" placeholder="TW-MAHO-84-0-…" maxlength="40" aria-label="Friend's code" style="width:240px"><button class="btn sm" data-act="cup-add">Add to my board</button></div>`;
+    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><input id="cup-friend-n" placeholder="Friend's name" maxlength="20" aria-label="Friend's name" style="width:160px"><input id="cup-friend-c" placeholder="CH-MAHO-84-0-…" maxlength="40" aria-label="Friend's code" style="width:240px"><button class="btn sm" data-act="cup-add">Add to my board</button></div>`;
   main.appendChild(d); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="cup-copy"],[data-act="cup-add"]'); if(!b||!S.st) return;
   if(b.dataset.act==='cup-copy'){ try{ navigator.clipboard.writeText(b.dataset.c); toast('Code copied.'); }catch(_){ toast(b.dataset.c); } return; }
@@ -11447,7 +11448,7 @@ const TYPE_GUIDES = {
  A321:{ k:'A321', who:'Act 4', sum:`A longer A320. Same cockpit, more weight, more speed on approach, more care with the tail on landing.`,
   setup:`Same as the A320. Takeoff speeds are higher: let the MCDU work them out.`, to:`VR is usually 150-160 kt. Rotate smoothly: the tail is long.`, climb:`Same as the A320.`, cruise:`Mach 0.78.`, desc:`Start a little earlier than the A320: it's heavier.`,
   land:`CONF FULL, Vapp about 140-145 kt. Don't over-flare: tail strikes are easy in the 321.`, oops:[`Pitching up too much in the flare.`], check:`Same as the A320.`, lessons:['TA320'] },
- B748:{ k:'B748', who:'Act 5 finale', sum:`The 747-8. Four engines, huge momentum, and you sit three storeys above the main wheels.`,
+ B748:{ k:'B748', who:'Act 5 finale', sum:`The 747-8. Four engines, huge momentum, and you sit three stories above the main wheels.`,
   setup:`FMC as in the 737: route, PERF, TAKEOFF speeds. Flaps 10 or 20. Autobrake RTO. Check the trim.`,
   to:`TOGA, rotate at VR (about 155-170 kt) slowly: 2° per second. Gear up on a positive climb. Flaps up on schedule.`, climb:`250 kt below 10,000 ft, then 320 kt / Mach 0.85.`,
   cruise:`FL350-410, Mach 0.85.`, desc:`Start early. It takes a long time to slow down and won't descend and slow at once.`,
@@ -11507,6 +11508,35 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 /* a new plane in the next chapter gets a pointer to its guide */
 AFTER_RENDER.push(function guideOnStory(){ const st=S.st; if(!st || S.view!=='story' || (S.storyTab&&S.storyTab!=='chapter')) return; const m=document.querySelector('main'); if(!m || m.querySelector('.tg-story')) return; const nx=mainChapters().find(c=>!st.story.done[c.id]); const k=nx&&nx.ac&&nx.ac[0]; if(!k||!AC[k]||(st.log||[]).some(l=>l.ac===k)) return;
   const go=m.querySelector('[data-act="story-go"], [data-act="accept-story"]'); const h=`<p class="tg-story small" style="margin:10px 0 0">New plane in this chapter. <button class="btn sm ghost" data-act="tg-open" data-k="${k}">How to fly the ${esc(AC[k].n)}</button></p>`; if(go) go.parentElement.insertAdjacentHTML('afterend',h); });
+/* types that used to borrow a guide that didn't fit them (the A330 got the 747's four engines, the DC-3 got the DA62's diesels,
+   the Goose got the little ICON A5) */
+Object.assign(TYPE_GUIDES, {
+ A333:{ k:'A333', who:'Airline Transport Pilot', sum:`The A330: two big engines, the same Airbus cockpit logic as the A320, and a lot more airplane behind you.`,
+  setup:`MCDU: INIT, F-PLN, PERF. CONF 1+F or 2. Managed (pushed) vs selected (pulled) works exactly as in the A320.`,
+  to:`FLX or TOGA. Rotate at VR (about 150-160 kt) smoothly: it's long. Positive climb: gear up. "LVR CLB" at thrust reduction: levers to CLB.`, climb:`250 kt below 10,000 ft, then about 300 kt / Mach 0.82.`,
+  cruise:`FL350-410, Mach 0.82.`, desc:`Managed descent from the top-of-descent marker. It's heavy: start on time, not late.`,
+  land:`CONF FULL, autobrake LO or MED, ground spoilers armed. Vapp about 135-145 kt. "RETARD" at 20 ft: thrust idle.`,
+  oops:[`Descending late and fighting to slow down with a heavy widebody.`,`Over-flaring a long fuselage.`], check:`Same standard as the A320: stable by 1,000 ft, touchdown in the zone.`, lessons:['TA320'] },
+ DC3:{ k:'DC3', who:'Multi-Engine rating', sum:`A 1930s airliner: two radial engines, a tailwheel, and no computer to help you.`,
+  setup:`Mixtures rich, props full forward, cowl flaps open for the ground. Tailwheel lock on for takeoff. Start one engine at a time.`,
+  to:`Ease the throttles up together, keep it straight with rudder, raise the tail at about 60 kt and let it lift off near 85 kt.`, climb:`About 105-110 kt, power and props back to climb settings.`,
+  cruise:`About 150 kt at 6,000-8,000 ft. Lean the mixtures and close the cowl flaps.`, desc:`Plan it early and reduce power gradually so the radials cool slowly.`,
+  land:`Gear down on downwind, flaps on base, about 85 kt on final. Wheel landing or three-point, then keep it straight: it's a tailwheel twin.`,
+  oops:[`Big power changes that shock-cool the engines.`,`Letting the tail swing on rollout.`], check:`Multi-Engine standard: symmetric power and a stable approach.`, lessons:['TDA62'] },
+ GOOSE:{ k:'GOOSE', who:'Multi-Engine and Seaplane', sum:`A 1930s twin-engine flying boat. Runways and water, two radials, and a hull that wants a careful touch.`,
+  setup:`Gear UP for water, DOWN for a runway. Say which out loud. Mixtures rich, props forward.`,
+  to:`On water: power up together, yoke back to get on the step, then ease forward and let it fly at about 70 kt.`, climb:`About 100 kt.`,
+  cruise:`About 145 kt. Lean the mixtures.`, desc:`Gentle and early. Keep the engines warm.`,
+  land:`On water: gear UP, about 80 kt, a steady 100-200 fpm until the hull touches. On a runway: gear DOWN and three green.`,
+  oops:[`Landing on water with the wheels down.`,`Glassy water: set a steady descent and wait for it.`], check:`Seaplane standard: a gentle water landing with the gear up.`, lessons:['TDA62'] },
+ KA350:{ k:'KA350', who:'Turbine and Multi-Engine', sum:`A twin turboprop business plane: two PT6s, pressurized, and flown like a small airliner.`,
+  setup:`Condition levers to LOW IDLE for start, HIGH IDLE to taxi. Props forward. Flaps APPROACH for a short runway, else up.`,
+  to:`Power levers up together to takeoff torque, watching ITT. Rotate at about 100 kt. Gear up with a positive climb.`, climb:`About 160 kt, then cruise climb.`,
+  cruise:`FL240-FL300, about 300 kt true.`, desc:`3 nm per 1,000 ft, 250 kt below 10,000 ft.`,
+  land:`Gear down, flaps APPROACH then DOWN, Vref about 105 kt. Props forward, then beta and reverse on the rollout.`,
+  oops:[`Uneven power levers and a yaw you have to fight.`,`Forgetting the props before landing.`], check:`Turbine standard: no limit exceedances and a short landing.`, lessons:['TC208'] }
+});
+TYPE_GUIDES.DHC6=Object.assign({}, TYPE_GUIDES.KA350, { k:'DHC6', sum:`The Twin Otter: two PT6s, a fixed gear and a big wing. Unpressurized, slow and happy on very short runways.`, cruise:`About 150 kt at 6,000-10,000 ft. It isn't pressurized.`, land:`Flaps full on short final, about 75 kt, aim for the numbers, then beta to stop.`, to:`Power up together, rotate at about 75 kt.`, climb:`About 100 kt.` });
 /* =====================================================================
    THE FULL STORY: free trial and a one-time unlock (0.95)
    Free: the first five chapters (to the photo in San Juan), the first Starling chapter, side work, lessons.
@@ -13931,6 +13961,18 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function goneInBriefs(
 AFTER_RENDER.push(function metricLast(){ try{ if(!uiP().metric || typeof toMetric!=='function') return; const w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const L=[]; while(w.nextNode()) L.push(w.currentNode); L.forEach(n=>{ const p=n.parentElement; if(p && /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)) return; if(/\d\s?(lb|gal)\b/.test(n.nodeValue)) n.nodeValue=toMetric(n.nodeValue); }); }catch(_){} });
 (function(){ const conv=n=>{ try{ if(!S.st || !uiP().metric || typeof toMetric!=='function') return; const p=n.parentElement; if(!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.tagName)) return; if(/\d\s?(lb|gal)\b/.test(n.nodeValue)) n.nodeValue=toMetric(n.nodeValue); }catch(_){} };
   try{ new MutationObserver(ms=>{ for(const m of ms){ m.addedNodes.forEach(nd=>{ if(nd.nodeType===3) conv(nd); else if(nd.nodeType===1){ const w=document.createTreeWalker(nd, NodeFilter.SHOW_TEXT); while(w.nextNode()) conv(w.currentNode); } }); if(m.type==='characterData') conv(m.target); } }).observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(_){} })();
+/* after an ending, the People list says what the epilogue says ("Your handler. You wear her wire." stops once it's over) */
+(function(){ const base=personStatus; personStatus=function(st, k){ const s=base.apply(this, arguments); const c=crime(st), e=c.ending; if(!e) return s; const f=flagsOf(st), d=st.story.done||{};
+  if(k==='mari'){ if(f.mari||f.mariBooks) return {kingpin:'Runs the logistics. No kids in the back, ever.', witness:'Testified too. Runs a flight school in Florida under another name.', ghost:'Found the books balanced and a note that said "Sorry."', home:'Runs Coral Wing again. You fly the Monday mail.', walk:'Back on the Juliana mail run. Never asks where you went.'}[e]||s;
+    if(d.CR13) return e==='ghost'?'Wrote to the hangar for a year. Nobody read it.':'Sends a postcard once a year from somewhere cold.'; return s; }
+  if(k==='dez' && f.dezFree) return (e==='kingpin'||e==='home')?'Runs your hangar. Still calls you "rookie".':e==='witness'?'Says he\'s never heard of you.':'Still fixes Coral Wing\'s Cessnas.';
+  if(k==='tico'){ if(f.ticoRan) return 'Flies crop dusters in Belize now.'; if(f.ticoHidden) return 'Flies freight out of Cayman Brac under another name.'; return s; }
+  if(k==='hartwell' && d.CR14) return f.hartwellSafe?'Dives the reefs off Mustique again.':'His foundation closed. Nobody has seen him since.';
+  if(k==='medina') return f.medinaBurned?'In a Florida prison. Says it was you.':f.medinaAlly?(e==='kingpin'?'Kept his half for a year. Then he wanted yours.':'Took the Caribbean after you left. Kept it a year.'):f.medinaDeal?'Never asked for his fifty thousand back.':'Moved to Panama.';
+  if(k==='castillo' && e==='walk') return 'Arrested two years later, for something else.';
+  if(k==='reyes' && ['walk','ghost'].includes(e)) return 'Closed her file on you. Keeps a copy at home.';
+  if(k==='reyes' && e==='home') return 'Still has your photo on a whiteboard, with a question mark.';
+  return s; }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
