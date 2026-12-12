@@ -40,7 +40,7 @@ function campaignCard(st){ const c=crime(st); const MC=mainChapters(); const ava
   const next=MC.find(m=>!st.story.done[m.id]); const done=MC.filter(m=>st.story.done[m.id]); const last=done[done.length-1];
   const act=next ? CRIME_ACTS.find(a=>a.arc===next.arc) : CRIME_ACTS[CRIME_ACTS.length-1]; const ai=CRIME_ACTS.indexOf(act);
   const bar=MC.map(m=>{ const a=CRIME_ACTS.find(x=>x.arc===m.arc); return `<i class="${st.story.done[m.id]?'d':m===next?'n':''}" style="--c:${a.col}" title="${esc(m.title)}"></i>`; }).join('');
-  const meters = c.on ? `<div class="sc-m"><span class="sc-rank">${esc(crimeRank(c))}</span><span>Power <b>${c.power}</b></span><span>Heat <b class="${c.heat>=60?'hot':''}">${c.heat}</b></span></div>` : '';
+  const meters = c.on ? `<div class="sc-m"><span class="sc-rank">${esc(crimeRank(c))}</span>${(!c.ending||c.ending==='kingpin')?`<span>Power <b>${c.power}</b></span><span>Heat <b class="${c.heat>=60?'hot':''}">${c.heat}</b></span>`:''}</div>` : '';
   let body='';
   if(next){ const n=MC.indexOf(next)+1; const mm=dynM(st,next); const acN=storyAircraft(st,next)[0]||next.ac[0]; const pa=playAction(st,next,availSet,n);
     const spk=(typeof chapterVoice==='function'&&(chapterVoice(next.id)||{}).who)||null; const met=k=>['mari','dez'].includes(k) || k===spk || mainChapters().some(x=>x!==next && st.story.done[x.id] && (x.chars||[]).includes(k)); const who=mm.chars.filter(k=>CAST[k] && met(k)).map(k=>`<span class="sc-who"><span class="sc-avw">${avatar(k)}</span>${esc({reyes:'Reyes',castillo:'Castillo',hartwell:'Hartwell',medina:'Medina'}[k]||shortName(k))}</span>`).join('');

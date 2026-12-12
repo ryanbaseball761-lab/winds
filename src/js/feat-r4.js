@@ -115,7 +115,7 @@ const R4_TXT=[
   ['r4v2','vivienne',['VJ1','CR13'],['CR16'],`I sold the Florida house. Islands are home now. Don't make me regret it.`,[`You won't`,`Promise?`],[`Too late`,`Rude. Accurate.`]],
   ['r4m4','mari',['CR15'],['CRT'],`Whatever happens, the Cessna still has your seat set. Nobody touches it.`,[`Thank you`,`❤️`],[`Keep it that way`,`I will.`]],
 ];
-const R4_GATE={r4r1:f=>!f.informant, r4m4:f=>f.mari||f.mariBooks, r4dz3:f=>!!f.dezFree};
+const R4_GATE={r4m2:f=>!!(S.st && typeof stormOn==='function' && stormOn(S.st.day+1)), r4r1:f=>!f.informant, r4m4:f=>f.mari||f.mariBooks, r4dz3:f=>!!f.dezFree};
 R4_TXT.forEach(([id,from,need,not,text,a,b])=>PHONE_POOL.push({id, from, need, not, text, gate:R4_GATE[id], opts:[{t:a[0],reply:a[1],rep:{[from]:2}},{t:b[0],reply:b[1],rep:{[from]:1}}]}));
 
 /* ---- 11. a one-time tour of the Money page ---- */

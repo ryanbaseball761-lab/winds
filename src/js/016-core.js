@@ -62,7 +62,7 @@ document.addEventListener('submit', e=>{
   const id='X'+uid().slice(0,6).toUpperCase(); const vapp=num('byo-vapp',null);
   const L=loadedAircraft();
   const spec = Object.assign({}, T, { n:name, cls, custom:true, simTitle: (L.title && !L.id) ? L.title : (L.title===name?name:''), price:0,
-    pax:num('byo-pax',T.pax), cruise:num('byo-cruise',T.cruise), range:num('byo-range',T.range), rwy:num('byo-rwy',T.rwy),
+    pax:(v('byo-pax')!=='' && Number(v('byo-pax'))>=0) ? Math.round(Number(v('byo-pax'))) : T.pax, cruise:num('byo-cruise',T.cruise), range:num('byo-range',T.range), rwy:num('byo-rwy',T.rwy),
     v: vapp ? `Approach ${vapp} KIAS` : `Cruise ${num('byo-cruise',T.cruise)} KIAS`, note:`Your own aircraft, added from MSFS.`, req:T.req.slice() });
   spec.useful = Math.max(T.useful, spec.pax*200 + 300);
   st.customAc = st.customAc||{}; st.customAc[id]=spec; AC[id]=Object.assign({},spec); st.hangar[id]=true; st.jobsKey='';

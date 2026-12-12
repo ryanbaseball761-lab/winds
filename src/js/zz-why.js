@@ -268,3 +268,6 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function islandErrands
   return true; }); });
 /* story and special flights get the same time-of-day weather names as the job board ("Classic trade-wind night" at 9 PM) */
 (function(){ if(typeof storyJob!=='function' || typeof GEN_JOB_STEPS==='undefined') return; const step=GEN_JOB_STEPS.find(f=>f.name==='calmLabel'); if(!step) return; const base=storyJob; storyJob=function(){ const j=base.apply(this, arguments); try{ if(j && j.wx && j.dep!=null) step(S.st, [j]); }catch(_){} return j; }; })();
+
+/* New Game+ promises bigger network pay (+50%): honour it */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function ngNetPay(st, L){ if(!L) return L; const c=crime(st); if(!c.ng) return L; for(const j of L){ if(j.network && !j.ngPay){ j.ngPay=1; j.pay=Math.round(j.pay*1.5/10)*10; } } return L; });

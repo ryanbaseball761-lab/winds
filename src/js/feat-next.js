@@ -132,7 +132,7 @@ const RAID_OPTS=[
   {id:'clean', t:'Lie low and fly clean', d:'No network runs for a while. Legit work only, and smile for the cameras.', heat:-20, power:-6, cool:7, after:`You fly mail, tourists and fish for a week. Every flight is on time and every manifest is perfect. The cars outside the hangar thin out.`},
   {id:'give', t:'Give Reyes something small', d:'A name she half knows already. It buys you room, and someone will notice.', heat:-30, con:-2, power:-3, flag:'gaveName', after:`You give her a dock worker in Philipsburg. She writes it down slowly, like she's deciding whether to believe you. She leaves. The next day the dock worker doesn't come to work.`}
 ];
-DAY_HOOKS.push(function raidCheck(st){ const c=crime(st); if(!c.on||c.heat<90) return; const w=twW(); if(w.raidDay&&(st.day-w.raidDay)<20) return; w.raidDay=st.day; w.raidPending=1; save();
+DAY_HOOKS.push(function raidCheck(st){ const c=crime(st); if(!c.on||c.heat<90||(c.ending&&c.ending!=='kingpin')) return; const w=twW(); if(w.raidDay&&(st.day-w.raidDay)<20) return; w.raidDay=st.day; w.raidPending=1; save();
   setTimeout(()=>{ try{ cutscene({col:'#c0392b', art:(SCENES.hangar?SCENES.hangar():''), shots:[{card:true,kicker:'Heat '+c.heat,title:'The raid',sub:'<p>6:10 in the morning.</p>',auto:2200},
     ['Hangar three · 6:10 AM',null,'Six cars, no sirens. They come in through both doors at once.'],
     ['Hangar three','reyes','Morning. We have a warrant for the hangar and the aircraft. You can make coffee, or you can make this hard.'],
