@@ -69,7 +69,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="inv
   txn(st,-x.cost,'Investments',x.n); r4().inv[x.k]=st.day; st.jobsKey=''; addJournal(st, x.k==='buyout'?'You bought out Castillo':`Bought: ${x.n}`, x.k==='buyout'?`Every route, every hangar, every pilot. You signed it all over to a holding company and shut it down the same afternoon.`:x.d, x.k==='buyout'?['castillo']:[], 'milestone');
   save(); render(); toast(x.k==='buyout'?'Castillo\'s network is yours. And now it\'s gone.':`${x.n}: done.`); });
 ACH.push({id:'r4_buyout', n:'Hostile Takeover', d:'Buy out Castillo after the story.', t:s=>!!(s.w&&s.w.r4&&s.w.r4.inv&&s.w.r4.inv.buyout)});
-ACH.push({id:'r4_invest', n:'Landlord', d:'Own every investment.', t:s=>!!(s.w&&s.w.r4&&s.w.r4.inv&&['hangar','maint','office'].every(k=>s.w.r4.inv[k]))});
+ACH.push({id:'r4_invest', n:'Landlord', d:'Own every investment.', t:s=>!!(s.w&&s.w.r4&&s.w.r4.inv&&['hangar','maint','office','school'].every(k=>s.w.r4.inv[k]))});
 
 /* ---- 8. logbook: filters and totals ---- */
 logView=function(){ const st=S.st; if(!st.log.length) return `<main class="wrap"><div class="empty fade"><h3>Your logbook is empty</h3><p>Fly your first job and it'll show up here.</p></div></main>`;

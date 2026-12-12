@@ -159,7 +159,7 @@ const ACH = [
   {id:'k100',n:`Six Figures`,d:`Have $100,000 in the bank.`,t:s=>s.cash+((s.fin&&s.fin.savings)||0)>=100000},
   {id:'m1',n:`Millionaire`,d:`Have $1,000,000 in the bank.`,t:s=>s.cash+((s.fin&&s.fin.savings)||0)>=1000000},
   {id:'founder',n:`Founder`,d:`Start your own company.`,t:s=>!!s.company},
-  {id:'fleet3',n:`Fleet Builder`,d:`Own three aircraft.`,t:s=>!!s.company&&s.company.fleet.length>=3},
+  {id:'fleet3',n:`Fleet Builder`,d:`Own three aircraft.`,t:s=>((s.company&&s.company.fleet.length)||0)+Object.keys(s.owned||{}).length>=3},
   {id:'coral',n:`Coral Wing Family`,d:`Finish the Coral Wing chapters.`,t:s=>!!s.story.done.CW4},
   {id:'hartwell',n:`Discretion Assured`,d:`Finish Hartwell's story.`,t:s=>!!s.story.done.HW5},
   {id:'rated',n:`Fully Rated`,d:`Earn every rating and qualification.`,t:s=>RATING_ORDER.filter(r=>r!=='CO').every(r=>s.ratings[r])},

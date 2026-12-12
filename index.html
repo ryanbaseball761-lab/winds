@@ -1864,7 +1864,7 @@ const ACH = [
   {id:'k100',n:`Six Figures`,d:`Have $100,000 in the bank.`,t:s=>s.cash+((s.fin&&s.fin.savings)||0)>=100000},
   {id:'m1',n:`Millionaire`,d:`Have $1,000,000 in the bank.`,t:s=>s.cash+((s.fin&&s.fin.savings)||0)>=1000000},
   {id:'founder',n:`Founder`,d:`Start your own company.`,t:s=>!!s.company},
-  {id:'fleet3',n:`Fleet Builder`,d:`Own three aircraft.`,t:s=>!!s.company&&s.company.fleet.length>=3},
+  {id:'fleet3',n:`Fleet Builder`,d:`Own three aircraft.`,t:s=>((s.company&&s.company.fleet.length)||0)+Object.keys(s.owned||{}).length>=3},
   {id:'coral',n:`Coral Wing Family`,d:`Finish the Coral Wing chapters.`,t:s=>!!s.story.done.CW4},
   {id:'hartwell',n:`Discretion Assured`,d:`Finish Hartwell's story.`,t:s=>!!s.story.done.HW5},
   {id:'rated',n:`Fully Rated`,d:`Earn every rating and qualification.`,t:s=>RATING_ORDER.filter(r=>r!=='CO').every(r=>s.ratings[r])},
@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.69';
+const TW_VERSION = '0.99.70';
 
 /* ---------- live map ---------- */
 
@@ -7005,6 +7005,7 @@ WHATS_NEW.unshift(['0.99.66','No bush runs after dark; evening and night weather
 WHATS_NEW.unshift(['0.99.67','No island errands out of London, Paris, New York or Atlanta; place names read right ("in Paris", "in New York"); no honeymoons, vet calls or turtle releases after dark; event charters always have a story; cricket only where it\'s played; medical runs and air ambulances go to the right places; the wind line gives takeoff and landing; cleaner journal lines; radio deliveries name the local station; clients don\'t cancel checkouts or emergencies, and nobody adds a third passenger to a honeymoon.']);
 WHATS_NEW.unshift(['0.99.68','Crashes no longer charge you twice; no tip after an unplanned diversion, and island standing goes to where you actually landed; no customs on domestic hops, and clean story chapters can\'t end in a bust; St. Barth and Saba are daylight-only; AOG parts only go where airliners land; "Pick your destination" jobs get the same checks as the board; used aircraft years match the models, and the factory only sells planes still in production; small fixes to twists, place names and the airline page.']);
 WHATS_NEW.unshift(['0.99.69','The Logbook story can be finished again (Codrington now uses planes that fit Barbuda\'s runway); island errands stay within sensible distances; no passenger charters after 11 PM; the Ashby family is always five; free deadheads say who paid; chapter briefs don\'t name a plane you didn\'t pick; flights the game flies for you no longer count as MSFS-recorded.']);
+WHATS_NEW.unshift(['0.99.70','Landlord needs the flight school too; Fleet Builder counts planes you own yourself; contact jobs use full names ("For Sister Abigail"); after the story ends without you as kingpin, the Property page stops talking about safehouses and washing dirty cash.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9394,7 +9395,7 @@ function contactLevel(id){ return twW().contacts[id]||0; }
 function contactsMet(){ return CONTACTS.filter(k=>islRep(islOf(k.ap))>=8 || contactLevel(k.id)>0); }
 /* a contact's job: paid 25% over the board, and the contact likes you more each time */
 function contactJob(st, k){ const archs=ARCH.filter(a=>k.arch.includes(a.id) && archOk(st,a)); if(!archs.length) return null;
-  for(let t=0;t<6;t++){ const j=makeJob(st, pick(archs), false); if(j){ j.contact=k.id; j.pay=Math.round(j.pay*1.25/10)*10; j.title=`For ${k.n.split(' ')[0]}: ${j.title}`; j.paras=[k.line].concat(j.paras||[]); return j; } } return null; }
+  for(let t=0;t<6;t++){ const j=makeJob(st, pick(archs), false); if(j){ j.contact=k.id; j.pay=Math.round(j.pay*1.25/10)*10; j.title=`For ${/^(Sister|Père|Father|Dr\.|Mr\.|Mrs\.|Captain)$/.test(k.n.split(' ')[0])?k.n.split(' ').slice(0,2).join(' '):k.n.split(' ')[0]}: ${j.title}`; j.paras=[k.line].concat(j.paras||[]); return j; } } return null; }
 
 /* =====================================================================
    BRIBES
@@ -9541,8 +9542,8 @@ function moneyWorldHTML(){ const st=S.st, w=twW(), c=crime(st), L=loanNow();
   const short=n=>`<span class="small muted" style="display:block">${money(n-st.cash)} short</span>`;
   const grp=(t,cls)=>`<tr class="w-pgroup${cls?' '+cls:''}"><th colspan="3">${t}</th></tr>`;
   const home=grp('Where you live')+`<tr><td><b>${esc(H.n)}</b><br><span class="small muted">${esc(H.blurb)}</span></td><td class="mono">${money(H.rent)}/day</td><td><select id="fin-house" aria-label="Move house">${Object.entries(HOUSING).map(([k,h])=>`<option value="${k}" ${k===F.housing?'selected':''}>${esc(h.n)} · ${money(h.rent)}/day${h.rep?` · +${h.rep} rep/week`:''}</option>`).join('')}</select></td></tr>`;
-  const safe=c.on ? grp('Safehouses')+SAFEHOUSES.map((s,i)=>`<tr><td><b>${esc(s.n)}</b><br><span class="small muted">${esc(s.perk)}</span></td><td class="mono">${money(s.cost)}</td><td>${safeBuy(s,i)}</td></tr>`).join('') : '';
-  const biz=grp('Businesses','w-biz')+PROPS.map(p=>`<tr class="w-biz"><td><b>${esc(p.n)}</b><br><span class="small muted">${esc(crime(st).on ? p.note : (p.cleanNote||p.note))}</span></td><td class="mono">${money(p.price)}</td><td>${propOwned(p.id)?`<span class="chip good">Yours</span> <button class="btn sm ghost" data-act="w-sell" data-id="${p.id}" title="Sell for ${money(Math.round(p.price*0.6))}">Sell</button>`:`<button class="btn sm" data-act="w-buy" data-id="${p.id}" ${st.cash<p.price?`disabled title="You need ${money(p.price-st.cash)} more"`:''}>Buy</button>${st.cash<p.price?short(p.price):''}`}</td></tr>`).join('');
+  const netLive=c.on && (!c.ending || c.ending==='kingpin' || (c.dirty||0)>0); const safe=netLive ? grp('Safehouses')+SAFEHOUSES.map((s,i)=>`<tr><td><b>${esc(s.n)}</b><br><span class="small muted">${esc(s.perk)}</span></td><td class="mono">${money(s.cost)}</td><td>${safeBuy(s,i)}</td></tr>`).join('') : '';
+  const biz=grp('Businesses','w-biz')+PROPS.map(p=>`<tr class="w-biz"><td><b>${esc(p.n)}</b><br><span class="small muted">${esc(netLive ? p.note : (p.cleanNote||p.note))}</span></td><td class="mono">${money(p.price)}</td><td>${propOwned(p.id)?`<span class="chip good">Yours</span> <button class="btn sm ghost" data-act="w-sell" data-id="${p.id}" title="Sell for ${money(Math.round(p.price*0.6))}">Sell</button>`:`<button class="btn sm" data-act="w-buy" data-id="${p.id}" ${st.cash<p.price?`disabled title="You need ${money(p.price-st.cash)} more"`:''}>Buy</button>${st.cash<p.price?short(p.price):''}`}</td></tr>`).join('');
   const props=`<section class="panel w-props"><div class="section-title"><h2>Property</h2></div><table class="w-tab"><tbody>${home}${safe}${biz}</tbody></table></section>`;
   const loan = (c.on && (L || !st.story.done.CRB)) ? `<section class="panel w-loan"><div class="section-title"><h2>Castillo's money</h2></div>${L?`<p>You owe <b class="mono">${money(L.owe)}</b> by day ${L.due} (${(d=>d+' day'+(d===1?'':'s'))(Math.max(0,L.due-st.day))}).</p><button class="btn sm" data-act="w-repay" ${st.cash<L.owe?'disabled':''}>Pay him back</button>`:`<p class="muted">Castillo lends at 20% for two weeks. Late, and he sends someone.</p><div class="row" style="gap:8px;flex-wrap:wrap">${[10000,25000,50000].map(a=>`<button class="btn sm" data-act="w-loan" data-a="${a}">Borrow ${money(a)}</button>`).join('')}</div>`}</section>` : '';
   const here=st.loc; const br = (c.on && (!c.ending || c.ending==='kingpin')) ? `<section class="panel w-bribe"><div class="section-title"><h2>Customs at ${esc(here)}</h2></div>${bribeActive(here)?`<p>Your man at ${esc(here)} is looking the other way until day ${w.bribes[here].until}.</p>`:`<p class="muted">For ${money(bribeCost(here))}, an officer here waves you through for a week, even when you're hot. Every time he does, the chance he gets caught goes up.</p><button class="btn sm" data-act="w-bribe" ${st.cash<bribeCost(here)?'disabled':''}>Pay him · ${money(bribeCost(here))}</button>`}</section>` : '';
@@ -10712,7 +10713,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="inv
   txn(st,-x.cost,'Investments',x.n); r4().inv[x.k]=st.day; st.jobsKey=''; addJournal(st, x.k==='buyout'?'You bought out Castillo':`Bought: ${x.n}`, x.k==='buyout'?`Every route, every hangar, every pilot. You signed it all over to a holding company and shut it down the same afternoon.`:x.d, x.k==='buyout'?['castillo']:[], 'milestone');
   save(); render(); toast(x.k==='buyout'?'Castillo\'s network is yours. And now it\'s gone.':`${x.n}: done.`); });
 ACH.push({id:'r4_buyout', n:'Hostile Takeover', d:'Buy out Castillo after the story.', t:s=>!!(s.w&&s.w.r4&&s.w.r4.inv&&s.w.r4.inv.buyout)});
-ACH.push({id:'r4_invest', n:'Landlord', d:'Own every investment.', t:s=>!!(s.w&&s.w.r4&&s.w.r4.inv&&['hangar','maint','office'].every(k=>s.w.r4.inv[k]))});
+ACH.push({id:'r4_invest', n:'Landlord', d:'Own every investment.', t:s=>!!(s.w&&s.w.r4&&s.w.r4.inv&&['hangar','maint','office','school'].every(k=>s.w.r4.inv[k]))});
 
 /* ---- 8. logbook: filters and totals ---- */
 logView=function(){ const st=S.st; if(!st.log.length) return `<main class="wrap"><div class="empty fade"><h3>Your logbook is empty</h3><p>Fly your first job and it'll show up here.</p></div></main>`;
