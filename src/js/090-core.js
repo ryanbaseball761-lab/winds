@@ -30,7 +30,7 @@ document.addEventListener('change', e=>{ const b=e.target.closest('[data-act="ui
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="walk-again"]')||!S.st) return; S.st.ui.walk3=0; save(); location.reload(); });
 
 /* ---- 7. what Power, Heat and dirty cash mean, wherever they appear ---- */
-const CX_TIPS = { Power:`Power: how much of the network answers to you. Grows with chapters, hard choices and network runs. Unlocks rank rewards.`, Heat:`Heat: how close the law is. Network runs raise it; legit jobs, lying low and laundering through Caribe Cargo keep it down. Above 60 customs searches you; at 90 you're busted.`, Dirty:`Dirty cash: money from network runs. Launder it on the Jobs or Money page before you can spend it.` };
+const CX_TIPS = { Power:`Power: how much of the network answers to you. Grows with chapters, hard choices and network runs. Unlocks rank rewards.`, get Heat(){ return `Heat: how close the law is. Network runs raise it; legit jobs, lying low and laundering through Caribe Cargo keep it down. Above ${(typeof customsFloor==='function'&&S.st)?customsFloor(crime(S.st)):60} customs may search you; at 90 you're busted.`; }, Dirty:`Dirty cash: money from network runs. Launder it on the Jobs or Money page before you can spend it.` };
 
 /* ---- 8. jobs: see the route on the map ---- */
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="job-map"]'); if(!b||!S.st) return; S.mapRoute=b.dataset.id; const j=(S.st.jobs||[]).find(x=>x.id===b.dataset.id); if(j) S.mapSel=j.local?j.from:j.to; go('map'); });

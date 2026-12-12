@@ -208,3 +208,5 @@ AFTER_RENDER.push(function metricLast(){ try{ if(!uiP().metric || typeof toMetri
   if(/^(The |Clinic|Post office|Restaurant|Airline|Caribbean |Name withheld|Island |Sea turtle|Your |A |An )/i.test(c) || /,/.test(c) || /\b(club|team|family|party|orchestra|school|crew|office|center|station|trust|fund|studio|group)\b/i.test(c)) return M;
   const pair=c.match(/^(.+?)\s+(?:&|and)\s+(.+?)\s+(\S+)$/); if(pair && M.length>=2){ M[0].name=`${pair[1]} ${pair[3]}`; M[1].name=`${pair[2]} ${pair[3]}`; return M; }
   if(/^[A-ZÀ-Ý][^\s,]*( [A-ZÀ-Ý][^\s,]*){1,3}$/.test(c)) M[0].name=c; }catch(_){} return M; }; })();
+/* nothing is offered out of a runway it can't use: no A330 charter out of St. Barth's 2,119 ft or a 737 out of Statia */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function departureFits(st, L){ if(!L) return L; return L.filter(j=>{ if(j.kind==='story' || j.kind==='check' || j.special || !AC[j.ac] || !AP[j.from]) return true; try{ return apOk(st, j.from, j.ac); }catch(_){ return true; } }); });

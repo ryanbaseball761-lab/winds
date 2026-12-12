@@ -72,7 +72,7 @@ ACH.push({id:'r8_aaa', n:'Legend: Perfect Month', d:'Earn 20 A grades within 30 
 
 /* ---- 12. passengers react to hard landings ---- */
 const PAX_OOF=[`Someone in row 2 says "Ow."`,`A child in the back shouts "AGAIN!" Their mother does not agree.`,`You hear a coffee cup hit the floor.`,`A passenger claps, slowly. It isn't a compliment.`,`"Were we shot down?" asks a man in a linen shirt.`];
-AFTER_RESULT.push(function paxOof(st, job, f){ if(!f || f.landing!=='hard' || !(job.pax>0) || job.network) return; const o=st.last&&st.last.out; if(o) o.notes.push(PAX_OOF[hashStr(job.id+st.day)%PAX_OOF.length]); });
+AFTER_RESULT.push(function paxOof(st, job, f){ if(!f || f.landing!=='hard' || !(job.pax>0) || job.network || job.kind==='story' || job.kind==='check' || ['medevac_jet','medical'].includes(job.arch)) return; const o=st.last&&st.last.out; const L=job.pax>=3 ? PAX_OOF : [`You hear a coffee cup hit the floor.`,`Your passenger lets out a long breath and says nothing.`]; if(o) o.notes.push(L[hashStr(job.id+st.day)%L.length]); });   /* no "child in the back" with one passenger, or with Castillo in the jump seat */
 
 /* ---- 13. credit and debt at the top of the Money page ---- */
 function creditStripHTML(st){ const F=fin(st); const c=crime(st); const loan=(st.w&&st.w.loan&&st.w.loan.owe)||0; return `<div class="ro-strip r8-credit"><div><small>Credit score</small><b class="mono">${F.score||680}</b></div><div><small>Credit card</small><b class="mono">${money(F.credit||0)}</b></div><div><small>Savings</small><b class="mono">${money(F.savings||0)}</b></div>${c.on?`<div><small>Owed to Castillo</small><b class="mono">${money(loan)}</b></div>`:''}</div>`; }

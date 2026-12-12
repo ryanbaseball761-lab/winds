@@ -19,7 +19,7 @@ function resultDeltas(st){
   return `<section class="panel deltas">${bar('Power',c.power,d.power,'#c8962a')}${bar('Heat',c.heat,d.heat,'#c23a2b')}</section>`;
 }
 function resultHeatWarning(st){
-  const c=crime(st); if(!c.on || c.heat<60) return '';
+  const c=crime(st); if(!c.on || c.heat<Math.min(80,(typeof customsFloor==='function')?customsFloor(c):60) || (c.ending && c.ending!=='kingpin')) return '';
   return `<div class="heat-warn">${c.heat>=80 ? `Heat ${c.heat}: the feds are watching. Story chapters are on hold until it's under 80.` : `Heat ${c.heat}: customs is searching planes now. A clean landing gets you waved through; legit jobs cool it down.`}</div>`;
 }
 /* "Side jobs" and the button for the next chapter you can act on. */

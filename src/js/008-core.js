@@ -91,7 +91,7 @@ function makeListings(st){
     const value = Math.round(nv * Math.pow(0.95, Math.min(age,30)));
     const fair = Math.round(value*(0.55+0.45*cond/100));
     const price = Math.round(fair * rnd(0.78,1.15) / 1000)*1000;
-    L.push({ id:'L'+uid(), ac:k, year: 2026-age, cond, value, fair, price, note: pick(notes), hours: Math.round(age*ri(250,700)) }); }
+    L.push({ id:'L'+uid(), ac:k, year: 2026-age, cond, value, fair, price, note: pick(notes.filter(n=>{ const c=(AC[k]||{}).cls; if(/flight school/.test(n)) return ['ga','twin','hp'].includes(c); if(/island airline/.test(n)) return ['turbo','twin','regional','airliner'].includes(c) || k==='BEAVER' || k==='GOOSE'; if(/Celebrity-owned/.test(n)) return ['jet','turbo','hp','widebody','airliner'].includes(c); if(/charter company/.test(n)) return c!=='widebody'; return true; })), hours: Math.round(age*ri(250,700)) }); }
   return L.sort((a,b)=>a.price-b.price);
 }
 function ensureMarket(st){ const F=fin(st); if(!F.market || st.day - F.marketDay >= 7){ F.market = makeListings(st); F.marketDay = st.day; } return F.market; }
