@@ -62,10 +62,10 @@ function starlingTrip(st){
   const ctx = {from:AP[st.loc], to:AP[to]};
   let dep = Math.round((st.clock + ri(40,180))/5)*5;
   const tr = pick(STARLING_TRIPS.filter(t=>!(/Sunset/.test(t.t) && ((dep%1440)>1020 || (dep%1440)<600)) && !(/Lunch/.test(t.t) && ((dep%1440)<480 || (dep%1440)>750)) && !(/\bStarling\b/.test(t.p({to:{isl:''}})) && st.story.done.VJ8 && /Needs a Run/.test(t.t))));   /* a sunset dinner leaves before sunset */
-  const job = { id:uid(), kind:'gen', arch:'starling', label:ac==='CJ4'?'Starling II owner trip':'Starling owner trip', cat:'pax', from:st.loc, to, local:false, tourNm:0, ac, pax:ri(1, ac==='CJ4'?5:3), cargo:ri(20,90), dep, wx:genWx(st,to,null,dep), lend:true, vip:true, tail:ac==='CJ4'?'N52VL':STARLING_TAIL,
+  const job = { id:uid(), kind:'gen', arch:'starling', label:ac==='CJ4'?'Starling II owner trip':'Starling owner trip', cat:'pax', from:st.loc, to, local:false, tourNm:0, ac, pax:({"Vivienne's Lunch Meeting":1,'Saltwater Pop-Up':3,'The Starling Needs a Run':0,'Sunset Dinner Run':2,'Investor Shuttle':2,"Abe's Proficiency Check":1})[tr.t]??ri(1,3), cargo:ri(20,90), dep, wx:genWx(st,to,null,dep), lend:true, vip:true, tail:ac==='CJ4'?'N52VL':STARLING_TAIL,
     title:tr.t, client:CAST.vivienne.n, paras:[tr.p(ctx), `${ac==='CJ4'?'Starling II':'The Starling'} belongs to Vivienne, so there are no fuel or maintenance bills for you. She pays a flat pilot fee.`] };
   if(Math.random()<0.06){ const sc = scenFor(job); if(sc) job.scen = sc; }
-  const p = plan(job); if(!p.range) return null;
+  const p = plan(job); if(!p.range) return null; if(/Sunset/.test(tr.t) && (dep%1440)+p.est>1110) return null; if(/Lunch/.test(tr.t) && (dep%1440)+p.est>810) return null;
   job.pay = Math.round((250 + p.dist*(ac==='CJ4'?1.6:1.2))/10)*10; job.est = p.est;
   return job;
 }

@@ -73,18 +73,19 @@ AFTER_RESULT.push(function loadResult(st, job, f, res){ if(!job.load) return; le
   if(o.k==='fresh'){ const est=job.est||((typeof plan==='function')?(plan(job).est||0):0); const late=est && res.block && res.block>est+10; if(late){ const cut=Math.round(base*0.15/10)*10; txn(st,-cut,'Claims','Fish arrived warm'); say(`The fish arrived ${res.block-est} minutes late and warm. The buyer knocked ${money(cut)} off.`); } else say('The fish arrived cold and on time. The chef was waiting at the fence with a cooler.'); }
   if(o.k==='fragile'){ if(land==='hard'){ const cut=Math.round((pay-base)+base*0.2); txn(st,-cut,'Claims','Damaged crate'); say(`Hard landing: two screens in the crate cracked. The claim costs you ${money(cut)}.`); } else if(land==='firm'){ const cut=Math.round(base*0.08/10)*10; txn(st,-cut,'Claims','Crate claim'); say(`A firm landing and one cracked glass panel. The claim is ${money(cut)}.`); } else say('Not a scratch on the crate. The shipper asks for you by name next time.'); }
   if(o.k==='heavy') say(`You hauled ${Math.round((job.cargo||0)-(job.cargoBase||0)).toLocaleString()} lb of extra machine parts.`);
-  if(o.k==='mail'){ txn(st,o.flat,'Flight pay','Island mail'); say(`The post office paid ${money(o.flat)} for the mail sack.`); try{ islBump(islOf(job.local?job.from:job.to), 1); }catch(_){} }
+  if(o.k==='mail' && !job.local && ((f&&f.landedAt)||job.to)!==job.to){ say('The mail sack never reached its island, so the post office pays nothing for it.'); }
+  else if(o.k==='mail'){ txn(st,o.flat,'Flight pay','Island mail'); say(`The post office paid ${money(o.flat)} for the mail sack.`); try{ islBump(islOf(job.local?job.from:job.to), 1); }catch(_){} }
   if(o.k==='premium'){ const n=job.pax||1, cost=o.cost*n; txn(st,-cost,'Catering','Champagne service'); const smooth=f && f.smooth!==false && land!=='hard' && land!=='firm'; if(smooth){ const tip=Math.round(cost*1.9/5)*5; txn(st,tip,'Tips & bonuses','Champagne service tips'); say(`Champagne service cost ${money(cost)}. A smooth ride brought back ${money(tip)} in tips.`); } else say(`Champagne service cost ${money(cost)}. After that landing, nobody was in a tipping mood.`); }
   if(o.heat){ const c=crime(st); crBump(c,'heat',o.heat); say(o.heat>0?`The extra package: Heat +${o.heat}.`:`A light load: Heat ${o.heat}.`); }
   /* the person at the other end texts you */
   const to=job.local?job.from:job.to, place=placeName(to); const T={
     fresh:land&&res.block&&job.est&&res.block>job.est+10?`Fish came in warm. I'll still serve it, but I won't tell anyone it's from you. – the chef in ${place}`:`Fish was perfect. Tonight's special is on you. Same time next week? – the chef in ${place}`,
-    fragile:land==='hard'?`Two screens cracked. My insurance man says hello. – the shipper`:land==='firm'?`Nothing broken, but a couple of boxes came loose and I had to check every one. – the shipper`:`Not a scratch. You're the first pilot who didn't break something. – the shipper`,
+    fragile:land==='hard'?`Two screens cracked. My insurance man says hello. – the shipper`:land==='firm'?`One glass panel cracked. I've seen worse. – the shipper`:`Not a scratch. You're the first pilot who didn't break something. – the shipper`,
     mail:`The post office in ${place} says thank you. A little girl got her birthday card on her birthday.`,
     premium:(f && f.smooth!==false && land!=='hard' && land!=='firm')?`Thank you for the champagne flight! Best part of our trip. Five stars, if pilots get stars.`:`Thanks for the champagne. Most of it even stayed in the glasses.`,
     extra:`The extra bag arrived. Someone noticed you didn't ask. That's good. – no name`,
     heavy:`Parts arrived. The generator's running again in ${place}. Lights are on because of you.` }[o.k];
-  if(T) setTimeout(()=>{ try{ phonePush({from:'contact', fromName:o.k==='extra'?'Unknown number':o.k==='mail'?'Post office':o.k==='premium'?'Your passengers':o.k==='fresh'?'The chef':'The shipper', text:T}); }catch(_){} }, 6000);
+  const lt=(f&&f.landedAt)||job.to; if(T && (job.local || lt===job.to)) setTimeout(()=>{ try{ phonePush({from:'contact', fromName:o.k==='extra'?'Unknown number':o.k==='mail'?'Post office':o.k==='premium'?'Your passengers':o.k==='fresh'?'The chef':'The shipper', text:T}); }catch(_){} }, 6000);
   save(); });
 
 document.head.insertAdjacentHTML('beforeend', `<style id="cargo">

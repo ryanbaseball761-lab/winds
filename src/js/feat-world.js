@@ -406,7 +406,7 @@ function bushJob(st){ const acs=eligibleAircraft(st).filter(k=>['stol','bush'].i
   job.title=R.t; job.client=R.c; job.paras=[R.p, `${AP[to].n} has ${len.toLocaleString()} ft of runway. Touch down in the first third and you'll stop with room to spare.`];
   job.pay=Math.round(payFor(st,job)*1.3/10)*10; job.est=p.est; return job; }
 GEN_JOB_STEPS.push(function bushJobs(st, L){ if(!L) return; if(L.some(j=>j.bush)) return L; const out=L.slice(); for(let i=0;i<2;i++){ const j=bushJob(st); if(j && !out.some(x=>x.to===j.to && x.bush)) out.push(j); } return out; });
-AFTER_RESULT.push(function bushBonus(st, job, f, res){ if(!job.bush || res.crash) return; const o=st.last&&st.last.out; if(!o) return; const A=f&&f.tda;
+AFTER_RESULT.push(function bushBonus(st, job, f, res){ if(!job.bush || res.crash || ((f&&f.landedAt)||job.to)!==job.to) return; const o=st.last&&st.last.out; if(!o) return; const A=f&&f.tda;
   const good = A ? (A.zone==='aim'||A.zone==='zone') : (res.grade==='A'||res.grade==='B');
   if(good){ const b=Math.max(50, Math.round(job.pay*0.2/10)*10); txn(st,b,'Tips & bonuses','Short-field landing'); o.pay+=b; o.notes.push(`Short-field landing at ${job.to}: ${money(b)} bonus.`); } });
 
@@ -436,7 +436,7 @@ AFTER_RESULT.push(function reactText(st, job, f, res){ if(!res || job.kind==='ch
   const fpm=f&&f.simFpm, ap=AP[(f&&f.landedAt)||job.to]||{}, isl=placeName((f&&f.landedAt)||job.to), first=!st.visited||st.visited[job.to]===1, crime_=crime(st).on, story=job.kind==='story';
   let m=null;
   if(res.crash) m={from:'dez', text:`heard about ${isl}. you ok? the plane isn't. call me when you can`};
-  else if(fpm!=null && fpm>=15 && fpm<90) m={from:'mari', text:`Tower at ${job.to} says you put it on at ${fpm} fpm. Don't let it go to your head. (Nice.)`};
+  else if(fpm!=null && fpm>=15 && fpm<90) m={from:'mari', text:`Tower at ${(f&&f.landedAt)||job.to} says you put it on at ${fpm} fpm. Don't let it go to your head. (Nice.)`};
   else if(fpm!=null && fpm>450) m={from:'dez', text:`${fpm} fpm into ${isl}?? i'm going to be checking that gear all night`};
   else if(res.grade==='A' && job.network && crime_ && !wDone('CR15')) m={from:'castillo', text:`Clean work at ${isl}. I notice clean work.`};
   else if(first && ap.n) m={from:'mari', text:`First time into ${ap.n}? Tell me how it was. Some of those approaches look easier on the chart.`};

@@ -36,7 +36,7 @@ function stripHTML(st, job, opts={}){
       <div class="r"><b>${esc(toCode)}</b><span>${esc(toName)}</span></div>
     </div>
     <h3 class="jc-title">${title}</h3>
-    <p class="jc-meta">${esc(a.n.replace(/^(Cessna|Beechcraft|Diamond|CubCrafters|Zlin|ICON|de Havilland Canada|Grumman|Pilatus|Daher|Douglas|Cirrus|Airbus|Boeing|Heart Aerospace)\s/,''))} · ${load}${dist?` · ${dist}`:''} · ~${durTxt(p.est)} · <span class="mono">${job.dep<=st.clock?'Ready now':`STD ${hhmm(job.dep)}`}</span></p>
+    <p class="jc-meta">${esc(a.n.replace(/^(Cessna|Beechcraft|Diamond|CubCrafters|Zlin|ICON|de Havilland Canada|Grumman|Pilatus|Daher|Douglas|Cirrus|Airbus|Boeing|Heart Aerospace)\s/,''))} · ${load}${dist?` · ${dist}`:''} · ~${durTxt(p.est)} · <span class="mono">${job.dep<=st.clock?'Ready now':`STD ${hhmm(job.dep)}${Math.floor(job.dep/1440)>Math.floor((st.clock||0)/1440)?' tomorrow':''}`}</span></p>
     <div class="chips">${netTags}${chipsFor(st,job)}</div>${extra}
     <div class="jc-foot">${wxHTML}${btn}</div>
   </article>`;
@@ -49,7 +49,7 @@ function jobRow(st, j){
   const tag=j.drop?'Night drop':j.lowLevel?'Low level':j.hot?'Hot':j.bonus?'Bonus':'';
   const accept = canAcceptJob(st, j) ? `<button class="btn primary jc-go" data-act="accept" data-id="${j.id}">${j.network?'Take the run':'Accept'} ${ICO_PLANE}</button>` : '';
   return `<div class="jrow k-${kind} ${open?'open':''}"><button class="jr-main" data-act="job-open" data-id="${j.id}" aria-expanded="${open}">
-      <span class="jr-dep mono">${j.dep<=st.clock?'Now':hhmm(j.dep)}</span><span class="jr-rt" title="${esc(j.from)} → ${esc(to)}"><b class="mono">${esc(to==='????'?'????':to)}</b><small>${esc(to!=='????'&&AP[to]?AP[to].city||AP[to].n||'':'Sealed')}</small></span><span class="jr-t" title="${esc(j.title)}"><span>${esc(j.title)}${tag?` <em>${tag}</em>`:''}</span><small class="jr-k" data-x="${esc(`${to==='????'?'Sealed':to} · ${AC[j.ac]?AC[j.ac].n:j.ac}${est?' · '+durTxt(est):''} · `)}">${esc(lbl)}</small></span>
+      <span class="jr-dep mono">${j.dep<=st.clock?'Now':hhmm(j.dep)+(Math.floor(j.dep/1440)>Math.floor((st.clock||0)/1440)?'<small title="Tomorrow"> +1</small>':'')}</span><span class="jr-rt" title="${esc(j.from)} → ${esc(to)}"><b class="mono">${esc(to==='????'?'????':to)}</b><small>${esc(to!=='????'&&AP[to]?AP[to].city||AP[to].n||'':'Sealed')}</small></span><span class="jr-t" title="${esc(j.title)}"><span>${esc(j.title)}${tag?` <em>${tag}</em>`:''}</span><small class="jr-k" data-x="${esc(`${to==='????'?'Sealed':to} · ${AC[j.ac]?AC[j.ac].n:j.ac}${est?' · '+durTxt(est):''} · `)}">${esc(lbl)}</small></span>
       <span class="jr-m jr-ac" title="${esc((AC[j.ac]||{}).n||'')}">${esc(AC[j.ac]?acShortName(j.ac):j.ac)}</span><span class="jr-blk mono">${est?durTxt(est):''}</span><span class="jr-p">${money(j.pay)}${j.network?'<small class="dirty">dirty · Heat +5</small>':''}</span></button>
     <span class="jr-go">${accept}</span>${open?`<div class="jr-card"><button class="btn sm ghost" data-act="job-map" data-id="${j.id}" style="margin:0 0 10px">Show route on the map</button>${stripHTML(st, j)}</div>`:''}</div>`;
 }

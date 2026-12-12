@@ -59,7 +59,7 @@ const TRAINING_FEES = { COMM:3500, SEA:1200, Q_SBH:800, Q_SABA:800, IR:4500, ME:
 function feeFor(st, rid){ const base = TRAINING_FEES[rid]||0; return (st.cooldown && st.cooldown[rid]) ? Math.round(base*0.5) : base; }
 
 /* ---------- credit ---------- */
-function creditLimit(st){ const F=fin(st); return Math.round(2000 + Math.max(0,F.score-550)*60 + st.minutes/60*150); }
+function creditLimit(st){ const F=fin(st); return Math.round((2000 + Math.max(0,F.score-550)*60 + st.minutes/60*150)/500)*500; }
 function loanRate(st){ const F=fin(st); return clamp(0.04 + (800-F.score)/2500, 0.04, 0.16); }
 function scoreDelta(st, d){ const F=fin(st); F.score = clamp(F.score + d, 300, 850); }
 
