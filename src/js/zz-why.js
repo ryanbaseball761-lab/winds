@@ -120,3 +120,12 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noNetworkAfte
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noDupJobs(st, L){ if(!L) return L; const best={}; L.forEach(j=>{ if(j.kind==='story'||j.special) return; const k=j.title+'|'+j.to; if(!best[k] || (j.pay||0)>(best[k].pay||0)) best[k]=j; }); return L.filter(j=> j.kind==='story'||j.special || best[j.title+'|'+j.to]===j); });
 /* the closing card doesn't send you to a Starling story you've already finished */
 function afterStoryLine(st){ const d=(st&&st.story&&st.story.done)||{}; if(d.VJ8) return 'Side jobs are still out there, and so is Vivienne.'; if(d.VJ1) return 'Side jobs are still out there, and the Starling story isn’t finished yet.'; return 'Side jobs and the Starling story are still out there.'; }
+/* towns take "in", not "on": "a restaurant in Kingston", not "on Kingston" (islands and cays keep "on") */
+if(typeof AP!=='undefined' && AP.MKKJ && /^Ken Jones/.test(AP.MKKJ.isl||'')) AP.MKKJ.isl='Port Antonio, Jamaica';
+const ISLAND_ON=new Set(['WJVD','WSTN','TFFM','MYEN','MYBC','MYAT','MYAB','MYLD','MYAN','MYAK','MYAF']);
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function townsIn(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/, /.test(isl) || ISLAND_ON.has(k)) continue;
+  const e=isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); const rx=new RegExp('\\b([Oo])n (the island of )?'+e,'g'); const fix=s=>typeof s==='string'?s.replace(rx,(m,o)=>(o==='O'?'In ':'in ')+isl):s;
+  if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); j.title=fix(j.title); if(j.blurb) j.blurb=fix(j.blurb); if(j.client) j.client=fix(j.client); } } return L; });
+/* sightseeing, proposals, photo surveys, location scouting and kitesurf runs need daylight: none departing after dark */
+const DAYLIGHT_ARCH=new Set(['sunset','proposal','surveyor','film','kite','school']);
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function daylightWork(st, L){ if(!L) return L; return L.filter(j=>!(DAYLIGHT_ARCH.has(j.arch) && j.dep!=null && (isNight(j.dep) || isNight(j.dep+(j.est||60))))); });
