@@ -40,7 +40,7 @@ function mapView(){
     ${safeHTML(mapLiveBox)}<div class="grid-2">
       <div class="panel" style="padding:8px"><div class="mapwrap"><svg viewBox="0 0 ${W} ${H}" class="map" role="group" aria-label="Map of airports">${g}${stormSvg}${routes}${dots}${safeHTML(()=>mapLiveSvg(X,Y))}${safeHTML(()=>mapStorySvg(st,X,Y))}${safeHTML(()=>mapJobSvg(st,X,Y))}</svg></div>
         <div class="row small muted" style="padding:6px 8px;gap:14px"><span><i class="lg here"></i> You</span><span><i class="lg visited"></i> Landed there</span><span><i class="lg"></i> Not yet</span><span><i class="lg locked"></i> Locked region</span><span><i class="lg water"></i> Water landing</span><span><i class="lr"></i> Today's jobs</span></div>
-        ${offmap.length?`<p class="small muted" style="padding:0 8px 8px">Off this map: ${offmap.filter(k=>regions.includes(AP[k].r)).map(k=>`${k} (${Math.round(distNm(here,AP[k])).toLocaleString()} nm)`).join(', ')||'more destinations unlock with your Instrument and Jet ratings'}.</p>`:''}
+        ${offmap.length?`<p class="small muted" style="padding:0 8px 8px">Off this map: ${offmap.filter(k=>regions.includes(AP[k].r)).map(k=>`${k} (${Math.round(distNm(here,AP[k])).toLocaleString()} nm)`).join(', ')||(()=>{ const need=[...new Set(Object.values(REGIONS).map(r=>r.unlock).filter(u=>u && !(S.st.ratings||{})[u] && RATINGS[u]))].map(u=>RATINGS[u].n); return need.length?'more destinations unlock with your '+(need.length>1?need.slice(0,-1).join(', ')+' and '+need[need.length-1]:need[0]):'nothing else is out of reach'; })()}.</p>`:''}
       </div>
       <aside class="panel stack">
         <p class="label">${esc(COUNTRY[s.c])} · ${esc(REGIONS[s.r].name)}</p>

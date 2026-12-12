@@ -22,7 +22,7 @@ const LOADS={
 function loadKind(job){ return job.network ? 'network' : (job.cat==='cargo' || (!job.pax && job.cargo)) ? 'cargo' : 'pax'; }
 function loadEligible(job){ return job && job.kind!=='story' && job.kind!=='check' && !job.practice && !job.company && !job.airline && !job.request && !job.scen; }
 function loadOpts(job){ const A=AC[job.ac]||{}; const L=LOADS[loadKind(job)]||[];
-  return L.filter(o=>{ if(o.heavy){ const free=(A.useful||0)-(job.pax||0)*200-(job.cargoBase!=null?job.cargoBase:(job.cargo||0)); return free>350; } if(o.k==='fresh' && job.local) return false; if(o.k==='mail' && job.arch==='mail') return false; return true; }); }
+  return L.filter(o=>{ if(o.heavy){ const free=(A.useful||0)-(job.pax||0)*200-(job.cargoBase!=null?job.cargoBase:(job.cargo||0)); return free>350; } if(o.k==='fresh' && (job.local || ['catch','chef'].includes(job.arch))) return false; if(o.k==='premium' && ['medevac_jet','school','medical','relief','priest'].includes(job.arch)) return false; if(o.k==='mail' && job.arch==='mail') return false; return true; }); }
 function loadOf(a){ const job=a&&a.job; if(!job||!job.load) return null; return (LOADS[loadKind(job)]||[]).find(o=>o.k===job.load)||null; }
 function loadPick(k){ const a=S.st&&S.st.active; if(!a||a.started||!loadEligible(a.job)) return; const job=a.job; const o=loadOpts(job).find(x=>x.k===k); if(!o) return;
   if(job.payBase==null) job.payBase=job.pay; if(job.cargoBase==null) job.cargoBase=job.cargo||0;
@@ -34,7 +34,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="loa
 /* the load sheet, on the flight page, before the flight starts */
 AFTER_RENDER.push(function loadSheet(){ const st=S.st, a=st&&st.active; if(S.view!=='flight'||!a||a.started||S.showResult||S.debrief||!loadEligible(a.job)) return; const m=document.querySelector('main'); if(!m||m.querySelector('.load-sheet')) return;
   const pass=m.querySelector('section.pass'); if(!pass) return; const opts=loadOpts(a.job); if(opts.length<2) return; const cur=a.job.load||'std'; const kind=loadKind(a.job);
-  const head = kind==='network' ? 'What goes in the hold tonight' : kind==='cargo' ? 'Load sheet' : 'Cabin service';
+  const head = kind==='network' ? 'What goes in the hold' : kind==='cargo' ? 'Load sheet' : 'Cabin service';
   const sub = kind==='network' ? ((S.st.story.done||{}).CRB ? 'Your people are loading. You decide what you sign for.' : 'Castillo\'s people are loading. You decide what you sign for.') : kind==='cargo' ? 'The shipper has room for more. What do you take?' : 'Your passengers, your call.';
   pass.insertAdjacentHTML('afterend', `<section class="panel load-sheet" aria-label="${esc(head)}"><div class="row between" style="gap:10px;flex-wrap:wrap"><div><p class="label">${esc(head)}</p><p class="small muted" style="margin:2px 0 0">${esc(sub)}</p></div><span class="mono small">Pay ${money(a.job.pay)}</span></div>
     <div class="ls-grid">${opts.map(o=>`<button class="ls-opt${o.k===cur?' on':''}" data-act="load-pick" data-k="${o.k}" aria-pressed="${o.k===cur}"><b>${esc(o.t)}</b><span>${esc(o.d)}</span>${o.pay&&o.pay!==1?`<em>${o.pay>1?'+':''}${Math.round((o.pay-1)*100)}%</em>`:o.flat?`<em>+${money(o.flat)}</em>`:o.cost?`<em>−${money(o.cost*(a.job.pax||1))}</em>`:''}</button>`).join('')}</div></section>`); });
@@ -79,9 +79,9 @@ AFTER_RESULT.push(function loadResult(st, job, f, res){ if(!job.load) return; le
   /* the person at the other end texts you */
   const to=job.local?job.from:job.to, place=placeName(to); const T={
     fresh:land&&res.block&&job.est&&res.block>job.est+10?`Fish came in warm. I'll still serve it, but I won't tell anyone it's from you. – the chef in ${place}`:`Fish was perfect. Tonight's special is on you. Same time next week? – the chef in ${place}`,
-    fragile:land==='hard'?`Two screens cracked. My insurance man says hello. – the shipper`:`Not a scratch. You're the first pilot who didn't break something. – the shipper`,
+    fragile:land==='hard'?`Two screens cracked. My insurance man says hello. – the shipper`:land==='firm'?`Nothing broken, but a couple of boxes came loose and I had to check every one. – the shipper`:`Not a scratch. You're the first pilot who didn't break something. – the shipper`,
     mail:`The post office in ${place} says thank you. A little girl got her birthday card on her birthday.`,
-    premium:`Thank you for the champagne flight! Best part of our trip. Five stars, if pilots get stars.`,
+    premium:(f && f.smooth!==false && land!=='hard' && land!=='firm')?`Thank you for the champagne flight! Best part of our trip. Five stars, if pilots get stars.`:`Thanks for the champagne. Most of it even stayed in the glasses.`,
     extra:`The extra bag arrived. Someone noticed you didn't ask. That's good. – no name`,
     heavy:`Parts arrived. The generator's running again in ${place}. Lights are on because of you.` }[o.k];
   if(T) setTimeout(()=>{ try{ phonePush({from:'contact', fromName:o.k==='extra'?'Unknown number':o.k==='mail'?'Post office':o.k==='premium'?'Your passengers':o.k==='fresh'?'The chef':'The shipper', text:T}); }catch(_){} }, 6000);

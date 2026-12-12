@@ -13,7 +13,7 @@ function move(st, amt, cat, memo){ // transfers (savings, credit, bonds) shown i
 
 /* ---------- seasons & fuel ---------- */
 function demandIndex(st){ const m=monthOf(st.day); return [1.25,1.3,1.3,1.2,1.0,0.95,0.95,0.95,0.72,0.75,0.95,1.25][m]; }
-function seasonName(st){ const d=demandIndex(st); return d>=1.2?'High season':d>=0.95?'Shoulder season':'Low season'; }
+function seasonName(st){ const d=demandIndex(st), m=monthOf(st.day); if(m>=5 && m<=10) return d<0.8?'Hurricane season, quiet weeks':'Hurricane season'; return d>=1.2?'High season':'Shoulder season'; }   /* one calendar: the Money page and the Profile agree */
 function hash01(str){ let h=2166136261; for(const ch of str){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); } return ((h>>>0)%1000)/1000; }
 function fuelPrice(st, code, type){
   const ap=AP[code]; const F=fin(st); const us = ap.c==='USA', eu = ['GBR','FRA','NLD','ESP'].includes(ap.c);
@@ -259,8 +259,8 @@ document.addEventListener('click', e=>{
     case 'fin-period': S.finPeriod = b.dataset.p==='all'?'all':Number(b.dataset.p); done(); break;
     case 'fin-dep': { const a=Math.min(amtEl(), Math.max(0,st.cash)); if(!a){ toast(st.cash<1?`No cash to deposit.`:`Enter an amount first.`); return; } st.cash-=a; F.savings+=a; move(st,-a,'Savings','Deposit'); done(); toast(`Deposited ${money(a)}.`); break; }
     case 'fin-wd': { const a=Math.min(amtEl(), Math.floor(F.savings)); if(!a){ toast(F.savings<1?`Nothing in savings to withdraw.`:`Enter an amount first.`); return; } F.savings-=a; st.cash+=a; move(st,a,'Savings','Withdrawal'); done(); toast(`Withdrew ${money(a)}.`); break; }
-    case 'fin-draw': { const a=Math.min(amtEl(), creditLimit(st)-F.credit); if(a<=0){ toast(`You've reached your credit limit.`); return; } F.credit+=a; st.cash+=a; move(st,a,'Credit line','Borrowed'); done(); toast(`Borrowed ${money(a)} at 19.9% APR.`); break; }
-    case 'fin-repay': { const a=Math.min(amtEl(), F.credit, Math.max(0,st.cash)); if(!a){ toast(F.credit<1?`You don't owe anything on the credit line.`:st.cash<1?`No cash to repay with.`:`Enter an amount first.`); return; } F.credit-=a; st.cash-=a; move(st,-a,'Credit line','Repaid'); scoreDelta(st, a>=1000?4:1); done(); toast(`Repaid ${money(a)}.`); break; }
+    case 'fin-draw': { if(!amtEl()){ toast(`Enter an amount first.`); return; } const a=Math.min(amtEl(), creditLimit(st)-F.credit); if(a<=0){ toast(`You've reached your credit limit.`); return; } F.credit+=a; st.cash+=a; move(st,a,'Credit line','Borrowed'); done(); toast(`Borrowed ${money(a)} at 19.9% APR.`); break; }
+    case 'fin-repay': { const a=Math.min(amtEl(), F.credit, Math.max(0,st.cash)); if(!a){ toast(F.credit<1?`You don't owe anything on the credit line.`:st.cash<1?`No cash to repay with.`:`Enter an amount first.`); return; } F.credit-=a; st.cash-=a; move(st,-a,'Credit line','Repaid'); if(F.repayDay!==st.day){ F.repayDay=st.day; scoreDelta(st, a>=1000?4:1); }   /* one credit-score bump a day: borrowing and repaying in a loop doesn't build credit */ done(); toast(`Repaid ${money(a)}.`); break; }
     case 'fin-bond': { const a=Math.min(amtEl(), F.bond, Math.max(0,st.cash)); if(!a){ toast(st.cash<1?`No cash to repay with.`:`Enter an amount first.`); return; } F.bond-=a; txn(st,-a,'Training bond','Early repayment'); if(F.bond<=0) scoreDelta(st,15); done(); toast(F.bond<=0?`Training bond paid off.`:`Repaid ${money(a)} of the training bond.`); break; }
     case 'co-buy': { const c=st.company; const [kind,id]=b.dataset.src.split(':'); const first=!c.fleet.length&&!c.bought; const disc=first&&st.voucher?st.voucher:0; let acId,price,cond,value;
       if(kind==='new'){ acId=id; price=acPrice(id); cond=100; value=acPrice(id); } else { const L=(F.market||[]).find(x=>x.id===id); if(!L) return; acId=L.ac; price=L.price; cond=L.cond; value=L.value; }

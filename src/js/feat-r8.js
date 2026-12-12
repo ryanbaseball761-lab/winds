@@ -21,7 +21,7 @@ GEN_JOB_STEPS.push(function regulars(st, L){ if(!L || st.flights<4) return L; co
   const j=pax[hashStr('reg'+st.day)%pax.length]; let c=REGULARS[hashStr('who'+st.day)%REGULARS.length]; if(c[0]==='moreau' && (j.pax||0)<3) c=REGULARS[0]; const n=R.reg[c[0]]||0; j.regular=c[0]; j.client=c[1]; if(c[0]!=='moreau'){ j.pax=1; j.cargo=Math.min(j.cargo||0, 60); } j.cat='pax'; j.pay=Math.round(j.pay*(1+Math.min(n,5)*0.03)/10)*10;
   /* a regular is the whole job, not a name pasted on top of someone else's story */
   const isl=AP[j.to]?AP[j.to].isl:j.to; j.title=j.local?`A scenic hour for ${c[1]}`:`${c[1]} to ${isl}`; j.label='Regular client';
-  j.paras=[n?`${c[1]} asked for you by name${n>=3?', again':''}. ${n>=3?'"My favourite pilot."':'"The one with the smooth landings."'}`:`A new client: ${c[1]}, ${c[2]}. Fly well and they'll ask for you again.`, j.local?`A loop around the island and back. Keep it smooth.`:`They need to be on ${isl} today. Nothing fancy: on time, smooth, and a landing they won't spill their coffee on.`]; return L; });
+  j.paras=[n?`${c[1]} asked for you by name${n>=3?', again':''}. ${n>=3?'"My favorite pilot."':'"The one with the smooth landings."'}`:`A new client: ${c[1]}, ${c[2]}. Fly well and they'll ask for you again.`, j.local?`A loop around the island and back. Keep it smooth.`:`They need to be on ${isl} today. Nothing fancy: on time, smooth, and a landing they won't spill their coffee on.`]; return L; });
 AFTER_RESULT.push(function regDone(st, job, f, res){ if(!job.regular || res.crash) return; const R=r8(); if(res.grade==='A'||res.grade==='B') R.reg[job.regular]=(R.reg[job.regular]||0)+1; });
 
 /* ---- 3. recurrent checks (Expert only) ---- */

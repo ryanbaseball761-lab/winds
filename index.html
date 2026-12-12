@@ -1554,7 +1554,7 @@ function makeJob(st, arch, fleetOnly){
 }
 function scenFor(job){
   const a=AC[job.ac]; const twin = ['twin'].includes(a.cls) || ['DHC6','KA350','DA62','GOOSE','DC3'].includes(job.ac);
-  const keys = Object.keys(SCEN).filter(k=>{ const s=SCEN[k]; if(['calloway_mayday','runway_short'].includes(k)) return false; if(s.twin && !twin) return false; if(s.pax && !job.pax) return false; if(s.cls!=='*' && !s.cls.includes(a.cls)) return false; if(job.local && (s.divert && !s.returnHome)) return false; if(job.airline) return ['runway_closed','pax_medical','squall','pressurization'].includes(k); return true; });
+  const keys = Object.keys(SCEN).filter(k=>{ const s=SCEN[k]; if(['calloway_mayday','runway_short'].includes(k)) return false; if(s.twin && !twin) return false; if(s.pax && !job.pax) return false; if(k==='pax_medical' && (job.pax||0)<2) return false; if(k==='vip_change' && !job.vip) return false; if(k==='pressurization' && !['PC12','TBM','KA350'].includes(job.ac) && !['jet','airliner','widebody','regional'].includes(a.cls)) return false;   /* "another passenger is a nurse" needs two passengers; photographers wait for VIPs; only pressurized cabins lose pressure */ if(s.cls!=='*' && !s.cls.includes(a.cls)) return false; if(job.local && (s.divert && !s.returnHome)) return false; if(job.airline) return ['runway_closed','pax_medical','squall','pressurization'].includes(k); return true; });
   return keys.length ? pick(keys) : null;
 }
 function archOk(st, arch){
@@ -2403,7 +2403,7 @@ function move(st, amt, cat, memo){ // transfers (savings, credit, bonds) shown i
 
 /* ---------- seasons & fuel ---------- */
 function demandIndex(st){ const m=monthOf(st.day); return [1.25,1.3,1.3,1.2,1.0,0.95,0.95,0.95,0.72,0.75,0.95,1.25][m]; }
-function seasonName(st){ const d=demandIndex(st); return d>=1.2?'High season':d>=0.95?'Shoulder season':'Low season'; }
+function seasonName(st){ const d=demandIndex(st), m=monthOf(st.day); if(m>=5 && m<=10) return d<0.8?'Hurricane season, quiet weeks':'Hurricane season'; return d>=1.2?'High season':'Shoulder season'; }   /* one calendar: the Money page and the Profile agree */
 function hash01(str){ let h=2166136261; for(const ch of str){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); } return ((h>>>0)%1000)/1000; }
 function fuelPrice(st, code, type){
   const ap=AP[code]; const F=fin(st); const us = ap.c==='USA', eu = ['GBR','FRA','NLD','ESP'].includes(ap.c);
@@ -2649,8 +2649,8 @@ document.addEventListener('click', e=>{
     case 'fin-period': S.finPeriod = b.dataset.p==='all'?'all':Number(b.dataset.p); done(); break;
     case 'fin-dep': { const a=Math.min(amtEl(), Math.max(0,st.cash)); if(!a){ toast(st.cash<1?`No cash to deposit.`:`Enter an amount first.`); return; } st.cash-=a; F.savings+=a; move(st,-a,'Savings','Deposit'); done(); toast(`Deposited ${money(a)}.`); break; }
     case 'fin-wd': { const a=Math.min(amtEl(), Math.floor(F.savings)); if(!a){ toast(F.savings<1?`Nothing in savings to withdraw.`:`Enter an amount first.`); return; } F.savings-=a; st.cash+=a; move(st,a,'Savings','Withdrawal'); done(); toast(`Withdrew ${money(a)}.`); break; }
-    case 'fin-draw': { const a=Math.min(amtEl(), creditLimit(st)-F.credit); if(a<=0){ toast(`You've reached your credit limit.`); return; } F.credit+=a; st.cash+=a; move(st,a,'Credit line','Borrowed'); done(); toast(`Borrowed ${money(a)} at 19.9% APR.`); break; }
-    case 'fin-repay': { const a=Math.min(amtEl(), F.credit, Math.max(0,st.cash)); if(!a){ toast(F.credit<1?`You don't owe anything on the credit line.`:st.cash<1?`No cash to repay with.`:`Enter an amount first.`); return; } F.credit-=a; st.cash-=a; move(st,-a,'Credit line','Repaid'); scoreDelta(st, a>=1000?4:1); done(); toast(`Repaid ${money(a)}.`); break; }
+    case 'fin-draw': { if(!amtEl()){ toast(`Enter an amount first.`); return; } const a=Math.min(amtEl(), creditLimit(st)-F.credit); if(a<=0){ toast(`You've reached your credit limit.`); return; } F.credit+=a; st.cash+=a; move(st,a,'Credit line','Borrowed'); done(); toast(`Borrowed ${money(a)} at 19.9% APR.`); break; }
+    case 'fin-repay': { const a=Math.min(amtEl(), F.credit, Math.max(0,st.cash)); if(!a){ toast(F.credit<1?`You don't owe anything on the credit line.`:st.cash<1?`No cash to repay with.`:`Enter an amount first.`); return; } F.credit-=a; st.cash-=a; move(st,-a,'Credit line','Repaid'); if(F.repayDay!==st.day){ F.repayDay=st.day; scoreDelta(st, a>=1000?4:1); }   /* one credit-score bump a day: borrowing and repaying in a loop doesn't build credit */ done(); toast(`Repaid ${money(a)}.`); break; }
     case 'fin-bond': { const a=Math.min(amtEl(), F.bond, Math.max(0,st.cash)); if(!a){ toast(st.cash<1?`No cash to repay with.`:`Enter an amount first.`); return; } F.bond-=a; txn(st,-a,'Training bond','Early repayment'); if(F.bond<=0) scoreDelta(st,15); done(); toast(F.bond<=0?`Training bond paid off.`:`Repaid ${money(a)} of the training bond.`); break; }
     case 'co-buy': { const c=st.company; const [kind,id]=b.dataset.src.split(':'); const first=!c.fleet.length&&!c.bought; const disc=first&&st.voucher?st.voucher:0; let acId,price,cond,value;
       if(kind==='new'){ acId=id; price=acPrice(id); cond=100; value=acPrice(id); } else { const L=(F.market||[]).find(x=>x.id===id); if(!L) return; acId=L.ac; price=L.price; cond=L.cond; value=L.value; }
@@ -2762,7 +2762,7 @@ function scoreRing(res){ const r=46, c=2*Math.PI*r, off=c*(1-res.score/100);
 function licenseCard(st){
   const rated = RATING_ORDER.filter(r=>st.ratings[r]); let h=7; for(const ch of st.pilot.name+st.created) h=(h*33+ch.charCodeAt(0))%999999;
   return `<section class="license">
-    <div class="lic-top"><span>${LOGO} Eastern Caribbean Civil Aviation</span><span class="mono">No. TW-${String(h).padStart(6,'0')}</span></div>
+    <div class="lic-top"><span>${LOGO} Eastern Caribbean Civil Aviation</span><span class="mono">No. EC-${String(h).padStart(6,'0')}</span></div>
     <div class="lic-body">
       <div class="lic-photo">${esc(st.pilot.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase())}</div>
       <div style="min-width:0"><p class="label">Pilot license</p><h2>${esc(st.pilot.name)}${st.pilot.call?` <span class="muted">"${esc(st.pilot.call)}"</span>`:''}</h2>
@@ -3286,11 +3286,11 @@ document.addEventListener('click', e=>{
 /* ===================== 5. WEEKLY CHALLENGES, SEASONS & RECORDS ===================== */
 const WEEKLY = [
   {id:'butter', n:`Butter week`, d:`Land 3 times under 100 fpm.`, goal:3, cash:600, test:(c)=>c.fpm!=null ? c.fpm<100 : c.f.landing==='butter'},
-  {id:'hop', n:`Island hopper`, d:`Land at 5 different airports.`, goal:5, cash:500, set:true, key:(c)=>c.to},
+  {id:'hop', n:`Five airports`, d:`Land at 5 different airports.`, goal:5, cash:500, set:true, key:(c)=>c.to},
   {id:'comfort', n:`Smooth operator`, d:`Finish 3 passenger flights with 90+ comfort.`, goal:3, cash:600, test:(c)=>c.job.pax && c.job.comfort>=90},
   {id:'short', n:`Short-field week`, d:`Land twice on runways under 3,000 ft.`, goal:2, cash:700, test:(c)=>AP[c.to] && !AP[c.to].water && longestRwy(AP[c.to])<3000},
   {id:'record', n:`On the record`, d:`Fly 4 flights recorded by MSFS.`, goal:4, cash:500, test:(c)=>c.f.verified},
-  {id:'night', n:`Night owl`, d:`Fly 2 flights that depart at night.`, goal:2, cash:500, test:(c)=>isNight(c.job.dep)},
+  {id:'night', n:`After dark`, d:`Fly 2 flights that depart at night.`, goal:2, cash:500, test:(c)=>isNight(c.job.dep)},
   {id:'chapter', n:`Chapter week`, d:`Fly a story chapter.`, goal:1, cash:400, test:(c)=>c.job.kind==='story'},
   {id:'intl', n:`Passport stamps`, d:`Fly 3 international flights.`, goal:3, cash:500, test:(c)=>AP[c.to] && AP[c.job.from] && ZONE(AP[c.to].c)!==ZONE(AP[c.job.from].c)},
   {id:'grades', n:`Straight A's`, d:`Earn 3 A grades.`, goal:3, cash:600, test:(c)=>c.res.grade==='A'},
@@ -3734,7 +3734,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.59';
+const TW_VERSION = '0.99.60';
 
 /* ---------- live map ---------- */
 
@@ -6991,6 +6991,7 @@ WHATS_NEW.unshift(['0.99.56','Network runs: a night drop\'s brief now names the 
 WHATS_NEW.unshift(['0.99.57','New Game+ replays the story\'s texts and resets Halcón\'s score. Gatwick, JFK and O\'Hare get northern weather instead of Saharan dust and trade winds, and an evening flight is no longer briefed as a "glassy morning". The used-aircraft market only sells aircraft from years they were actually built (no 2003 DA62s or 2015 Cessna 152s) and no second-hand experimental ES-30s. The urgent fish run works at any hour.']);
 WHATS_NEW.unshift(['0.99.58','Jobs leave at times that fit their story: the morning mail in the morning, the eye surgeon before his 7 a.m. clinic, tonight\'s fish and tonight\'s gig before tonight, Rosa\'s breakfast pastries before breakfast. Vivienne\'s lunch meetings happen at lunchtime, and after Starling II she no longer books trips in the Vision Jet she sold. Airport pickers use town names ("Long Island", "San Juan") instead of database labels. Mari stops warning you about who you fly for once the story is over.']);
 WHATS_NEW.unshift(['0.99.59','Job details: no scorpionfish antivenom, no X-ray parts "in the cooler", vet calls are one-way like the job, ballot runs carry both officials, air ambulances don\'t all fly "tonight", relief flights only in hurricane season, and job briefs stop quoting Dez while he\'s locked up. Discreet VIP charters use their own famous names, not the celebrities you meet later. Arrival scenes no longer assume the doctor, chef or proposer\'s partner is a man or a woman. Personal texts from unknown numbers sit with People, not Business. Metric units now cover the cargo waybill and every pop-up. Plus "1 flights"-style plurals and a few name clashes.']);
+WHATS_NEW.unshift(['0.99.60','In-flight: the single-engine oil/alternator failure only happens in single pistons, cabin-pressure emergencies only in pressurized aircraft, "a passenger is a nurse" needs two passengers, and the U.S. Coast Guard only intercepts you near U.S. waters. Load sheet: no extra fish on fish runs, no champagne on air ambulances, and the shipper and passengers text what actually happened. Mari\'s night-circuits lesson is back (a filter from the last update hid it). The Money page and Profile agree on the season. Credit can\'t be farmed by borrowing and repaying in a loop. The map names every rating that opens more destinations. Plus spelling, the license number prefix and duplicate challenge names.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -8473,7 +8474,7 @@ function boardView(){
     ${list}
     ${jobs.length>lim?`<button class="btn ghost calm-showmore" data-act="all-jobs">Show all ${jobs.length} jobs</button>`:''}
     <div class="b2-foot">
-      <details class="panel b2-more"><summary>Travel as a passenger</summary><div class="stack" style="margin-top:10px"><label class="field"><span class="sr">Destination</span><select id="travel-to">${dests.map(k=>`<option value="${k}" ${k===tv?'selected':''}>${r4().fav[k]?'★ ':''}${esc(placeName(k))} · ${k} · ${Math.round(distNm(AP[st.loc],AP[k]))} nm</option>`).join('')}</select></label><button class="btn sm ghost" data-act="ap-fav" data-k="${tv||''}">${tv&&r4().fav[tv]?'★ Favourite':'☆ Make favourite'}</button>${dh?`<p class="small mono">${dh.d} nm · ${dh.cost?money(dh.cost):'free'} · ~${durTxt(dh.min)}</p>`:''}<button class="btn" data-act="deadhead" data-to="${tv||''}" ${st.active||!dh||st.cash<dh.cost?'disabled':''}>Book the seat</button></div></details>
+      <details class="panel b2-more"><summary>Travel as a passenger</summary><div class="stack" style="margin-top:10px"><label class="field"><span class="sr">Destination</span><select id="travel-to">${dests.map(k=>`<option value="${k}" ${k===tv?'selected':''}>${r4().fav[k]?'★ ':''}${esc(placeName(k))} · ${k} · ${Math.round(distNm(AP[st.loc],AP[k]))} nm</option>`).join('')}</select></label><button class="btn sm ghost" data-act="ap-fav" data-k="${tv||''}">${tv&&r4().fav[tv]?'★ Favorite':'☆ Make favorite'}</button>${dh?`<p class="small mono">${dh.d} nm · ${dh.cost?money(dh.cost):'free'} · ~${durTxt(dh.min)}</p>`:''}<button class="btn" data-act="deadhead" data-to="${tv||''}" ${st.active||!dh||st.cash<dh.cost?'disabled':''}>Book the seat</button></div></details>
       <details class="panel b2-more"><summary>Practice and testing</summary><div class="stack" style="margin-top:10px"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm ${testing?'action':''}" data-act="test-session">${testing?'End test session · restore my real career':'Start a test session'}</button><span class="tiny muted">${testing?'Anything you do now is thrown away when you end the session.':''}</span></div><button class="btn sm" data-act="practice" ${st.active?'disabled':''}>Practice landing (no pay, just a grade)</button><label class="row"><input type="checkbox" data-act="calm-test" ${testMode()?'checked':''}> Calm test mode <span class="tiny muted">(no sealed orders or urgent jobs)</span></label></div></details>
     </div></main>`;
 }
@@ -8699,7 +8700,7 @@ function mapView(){
     ${safeHTML(mapLiveBox)}<div class="grid-2">
       <div class="panel" style="padding:8px"><div class="mapwrap"><svg viewBox="0 0 ${W} ${H}" class="map" role="group" aria-label="Map of airports">${g}${stormSvg}${routes}${dots}${safeHTML(()=>mapLiveSvg(X,Y))}${safeHTML(()=>mapStorySvg(st,X,Y))}${safeHTML(()=>mapJobSvg(st,X,Y))}</svg></div>
         <div class="row small muted" style="padding:6px 8px;gap:14px"><span><i class="lg here"></i> You</span><span><i class="lg visited"></i> Landed there</span><span><i class="lg"></i> Not yet</span><span><i class="lg locked"></i> Locked region</span><span><i class="lg water"></i> Water landing</span><span><i class="lr"></i> Today's jobs</span></div>
-        ${offmap.length?`<p class="small muted" style="padding:0 8px 8px">Off this map: ${offmap.filter(k=>regions.includes(AP[k].r)).map(k=>`${k} (${Math.round(distNm(here,AP[k])).toLocaleString()} nm)`).join(', ')||'more destinations unlock with your Instrument and Jet ratings'}.</p>`:''}
+        ${offmap.length?`<p class="small muted" style="padding:0 8px 8px">Off this map: ${offmap.filter(k=>regions.includes(AP[k].r)).map(k=>`${k} (${Math.round(distNm(here,AP[k])).toLocaleString()} nm)`).join(', ')||(()=>{ const need=[...new Set(Object.values(REGIONS).map(r=>r.unlock).filter(u=>u && !(S.st.ratings||{})[u] && RATINGS[u]))].map(u=>RATINGS[u].n); return need.length?'more destinations unlock with your '+(need.length>1?need.slice(0,-1).join(', ')+' and '+need[need.length-1]:need[0]):'nothing else is out of reach'; })()}.</p>`:''}
       </div>
       <aside class="panel stack">
         <p class="label">${esc(COUNTRY[s.c])} · ${esc(REGIONS[s.r].name)}</p>
@@ -9685,7 +9686,7 @@ function fevPlan(a){ if(a.fev) return a.fev; const j=a.job, c=crime(S.st), r=fev
   if(j.kind==='gen' && !j.practice){
     const failP = d==='casual'?0 : d==='expert'?0.12 : 0.05;
     if(j.network && c.on && c.heat>=50 && r<0.3) type='intercept';
-    else if(r<failP) type='failure';
+    else if(r<failP && ['ga','stol','hp','bush','amph'].includes((AC[j.ac]||{}).cls)) type='failure';   /* the oil-line / alternator failure is a single-piston story */
     else if(r<failP+0.35) type = fevHash(j.id+'|atc')<0.5 ? 'atc-hdg' : 'atc-alt';
   }
   a.fev={type, done:false}; return a.fev; }
@@ -9705,7 +9706,7 @@ function fevFire(a){ const s=S.sim, f=a.fev, cs=callsign(); f.done=true; save();
     showBeat(a,{who:'self', text}, 'fail');
     startOrder(a,{k:'landwithin', min:20, label:'Land within 20 minutes', fail2:kind, ok:{text: kind==='oil'?`The mechanic finds a cracked oil line. "Another ten minutes and you'd have been swimming."`:`On the ground with the battery at nine volts. The mechanic says it was the regulator.`}, fail:{text:`You stretched it. The engine is worse for it, and so is the bill.`}}); }
   else if(f.type==='intercept'){
-    showBeat(a,{who:'radio', timed:30, timedDefault:0, text:`${callsign()}, this is the U.S. Coast Guard, off your left wing. Reduce speed and maintain your heading.|A white HC-144 is sitting off your wing.`, opts:[
+    showBeat(a,{who:'radio', timed:30, timedDefault:0, text:(()=>{ const us=['VI','FL','BAH'].includes((AP[a.job.to]||{}).r)||['VI','FL','BAH'].includes((AP[a.job.from]||{}).r); return us?`${callsign()}, this is the U.S. Coast Guard, off your left wing. Reduce speed and maintain your heading.|A white HC-144 is sitting off your wing.`:`${callsign()}, this is the coast guard patrol aircraft off your left wing. Reduce speed and maintain your heading.|A gray patrol plane is sitting off your wing.`; })(), opts:[
       {t:`Comply`, reply:`You pull the power back and keep it straight.`, order:{k:'slow', pct:0.8, sec:120, within:60, label:'Coast Guard: slow down and hold your heading', ok:{text:`They photograph your tail, take their time, and peel away. They'll remember you.`, heat:3}, fail:{text:`You didn't slow down. They follow you all the way to the ground.`, heat:9}}},
       {t:`Run for it`, reply:`Full power. Nose up.`, order:{k:'climb', by:3000, sec:120, label:'Climb 3,000 ft and lose them', ok:{text:`Into the cloud tops and gone. They never got your registration.`, heat:2, power:2}, fail:{text:`A turboprop full of radar beat you. They have your tail number now.`, heat:12}}}]}, 'icpt'); }
 
@@ -9782,7 +9783,7 @@ function guideStep(a){ const s=S.sim; if(!s || S.simState!=='live' || !s.motion)
   if(m.onGround && !rec.takeoff){
     if(!sys.engineRunning) return {k:'start', t:`Start the engine. In MSFS, Ctrl+E starts it for you.`};
     if(m.gs<1 && sys.parkingBrake) return {k:'brake', t:`Release the parking brake, then taxi to the runway. Follow the yellow line and keep it under 15 knots.`};
-    if(m.gs<30) return {k:'taxi', t:`Line up on the runway centreline. When you're straight, push the throttle all the way in.`};
+    if(m.gs<30) return {k:'taxi', t:`Line up on the runway centerline. When you're straight, push the throttle all the way in.`};
     return {k:'roll', t:`At ${vr} knots, ease back on the yoke and let it fly.`}; }
   if(!m.onGround && agl<1200 && (dist==null || dist>6)) return {k:'climb', t:`Climb at about ${Math.round(vapp*1.15)} knots. Keep the wings level.`};
   if(dist!=null && dist>8) return {k:'cruise', t:`Level off at ${alt.toLocaleString()} feet and follow the magenta line to ${job.to}. ${Math.round(dist)} nm to go.`};
@@ -9808,7 +9809,7 @@ function liveScoreRows(a){ const C=a.cab||{}, comfort=C.comfort, t=C.tally||{}, 
     ['No warnings', !warn, warn?`${warn} warning${warn>1?'s':''} so far (stall, overspeed, flaps or gear)`:'None so far'],
     ['Time vs plan', elapsed<=est*1.25, elapsed?`${elapsed} of ~${est} min${elapsed>est*1.25?' (running long)':''}`:`~${est} min planned`]];
   if(diff()==='expert') rows.unshift(['Checklist', checklistDone(a), checklistDone(a)?'Done':'Not done yet (costs 10 points on Expert)']);
-  rows.push(['Landing', null, 'Under 200 fpm in the touchdown zone, on the centreline, for full marks']);
+  rows.push(['Landing', null, 'Under 200 fpm in the touchdown zone, on the centerline, for full marks']);
   return rows; }
 function liveScoreHTML(a){ return `<section class="panel live-score"><div class="section-title"><h2>Scoring as you fly</h2></div><ul class="ls-list">${liveScoreRows(a).map(r=>`<li class="${r[1]===true?'ok':r[1]===false?'bad':''}"><b>${esc(r[0])}</b><span>${esc(r[2])}</span></li>`).join('')}</ul></section>`; }
 AFTER_RENDER.push(function liveScoreCard(){ if(S.view!=='flight' || !S.st) return; const a=S.st.active, main=document.querySelector('main'); if(!a || !a.started || !main || main.querySelector('.live-score')) return; const anchor=main.querySelector('.guide-card, .pass, section'); if(anchor) anchor.insertAdjacentHTML('afterend', liveScoreHTML(a)); });
@@ -9849,7 +9850,7 @@ function landingTips(L){ if(!L||!L.replay||!L.replay.td) return []; const td=L.r
   if(A && A.runway){ if(A.zone==='long') out.push(['Float', false, `You touched down ${A.fromThr.toLocaleString()} ft past the threshold, past the touchdown zone. Close the throttle earlier and let it settle.`]);
     else if(A.zone==='short') out.push(['Short', false, `You touched down before the runway. Aim for the markers about 1,000 ft in.`]);
     else out.push(['Touchdown spot', true, `${A.fromThr.toLocaleString()} ft past the threshold, in the touchdown zone.`]);
-    if(A.center==='wide'||A.center==='off') out.push(['Centreline', false, `${Math.abs(A.xt)} ft ${A.xt>0?'right':'left'} of the centreline. Small rudder corrections on short final.`]); }
+    if(A.center==='wide'||A.center==='off') out.push(['Centreline', false, `${Math.abs(A.xt)} ft ${A.xt>0?'right':'left'} of the centerline. Small rudder corrections on short final.`]); }
   if(td.ias!=null){ const d=Math.round(td.ias-vapp); if(d>12) out.push(['Speed', false, `${Math.round(td.ias)} kt at touchdown, ${d} kt over the ${vapp} kt target. That's where the float comes from.`]); else if(d<-12) out.push(['Speed', false, `${Math.round(td.ias)} kt at touchdown, slow for this aircraft. Keep ${vapp} kt until the flare.`]); }
   const b=(L.f&&L.f.simBounces)||0; if(b) out.push(['Bounce', false, `${b} bounce${b>1?'s':''}. After touchdown, hold the nose where it is and don't push forward.`]);
   return out; }
@@ -10756,7 +10757,7 @@ AFTER_RESULT.push(function seizedScene(st, job){ const o=st.last&&st.last.out; i
 
 /* ---- 13. airport favourites and nearest first ---- */
 function apSortKey(st,k){ return (r4().fav[k]?-1e6:0) + distNm(AP[st.loc],AP[k]); }
-document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="ap-fav"]'); if(!b||!S.st) return; const sel=document.getElementById('travel-to'); const k=(sel&&sel.value)||b.dataset.k; if(!k) return; const F=r4().fav; if(F[k]) delete F[k]; else F[k]=1; S.travelTo=k; save(); render(); toast(F[k]?`${AP[k].isl} is a favourite.`:`Removed ${AP[k].isl} from favourites.`); });
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="ap-fav"]'); if(!b||!S.st) return; const sel=document.getElementById('travel-to'); const k=(sel&&sel.value)||b.dataset.k; if(!k) return; const F=r4().fav; if(F[k]) delete F[k]; else F[k]=1; S.travelTo=k; save(); render(); toast(F[k]?`${AP[k].isl} is a favorite.`:`Removed ${AP[k].isl} from favorites.`); });
 
 /* ---- 14. title screen: your plane and where you are ---- */
 function titleWhere(st){ if(!st||!AP[st.loc]) return ''; const l=st.log&&st.log[0]; return ` · ${esc(AP[st.loc].isl.replace(/\s*\(.*\)/,''))}${l&&AC[l.ac]?` · ${esc(AC[l.ac].n)}`:''}`; }
@@ -10828,7 +10829,7 @@ AFTER_RESULT.push(function stormLanding(st, job, f, res){ if(!job.storm || res.c
   else o.notes.push(`Storm landings are hard. Scoring was a little more forgiving today.`); });
 
 /* ---- 5. island reputation unlocks perks ---- */
-const ISL_PERKS=[[15,'Local favourite: legit jobs here pay 5% more'],[30,'Friends on the ramp: customs here is easier on you']];
+const ISL_PERKS=[[15,'Local favorite: legit jobs here pay 5% more'],[30,'Friends on the ramp: customs here is easier on you']];
 function islPerks(isl){ const r=islRep(isl); return ISL_PERKS.filter(p=>r>=p[0]).map(p=>p[1]); }
 GEN_JOB_STEPS.push(function islPerkPay(st, L){ if(!L) return L; const isl=islOf(st.loc); if(islRep(isl)<15) return L; for(const j of L){ if(!j.network && j.kind!=='story' && !j.islPerk){ j.islPerk=1; j.pay=Math.round(j.pay*1.05/10)*10; } } return L; });
 (function(){ const o=customsOdds; customsOdds=function(st, ap){ const p=o(st,ap); return p>0 && islRep(islOf(ap))>=30 ? Math.max(0.1, p-0.1) : p; }; })();
@@ -10892,7 +10893,7 @@ document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="b2-comp
 
 /* ---- 15. milestone cards ---- */
 const MILESTONES=[ ['h10',st=>st.minutes>=600,'10 hours here','Ten hours in the islands. The trade winds are starting to feel familiar.'], ['h50',st=>st.minutes>=3000,'50 hours here','Fifty hours in the islands. The ramp crews wave you through now.'], ['h100',st=>st.minutes>=6000,'100 hours here','A hundred hours in the islands. Most pilots never get here.'], ['h250',st=>st.minutes>=15000,'250 hours here','Two hundred and fifty hours in the islands, as many as your whole logbook had when you arrived. The trade winds feel like home.'],
-  ['jet',(st,j)=>AC[j.ac]&&AC[j.ac].cls==='jet','Your first jet','Faster than anything you\'ve flown. Your hands only shook a little.'], ['liner',(st,j)=>AC[j.ac]&&AC[j.ac].cls==='airliner','Your first airliner','A hundred and fifty seats behind you. Nobody back home will believe it.'], ['jumbo',(st,j)=>j.ac==='B748','The 747','Four engines. The Queen of the Skies, and you\'re flying her.'] ];
+  ['jet',(st,j)=>AC[j.ac]&&AC[j.ac].cls==='jet','Your first jet','Faster than anything you\'ve flown. Your hands only shook a little.'], ['liner',(st,j)=>AC[j.ac]&&AC[j.ac].cls==='airliner','Your first airliner','Seventy tons of airplane, and it goes where you point it. Nobody back home will believe it.'], ['jumbo',(st,j)=>j.ac==='B748','The 747','Four engines. The Queen of the Skies, and you\'re flying her.'] ];
 AFTER_RESULT.push(function milestones(st, job, f, res){ if(res.crash) return; const R=r5(); const hit=MILESTONES.find(m=>!R.ms[m[0]] && m[1](st,job)); MILESTONES.forEach(m=>{ if(!R.ms[m[0]] && m[1](st,job)) R.ms[m[0]]=st.day; }); if(!hit) return;
   addJournal(st,`Milestone: ${hit[2]}`,hit[3],[],'milestone'); setTimeout(()=>{ try{ if(!document.querySelector('.cut')) cutscene({col:'#c8962a', shots:[{card:true,kicker:'Milestone',title:hit[2],sub:`<p>${esc(hit[3])}</p>`,auto:3200}], onEnd:()=>{} }); }catch(_){} }, 2500); });
 
@@ -11031,7 +11032,7 @@ AFTER_RENDER.push(function firstWeek(){ const st=S.st; if(!st) return; const u=s
 /* ---- 13. career stats (Pilot page) ---- */
 function statsHTML(st){ if(st.log.length<3) return ''; const cnt=(k)=>{ const m={}; st.log.forEach(l=>{ m[l[k]]=(m[l[k]]||0)+1; }); return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]; };
   const ac=cnt('ac'), to=cnt('to'), longest=st.log.reduce((a,b)=>(b.min||0)>(a.min||0)?b:a), earned=st.log.reduce((s,l)=>s+(l.pay||0),0), soft=st.log.filter(l=>l.fpm).sort((a,b)=>a.fpm-b.fpm)[0];
-  return `<section class="panel r6-stats"><div class="section-title"><h2>Career stats</h2></div><div class="ro-strip"><div><small>Favourite plane</small><b>${esc(AC[ac[0]]?planeName(ac[0]):ac[0])}</b><span class="tiny muted">${ac[1]} flight${ac[1]===1?'':'s'}</span></div><div><small>Most visited</small><b>${esc((AP[to[0]]||{}).isl||to[0])}</b><span class="tiny muted">${to[1]} landing${to[1]===1?'':'s'}</span></div><div><small>Longest flight</small><b>${durTxt(longest.min||0)}</b><span class="tiny muted">${esc(longest.from)} → ${esc(longest.to)}</span></div><div><small>Lifetime pay</small><b class="mono">${money(earned)}</b></div>${soft?`<div><small>Softest landing</small><b class="mono">${Math.round(soft.fpm)} fpm</b><span class="tiny muted">${esc(soft.to)}</span></div>`:''}</div></section>`; }
+  return `<section class="panel r6-stats"><div class="section-title"><h2>Career stats</h2></div><div class="ro-strip"><div><small>Favorite plane</small><b>${esc(AC[ac[0]]?planeName(ac[0]):ac[0])}</b><span class="tiny muted">${ac[1]} flight${ac[1]===1?'':'s'}</span></div><div><small>Most visited</small><b>${esc((AP[to[0]]||{}).isl||to[0])}</b><span class="tiny muted">${to[1]} landing${to[1]===1?'':'s'}</span></div><div><small>Longest flight</small><b>${durTxt(longest.min||0)}</b><span class="tiny muted">${esc(longest.from)} → ${esc(longest.to)}</span></div><div><small>Lifetime pay</small><b class="mono">${money(earned)}</b></div>${soft?`<div><small>Softest landing</small><b class="mono">${Math.round(soft.fpm)} fpm</b><span class="tiny muted">${esc(soft.to)}</span></div>`:''}</div></section>`; }
 
 /* ---- 14. airport details on the map ---- */
 function apInfoHTML(st,k){ const a=AP[k]; if(!a) return ''; const isl=islOf(k), rep=islRep(isl), perks=typeof islPerks==='function'?islPerks(isl):[]; const n=st.log.filter(l=>l.to===k||l.from===k).length; const fav=(twW().r4&&twW().r4.fav||{})[k];
@@ -11212,7 +11213,7 @@ GEN_JOB_STEPS.push(function regulars(st, L){ if(!L || st.flights<4) return L; co
   const j=pax[hashStr('reg'+st.day)%pax.length]; let c=REGULARS[hashStr('who'+st.day)%REGULARS.length]; if(c[0]==='moreau' && (j.pax||0)<3) c=REGULARS[0]; const n=R.reg[c[0]]||0; j.regular=c[0]; j.client=c[1]; if(c[0]!=='moreau'){ j.pax=1; j.cargo=Math.min(j.cargo||0, 60); } j.cat='pax'; j.pay=Math.round(j.pay*(1+Math.min(n,5)*0.03)/10)*10;
   /* a regular is the whole job, not a name pasted on top of someone else's story */
   const isl=AP[j.to]?AP[j.to].isl:j.to; j.title=j.local?`A scenic hour for ${c[1]}`:`${c[1]} to ${isl}`; j.label='Regular client';
-  j.paras=[n?`${c[1]} asked for you by name${n>=3?', again':''}. ${n>=3?'"My favourite pilot."':'"The one with the smooth landings."'}`:`A new client: ${c[1]}, ${c[2]}. Fly well and they'll ask for you again.`, j.local?`A loop around the island and back. Keep it smooth.`:`They need to be on ${isl} today. Nothing fancy: on time, smooth, and a landing they won't spill their coffee on.`]; return L; });
+  j.paras=[n?`${c[1]} asked for you by name${n>=3?', again':''}. ${n>=3?'"My favorite pilot."':'"The one with the smooth landings."'}`:`A new client: ${c[1]}, ${c[2]}. Fly well and they'll ask for you again.`, j.local?`A loop around the island and back. Keep it smooth.`:`They need to be on ${isl} today. Nothing fancy: on time, smooth, and a landing they won't spill their coffee on.`]; return L; });
 AFTER_RESULT.push(function regDone(st, job, f, res){ if(!job.regular || res.crash) return; const R=r8(); if(res.grade==='A'||res.grade==='B') R.reg[job.regular]=(R.reg[job.regular]||0)+1; });
 
 /* ---- 3. recurrent checks (Expert only) ---- */
@@ -12131,7 +12132,7 @@ const I18N_ES = {
   // money
   'Your operation':'Tu operación','Daily costs':'Costes diarios','Dirty cash':'Dinero sucio','Launder it':'Lavarlo','Savings':'Ahorros','Debt':'Deuda','Net worth':'Patrimonio','Income':'Ingresos','Operating expenses':'Gastos operativos','Income statement':'Cuenta de resultados','All time':'Siempre','None yet':'Nada todavía','Total income':'Ingresos totales','Total expenses':'Gastos totales','Operating profit':'Beneficio operativo','Transactions':'Movimientos','Most recent first':'Más recientes primero','Day':'Día','Category':'Categoría','Details':'Detalles','Amount':'Importe','Deposit':'Ingresar','Withdraw':'Retirar','Borrow':'Pedir prestado','Repay credit':'Devolver crédito','Investments':'Inversiones','Buy':'Comprar','Fleet':'Flota','Crew':'Tripulación','Safehouses':'Pisos francos','Businesses':'Negocios','Where you live':'Dónde vives','Hull insurance':'Seguro de casco','Buy the policy':'Contratar el seguro','Credit line':'Línea de crédito','Credit score':'Puntuación de crédito','Rank rewards':'Recompensas de rango','Fuel today at':'Combustible hoy en',
   // pilot
-  'Ratings & qualifications':'Habilitaciones','Pilot license':'Licencia de piloto','Earned ':'Conseguida','Achievements':'Logros','Next achievements':'Próximos logros','Career stats':'Estadísticas','Favourite plane':'Avión favorito','Most visited':'Más visitado','Longest flight':'Vuelo más largo','Lifetime pay':'Paga total','Softest landing':'Aterrizaje más suave','Hours by aircraft':'Horas por avión','Islands you\'ve landed on':'Islas donde has aterrizado','Save profile card':'Guardar tarjeta','All flights':'Todos los vuelos','Every aircraft':'Todos los aviones','Route':'Ruta','Landing':'Aterrizaje','Grade':'Nota','Net pay':'Paga neta','Notes':'Notas','Butter':'Mantequilla','Smooth':'Suave','Firm':'Firme','Hard':'Duro',
+  'Ratings & qualifications':'Habilitaciones','Pilot license':'Licencia de piloto','Earned ':'Conseguida','Achievements':'Logros','Next achievements':'Próximos logros','Career stats':'Estadísticas','Favorite plane':'Avión favorito','Most visited':'Más visitado','Longest flight':'Vuelo más largo','Lifetime pay':'Paga total','Softest landing':'Aterrizaje más suave','Hours by aircraft':'Horas por avión','Islands you\'ve landed on':'Islas donde has aterrizado','Save profile card':'Guardar tarjeta','All flights':'Todos los vuelos','Every aircraft':'Todos los aviones','Route':'Ruta','Landing':'Aterrizaje','Grade':'Nota','Net pay':'Paga neta','Notes':'Notas','Butter':'Mantequilla','Smooth':'Suave','Firm':'Firme','Hard':'Duro',
   // learn
   "Mari's flight school":'La escuela de vuelo de Mari','lessons complete':'lecciones hechas','Start':'Empezar','Aircraft guides':'Guías de aviones','Takeoff':'Despegue','Climb':'Ascenso','Cruise':'Crucero','Descent':'Descenso','What goes wrong':'Qué puede salir mal','How soft can you land?':'¿Cómo de suave aterrizas?','Start attempt':'Intentarlo','This week\'s board':'Clasificación de la semana','Race your friends':'Compite con tus amigos',
   // settings
@@ -12575,7 +12576,7 @@ const LOADS={
 function loadKind(job){ return job.network ? 'network' : (job.cat==='cargo' || (!job.pax && job.cargo)) ? 'cargo' : 'pax'; }
 function loadEligible(job){ return job && job.kind!=='story' && job.kind!=='check' && !job.practice && !job.company && !job.airline && !job.request && !job.scen; }
 function loadOpts(job){ const A=AC[job.ac]||{}; const L=LOADS[loadKind(job)]||[];
-  return L.filter(o=>{ if(o.heavy){ const free=(A.useful||0)-(job.pax||0)*200-(job.cargoBase!=null?job.cargoBase:(job.cargo||0)); return free>350; } if(o.k==='fresh' && job.local) return false; if(o.k==='mail' && job.arch==='mail') return false; return true; }); }
+  return L.filter(o=>{ if(o.heavy){ const free=(A.useful||0)-(job.pax||0)*200-(job.cargoBase!=null?job.cargoBase:(job.cargo||0)); return free>350; } if(o.k==='fresh' && (job.local || ['catch','chef'].includes(job.arch))) return false; if(o.k==='premium' && ['medevac_jet','school','medical','relief','priest'].includes(job.arch)) return false; if(o.k==='mail' && job.arch==='mail') return false; return true; }); }
 function loadOf(a){ const job=a&&a.job; if(!job||!job.load) return null; return (LOADS[loadKind(job)]||[]).find(o=>o.k===job.load)||null; }
 function loadPick(k){ const a=S.st&&S.st.active; if(!a||a.started||!loadEligible(a.job)) return; const job=a.job; const o=loadOpts(job).find(x=>x.k===k); if(!o) return;
   if(job.payBase==null) job.payBase=job.pay; if(job.cargoBase==null) job.cargoBase=job.cargo||0;
@@ -12587,7 +12588,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="loa
 /* the load sheet, on the flight page, before the flight starts */
 AFTER_RENDER.push(function loadSheet(){ const st=S.st, a=st&&st.active; if(S.view!=='flight'||!a||a.started||S.showResult||S.debrief||!loadEligible(a.job)) return; const m=document.querySelector('main'); if(!m||m.querySelector('.load-sheet')) return;
   const pass=m.querySelector('section.pass'); if(!pass) return; const opts=loadOpts(a.job); if(opts.length<2) return; const cur=a.job.load||'std'; const kind=loadKind(a.job);
-  const head = kind==='network' ? 'What goes in the hold tonight' : kind==='cargo' ? 'Load sheet' : 'Cabin service';
+  const head = kind==='network' ? 'What goes in the hold' : kind==='cargo' ? 'Load sheet' : 'Cabin service';
   const sub = kind==='network' ? ((S.st.story.done||{}).CRB ? 'Your people are loading. You decide what you sign for.' : 'Castillo\'s people are loading. You decide what you sign for.') : kind==='cargo' ? 'The shipper has room for more. What do you take?' : 'Your passengers, your call.';
   pass.insertAdjacentHTML('afterend', `<section class="panel load-sheet" aria-label="${esc(head)}"><div class="row between" style="gap:10px;flex-wrap:wrap"><div><p class="label">${esc(head)}</p><p class="small muted" style="margin:2px 0 0">${esc(sub)}</p></div><span class="mono small">Pay ${money(a.job.pay)}</span></div>
     <div class="ls-grid">${opts.map(o=>`<button class="ls-opt${o.k===cur?' on':''}" data-act="load-pick" data-k="${o.k}" aria-pressed="${o.k===cur}"><b>${esc(o.t)}</b><span>${esc(o.d)}</span>${o.pay&&o.pay!==1?`<em>${o.pay>1?'+':''}${Math.round((o.pay-1)*100)}%</em>`:o.flat?`<em>+${money(o.flat)}</em>`:o.cost?`<em>−${money(o.cost*(a.job.pax||1))}</em>`:''}</button>`).join('')}</div></section>`); });
@@ -12632,9 +12633,9 @@ AFTER_RESULT.push(function loadResult(st, job, f, res){ if(!job.load) return; le
   /* the person at the other end texts you */
   const to=job.local?job.from:job.to, place=placeName(to); const T={
     fresh:land&&res.block&&job.est&&res.block>job.est+10?`Fish came in warm. I'll still serve it, but I won't tell anyone it's from you. – the chef in ${place}`:`Fish was perfect. Tonight's special is on you. Same time next week? – the chef in ${place}`,
-    fragile:land==='hard'?`Two screens cracked. My insurance man says hello. – the shipper`:`Not a scratch. You're the first pilot who didn't break something. – the shipper`,
+    fragile:land==='hard'?`Two screens cracked. My insurance man says hello. – the shipper`:land==='firm'?`Nothing broken, but a couple of boxes came loose and I had to check every one. – the shipper`:`Not a scratch. You're the first pilot who didn't break something. – the shipper`,
     mail:`The post office in ${place} says thank you. A little girl got her birthday card on her birthday.`,
-    premium:`Thank you for the champagne flight! Best part of our trip. Five stars, if pilots get stars.`,
+    premium:(f && f.smooth!==false && land!=='hard' && land!=='firm')?`Thank you for the champagne flight! Best part of our trip. Five stars, if pilots get stars.`:`Thanks for the champagne. Most of it even stayed in the glasses.`,
     extra:`The extra bag arrived. Someone noticed you didn't ask. That's good. – no name`,
     heavy:`Parts arrived. The generator's running again in ${place}. Lights are on because of you.` }[o.k];
   if(T) setTimeout(()=>{ try{ phonePush({from:'contact', fromName:o.k==='extra'?'Unknown number':o.k==='mail'?'Post office':o.k==='premium'?'Your passengers':o.k==='fresh'?'The chef':'The shipper', text:T}); }catch(_){} }, 6000);
@@ -13780,7 +13781,7 @@ fxLine=function(o){ const s=fxSub(o); return s?`<p class="small muted fx-line" s
 })();
 /* once Mari has left, checkouts and lessons are with another instructor, not her */
 GEN_JOB_STEPS.push(function noMariCheckouts(st, L){ if(!L || typeof castGone!=='function' || !castGone(st,'mari')) return L;
-  L.forEach(j=>{ if(j.arch==='checkout'){ j.label='Type checkout · with an instructor'; j.client='Island Aero Training'; j.paras=[`Your insurer wants you checked out before you fly this type on your own. An instructor from Island Aero Training rides in the right seat. Fly it to ${AP[j.to].isl} to their standards, and they'll sign your logbook.`].concat((j.paras||[]).slice(1).map(t=>String(t).replace(/Mari's rule/g,'The rule').replace(/\bMari\b/g,'the instructor'))); } }); return L; });
+  L.forEach(j=>{ if(j.arch==='checkout'){ j.label='Type checkout · with an instructor'; j.client='Island Aero Training'; j.paras=[`Your insurer wants you checked out before you fly this type on your own. An instructor from Island Aero Training rides in the right seat. Fly it to ${AP[j.to].isl} to their standards, and they'll sign your logbook.`].concat((j.paras||[]).slice(1).map(t=>String(t).replace(/Mari's rule/g,'The rule').replace(/(^|[.!?]\s+)Mari\b/g,'$1The instructor').replace(/\bMari\b/g,'the instructor'))); } }); return L; });
 AFTER_RENDER.push(function academyName(){ if(S.view!=='academy' || !S.st || typeof castGone!=='function' || !castGone(S.st,'mari')) return; const h=document.querySelector('main .ac-hero h1'); if(h && /Mari/.test(h.textContent)) h.textContent='Island Aero flight school'; document.querySelectorAll('main .ac-hero p').forEach(p=>{ if(/Mari pays you/.test(p.innerHTML)) p.innerHTML=p.innerHTML.replace(/Mari pays you/g,'The school pays you'); }); });
 /* promises the story remembers */
 (function(){ const r=CRIME.find(x=>x.id==='CR3'); if(!r || !r.choice || r.choice._pm) return; const base=Object.getOwnPropertyDescriptor(r.choice,'q'); const get=base&&base.get?base.get:(()=>base.value); r.choice._pm=1;
@@ -13869,7 +13870,7 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function townsIn(st, L
   if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); j.title=fix(j.title); if(j.blurb) j.blurb=fix(j.blurb); if(j.client) j.client=fix(j.client); } } return L; });
 /* sightseeing, proposals, photo surveys, location scouting and kitesurf runs need daylight: none departing after dark */
 const DAYLIGHT_ARCH=new Set(['sunset','proposal','surveyor','film','kite','school']);
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function daylightWork(st, L){ if(!L) return L; return L.filter(j=>!(DAYLIGHT_ARCH.has(j.arch) && j.dep!=null && (isNight(j.dep) || isNight(j.dep+(j.est||60))))); });
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function daylightWork(st, L){ if(!L) return L; return L.filter(j=>j.lesson || !(DAYLIGHT_ARCH.has(j.arch) && j.dep!=null && (isNight(j.dep) || isNight(j.dep+(j.est||60))))); });
 /* the same for towns that come from "Country (Town)" names: "in Kingston", "in San Juan", "in Nassau" */
 const TOWNS_IN=['Castries','Vieux Fort','San Juan','Punta Cana','Santo Domingo','Puerto Plata','La Romana','Montego Bay','Kingston','Nassau','Fort Lauderdale','Miami','West Palm Beach','Key West','Cancún','Liberia','Teterboro','Roosevelt Roads'];
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function townsIn2(st, L){ if(!L) return L; const rx=new RegExp('\\b([Oo])n ('+TOWNS_IN.join('|')+')\\b(?!,? (Airport|Intl|International))','g'); const fix=s=>typeof s==='string'?s.replace(rx,(m,o,t)=>(o==='O'?'In ':'in ')+t):s;

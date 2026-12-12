@@ -1,11 +1,11 @@
 /* ===================== 5. WEEKLY CHALLENGES, SEASONS & RECORDS ===================== */
 const WEEKLY = [
   {id:'butter', n:`Butter week`, d:`Land 3 times under 100 fpm.`, goal:3, cash:600, test:(c)=>c.fpm!=null ? c.fpm<100 : c.f.landing==='butter'},
-  {id:'hop', n:`Island hopper`, d:`Land at 5 different airports.`, goal:5, cash:500, set:true, key:(c)=>c.to},
+  {id:'hop', n:`Five airports`, d:`Land at 5 different airports.`, goal:5, cash:500, set:true, key:(c)=>c.to},
   {id:'comfort', n:`Smooth operator`, d:`Finish 3 passenger flights with 90+ comfort.`, goal:3, cash:600, test:(c)=>c.job.pax && c.job.comfort>=90},
   {id:'short', n:`Short-field week`, d:`Land twice on runways under 3,000 ft.`, goal:2, cash:700, test:(c)=>AP[c.to] && !AP[c.to].water && longestRwy(AP[c.to])<3000},
   {id:'record', n:`On the record`, d:`Fly 4 flights recorded by MSFS.`, goal:4, cash:500, test:(c)=>c.f.verified},
-  {id:'night', n:`Night owl`, d:`Fly 2 flights that depart at night.`, goal:2, cash:500, test:(c)=>isNight(c.job.dep)},
+  {id:'night', n:`After dark`, d:`Fly 2 flights that depart at night.`, goal:2, cash:500, test:(c)=>isNight(c.job.dep)},
   {id:'chapter', n:`Chapter week`, d:`Fly a story chapter.`, goal:1, cash:400, test:(c)=>c.job.kind==='story'},
   {id:'intl', n:`Passport stamps`, d:`Fly 3 international flights.`, goal:3, cash:500, test:(c)=>AP[c.to] && AP[c.job.from] && ZONE(AP[c.to].c)!==ZONE(AP[c.job.from].c)},
   {id:'grades', n:`Straight A's`, d:`Earn 3 A grades.`, goal:3, cash:600, test:(c)=>c.res.grade==='A'},

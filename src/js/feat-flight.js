@@ -31,7 +31,7 @@ function fevPlan(a){ if(a.fev) return a.fev; const j=a.job, c=crime(S.st), r=fev
   if(j.kind==='gen' && !j.practice){
     const failP = d==='casual'?0 : d==='expert'?0.12 : 0.05;
     if(j.network && c.on && c.heat>=50 && r<0.3) type='intercept';
-    else if(r<failP) type='failure';
+    else if(r<failP && ['ga','stol','hp','bush','amph'].includes((AC[j.ac]||{}).cls)) type='failure';   /* the oil-line / alternator failure is a single-piston story */
     else if(r<failP+0.35) type = fevHash(j.id+'|atc')<0.5 ? 'atc-hdg' : 'atc-alt';
   }
   a.fev={type, done:false}; return a.fev; }
@@ -51,7 +51,7 @@ function fevFire(a){ const s=S.sim, f=a.fev, cs=callsign(); f.done=true; save();
     showBeat(a,{who:'self', text}, 'fail');
     startOrder(a,{k:'landwithin', min:20, label:'Land within 20 minutes', fail2:kind, ok:{text: kind==='oil'?`The mechanic finds a cracked oil line. "Another ten minutes and you'd have been swimming."`:`On the ground with the battery at nine volts. The mechanic says it was the regulator.`}, fail:{text:`You stretched it. The engine is worse for it, and so is the bill.`}}); }
   else if(f.type==='intercept'){
-    showBeat(a,{who:'radio', timed:30, timedDefault:0, text:`${callsign()}, this is the U.S. Coast Guard, off your left wing. Reduce speed and maintain your heading.|A white HC-144 is sitting off your wing.`, opts:[
+    showBeat(a,{who:'radio', timed:30, timedDefault:0, text:(()=>{ const us=['VI','FL','BAH'].includes((AP[a.job.to]||{}).r)||['VI','FL','BAH'].includes((AP[a.job.from]||{}).r); return us?`${callsign()}, this is the U.S. Coast Guard, off your left wing. Reduce speed and maintain your heading.|A white HC-144 is sitting off your wing.`:`${callsign()}, this is the coast guard patrol aircraft off your left wing. Reduce speed and maintain your heading.|A gray patrol plane is sitting off your wing.`; })(), opts:[
       {t:`Comply`, reply:`You pull the power back and keep it straight.`, order:{k:'slow', pct:0.8, sec:120, within:60, label:'Coast Guard: slow down and hold your heading', ok:{text:`They photograph your tail, take their time, and peel away. They'll remember you.`, heat:3}, fail:{text:`You didn't slow down. They follow you all the way to the ground.`, heat:9}}},
       {t:`Run for it`, reply:`Full power. Nose up.`, order:{k:'climb', by:3000, sec:120, label:'Climb 3,000 ft and lose them', ok:{text:`Into the cloud tops and gone. They never got your registration.`, heat:2, power:2}, fail:{text:`A turboprop full of radar beat you. They have your tail number now.`, heat:12}}}]}, 'icpt'); }
 
@@ -128,7 +128,7 @@ function guideStep(a){ const s=S.sim; if(!s || S.simState!=='live' || !s.motion)
   if(m.onGround && !rec.takeoff){
     if(!sys.engineRunning) return {k:'start', t:`Start the engine. In MSFS, Ctrl+E starts it for you.`};
     if(m.gs<1 && sys.parkingBrake) return {k:'brake', t:`Release the parking brake, then taxi to the runway. Follow the yellow line and keep it under 15 knots.`};
-    if(m.gs<30) return {k:'taxi', t:`Line up on the runway centreline. When you're straight, push the throttle all the way in.`};
+    if(m.gs<30) return {k:'taxi', t:`Line up on the runway centerline. When you're straight, push the throttle all the way in.`};
     return {k:'roll', t:`At ${vr} knots, ease back on the yoke and let it fly.`}; }
   if(!m.onGround && agl<1200 && (dist==null || dist>6)) return {k:'climb', t:`Climb at about ${Math.round(vapp*1.15)} knots. Keep the wings level.`};
   if(dist!=null && dist>8) return {k:'cruise', t:`Level off at ${alt.toLocaleString()} feet and follow the magenta line to ${job.to}. ${Math.round(dist)} nm to go.`};
@@ -154,7 +154,7 @@ function liveScoreRows(a){ const C=a.cab||{}, comfort=C.comfort, t=C.tally||{}, 
     ['No warnings', !warn, warn?`${warn} warning${warn>1?'s':''} so far (stall, overspeed, flaps or gear)`:'None so far'],
     ['Time vs plan', elapsed<=est*1.25, elapsed?`${elapsed} of ~${est} min${elapsed>est*1.25?' (running long)':''}`:`~${est} min planned`]];
   if(diff()==='expert') rows.unshift(['Checklist', checklistDone(a), checklistDone(a)?'Done':'Not done yet (costs 10 points on Expert)']);
-  rows.push(['Landing', null, 'Under 200 fpm in the touchdown zone, on the centreline, for full marks']);
+  rows.push(['Landing', null, 'Under 200 fpm in the touchdown zone, on the centerline, for full marks']);
   return rows; }
 function liveScoreHTML(a){ return `<section class="panel live-score"><div class="section-title"><h2>Scoring as you fly</h2></div><ul class="ls-list">${liveScoreRows(a).map(r=>`<li class="${r[1]===true?'ok':r[1]===false?'bad':''}"><b>${esc(r[0])}</b><span>${esc(r[2])}</span></li>`).join('')}</ul></section>`; }
 AFTER_RENDER.push(function liveScoreCard(){ if(S.view!=='flight' || !S.st) return; const a=S.st.active, main=document.querySelector('main'); if(!a || !a.started || !main || main.querySelector('.live-score')) return; const anchor=main.querySelector('.guide-card, .pass, section'); if(anchor) anchor.insertAdjacentHTML('afterend', liveScoreHTML(a)); });
@@ -195,7 +195,7 @@ function landingTips(L){ if(!L||!L.replay||!L.replay.td) return []; const td=L.r
   if(A && A.runway){ if(A.zone==='long') out.push(['Float', false, `You touched down ${A.fromThr.toLocaleString()} ft past the threshold, past the touchdown zone. Close the throttle earlier and let it settle.`]);
     else if(A.zone==='short') out.push(['Short', false, `You touched down before the runway. Aim for the markers about 1,000 ft in.`]);
     else out.push(['Touchdown spot', true, `${A.fromThr.toLocaleString()} ft past the threshold, in the touchdown zone.`]);
-    if(A.center==='wide'||A.center==='off') out.push(['Centreline', false, `${Math.abs(A.xt)} ft ${A.xt>0?'right':'left'} of the centreline. Small rudder corrections on short final.`]); }
+    if(A.center==='wide'||A.center==='off') out.push(['Centreline', false, `${Math.abs(A.xt)} ft ${A.xt>0?'right':'left'} of the centerline. Small rudder corrections on short final.`]); }
   if(td.ias!=null){ const d=Math.round(td.ias-vapp); if(d>12) out.push(['Speed', false, `${Math.round(td.ias)} kt at touchdown, ${d} kt over the ${vapp} kt target. That's where the float comes from.`]); else if(d<-12) out.push(['Speed', false, `${Math.round(td.ias)} kt at touchdown, slow for this aircraft. Keep ${vapp} kt until the flare.`]); }
   const b=(L.f&&L.f.simBounces)||0; if(b) out.push(['Bounce', false, `${b} bounce${b>1?'s':''}. After touchdown, hold the nose where it is and don't push forward.`]);
   return out; }

@@ -177,7 +177,7 @@ function makeJob(st, arch, fleetOnly){
 }
 function scenFor(job){
   const a=AC[job.ac]; const twin = ['twin'].includes(a.cls) || ['DHC6','KA350','DA62','GOOSE','DC3'].includes(job.ac);
-  const keys = Object.keys(SCEN).filter(k=>{ const s=SCEN[k]; if(['calloway_mayday','runway_short'].includes(k)) return false; if(s.twin && !twin) return false; if(s.pax && !job.pax) return false; if(s.cls!=='*' && !s.cls.includes(a.cls)) return false; if(job.local && (s.divert && !s.returnHome)) return false; if(job.airline) return ['runway_closed','pax_medical','squall','pressurization'].includes(k); return true; });
+  const keys = Object.keys(SCEN).filter(k=>{ const s=SCEN[k]; if(['calloway_mayday','runway_short'].includes(k)) return false; if(s.twin && !twin) return false; if(s.pax && !job.pax) return false; if(k==='pax_medical' && (job.pax||0)<2) return false; if(k==='vip_change' && !job.vip) return false; if(k==='pressurization' && !['PC12','TBM','KA350'].includes(job.ac) && !['jet','airliner','widebody','regional'].includes(a.cls)) return false;   /* "another passenger is a nurse" needs two passengers; photographers wait for VIPs; only pressurized cabins lose pressure */ if(s.cls!=='*' && !s.cls.includes(a.cls)) return false; if(job.local && (s.divert && !s.returnHome)) return false; if(job.airline) return ['runway_closed','pax_medical','squall','pressurization'].includes(k); return true; });
   return keys.length ? pick(keys) : null;
 }
 function archOk(st, arch){

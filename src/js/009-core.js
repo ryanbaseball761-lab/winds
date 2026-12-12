@@ -61,7 +61,7 @@ function scoreRing(res){ const r=46, c=2*Math.PI*r, off=c*(1-res.score/100);
 function licenseCard(st){
   const rated = RATING_ORDER.filter(r=>st.ratings[r]); let h=7; for(const ch of st.pilot.name+st.created) h=(h*33+ch.charCodeAt(0))%999999;
   return `<section class="license">
-    <div class="lic-top"><span>${LOGO} Eastern Caribbean Civil Aviation</span><span class="mono">No. TW-${String(h).padStart(6,'0')}</span></div>
+    <div class="lic-top"><span>${LOGO} Eastern Caribbean Civil Aviation</span><span class="mono">No. EC-${String(h).padStart(6,'0')}</span></div>
     <div class="lic-body">
       <div class="lic-photo">${esc(st.pilot.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase())}</div>
       <div style="min-width:0"><p class="label">Pilot license</p><h2>${esc(st.pilot.name)}${st.pilot.call?` <span class="muted">"${esc(st.pilot.call)}"</span>`:''}</h2>

@@ -129,7 +129,7 @@ AFTER_RESULT.push(function seizedScene(st, job){ const o=st.last&&st.last.out; i
 
 /* ---- 13. airport favourites and nearest first ---- */
 function apSortKey(st,k){ return (r4().fav[k]?-1e6:0) + distNm(AP[st.loc],AP[k]); }
-document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="ap-fav"]'); if(!b||!S.st) return; const sel=document.getElementById('travel-to'); const k=(sel&&sel.value)||b.dataset.k; if(!k) return; const F=r4().fav; if(F[k]) delete F[k]; else F[k]=1; S.travelTo=k; save(); render(); toast(F[k]?`${AP[k].isl} is a favourite.`:`Removed ${AP[k].isl} from favourites.`); });
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="ap-fav"]'); if(!b||!S.st) return; const sel=document.getElementById('travel-to'); const k=(sel&&sel.value)||b.dataset.k; if(!k) return; const F=r4().fav; if(F[k]) delete F[k]; else F[k]=1; S.travelTo=k; save(); render(); toast(F[k]?`${AP[k].isl} is a favorite.`:`Removed ${AP[k].isl} from favorites.`); });
 
 /* ---- 14. title screen: your plane and where you are ---- */
 function titleWhere(st){ if(!st||!AP[st.loc]) return ''; const l=st.log&&st.log[0]; return ` · ${esc(AP[st.loc].isl.replace(/\s*\(.*\)/,''))}${l&&AC[l.ac]?` · ${esc(AC[l.ac].n)}`:''}`; }
