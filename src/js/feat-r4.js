@@ -144,7 +144,7 @@ AFTER_RENDER.push(function ambTune(){ if(typeof TW_AMB==='undefined' || !TW_AMB.
 
 /* ---- 17. phone: people and business in separate inboxes ---- */
 const PH_BIZ=new Set(['bank','contact','unknown','halcon']);
-function phoneBiz(m){ return PH_BIZ.has(m.from) || !!m.biz; }
+function phoneBiz(m){ if(m && m.from==='unknown' && (m.pid || m._story || (m.fromName && m.fromName!=='Unknown number' && m.fromName!=='Halcón'))) return false; if(m && m.from==='unknown' && m.pid && /^(r8tico|r0|hal)/.test(m.pid)) return false; return PH_BIZ.has(m.from) || !!m.biz; }   /* a personal text from an unknown number (Tico in hiding, Reyes before you meet her) belongs with People, not Business */
 
 /* ---- 18. the next achievements, on the Pilot page ---- */
 AFTER_RENDER.push(function nextAch(){ const st=S.st; if(!st || S.view!=='profile' || document.querySelector('.r4-ach')) return; const main=document.querySelector('main'); if(!main) return; st.ach=st.ach||{};
