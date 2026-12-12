@@ -125,7 +125,7 @@ STORY.push({id:'SX1',arc:'Epilogue',title:`The First Box`,chars:['dez'],req:{aft
   hook:`Dez finally tells you what was in the first box.`,
   recap:`You flew Dez's first box back to Anguilla, and he told you what was in it.`,
   brief:[`Dez is waiting at the old Coral Wing hangar with the same box you flew to Anguilla on your very first day. Same handwriting on the lid. "I owe you a story, rookie," he says. "And a flight. Same route."`,`Halfway across, he opens it. Inside: a logbook, a set of wings, and a photo of a younger Dez in a pilot's uniform. "I lost my license for flying for a man like Castillo. I wanted to see if you'd make it out. You did."`],
-  teach:[`Same Cessna, same short hop, same runway. Fly it like it's your first day, because for Dez it sort of is.`],
+  teach:[`Same short hop, same runway. Fly it like it's your first day, because for Dez it sort of is.`],
   out:{good:`Dez pins his old wings on your shirt on the ramp at Anguilla. Neither of you says anything for a while.`,ok:`Dez leaves the box on your seat. The logbook's last entry is dated twenty years ago. There's space for one more.`,bad:`A bumpy landing. Dez laughs harder than you've ever heard him laugh. "Some things never change."`},rep:{dez:10}});
 
 AFTER_RENDER.push(function secretChapter(){ const st=S.st; if(S.view!=='story'||!st) return; const main=document.querySelector('main'); if(!main||main.querySelector('.sx1')) return; const av=storyAvailable(st); const m=av.find(x=>x.id==='SX1'); if(!m) return;

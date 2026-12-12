@@ -255,6 +255,8 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function islandErrands
   if(j.arch==='cricket'){ const ok=[j.from,j.to].every(k=>AP[k]&&CRICKET_C.has(AP[k].c)); if(!ok) return false;
     const raw=AP[j.from].isl, sh=shortPlace(j.from); if(raw!==sh){ const fix=t=>typeof t==='string'?t.split(raw+' cricket').join(sh+' cricket'):t; j.client=fix(j.client); if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); } }
   if(j.arch==='medevac_jet'){ const big=k=>CITY_HOSPITAL.has(k) || (AP[k]&&['FL','LONG'].includes(AP[k].r)) || ['MMUN','MPTO'].includes(k); if(!big(j.to) || big(j.from)) return false; }
+  if(j.kind==='gen' && !j.network && !j.urgent && !j.airline && !j.lesson && (j.pax||0)>0 && j.dep!=null && !['medevac_jet','crewswap','airline','rig'].includes(j.arch)){ const m=((j.dep%1440)+1440)%1440; if(m>=1380 || m<330) return false; }
+  { const CAP={catch:250,chef:250,priest:120,vet:150,mail:200,radio:300,turtle:200,school:250,kite:300,band:250,divers:350,doctor:300}; const cap=CAP[j.arch]; if(cap && !j.regular && !j.local && AP[j.from] && AP[j.to] && distNm(AP[j.from],AP[j.to])>cap) return false; }
   if(j.arch==='aog'){ const a=AP[j.to]; if(!a || a.water || longestRwy(a)<5000) return false; }
   if(!j.network && !j.lesson && j.dep!=null && ['TFFJ','TNCS'].some(k=>k===j.from||k===j.to) && (isNight(j.dep) || isNight(j.dep+(j.est||30)))) return false;
   if(j.arch==='radio'){ const a=AP[j.to]; if(!a || ['FL','CAM','LONG'].includes(a.r) || CITY_HOSPITAL.has(j.to)) return false; j.client=`Radio ${shortPlace(j.to)}`;

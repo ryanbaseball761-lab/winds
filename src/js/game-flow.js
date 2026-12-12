@@ -141,7 +141,7 @@ function settleFlight(st, job, f, res){
   st.minutes += res.block; st.flights += 1; if(!f.watched || f.landing!=='butter') st.stats[f.landing] = (st.stats[f.landing]||0)+1; st.stats.nm += p.dist; if(job.scen && f.scen==='book') st.stats.scen++;
   const firstType = !st.types[job.ac]; st.types[job.ac] = (st.types[job.ac]||0) + 1; if(firstType && !res.crash) out.notes.push(`New type in your logbook: ${a.n}.`);
   const firstAp = !st.visited[landedAt]; st.visited[landedAt]=true; if(firstAp && !AP[landedAt].water) out.notes.push(`First landing at ${AP[landedAt].n}, ${AP[landedAt].isl}.`);
-  st.log.unshift({ id:uid(), net:job.network?1:undefined, day:st.day, dep:job.dep, from:job.from, to:landedAt, ac:job.ac, min:res.block, grade:res.grade, score:res.score, pay:out.pay-out.costs, title:job.title, kind:job.kind, landing:f.landing, verified:!!f.verified, fpm:f.verified?f.simFpm:null });
+  st.log.unshift({ id:uid(), net:job.network?1:undefined, day:st.day, dep:job.dep, from:job.from, to:landedAt, ac:job.ac, min:res.block, grade:res.grade, score:res.score, pay:out.pay-out.costs, title:job.title, kind:job.kind, landing:f.landing, verified:!!f.verified&&!f.watched, watched:f.watched?1:undefined, fpm:f.verified?f.simFpm:null });
   st.log = st.log.slice(0,300);
   // clock
   const start = Math.max(st.clock, job.dep);
@@ -278,7 +278,7 @@ function capWear(st, job, res, out, before){
 }
 /* Weekly challenges and personal records (not after a crash). */
 function weeklyAndRecords(st, job, f, res, out){
-  const W=weeklyState(st); const to=st.log[0]?st.log[0].to:job.to; const c={st,job,f,res,out,to,fpm:f.verified?f.simFpm:null};
+  const W=weeklyState(st); const to=st.log[0]?st.log[0].to:job.to; const c={st,job,f,res,out,to,fpm:(f.verified&&!f.watched)?f.simFpm:null};
   for(const ch of weekPicks(W.key, st)){ if(W.done[ch.id]) continue;
     if(ch.set){ W.sets[ch.id]=W.sets[ch.id]||[]; const k=ch.key(c); if(k && !W.sets[ch.id].includes(k)) W.sets[ch.id].push(k); W.prog[ch.id]=W.sets[ch.id].length; }
     else if(ch.test(c)) W.prog[ch.id]=(W.prog[ch.id]||0)+1;
@@ -310,8 +310,8 @@ function afterFlight(st, job, f, res, out){
   // bonus objective
   if(job.bonus && !res.crash){
     let met = !!f.bonus;
-    if(job.bonus.auto==='fpm' && f.verified) met = f.simFpm < 150;
-    if(job.bonus.auto==='fpm' && !f.verified) met = f.landing==='butter' || (f.landing==='smooth' && !!f.bonus);
+    if(job.bonus.auto==='fpm' && f.verified && !f.watched) met = f.simFpm < 150;
+    if(job.bonus.auto==='fpm' && (!f.verified || f.watched)) met = f.landing==='butter' || (f.landing==='smooth' && !!f.bonus);
     if(job.bonus.auto==='block') met = f.block <= plan(job).est*1.1 + 2;
     out.bonusMet = met;
     if(met){ const amt = job.company ? Math.round(job.bonus.amt*2.6) : job.bonus.amt; txn(st, amt, 'Tips & bonuses', 'Bonus objective'); out.pay += amt; s.bonus=(s.bonus||0)+1; out.notes.push(`Bonus objective met: ${job.bonus.text.replace(/\.$/,'')}. +${money(amt)}.`); }

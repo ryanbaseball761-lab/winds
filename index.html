@@ -2321,7 +2321,7 @@ document.addEventListener('click', e=>{
     case 'map-zoom': S.mapZoom=b.dataset.z; S.keepScroll=true; render(); return;
     case 'accept': { const job = st.jobs.find(j=>j.id===b.dataset.id); if(!job) return; st.jobs = st.jobs.filter(j=>j.id!==job.id); st.followups=(st.followups||[]).filter(x=>x.id!==job.id); st.active={job, accepted:Date.now()}; save(); S.debrief=false; S.showResult=false; go('flight'); return; }
     case 'accept-story': { const m = STORY.find(x=>x.id===b.dataset.id); const sel = document.querySelector(`[data-story-ac="${m.id}"]`); const acs = storyAircraft(st,m); const acId = sel?sel.value:acs[0]; if(!acId) return; st.active={job:storyJob(st,m,acId), accepted:Date.now()}; save(); S.showResult=false; go('flight'); return; }
-    case 'deadhead': { const to=b.dataset.to; if(!to||!AP[to]) return; const d=deadheadCost(st,to); if(st.cash<d.cost) return; txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${AP[to].isl}`, `Rode in the back of ${longestRwy(AP[to])>=5000&&!AP[to].water?'an airliner':'a commuter plane'} to ${AP[to].n}. ${money(d.cost)} for the ticket and a window seat.`, [], 'travel'); save(); toast(`You're now at ${to}.`); render(); window.scrollTo(0,0); return; }
+    case 'deadhead': { const to=b.dataset.to; if(!to||!AP[to]) return; const d=deadheadCost(st,to); if(st.cash<d.cost) return; txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${AP[to].isl}`, `Rode in the back of ${longestRwy(AP[to])>=5000&&!AP[to].water?'an airliner':'a commuter plane'} to ${AP[to].n}. ${d.cost?money(d.cost)+' for the ticket and a window seat.':(typeof castGone==='function'&&castGone(st,'mari')?'The company paid for the ticket.':'Coral Wing paid for the ticket.')}`, [], 'travel'); save(); toast(`You're now at ${to}.`); render(); window.scrollTo(0,0); return; }
     case 'rest': { const net = rest(st); save(); toast(net!=null ? `New day. Company net yesterday: ${money(net)}` : `New day. Fresh jobs are posted.`); render(); window.scrollTo(0,0); return; }
     case 'start': st.active.started = Date.now(); save(); S.keepScroll=true; render(); simArm(); return;
     case 'open': S.confirm='open'; S.keepScroll=true; render(); return;
@@ -3286,11 +3286,11 @@ document.addEventListener('click', e=>{
 });
 /* ===================== 5. WEEKLY CHALLENGES, SEASONS & RECORDS ===================== */
 const WEEKLY = [
-  {id:'butter', n:`Butter week`, d:`Land 3 times under 100 fpm.`, goal:3, cash:600, test:(c)=>c.fpm!=null ? c.fpm<100 : c.f.landing==='butter'},
+  {id:'butter', n:`Butter week`, d:`Land 3 times under 100 fpm.`, goal:3, cash:600, test:(c)=>!c.f.watched && (c.fpm!=null ? c.fpm<100 : c.f.landing==='butter')},
   {id:'hop', n:`Five airports`, d:`Land at 5 different airports.`, goal:5, cash:500, set:true, key:(c)=>c.to},
   {id:'comfort', n:`Smooth operator`, d:`Finish 3 passenger flights with 90+ comfort.`, goal:3, cash:600, test:(c)=>c.job.pax && c.job.comfort>=90},
   {id:'short', n:`Short-field week`, d:`Land twice on runways under 3,000 ft.`, goal:2, cash:700, test:(c)=>AP[c.to] && !AP[c.to].water && longestRwy(AP[c.to])<3000},
-  {id:'record', n:`On the record`, d:`Fly 4 flights recorded by MSFS.`, goal:4, cash:500, test:(c)=>c.f.verified},
+  {id:'record', n:`On the record`, d:`Fly 4 flights recorded by MSFS.`, goal:4, cash:500, test:(c)=>c.f.verified && !c.f.watched},
   {id:'night', n:`After dark`, d:`Fly 2 flights that depart at night.`, goal:2, cash:500, test:(c)=>isNight(c.job.dep)},
   {id:'chapter', n:`Chapter week`, d:`Fly a story chapter.`, goal:1, cash:400, test:(c)=>c.job.kind==='story'},
   {id:'intl', n:`Passport stamps`, d:`Fly 3 international flights.`, goal:3, cash:500, test:(c)=>AP[c.to] && AP[c.job.from] && ZONE(AP[c.to].c)!==ZONE(AP[c.job.from].c)},
@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.68';
+const TW_VERSION = '0.99.69';
 
 /* ---------- live map ---------- */
 
@@ -4484,7 +4484,7 @@ STORY.push(
   brief:[`Tucked in the back of the logbook is a bundle of letters addressed to "Lucille, Nevis," never posted. Eddie's last entries say the same thing every week: "Nevis. The one that matters."`,`Wilkins has found a Lucille Bain in the Nevis phone book. "Fly me there," she says. "I'm not sure what I'm going to say to her."`],
   teach:[`Nevis Peak makes its own weather. The cloud cap and the lee-side downdrafts sit right where you join the circuit for 10.`,`On a short, sloping runway, a stabilized approach matters more than ever. If you're high and fast at 300 ft, go around.`],
   out:{good:`Lucille Bain opens the door, reads the first letter on the doorstep, and sits down on the step. "He wrote," she says. "All this time, he wrote."`,ok:`Lucille takes the letters without a word. A day later she calls Coral Wing and asks for you by name.`,bad:`Lucille takes the letters and closes the door. Wilkins sits in the airplane for a long time before she says, "Let's go home."`},rep:{wilkins:5}},
- {id:'LB3',arc:`The Logbook`,title:`Codrington`,chars:['lucille','wilkins'],req:{after:'LB2',ratings:['COMM']},from:'TKPN',to:'TAPH',ac:['C172','DA40','G36','C208','DA62'],pax:2,cargo:40,cargoLabel:`a suitcase and a framed photograph`,time:'day',dep:570,wx:'trades',
+ {id:'LB3',arc:`The Logbook`,title:`Codrington`,chars:['lucille','wilkins'],req:{after:'LB2',ratings:['COMM']},from:'TKPN',to:'TAPH',ac:['BEAVER','DHC6','PC6'],pax:2,cargo:40,cargoLabel:`a suitcase and a framed photograph`,time:'day',dep:570,wx:'trades',
   brief:[`The last letter has a postmark: Codrington, Barbuda, 1982. A year after Eddie supposedly vanished. Lucille read it twice, then called you. "Take me to Barbuda. I want to see where my father went instead of coming home."`,`Wilkins comes too. Neither of them says much at the airplane, but Lucille insists on sitting up front.`],
   teach:[`Barbuda is flat with nothing to stop the trade winds. Expect a strong, steady wind and gusts right down to the runway.`,`In gusty air, add half the gust factor to your approach speed and keep flying the airplane all the way to the tie-down.`],
   out:{good:`An old man at the Codrington fuel shed knew Eddie for thirty years. "He fixed every engine on this island," he says. "He talked about a daughter on Nevis. Every day." Lucille cries, and then she laughs.`,ok:`The townspeople remember "Mister Eddie the mechanic." Lucille hears stories all afternoon and buys you lunch.`,bad:`A rough arrival, but Lucille doesn't notice. She's already out of the airplane, holding the photograph up to strangers.`},rep:{wilkins:4,mari:2}},
@@ -5287,7 +5287,7 @@ const CRIME = [
  {id:'CW1',arc:'Clean Hands',title:`The Extra Box`,chars:['dez','mari'],req:{},from:'TNCM',to:'TQPF',ac:['C172','DA40','C152','G36'],pax:1,cargo:40,cargoLabel:`a taped box with no label`,time:'day',dep:540,wx:'trades',
   hook:`A short hop to Anguilla, and a box that isn't on the manifest.`,
   recap:`You flew Dez's unlabeled box to Anguilla. A man in a white pickup took it without a word, and Dez tried to pay you for it.`,
-  brief:[`Coral Wing Air is behind on its bills, and Mari has been sleeping in her office. Your job today is simple: fly Dez to Anguilla in the Skyhawk.`,`At the plane, Dez slides a taped-up box behind the rear seat. "Favor for a friend," he says. "It's not on the manifest. Don't make it weird." Your hands are slick on the yoke before you've even started the engine.`],
+  brief:[`Coral Wing Air is behind on its bills, and Mari has been sleeping in her office. Your job today is simple: fly Dez to Anguilla.`,`At the plane, Dez slides a taped-up box behind the rear seat. "Favor for a friend," he says. "It's not on the manifest. Don't make it weird." Your hands are slick on the yoke before you've even started the engine.`],
   teach:[`Anguilla is about 10 nm north of Juliana. Climb to 2,500 ft and you'll see it straight ahead.`],
   out:{good:`A man in a white pickup is waiting by the fence. He takes the box, nods once and drives off. "See?" Dez grins. "Easy money."`,ok:`The man at the fence checks the box carefully before he takes it. "He's fussy," Dez shrugs. "Easy money."`,bad:`The box took a beating on that landing. The man at the fence opens it, checks inside and gives you a long look before he drives away.`},rep:{dez:4}},
  {id:'CR2',arc:'Clean Hands',title:`Cash Run`,chars:['dez'],req:{after:'CW1'},from:'TQPF',to:'TKPN',ac:['C172','DA40','C152','G36'],pax:0,cargo:30,cargoLabel:`a padlocked gym bag`,time:'day',dep:600,wx:'trades',
@@ -7004,6 +7004,7 @@ WHATS_NEW.unshift(['0.99.65','Bonus lines name who pays (Castillo, your buyers, 
 WHATS_NEW.unshift(['0.99.66','No bush runs after dark; evening and night weather is named for the time; no tropical waves in winter; no scenic detour on night or urgent jobs; the waybill lists what is aboard; Dez\'s pre-flight line fits night, new-type and urgent flights; fuel shows $/L in metric; weekly challenges you can finish in the browser; savings count toward Six Figures; the VIP & specials tab; correct emergency advice for diesel, turbine and twin engines.']);
 WHATS_NEW.unshift(['0.99.67','No island errands out of London, Paris, New York or Atlanta; place names read right ("in Paris", "in New York"); no honeymoons, vet calls or turtle releases after dark; event charters always have a story; cricket only where it\'s played; medical runs and air ambulances go to the right places; the wind line gives takeoff and landing; cleaner journal lines; radio deliveries name the local station; clients don\'t cancel checkouts or emergencies, and nobody adds a third passenger to a honeymoon.']);
 WHATS_NEW.unshift(['0.99.68','Crashes no longer charge you twice; no tip after an unplanned diversion, and island standing goes to where you actually landed; no customs on domestic hops, and clean story chapters can\'t end in a bust; St. Barth and Saba are daylight-only; AOG parts only go where airliners land; "Pick your destination" jobs get the same checks as the board; used aircraft years match the models, and the factory only sells planes still in production; small fixes to twists, place names and the airline page.']);
+WHATS_NEW.unshift(['0.99.69','The Logbook story can be finished again (Codrington now uses planes that fit Barbuda\'s runway); island errands stay within sensible distances; no passenger charters after 11 PM; the Ashby family is always five; free deadheads say who paid; chapter briefs don\'t name a plane you didn\'t pick; flights the game flies for you no longer count as MSFS-recorded.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7212,7 +7213,7 @@ function settleFlight(st, job, f, res){
   st.minutes += res.block; st.flights += 1; if(!f.watched || f.landing!=='butter') st.stats[f.landing] = (st.stats[f.landing]||0)+1; st.stats.nm += p.dist; if(job.scen && f.scen==='book') st.stats.scen++;
   const firstType = !st.types[job.ac]; st.types[job.ac] = (st.types[job.ac]||0) + 1; if(firstType && !res.crash) out.notes.push(`New type in your logbook: ${a.n}.`);
   const firstAp = !st.visited[landedAt]; st.visited[landedAt]=true; if(firstAp && !AP[landedAt].water) out.notes.push(`First landing at ${AP[landedAt].n}, ${AP[landedAt].isl}.`);
-  st.log.unshift({ id:uid(), net:job.network?1:undefined, day:st.day, dep:job.dep, from:job.from, to:landedAt, ac:job.ac, min:res.block, grade:res.grade, score:res.score, pay:out.pay-out.costs, title:job.title, kind:job.kind, landing:f.landing, verified:!!f.verified, fpm:f.verified?f.simFpm:null });
+  st.log.unshift({ id:uid(), net:job.network?1:undefined, day:st.day, dep:job.dep, from:job.from, to:landedAt, ac:job.ac, min:res.block, grade:res.grade, score:res.score, pay:out.pay-out.costs, title:job.title, kind:job.kind, landing:f.landing, verified:!!f.verified&&!f.watched, watched:f.watched?1:undefined, fpm:f.verified?f.simFpm:null });
   st.log = st.log.slice(0,300);
   // clock
   const start = Math.max(st.clock, job.dep);
@@ -7349,7 +7350,7 @@ function capWear(st, job, res, out, before){
 }
 /* Weekly challenges and personal records (not after a crash). */
 function weeklyAndRecords(st, job, f, res, out){
-  const W=weeklyState(st); const to=st.log[0]?st.log[0].to:job.to; const c={st,job,f,res,out,to,fpm:f.verified?f.simFpm:null};
+  const W=weeklyState(st); const to=st.log[0]?st.log[0].to:job.to; const c={st,job,f,res,out,to,fpm:(f.verified&&!f.watched)?f.simFpm:null};
   for(const ch of weekPicks(W.key, st)){ if(W.done[ch.id]) continue;
     if(ch.set){ W.sets[ch.id]=W.sets[ch.id]||[]; const k=ch.key(c); if(k && !W.sets[ch.id].includes(k)) W.sets[ch.id].push(k); W.prog[ch.id]=W.sets[ch.id].length; }
     else if(ch.test(c)) W.prog[ch.id]=(W.prog[ch.id]||0)+1;
@@ -7381,8 +7382,8 @@ function afterFlight(st, job, f, res, out){
   // bonus objective
   if(job.bonus && !res.crash){
     let met = !!f.bonus;
-    if(job.bonus.auto==='fpm' && f.verified) met = f.simFpm < 150;
-    if(job.bonus.auto==='fpm' && !f.verified) met = f.landing==='butter' || (f.landing==='smooth' && !!f.bonus);
+    if(job.bonus.auto==='fpm' && f.verified && !f.watched) met = f.simFpm < 150;
+    if(job.bonus.auto==='fpm' && (!f.verified || f.watched)) met = f.landing==='butter' || (f.landing==='smooth' && !!f.bonus);
     if(job.bonus.auto==='block') met = f.block <= plan(job).est*1.1 + 2;
     out.bonusMet = met;
     if(met){ const amt = job.company ? Math.round(job.bonus.amt*2.6) : job.bonus.amt; txn(st, amt, 'Tips & bonuses', 'Bonus objective'); out.pay += amt; s.bonus=(s.bonus||0)+1; out.notes.push(`Bonus objective met: ${job.bonus.text.replace(/\.$/,'')}. +${money(amt)}.`); }
@@ -10187,7 +10188,7 @@ STORY.push({id:'SX1',arc:'Epilogue',title:`The First Box`,chars:['dez'],req:{aft
   hook:`Dez finally tells you what was in the first box.`,
   recap:`You flew Dez's first box back to Anguilla, and he told you what was in it.`,
   brief:[`Dez is waiting at the old Coral Wing hangar with the same box you flew to Anguilla on your very first day. Same handwriting on the lid. "I owe you a story, rookie," he says. "And a flight. Same route."`,`Halfway across, he opens it. Inside: a logbook, a set of wings, and a photo of a younger Dez in a pilot's uniform. "I lost my license for flying for a man like Castillo. I wanted to see if you'd make it out. You did."`],
-  teach:[`Same Cessna, same short hop, same runway. Fly it like it's your first day, because for Dez it sort of is.`],
+  teach:[`Same short hop, same runway. Fly it like it's your first day, because for Dez it sort of is.`],
   out:{good:`Dez pins his old wings on your shirt on the ramp at Anguilla. Neither of you says anything for a while.`,ok:`Dez leaves the box on your seat. The logbook's last entry is dated twenty years ago. There's space for one more.`,bad:`A bumpy landing. Dez laughs harder than you've ever heard him laugh. "Some things never change."`},rep:{dez:10}});
 
 AFTER_RENDER.push(function secretChapter(){ const st=S.st; if(S.view!=='story'||!st) return; const main=document.querySelector('main'); if(!main||main.querySelector('.sx1')) return; const av=storyAvailable(st); const m=av.find(x=>x.id==='SX1'); if(!m) return;
@@ -11225,7 +11226,7 @@ const SCENE8={office:officeArt, bar:barArt, miami:miamiArt};
 /* ---- 2. regular clients ---- */
 const REGULARS=[['baptiste','Mrs. Baptiste','a retired schoolteacher who visits her grandchildren'],['ortiz','Dr. Mendes','a doctor who runs clinics on the small islands'],['lin','Mr. Lin','a hotel owner who never stops checking his phone'],['moreau','The Ashby family','two parents, three kids, too many suitcases'],['silva','Captain Silva','a retired airline captain who watches every landing']];
 GEN_JOB_STEPS.push(function regulars(st, L){ if(!L || st.flights<4) return L; const R=r8(); if(L.some(j=>j.regular)) return L; const pax=L.filter(j=>!j.network && j.kind!=='story' && (j.pax||0)>0 && !j.lesson && !j.side && !j.checkout && !j.urgent && !['checkout','medevac_jet','airline','rig','crewswap','vet','doctor','school','cricket','team','band','film','surveyor','record'].includes(j.arch)); if(!pax.length) return L;
-  const j=pax[hashStr('reg'+st.day)%pax.length]; let c=REGULARS[hashStr('who'+st.day)%REGULARS.length]; if(c[0]==='moreau' && (j.pax||0)<3) c=REGULARS[0]; const n=R.reg[c[0]]||0; j.regular=c[0]; j.client=c[1]; if(c[0]!=='moreau'){ j.pax=1; j.cargo=Math.min(j.cargo||0, 60); } j.cat='pax'; j.pay=Math.round(j.pay*(1+Math.min(n,5)*0.03)/10)*10;
+  const j=pax[hashStr('reg'+st.day)%pax.length]; let c=REGULARS[hashStr('who'+st.day)%REGULARS.length]; if(c[0]==='moreau' && ((AC[j.ac]&&AC[j.ac].pax)||0)<5) c=REGULARS[0]; const n=R.reg[c[0]]||0; j.regular=c[0]; j.client=c[1]; if(c[0]!=='moreau'){ j.pax=1; j.cargo=Math.min(j.cargo||0, 60); } else { j.pax=5; if(typeof plan==='function'){ let p=plan(j); if(p.over>0){ j.cargo=Math.max(0,(j.cargo||0)-p.over-20); } } } j.cat='pax'; j.pay=Math.round(j.pay*(1+Math.min(n,5)*0.03)/10)*10;
   /* a regular is the whole job, not a name pasted on top of someone else's story */
   const isl=AP[j.to]?AP[j.to].isl:j.to; j.title=j.local?`A scenic hour for ${c[1]}`:`${c[1]} to ${isl}`; j.label='Regular client';
   j.paras=[n?`${c[1]} asked for you by name${n>=3?', again':''}. ${n>=3?'"My favorite pilot."':'"The one with the smooth landings."'}`:`A new client: ${c[1]}, ${c[2]}. Fly well and they'll ask for you again.`, j.local?`A loop around the island and back. Keep it smooth.`:`They need to be on ${isl} today. Nothing fancy: on time, smooth, and a landing they won't spill their coffee on.`]; return L; });
@@ -14056,6 +14057,8 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function islandErrands
   if(j.arch==='cricket'){ const ok=[j.from,j.to].every(k=>AP[k]&&CRICKET_C.has(AP[k].c)); if(!ok) return false;
     const raw=AP[j.from].isl, sh=shortPlace(j.from); if(raw!==sh){ const fix=t=>typeof t==='string'?t.split(raw+' cricket').join(sh+' cricket'):t; j.client=fix(j.client); if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); } }
   if(j.arch==='medevac_jet'){ const big=k=>CITY_HOSPITAL.has(k) || (AP[k]&&['FL','LONG'].includes(AP[k].r)) || ['MMUN','MPTO'].includes(k); if(!big(j.to) || big(j.from)) return false; }
+  if(j.kind==='gen' && !j.network && !j.urgent && !j.airline && !j.lesson && (j.pax||0)>0 && j.dep!=null && !['medevac_jet','crewswap','airline','rig'].includes(j.arch)){ const m=((j.dep%1440)+1440)%1440; if(m>=1380 || m<330) return false; }
+  { const CAP={catch:250,chef:250,priest:120,vet:150,mail:200,radio:300,turtle:200,school:250,kite:300,band:250,divers:350,doctor:300}; const cap=CAP[j.arch]; if(cap && !j.regular && !j.local && AP[j.from] && AP[j.to] && distNm(AP[j.from],AP[j.to])>cap) return false; }
   if(j.arch==='aog'){ const a=AP[j.to]; if(!a || a.water || longestRwy(a)<5000) return false; }
   if(!j.network && !j.lesson && j.dep!=null && ['TFFJ','TNCS'].some(k=>k===j.from||k===j.to) && (isNight(j.dep) || isNight(j.dep+(j.est||30)))) return false;
   if(j.arch==='radio'){ const a=AP[j.to]; if(!a || ['FL','CAM','LONG'].includes(a.r) || CITY_HOSPITAL.has(j.to)) return false; j.client=`Radio ${shortPlace(j.to)}`;
