@@ -48,7 +48,7 @@ function forecastHTML(st){ const t=stormOn(st.day), m=stormOn(st.day+1);
 /* ---- 5. long legs: near the edge of the plane's range, the briefing names a fuel stop on the way ---- */
 GEN_JOB_STEPS.push(function longLegs(st, L){ if(!L) return; for(const j of L){ const a=AC[j.ac]; if(!a || j.local || j.fuelStop || !AP[j.from] || !AP[j.to]) continue; const d=distNm(AP[j.from],AP[j.to]); if(d < a.range*0.6) continue;
     const mid={lat:(AP[j.from].lat+AP[j.to].lat)/2, lon:(AP[j.from].lon+AP[j.to].lon)/2}; const c=Object.keys(AP).filter(k=>k!==j.from&&k!==j.to&&!AP[k].water&&longestRwy(AP[k])>=a.rwy).map(k=>({k,d:distNm(mid,AP[k])})).sort((x,y)=>x.d-y.d)[0];
-    if(!c) continue; j.fuelStop=c.k; j.pay=Math.round(j.pay*1.1/10)*10; j.paras=(j.paras||[]).concat([`It's a long leg for the ${a.n}: ${Math.round(d)} of its ${a.range} nm. Carry full fuel and reserves, and know that ${AP[c.k].isl} (${c.k}) is on the way if you need it.`]); }
+    if(!c) continue; j.fuelStop=c.k; j.pay=Math.round(j.pay*1.1/10)*10; j.paras=(j.paras||[]).concat([`It's a long leg for the ${a.n}: ${Math.round(d)} of its ${a.range} nm. Carry full fuel and reserves, and know that ${typeof placeName==='function'?placeName(c.k):AP[c.k].isl} (${c.k}) is on the way if you need it.`]); }
   return L; });
 
 /* ---- 6. night runs: customs is thinner after dark ---- */

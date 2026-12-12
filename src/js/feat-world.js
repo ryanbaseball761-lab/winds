@@ -242,7 +242,7 @@ function foTrait(){ const w=twW(); if(!crewHas(S.st,'fo')) return null; if(!w.fo
 /* =====================================================================
    AFTER EACH FLIGHT
    ===================================================================== */
-AFTER_RESULT.push(function worldAfterFlight(st, job, f, res, was){ if(job.practice) return; const o=st.last&&st.last.out; const c=crime(st); const isl=islOf(job.to);
+AFTER_RESULT.push(function worldAfterFlight(st, job, f, res, was){ if(job.practice) return; const o=st.last&&st.last.out; const c=crime(st); const isl=islOf((f&&f.landedAt&&AP[f.landedAt])?f.landedAt:job.to);
   // islands
   if(res.crash) islBump(isl,-6);
   else { const g=res.grade; islBump(isl, g==='A'?3:g==='B'?2:g==='C'?1:g==='F'?-2:0); if(job.network) islBump(isl,-4);
