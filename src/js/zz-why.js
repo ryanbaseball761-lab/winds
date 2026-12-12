@@ -74,8 +74,8 @@ try{ if(typeof briefDyn==='function'){
 /* "on Florida (Miami)" and "on Mayagüez, Puerto Rico" read badly: places that aren't small islands are "in" the town */
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeWords(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/[(,]/.test(isl)) continue; const town=/\(([^)]+)\)/.test(isl) ? isl.match(/\(([^)]+)\)/)[1] : isl.split(',')[0].trim(); const esc=isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); const rx=new RegExp('\\bon '+esc,'g'); if(Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(rx,(/Island|\bCay\b/.test(town)?'on ':'in ')+town):p); }
     if((j.dep||0)>=720 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/the morning mail/g,'the mail').replace(/at breakfast/g,'this morning'):p);
-    if((j.dep||0)>=1080 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/The skipper wants them aboard by sunset\./,'The skipper wants them aboard tonight.').replace(/ and be back on the ground before dark\./,' and keep the turns gentle: it\'s dark out there.').replace(/this afternoon/g,'tonight'):p);
-    if((j.pax||0)===1 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/\bVisitors from ([^ ]+(?: [A-Z][a-z]+)?) booked/,'A visitor from $1 booked'):p); } return L; });
+    if(((j.dep||0)>=1080 || (j.dep||0)+(j.est||0)>=1050) && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/The skipper wants them aboard by sunset\./,'The skipper wants them aboard tonight.').replace(/ and be back on the ground before dark\./,' and keep the turns gentle: it\'s dark out there.').replace(/this afternoon/g,'tonight'):p);
+    if((j.pax||0)===1 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/\bVisitors from ([^ ]+(?: [A-Z][a-z]+)?) booked/,'A visitor from $1 booked'):p); if((j.pax||0)===1 && typeof j.client==='string') j.client=j.client.replace(/ and friends$/,''); } return L; });
 /* Dez is "away" while he sits in a cell waiting for his bail hearing, too (after The Rat, before his chapter) */
 (function(){ if(typeof castGone!=='function') return; const base=castGone; castGone=function(st, who){ try{ if(who==='dez' && st && st.story && st.story.done && st.story.done.CR11 && !st.story.done.CR12) return true; }catch(_){} return base.apply(this, arguments); }; })();
 /* Dez's box: "you made it out" only if you did */
@@ -128,7 +128,7 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function townsIn(st, L
   const e=isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); const rx=new RegExp('\\b([Oo])n (the island of )?'+e,'g'); const fix=s=>typeof s==='string'?s.replace(rx,(m,o)=>(o==='O'?'In ':'in ')+isl):s;
   if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); j.title=fix(j.title); if(j.blurb) j.blurb=fix(j.blurb); if(j.client) j.client=fix(j.client); } } return L; });
 /* sightseeing, proposals, photo surveys, location scouting and kitesurf runs need daylight: none departing after dark */
-const DAYLIGHT_ARCH=new Set(['sunset','proposal','surveyor','film','kite','school']);
+const DAYLIGHT_ARCH=new Set(['sunset','proposal','surveyor','film','kite','school','honeymoon','vet','turtle','realestate']);
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function daylightWork(st, L){ if(!L) return L; return L.filter(j=>j.lesson || !(DAYLIGHT_ARCH.has(j.arch) && j.dep!=null && (isNight(j.dep) || isNight(j.dep+(j.est||60))))); });
 /* the same for towns that come from "Country (Town)" names: "in Kingston", "in San Juan", "in Nassau" */
 const TOWNS_IN=['Castries','Vieux Fort','San Juan','Punta Cana','Santo Domingo','Puerto Plata','La Romana','Montego Bay','Kingston','Nassau','Fort Lauderdale','Miami','West Palm Beach','Key West','Cancún','Liberia','Teterboro','Roosevelt Roads'];
@@ -175,7 +175,7 @@ AFTER_RENDER.push(function ngFresh(){ const st=S.st; if(!st) return; const c=cri
   w.ngReset=c.ng; const keep=new Set(['b1']); (typeof PHONE_POOL!=='undefined'?PHONE_POOL:[]).forEach(p=>{ if(!keep.has(p.id)) delete w.phone.seen[p.id]; });
   w.st2={}; w.st2p={}; w.halcon={w:0,l:0}; w.gz={}; w.loan=null; try{ save(); }catch(_){} });
 /* jobs whose departure moves after the weather was drawn (night drops) keep the right "calm" label */
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function calmLabel(st, L){ if(!L) return L; for(const j of L){ const w=j.wx; if(!w || j.dep==null) continue; const mm=j.dep%1440; if(w.key==='tstorm'){ w.n=(mm>=660&&mm<1080)?'Afternoon thunderstorms':(mm>=1080&&mm<1260)?'Evening thunderstorms':(mm>=300&&mm<660)?'Morning thunderstorms':'Night thunderstorms'; continue; } if(w.key==='trades'){ w.n=(mm>=360&&mm<1140)?'Classic trade-wind day':'Classic trade-wind night'; continue; } if(w.key!=='calm') continue; const m=j.dep%1440; w.n = (m<660 && m>=300) ? 'Calm, glassy morning' : (m<1080 && m>=660) ? 'Calm, glassy afternoon' : (m>=1080 && m<1260) ? 'Calm, glassy evening' : 'Calm, still night'; } return L; });
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function calmLabel(st, L){ if(!L) return L; for(const j of L){ const w=j.wx; if(!w || j.dep==null) continue; const mm=j.dep%1440; if(w.key==='tstorm'){ w.n=(typeof isNight==='function'&&isNight(j.dep)&&mm>=900)?'Evening thunderstorms':(mm>=660&&mm<1080)?'Afternoon thunderstorms':(mm>=1080&&mm<1260)?'Evening thunderstorms':(mm>=300&&mm<660)?'Morning thunderstorms':'Night thunderstorms'; continue; } if(w.key==='trades'){ w.n=(typeof isNight==='function'?!isNight(j.dep):(mm>=360&&mm<1140))?'Classic trade-wind day':'Classic trade-wind night'; continue; } if(w.key!=='calm') continue; const m=j.dep%1440; w.n = (m<660 && m>=300) ? 'Calm, glassy morning' : (m<1080 && m>=660) ? 'Calm, glassy afternoon' : (m>=1080 && m<1260) ? 'Calm, glassy evening' : 'Calm, still night'; } return L; });
 /* jobs whose story names a time of day leave at a time that fits it: the morning mail in the morning, the eye surgeon
    before his 7 a.m. clinic, tonight's fish before tonight, this afternoon's deal before the afternoon */
 const ARCH_WINDOW={doctor:[300,540], vip_ceo:[360,840], catch:[420,1050], chef:[420,1050], band:[420,1140], mail:[300,720], rosa:[300,660], vip_celeb:[240,480], sail:[360,1020], election:[420,1140], divers:[420,960]};
@@ -236,3 +236,26 @@ window.addEventListener('click', e=>{ const b=e.target.closest('[data-act="crime
 (function(){ try{ const E=SCEN.rough_engine; if(!E) return; const base=E.book.slice();
   const twin=()=>{ const st=S&&S.st; const j=st&&((st.active&&st.active.job)||(st.last&&st.last.job)); return !!j && (['GOOSE','DC3','DHC6','KA350','DA62'].includes(j.ac) || (AC[j.ac]&&AC[j.ac].cls==='twin')); };
   Object.defineProperty(E,'book',{get(){ return twin() ? [`Fly the airplane first: hold blue line (Vyse), keep it straight with rudder and trim.`, `Run the rough-engine checklist on the sick engine: mixture, fuel selector and magnetos. If it gets worse, shut it down and feather it.`, base[2], `Plan your arrival for one engine: a longer runway, a wider pattern and no go-around if you can help it.`] : base; }, configurable:true}); }catch(_){} })();
+/* London, Paris, New York, Chicago, Atlanta: no island errands there (yacht crews, dive shops, coastline surveys, steel bands, turtle releases) */
+const FAR_OK=new Set(['mainland','airline','aog','vip_ceo','vip_celeb','celebrity','medevac_jet','ferry','lost']);
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function farAwayJobs(st, L){ if(!L) return L; return L.filter(j=>{ if(j.lesson || (j.kind!=='gen' && !j.network)) return true; const far=[j.from,j.to].some(k=>AP[k]&&AP[k].r==='LONG'); return !far || (!j.network && FAR_OK.has(j.arch)); }); });
+/* city names take "in", and the long-haul airports read as their city ("in JFK" -> "in New York") */
+const PLACE_CITY=['Atlanta','Paris','Amsterdam','Madrid','Belize City','Panama City','New York','Chicago','London','Teterboro'];
+const PLACE_ALIAS={"JFK":'New York',"O'Hare":'Chicago',"Gatwick":'London'};
+function placeTidyText(t){ if(typeof t!=='string') return t;
+  t=t.replace(/\b(on|in) (JFK|O'Hare|Gatwick)\b/g,(m,p,a)=>'in '+PLACE_ALIAS[a]);
+  for(const c of PLACE_CITY) t=t.replace(new RegExp('\\bon '+c.replace(/[.']/g,'\\$&')+'\\b','g'),'in '+c);
+  return t; }
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeTidy(st, L){ if(!L) return L; for(const j of L){ j.title=placeTidyText(j.title); j.client=placeTidyText(j.client); if(Array.isArray(j.paras)) j.paras=j.paras.map(placeTidyText); } return L; });
+/* island errands that only fit some places */
+const CRICKET_C=new Set(['SXM','AIA','KNA','ATG','MSR','DMA','LCA','BRB','VCT','GRD','TTO','VIR','VGB','JAM','CYM','TCA','BHS','GBR']);
+const CITY_HOSPITAL=new Set(['TJSJ','TJIG','MDSD','MDJB','MDST','MKJP','MKTP','MKJS','MYNN','MYGF','TTPP','TBPB','TFFR','TFFF','MWCR','MBPV','TNCC','TNCA','TLPC']);
+function shortPlace(code){ const s=String((AP[code]&&AP[code].isl)||code); const m=s.match(/\(([^)]+)\)/); return (m?m[1]:s.split(',')[0]).trim(); }
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function islandErrands(st, L){ if(!L) return L; return L.filter(j=>{
+  if(j.arch==='cricket'){ const ok=[j.from,j.to].every(k=>AP[k]&&CRICKET_C.has(AP[k].c)); if(!ok) return false;
+    const raw=AP[j.from].isl, sh=shortPlace(j.from); if(raw!==sh){ const fix=t=>typeof t==='string'?t.split(raw+' cricket').join(sh+' cricket'):t; j.client=fix(j.client); if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); } }
+  if(j.arch==='medevac_jet'){ const big=k=>CITY_HOSPITAL.has(k) || (AP[k]&&['FL','LONG'].includes(AP[k].r)) || ['MMUN','MPTO'].includes(k); if(!big(j.to) || big(j.from)) return false; }
+  if(j.arch==='radio'){ const a=AP[j.to]; if(!a || ['FL','CAM','LONG'].includes(a.r) || CITY_HOSPITAL.has(j.to)) return false; j.client=`Radio ${shortPlace(j.to)}`;
+    if(!CRICKET_C.has(a.c) && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace('no cricket commentary', ['PRI','DOM'].includes(a.c)?'no baseball scores':'no football commentary'):p); }
+  if(j.arch==='medical'){ const a=AP[j.to]; if(!a || ['FL','CAM','LONG'].includes(a.r) || CITY_HOSPITAL.has(j.to)) return false; }
+  return true; }); });

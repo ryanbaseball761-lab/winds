@@ -148,7 +148,7 @@ function mktRoll(st){ const w=twW(); if(mktNow()) return; if(w.mktNext && st.day
   const isl=islands[Math.floor(r()*islands.length)]||'Antigua';
   const reg=m.reg ? m.reg[Math.floor(r()*m.reg.length)] : null;   // storms hit any of their regions, not always the first
   const regName={LEE:'the Leeward Islands',WIN:'the Windward Islands',VI:'Puerto Rico and the Virgin Islands'}[reg||'']||'';
-  w.mkt={id:m.id, isl:m.isl?isl:null, reg, until:st.day+6, text:m.txt(m.isl?String(isl).replace(/\s*\(.*?\)/,''):regName)}; w.mktNext=st.day+9;
+  w.mkt={id:m.id, isl:m.isl?isl:null, reg, until:st.day+6, text:m.txt(m.isl?(x=>{ const q=x.match(/^(.*?)\s*\((.*?)\)(.*)$/); if(!q) return x; if(q[3]) return q[1]+q[3]; if(/^Tortola/.test(q[1])) return 'Tortola'; return q[2]+', '+q[1]; })(String(isl)):regName)}; w.mktNext=st.day+9;
   phonePush({from:m.from, text:w.mkt.text, generic:1}); }
 function mktHit(job){ const e=mktNow(); if(!e) return null; const m=MKT.find(x=>x.id===e.id); const ap=AP[job.to]; if(!ap||!m) return null;
   const where = e.isl ? ap.isl===e.isl : ap.r===e.reg; if(!where) return null; if(m.cats && !m.cats.includes(job.cat) && !(m.cats.includes('vip')&&job.vip)) return null; return m; }
@@ -398,7 +398,7 @@ const BUSH_RUNS = {
 };
 function bushJob(st){ const acs=eligibleAircraft(st).filter(k=>['stol','bush'].includes(AC[k].cls)); if(!acs.length) return null; const acId=acs[Math.floor(Math.random()*acs.length)], a=AC[acId];
   const dests=BUSH_STRIPS.filter(k=>k!==st.loc && AP[k] && apOk(st,k,acId) && distNm(AP[st.loc],AP[k])<=Math.min(160,(a.range||300)*0.75)); if(!dests.length) return null;
-  const to=dests[Math.floor(Math.random()*dests.length)], len=Math.max(...AP[to].rw.map(r=>r[1])), R=BUSH_RUNS[to]||{t:`Supplies for ${AP[to].isl}`, c:`${AP[to].isl} general store`, p:`Whatever the ferry couldn't take this week.`};
+  const to=dests[Math.floor(Math.random()*dests.length)], len=Math.max(...AP[to].rw.map(r=>r[1])), R=BUSH_RUNS[to]||{t:`Supplies for ${AP[to].isl}`, c:`${(typeof shortPlace==='function'?shortPlace(to):AP[to].isl)} general store`, p:`Whatever the ferry couldn't take this week.`};
   const dep=Math.round((st.clock+20+Math.floor(Math.random()*180))/5)*5;
   const job={ id:uid(), kind:'gen', arch:'bush', label:'Bush run', cat:'cargo', bush:true, from:st.loc, to, local:false, tourNm:0, ac:acId, pax:0, cargo:200+Math.floor(Math.random()*5)*60, dep:Math.max(dep, isNight(dep)?st.clock+20:dep), wx:genWx(st,to,null,dep), urgent:false, vip:false, airline:false, company:false };
   let p=plan(job); if(p.over>0){ job.cargo=Math.max(60, job.cargo-p.over-20); p=plan(job); } if(p.over>0 || !p.range) return null;
