@@ -21,7 +21,7 @@ const log=await p.evaluate(async(PICK)=>{ const W=ms=>new Promise(r=>setTimeout(
     if(document.documentElement.scrollWidth>innerWidth+2) issues.push(where+': page wider than window');
     if(document.querySelectorAll('.cut').length>1) issues.push(where+': two cutscenes stacked');
     const tc=document.querySelectorAll('#toasts > *').length; if(tc>3) issues.push(where+': '+tc+' toasts on screen'); };
-  let grind=0; for(let step=0; step<400; step++){
+  let grind=0, lastDone=-1; for(let step=0; step<600; step++){
     const st=S.st; check('step '+step+' '+S.view+(st.active?' '+st.active.job.title:'')); const c=crime(st); if(c.ending) { L.push('ENDING '+c.ending); break; }
     await clickCuts();
     if(st.active){ S.view='flight'; render(); await W(100); const sk=q('[data-act="test-skip"]'); if(!sk){ L.push('no skip button at '+st.active.job.title+' started='+!!st.active.started); const sf=q('[data-act="start-flight"],[data-act="start"]'); if(sf){ sf.click(); await W(200); continue; } break; } sk.click(); await W(400); await clickCuts();
@@ -35,7 +35,7 @@ const log=await p.evaluate(async(PICK)=>{ const W=ms=>new Promise(r=>setTimeout(
       continue; }
     // a chapter can wait for a license or hours: book a checkride on the Pilot page, or fly an ordinary job to build hours
     S.view='pilot'; render(); await W(100); const ck=q('main [data-act="book-check"]:not([disabled])'); if(ck){ L.push('checkride: '+ck.textContent.trim().slice(0,40)); ck.click(); await W(300); await clickCuts(); if(S.st.active){ grind=0; continue; } }
-    if(grind<60){ S.view='board'; render(); await W(100); const ac=[...document.querySelectorAll('main [data-act="accept"]:not([disabled])')].find(b=>b.offsetParent); if(ac){ grind++; ac.click(); await W(300); await clickCuts(); if(S.st.active) continue; } }
+    const done=mainChapters().filter(m=>S.st.story.done[m.id]).length; if(done!==lastDone){ lastDone=done; grind=0; } if(grind<60){ S.view='board'; render(); await W(100); const ac=[...document.querySelectorAll('main [data-act="accept"]:not([disabled])')].find(b=>b.offsetParent); if(ac){ grind++; ac.click(); await W(300); await clickCuts(); if(S.st.active) continue; } }
     S.view='story'; render(); await W(100);
     L.push('stuck: '+(q('main')||{}).innerText.slice(0,1500).replace(/\s+/g,' ')+' || buttons: '+[...document.querySelectorAll('main button')].filter(b=>b.offsetParent).map(b=>b.textContent.trim().slice(0,30)+'['+(b.dataset.act||'')+']'+(b.disabled?'(off)':'')).join(', ')); break; }
   // duplicates
@@ -43,7 +43,7 @@ const log=await p.evaluate(async(PICK)=>{ const W=ms=>new Promise(r=>setTimeout(
   const dups=Object.entries(bySig).filter(([k,v])=>v.length>1).map(([k,v])=>k+' ×'+v.length);
   const stacked=cuts.filter(c=>c.stacked>1).length;
   const toastDup=Object.entries(seenToasts).filter(([k,v])=>v>2).map(([k,v])=>k.slice(0,60)+' ×'+v);
-  const ignored=calls.filter(c=>!c.shown).map(c=>c.sig+' @'+c.view);
+  const shownSigs=cuts.map(c=>c.sig.slice(0,40)); const ignored=[...new Set(calls.filter(c=>!c.shown && !shownSigs.includes(c.sig.slice(0,40))).map(c=>c.sig+' @'+c.view))];   // a scene that waited its turn and then played is fine
   const jt={}; (S.st.journal||[]).forEach(j=>{ const k=(j.t||j.title||'')+'|'+String(j.b||j.text||'').slice(0,40); jt[k]=(jt[k]||0)+1; }); const journalDup=Object.entries(jt).filter(([k,v])=>v>1).map(([k,v])=>k.slice(0,60)+' ×'+v);
   const nt={}; (S.notifs||[]).forEach(n=>{ nt[n.m]=(nt[n.m]||0)+1; }); const notifDup=Object.entries(nt).filter(([k,v])=>v>1).map(([k,v])=>k.slice(0,60)+' ×'+v);
   const led={}; fin(S.st).ledger.forEach(x=>{ const k=x.d+'|'+x.t+'|'+x.c+'|'+x.m+'|'+x.a; led[k]=(led[k]||0)+1; }); const ledgerDup=Object.entries(led).filter(([k,v])=>v>1 && !/Hangar|Fuel|Interest|parking|Crew|wages/i.test(k)).map(([k,v])=>k.slice(0,80)+' ×'+v);
