@@ -11,7 +11,7 @@ const TRAITS = {
 function makeManifest(job){
   if(!job.pax || job.pax>9 || job.airline || job.kind==='check' || job.kind==='story' || job.story) return null; /* story flights carry the cast, not random strangers */
   const R=rng(hashStr(job.id||job.title)); const pickR=a=>a[Math.floor(R()*a.length)];
-  const pool = job.vip ? ['vip','business','photo','nervous'] : job.urgent ? ['business','nervous','sleeper','kid'] : job.arch==='honeymoon' ? ['photo','sleeper','nervous'] : job.local ? ['photo','kid','elder','nervous'] : ['nervous','photo','sleeper','business','kid','elder'];
+  const pool = job.vip ? ['vip','business','photo','nervous'] : job.urgent ? ['business','nervous'] : job.arch==='honeymoon' ? ['photo','sleeper','nervous'] : job.local ? ['photo','kid','elder','nervous'] : ['nervous','photo','sleeper','business','kid','elder'];
   const out=[]; for(let i=0;i<job.pax;i++){ out.push({name:`${pickR(NAMES.first)} ${pickR(NAMES.last)}`, seat:`${Math.floor(i/2)+1}${i%2?'B':'A'}`, trait:pickR(pool)}); }
   return out;
 }
@@ -28,7 +28,7 @@ function paxVerdict(p, job, f, res, t){
   if(p.trait==='sleeper'){ s = fpm<200 ? 5 : 3; line = s===5?`"Slept the whole way. Perfect."`:`"Woke up on landing. Rude, but fine."`; }
   if(p.trait==='business'){ s = late ? 2 : 5; line = late?`"I missed the first ten minutes of my meeting."`:`"Early. I like you."`; }
   if(p.trait==='kid'){ s = 5; line = fpm>350?`"That bump was the BEST part!"`:`"Can we go again? Can we? Please?"`; }
-  if(p.trait==='elder'){ s = res.grade==='A'?5:res.grade==='B'?4:3; line = s===5?`"Textbook. Your instructor did a good job."`:`"Not bad. Watch your speed on final, son."`; }
+  if(p.trait==='elder'){ s = res.grade==='A'?5:res.grade==='B'?4:3; line = s===5?`"Textbook. Your instructor did a good job."`:`"Not bad. Watch your speed on final, young one."`; }
   if(p.trait==='vip'){ s = res.grade==='A' && comfort>=90 ? 5 : res.grade<='B' ? 4 : 2; line = s===5?`"Flawless. I'll ask for you next time."`:s===4?`"Acceptable."`:`"My assistant will be in touch."`; }
   return {s, line};
 }

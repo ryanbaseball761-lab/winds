@@ -1837,7 +1837,7 @@ function makeReview(st, job, f, res){
 /* ---------- achievements ---------- */
 const ACH = [
   {id:'first',n:`Wheels Up`,d:`Complete your first flight.`,t:s=>(s.log||[]).length>=1},
-  {id:'butter1',n:`Butter Club`,d:`Land under 100 fpm.`,t:s=>s.stats.butter>=1},
+  {id:'butter1',n:`Butter Club`,d:`Make a butter landing (the softest grade: under 110 fpm on Standard).`,t:s=>s.stats.butter>=1},
   {id:'butter5',n:`Silk`,d:`Five butter landings.`,t:s=>s.stats.butter>=5},
   {id:'streak5',n:`Hot Streak`,d:`Five A grades in a row.`,t:s=>(s.stats.aStreak||0)>=5},
   {id:'ap10',n:`Island Collector`,d:`Land at 10 different airports.`,t:s=>landedCount(s)>=10},
@@ -3734,7 +3734,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.61';
+const TW_VERSION = '0.99.62';
 
 /* ---------- live map ---------- */
 
@@ -4240,7 +4240,7 @@ const TRAITS = {
 function makeManifest(job){
   if(!job.pax || job.pax>9 || job.airline || job.kind==='check' || job.kind==='story' || job.story) return null; /* story flights carry the cast, not random strangers */
   const R=rng(hashStr(job.id||job.title)); const pickR=a=>a[Math.floor(R()*a.length)];
-  const pool = job.vip ? ['vip','business','photo','nervous'] : job.urgent ? ['business','nervous','sleeper','kid'] : job.arch==='honeymoon' ? ['photo','sleeper','nervous'] : job.local ? ['photo','kid','elder','nervous'] : ['nervous','photo','sleeper','business','kid','elder'];
+  const pool = job.vip ? ['vip','business','photo','nervous'] : job.urgent ? ['business','nervous'] : job.arch==='honeymoon' ? ['photo','sleeper','nervous'] : job.local ? ['photo','kid','elder','nervous'] : ['nervous','photo','sleeper','business','kid','elder'];
   const out=[]; for(let i=0;i<job.pax;i++){ out.push({name:`${pickR(NAMES.first)} ${pickR(NAMES.last)}`, seat:`${Math.floor(i/2)+1}${i%2?'B':'A'}`, trait:pickR(pool)}); }
   return out;
 }
@@ -4257,7 +4257,7 @@ function paxVerdict(p, job, f, res, t){
   if(p.trait==='sleeper'){ s = fpm<200 ? 5 : 3; line = s===5?`"Slept the whole way. Perfect."`:`"Woke up on landing. Rude, but fine."`; }
   if(p.trait==='business'){ s = late ? 2 : 5; line = late?`"I missed the first ten minutes of my meeting."`:`"Early. I like you."`; }
   if(p.trait==='kid'){ s = 5; line = fpm>350?`"That bump was the BEST part!"`:`"Can we go again? Can we? Please?"`; }
-  if(p.trait==='elder'){ s = res.grade==='A'?5:res.grade==='B'?4:3; line = s===5?`"Textbook. Your instructor did a good job."`:`"Not bad. Watch your speed on final, son."`; }
+  if(p.trait==='elder'){ s = res.grade==='A'?5:res.grade==='B'?4:3; line = s===5?`"Textbook. Your instructor did a good job."`:`"Not bad. Watch your speed on final, young one."`; }
   if(p.trait==='vip'){ s = res.grade==='A' && comfort>=90 ? 5 : res.grade<='B' ? 4 : 2; line = s===5?`"Flawless. I'll ask for you next time."`:s===4?`"Acceptable."`:`"My assistant will be in touch."`; }
   return {s, line};
 }
@@ -5965,7 +5965,7 @@ function showBeat(a,b,idx){ const r=showBeatBase(a,b,idx); beatTimer(b); try{ co
 
 /* ---- 6 + 9 + 13. network runs: night drops at closed strips, hot airports, rank rewards ---- */
 const DROP_STRIPS = ['TAPH','TUPA','TNCE','TRPG','TFFS','TFFM','TQPF','TNCS','MBGT','MYAN'];
-const RANK_PERKS = [[12,'Courier','Network runs unlocked'],[28,'Runner','One more network run a day, night runs pay +15%'],[45,'Lieutenant','Network runs in jets, +20% pay'],[65,'Partner','Airliner network runs, +30% pay'],[85,'Boss','Heat cools by 2 every new day']];
+const RANK_PERKS = [[12,'Courier','Castillo\'s people know your name'],[28,'Runner','Night drops pay +15%'],[45,'Lieutenant','A second network run a day, +20% pay'],[65,'Partner','Network runs pay +30%, and a third run a day from Power 70'],[85,'Boss','Heat cools by 2 every new day']];   /* what the code actually does at each rank */
 function rankMul(c){ return c.power>=65?1.3:c.power>=45?1.2:1; }
 
 
@@ -6993,6 +6993,7 @@ WHATS_NEW.unshift(['0.99.58','Jobs leave at times that fit their story: the morn
 WHATS_NEW.unshift(['0.99.59','Job details: no scorpionfish antivenom, no X-ray parts "in the cooler", vet calls are one-way like the job, ballot runs carry both officials, air ambulances don\'t all fly "tonight", relief flights only in hurricane season, and job briefs stop quoting Dez while he\'s locked up. Discreet VIP charters use their own famous names, not the celebrities you meet later. Arrival scenes no longer assume the doctor, chef or proposer\'s partner is a man or a woman. Personal texts from unknown numbers sit with People, not Business. Metric units now cover the cargo waybill and every pop-up. Plus "1 flights"-style plurals and a few name clashes.']);
 WHATS_NEW.unshift(['0.99.60','In-flight: the single-engine oil/alternator failure only happens in single pistons, cabin-pressure emergencies only in pressurized aircraft, "a passenger is a nurse" needs two passengers, and the U.S. Coast Guard only intercepts you near U.S. waters. Load sheet: no extra fish on fish runs, no champagne on air ambulances, and the shipper and passengers text what actually happened. Mari\'s night-circuits lesson is back (a filter from the last update hid it). The Money page and Profile agree on the season. Credit can\'t be farmed by borrowing and repaying in a loop. The map names every rating that opens more destinations. Plus spelling, the license number prefix and duplicate challenge names.']);
 WHATS_NEW.unshift(['0.99.61','The People tab matches the epilogue once the story is over. The aircraft guide now has real pages for the A330, DC-3, Goose, King Air and Twin Otter instead of borrowing ones that didn\'t fit. PC-12 and TBM reference speeds match the planning numbers. The last "Trade Winds" leftovers are gone from the license number, the profile card file name and Butter Cup codes (old codes still work). Plus profile-card plurals.']);
+WHATS_NEW.unshift(['0.99.62','The Pilot page shows the Instrument Rating as your next step again, instead of the Jet rating. Rank rewards and island perks describe what they really do. The glossary matches the game (hard landings, dirty money, the Butter Cup). Passenger manifests list the people the brief names: Mrs. Baptiste in 1A, the honeymooners, the vet. No "first flight (kid)" passengers on air ambulances, and the retired captain no longer calls you "son". The chapter card says who features in a chapter rather than claiming they\'re all aboard.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -8532,7 +8533,7 @@ function campaignCard(st){ const c=crime(st); const MC=mainChapters(); const ava
     body=`<div class="sc-next">
       <p class="sc-k">Chapter ${n}</p><h2>${esc(next.title)}</h2><p class="sc-hook">${esc(next.hook||'')}</p>
       <div class="sc-meta ro-strip"><div><small>Route</small><b class="mono">${esc(next.from)} → ${esc(next.to)}</b></div>${length?`<div><small>Flight</small><b class="mono">${length.replace(/<\/?span>/g,'')}</b></div>`:''}<div><small>Aircraft</small><b>${esc(AC[acN]?AC[acN].n:acN)}</b></div><div><small>Time of day</small><b>${esc({dawn:'At dawn',day:'In daylight',dusk:'At dusk',night:'At night'}[next.time]||'Any time')}</b></div></div>
-      ${who?`<div class="sc-whos"><small>With</small>${who}</div>`:''}
+      ${who?`<div class="sc-whos"><small>Featuring</small>${who}</div>`:''}
       <div class="sc-go">${pa.btn}${pa.note?`<span class="small muted">${pa.note}</span>`:''}</div></div>`; }
   else { const end={kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',home:'Coming Home'}[c.ending]||'The end'; body=`<div class="sc-next"><p class="sc-k">Story complete</p><h2>Ending: ${esc(end)}</h2><p class="sc-hook">${(typeof crime==='function'&&crime(S.st).ending==='witness')?'Years later your licenses came back, on probation. ':(typeof crime==='function'&&crime(S.st).ending==='ghost')?'Under your new name, you still fly. ':''}${(typeof afterStoryLine==='function')?afterStoryLine(S.st):'Side jobs and the Starling story are still out there.'}</p></div>`; }
   const artK=['ramp','hangar','office','villa','cockpit'][Math.max(0,ai)]||'ramp'; const art=(typeof SCENES!=='undefined'&&SCENES[artK])?SCENES[artK]():'';
@@ -8792,7 +8793,7 @@ function pilotFold(h){ const t=tpl(h); const main=t.content.querySelector('main'
   const folds=[];
   [...main.querySelectorAll('section, aside > *, :scope > div')].forEach(el=>{ const ht=headText(el); if(/^Achievements|^Personal records|^Score trend|^Landings|^Types flown/i.test(ht) && !folds.some(f=>f.contains(el)||el.contains(f))) folds.push(el); });
   const rungs=[...main.querySelectorAll('.rung')]; const locked=rungs.filter(r=>!r.classList.contains('earned') && !r.classList.contains('ready'));
-  const storyR=[RATINGS.JET&&RATINGS.JET.n, RATINGS.ATP&&RATINGS.ATP.n].filter(Boolean); const isStory=r=>storyR.some(n=>(r.textContent||'').includes(n)); const later=locked.filter(r=>!isStory(r)).slice(2).concat(locked.filter(isStory).slice(1)); const firstStory=locked.find(isStory), firstLocked=locked[0]; if(firstStory && firstLocked && firstStory!==firstLocked && firstLocked.parentNode) firstLocked.parentNode.insertBefore(firstStory, firstLocked); if(later.length){ const anchor=later[0].previousElementSibling; const d2=wrapDetails(later.map(r=>{ r.remove(); return r; }), `${later.length} more ratings later in your career`, 'later-ratings'); if(anchor) anchor.after(d2); }
+  const storyR=['IR','JET','ME','ATP'].map(k=>RATINGS[k]&&RATINGS[k].n).filter(Boolean); const isStory=r=>storyR.some(n=>(r.textContent||'').includes(n)); const later=locked.filter(r=>!isStory(r)).slice(2).concat(locked.filter(isStory).slice(1)); const firstStory=locked.find(isStory), firstLocked=locked[0]; if(firstStory && firstLocked && firstStory!==firstLocked && firstLocked.parentNode) firstLocked.parentNode.insertBefore(firstStory, firstLocked); if(later.length){ const anchor=later[0].previousElementSibling; const d2=wrapDetails(later.map(r=>{ r.remove(); return r; }), `${later.length} more ratings later in your career`, 'later-ratings'); if(anchor) anchor.after(d2); }
   const d=wrapDetails(folds.map(e=>{ e.remove(); return e; }), 'Achievements, landings and records'); if(d) main.appendChild(d);
   main.querySelectorAll('aside').forEach(as=>{ if(!as.children.length){ const g=as.parentElement; as.remove(); if(g) g.style.gridTemplateColumns='minmax(0,1fr)'; } });
   return t.innerHTML; }
@@ -9465,7 +9466,7 @@ AFTER_RESULT.push(function worldAfterFlight(st, job, f, res, was){ if(job.practi
   // the market
   const m=mktHit(job); if(m && m.heat && job.network && c.on){ crBump(c,'heat',m.heat); if(o) o.notes.push(`Customs crackdown in ${isl}: Heat +${m.heat}.`); }
   // aircraft history
-  if(job.ac && !res.crash){ const h=acHist(job.ac); h.f++; h.m+=Math.round(res.block||job.est||0); const fpm=f&&f.simFpm; if(fpm!=null){ if(h.best==null||fpm<h.best) h.best=fpm; if(fpm>600) h.hard++; } }
+  if(job.ac && !res.crash){ const h=acHist(job.ac); h.f++; h.m+=Math.round(res.block||job.est||0); const fpm=f&&f.simFpm; if(fpm!=null){ if(h.best==null||fpm<h.best) h.best=fpm; if(landingClass(fpm)==='hard') h.hard++; } }
   // first officer
   const t=foTrait(); if(t && o){ if(t.id==='chatty' && job.network && c.on){ crBump(c,'heat',1); }
     if(t.id==='sticky' && job.network && Math.random()<0.1){ const cut=Math.round(job.pay*0.05); c.dirty=Math.max(0,(c.dirty||0)-cut); o.notes.push(`Your first officer's bag looked heavier than his luggage allowance. ${money(cut)} is missing.`); }
@@ -10830,7 +10831,7 @@ AFTER_RESULT.push(function stormLanding(st, job, f, res){ if(!job.storm || res.c
   else o.notes.push(`Storm landings are hard. Scoring was a little more forgiving today.`); });
 
 /* ---- 5. island reputation unlocks perks ---- */
-const ISL_PERKS=[[15,'Local favorite: legit jobs here pay 5% more'],[30,'Friends on the ramp: customs here is easier on you']];
+const ISL_PERKS=[[15,'Local favorite: work here pays more the better they know you (up to +10%)'],[30,'Friends on the ramp: customs here is easier on you']];
 function islPerks(isl){ const r=islRep(isl); return ISL_PERKS.filter(p=>r>=p[0]).map(p=>p[1]); }
 GEN_JOB_STEPS.push(function islPerkPay(st, L){ if(!L) return L; const isl=islOf(st.loc); if(islRep(isl)<15) return L; for(const j of L){ if(!j.network && j.kind!=='story' && !j.islPerk){ j.islPerk=1; j.pay=Math.round(j.pay*1.05/10)*10; } } return L; });
 (function(){ const o=customsOdds; customsOdds=function(st, ap){ const p=o(st,ap); return p>0 && islRep(islOf(ap))>=30 ? Math.max(0.1, p-0.1) : p; }; })();
@@ -10969,7 +10970,7 @@ function r6(){ const w=twW(); w.r6=w.r6||{}; return w.r6; }
 const END_N={kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',home:'Coming Home'};
 
 /* ---- 1 + 18. glossary and keys ---- */
-const GLOSSARY=[['Heat','How much attention you\'re getting from customs and police. Network runs raise it; legit flying lowers it.'],['Power','Your standing in the network. High Power opens the Kingpin ending.'],['Dirty money','Network pay. Spending lots of it openly raises Heat. Clean it on the Money page.'],['Cleaning','Moving dirty money through a business so it\'s safe to spend. Costs a cut and takes days.'],['The network','Castillo\'s smuggling operation, and the runs it offers you.'],['Checkride','The flight test for a new rating. Pass it and the rating is yours.'],['Rating','A license to fly a type of aircraft or in a type of weather (IR = instruments, JET, ATP for airliners).'],['FBO','The private terminal at an airport, where charter passengers board.'],['Deadhead','Flying or riding somewhere with no paying job, just to reposition.'],['fpm','Feet per minute: how hard you touched down. Under 200 is lovely; over 600 is a hard landing.'],['Butter Cup','A landing contest at each airport. Softest touchdown wins.'],['Upkeep','Daily cost of planes you own or lease and the people who keep them flying.'],['Investigation','A customs operation at one airport for a few days. Expect searches there.'],['Grade','A to F for each flight: landing, tasks, timing and checklist.']];
+const GLOSSARY=[['Heat','How much attention you\'re getting from customs and police. Network runs raise it; legit flying lowers it.'],['Power','Your standing in the network. High Power opens the Kingpin ending.'],['Dirty money','Network pay. Holding a lot of it raises Heat every day until you clean it on the Money page.'],['Cleaning','Moving dirty money through a business so it\'s safe to spend. Costs a cut and takes days.'],['The network','Castillo\'s smuggling operation, and the runs it offers you.'],['Checkride','The flight test for a new rating. Pass it and the rating is yours.'],['Rating','A license to fly a type of aircraft or in a type of weather (IR = instruments, JET, ATP for airliners).'],['FBO','The private terminal at an airport, where charter passengers board.'],['Deadhead','Flying or riding somewhere with no paying job, just to reposition.'],['fpm','Feet per minute: how hard you touched down. On Standard, under 110 is a butter landing, under 220 is smooth, and 450 or more is hard.'],['Butter Cup','A landing contest at six famous approaches, Maho Beach to Saba. Softest touchdown wins.'],['Upkeep','Daily cost of planes you own or lease and the people who keep them flying.'],['Investigation','A customs operation at one airport for a few days. Expect searches there.'],['Grade','A to F for each flight: landing, tasks, timing and checklist.']];
 const KEYS=[['?','This help'],['Esc','Close a sheet or skip a scene'],['A','Auto-play in cutscenes'],['Enter / Space','Press the focused button'],['Tab','Move between buttons']];
 function helpSheet(){ twSheet('Help', `<h3 style="margin:0 0 8px">Words you'll see</h3><dl class="r6-gl">${GLOSSARY.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl><h3 style="margin:16px 0 8px">Keys</h3><dl class="r6-gl">${KEYS.map(([k,d])=>`<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(d)}</dd>`).join('')}</dl>`); }
 document.addEventListener('keydown', e=>{ if(e.key!=='?' || /INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'') || document.querySelector('.cut')) return; e.preventDefault(); helpSheet(); });
@@ -13973,6 +13974,13 @@ AFTER_RENDER.push(function metricLast(){ try{ if(!uiP().metric || typeof toMetri
   if(k==='reyes' && ['walk','ghost'].includes(e)) return 'Closed her file on you. Keeps a copy at home.';
   if(k==='reyes' && e==='home') return 'Still has your photo on a whiteboard, with a question mark.';
   return s; }; })();
+/* the manifest names the people the brief names: Mrs. Baptiste is in seat 1A on her own charter, and the honeymooners are
+   the honeymooners, not two strangers */
+(function(){ const base=makeManifest; makeManifest=function(job){ const M=base.apply(this, arguments); try{ if(!M || !M.length || !job.client) return M;
+  const c=String(job.client).replace(/\s*\(.*\)\s*$/,'').replace(/^((?:Dr\.|Mr\.|Mrs\.|Ms\.|Captain|Father|Chef)?\s*[A-ZÀ-Ý][^\s,]*(?: [A-ZÀ-Ý][^\s,]*){0,2}), [a-z][\w ]+$/,'$1').trim();
+  if(/^(The |Clinic|Post office|Restaurant|Airline|Caribbean |Name withheld|Island |Sea turtle|Your |A |An )/i.test(c) || /,/.test(c) || /\b(club|team|family|party|orchestra|school|crew|office|center|station|trust|fund|studio|group)\b/i.test(c)) return M;
+  const pair=c.match(/^(.+?)\s+(?:&|and)\s+(.+?)\s+(\S+)$/); if(pair && M.length>=2){ M[0].name=`${pair[1]} ${pair[3]}`; M[1].name=`${pair[2]} ${pair[3]}`; return M; }
+  if(/^[A-ZÀ-Ý][^\s,]*( [A-ZÀ-Ý][^\s,]*){1,3}$/.test(c)) M[0].name=c; }catch(_){} return M; }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

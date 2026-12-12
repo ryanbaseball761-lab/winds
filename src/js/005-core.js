@@ -132,7 +132,7 @@ function makeReview(st, job, f, res){
 /* ---------- achievements ---------- */
 const ACH = [
   {id:'first',n:`Wheels Up`,d:`Complete your first flight.`,t:s=>(s.log||[]).length>=1},
-  {id:'butter1',n:`Butter Club`,d:`Land under 100 fpm.`,t:s=>s.stats.butter>=1},
+  {id:'butter1',n:`Butter Club`,d:`Make a butter landing (the softest grade: under 110 fpm on Standard).`,t:s=>s.stats.butter>=1},
   {id:'butter5',n:`Silk`,d:`Five butter landings.`,t:s=>s.stats.butter>=5},
   {id:'streak5',n:`Hot Streak`,d:`Five A grades in a row.`,t:s=>(s.stats.aStreak||0)>=5},
   {id:'ap10',n:`Island Collector`,d:`Land at 10 different airports.`,t:s=>landedCount(s)>=10},

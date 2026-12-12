@@ -33,7 +33,7 @@ AFTER_RESULT.push(function stormLanding(st, job, f, res){ if(!job.storm || res.c
   else o.notes.push(`Storm landings are hard. Scoring was a little more forgiving today.`); });
 
 /* ---- 5. island reputation unlocks perks ---- */
-const ISL_PERKS=[[15,'Local favorite: legit jobs here pay 5% more'],[30,'Friends on the ramp: customs here is easier on you']];
+const ISL_PERKS=[[15,'Local favorite: work here pays more the better they know you (up to +10%)'],[30,'Friends on the ramp: customs here is easier on you']];
 function islPerks(isl){ const r=islRep(isl); return ISL_PERKS.filter(p=>r>=p[0]).map(p=>p[1]); }
 GEN_JOB_STEPS.push(function islPerkPay(st, L){ if(!L) return L; const isl=islOf(st.loc); if(islRep(isl)<15) return L; for(const j of L){ if(!j.network && j.kind!=='story' && !j.islPerk){ j.islPerk=1; j.pay=Math.round(j.pay*1.05/10)*10; } } return L; });
 (function(){ const o=customsOdds; customsOdds=function(st, ap){ const p=o(st,ap); return p>0 && islRep(islOf(ap))>=30 ? Math.max(0.1, p-0.1) : p; }; })();

@@ -253,7 +253,7 @@ AFTER_RESULT.push(function worldAfterFlight(st, job, f, res, was){ if(job.practi
   // the market
   const m=mktHit(job); if(m && m.heat && job.network && c.on){ crBump(c,'heat',m.heat); if(o) o.notes.push(`Customs crackdown in ${isl}: Heat +${m.heat}.`); }
   // aircraft history
-  if(job.ac && !res.crash){ const h=acHist(job.ac); h.f++; h.m+=Math.round(res.block||job.est||0); const fpm=f&&f.simFpm; if(fpm!=null){ if(h.best==null||fpm<h.best) h.best=fpm; if(fpm>600) h.hard++; } }
+  if(job.ac && !res.crash){ const h=acHist(job.ac); h.f++; h.m+=Math.round(res.block||job.est||0); const fpm=f&&f.simFpm; if(fpm!=null){ if(h.best==null||fpm<h.best) h.best=fpm; if(landingClass(fpm)==='hard') h.hard++; } }
   // first officer
   const t=foTrait(); if(t && o){ if(t.id==='chatty' && job.network && c.on){ crBump(c,'heat',1); }
     if(t.id==='sticky' && job.network && Math.random()<0.1){ const cut=Math.round(job.pay*0.05); c.dirty=Math.max(0,(c.dirty||0)-cut); o.notes.push(`Your first officer's bag looked heavier than his luggage allowance. ${money(cut)} is missing.`); }

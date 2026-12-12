@@ -21,7 +21,7 @@ function showBeat(a,b,idx){ const r=showBeatBase(a,b,idx); beatTimer(b); try{ co
 
 /* ---- 6 + 9 + 13. network runs: night drops at closed strips, hot airports, rank rewards ---- */
 const DROP_STRIPS = ['TAPH','TUPA','TNCE','TRPG','TFFS','TFFM','TQPF','TNCS','MBGT','MYAN'];
-const RANK_PERKS = [[12,'Courier','Network runs unlocked'],[28,'Runner','One more network run a day, night runs pay +15%'],[45,'Lieutenant','Network runs in jets, +20% pay'],[65,'Partner','Airliner network runs, +30% pay'],[85,'Boss','Heat cools by 2 every new day']];
+const RANK_PERKS = [[12,'Courier','Castillo\'s people know your name'],[28,'Runner','Night drops pay +15%'],[45,'Lieutenant','A second network run a day, +20% pay'],[65,'Partner','Network runs pay +30%, and a third run a day from Power 70'],[85,'Boss','Heat cools by 2 every new day']];   /* what the code actually does at each rank */
 function rankMul(c){ return c.power>=65?1.3:c.power>=45?1.2:1; }
 
 
