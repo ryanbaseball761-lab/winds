@@ -68,7 +68,7 @@ const TWISTS = [
   {id:'tip', w:6, fx:(st,c)=>{ const amt=Math.round((c.job.pay*rnd(0.5,1.5))/10)*10+100; txn(st,amt,'Gifts & windfalls','Plot twist'); return {title:`An envelope on the seat`, text:`After everyone has gone, you find an envelope tucked into the seat pocket. Inside: ${money(amt)} in cash and a note: "For the smoothest flight of my life. Don't spend it on fuel."`, cash:amt}; }, ok:c=>c.good && c.job.pax},
   {id:'forgot', w:4, fx:(st,c)=>{ addFollowup(st, { from:c.landed, to:c.job.from, ac:c.job.ac, pax:0, cargo:5, title:`The forgotten passport`, client:c.job.client||`Your passenger`, mult:1.6,
       paras:[`Your passenger from the last flight is standing at immigration on ${AP[c.landed].isl} with no passport. It's sitting in a hotel safe back on ${AP[c.job.from].isl}, and the hotel has agreed to send it to the airport.`,`Fly back, collect one small envelope from a very apologetic hotel manager, and the passenger buys you dinner. Probably.`] });
-      return {title:`"Have you seen my passport?"`, text:`Twenty minutes after landing, your passenger runs back across the ramp, pale. Their passport is still in the hotel safe on ${AP[c.job.from].isl}. They'll pay double if you can fetch it. Check the job board.`}; }, ok:c=>c.job.pax && !c.job.local},
+      return {title:`"Have you seen my passport?"`, text:`Twenty minutes after landing, your passenger runs back across the ramp, pale. Their passport is still in the hotel safe on ${AP[c.job.from].isl}. They'll pay double if you can fetch it. Check the job board.`}; }, ok:c=>c.job.pax && !c.job.local && AP[c.job.from] && AP[c.landed] && ZONE(AP[c.job.from].c)!==ZONE(AP[c.landed].c)},
   {id:'rebook', w:5, fx:(st,c)=>{ const dests=Object.keys(AP).filter(k=>k!==c.landed && !AP[k].water && allowedRegions(st).includes(AP[k].r) && apOk(st,k,c.job.ac) && distNm(AP[c.landed],AP[k])<AC[c.job.ac].range*0.6 && distNm(AP[c.landed],AP[k])>15); if(!dests.length) return null; const to=pick(dests);
       addFollowup(st, { from:c.landed, to, ac:c.job.ac, pax:c.job.pax||1, cargo:c.job.cargo||0, title:(n=>`${n} ${/&| and /.test(n)?'want':'wants'} you again`)((c.job.client||'Your client').split(/[,(]/)[0].trim()), client:c.job.client||`Your client`, mult:1.3,
         paras:[`Your last client loved the flight so much they cancelled the airline ticket for their next leg. Their assistant called dispatch: "Same pilot. Same airplane. Tomorrow, or today if possible."`,`Next stop: ${AP[to].isl}. Repeat clients are how charter pilots stay in business.`] });
@@ -146,7 +146,7 @@ function surpriseAfter(st, job, f, res, out){
     addJournal(st, `Celebrity guestbook: ${C.n}`, out.celeb.text, [], 'milestone'); }
   // twist
   if(!out.twist && job.kind==='gen' && Math.random() < (job.mystery?0.5:0.25)){
-    const ctx = { st, job, landed, good }; const pool = TWISTS.filter(t=>t.ok(ctx)).map(t=>({...t}));
+    const ctx = { st, job, landed, good }; const pool = TWISTS.filter(t=>t.ok(ctx) && !(['medevac_jet','rig','crewswap','airline','relief','relief_heavy','checkout','school'].includes(job.arch) && /c\.job\.pax/.test(String(t.ok)) && !(t.id==='drawing' && job.arch==='school'))).map(t=>({...t}));
     if(pool.length){ const t=wpickArr(pool); const r=t.fx(st,ctx); if(r){ out.twist=r; addJournal(st, r.title, r.text, [], 'flight'); } } }
   if(job.aiTwist && !out.twist){ out.twist = { title:`Plot twist`, text: job.aiTwist }; addJournal(st, `Plot twist: ${job.title}`, job.aiTwist, [], 'flight'); }
 }
