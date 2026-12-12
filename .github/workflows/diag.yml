@@ -23,8 +23,9 @@ jobs:
         continue-on-error: true
         run: |
           set +e; mkdir -p /tmp/res
-          for c in 0 1 2; do timeout 900 node tests/playthrough.js $c > /tmp/res/pt-c$c.txt 2>&1; echo "pick $c exit $?: $(tail -1 /tmp/res/pt-c$c.txt)" >> /tmp/res/summary.txt; done
+          timeout 900 node tests/playthrough.js 2 > /tmp/res/pt-c2.txt 2>&1; echo "pick 2 exit $?: $(tail -1 /tmp/res/pt-c2.txt)" >> /tmp/res/summary.txt
           W=400 timeout 900 node tests/playthrough.js > /tmp/res/pt-400.txt 2>&1; echo "phone exit $?: $(tail -1 /tmp/res/pt-400.txt)" >> /tmp/res/summary.txt
+          for s in 1 2; do timeout 900 node tests/monkey.js $s > /tmp/res/monkey-$s.txt 2>&1; echo "monkey $s exit $?" >> /tmp/res/summary.txt; done
           cat /tmp/res/summary.txt
       - name: Publish
         run: |

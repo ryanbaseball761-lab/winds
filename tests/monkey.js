@@ -1,0 +1,43 @@
+// Monkey test: a long random session that clicks anything clickable anywhere on screen (pages, sheets, scenes, menus),
+// changes selects and checkboxes and types into fields, from a fresh career and from the fixture save.
+// Fails on script errors and on "undefined", "NaN", "[object" or "Infinity" anywhere on screen.
+// Usage (from the repo root): node tests/monkey.js [seed] [actions]   (W=400 for phone width)
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
+const ROOT=path.join(__dirname,'..'); const FIX=fs.readFileSync(path.join(__dirname,'fixture-save.json'),'utf8');
+const SEED=+(process.argv[2]||1), N=+(process.argv[3]||1500);
+(async()=>{ const b=await chromium.launch(); const W=+(process.env.W||1300); const report=[]; let bad=0;
+for(const start of ['fixture','fresh','mid']){
+  const p=await b.newPage({viewport:{width:W,height:900}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n').slice(1,3).join(' ')));
+  p.on('dialog',d=>d.dismiss()); p.on('popup',pp=>pp.close().catch(()=>{}));
+  await p.goto('file://'+ROOT+'/index.html'); await p.evaluate(([s,start])=>{ localStorage.clear(); if(start!=='fresh') localStorage.setItem('tradewinds.career.v1',s); },[FIX,start]); await p.reload(); await p.waitForTimeout(1500);
+  const r=await p.evaluate(async([seed,n,start])=>{ const Wt=ms=>new Promise(r=>setTimeout(r,ms)); let x=seed*7919+start.length; const R=()=>{ x=(x*1103515245+12345)&0x7fffffff; return x/0x7fffffff; };
+    const found=[]; const trail=[];
+    // never leave the page, wipe the career, or open files and system dialogs
+    const SKIP=/del|reset|wipe|new-career|ng-start|quit|bug-copy|export|import|open-logs|open-folder|copy|share|download|print|panel-install|panel-setup|restart|twitch|stream-|mk-|market|login|sign|license-key|lic-|tts-key|choose-sync|sync-dir|file/i;
+    const scan=tag=>{ const t=document.body.innerText; const m=t.match(/.{0,40}(\bundefined\b|\bNaN\b|\bInfinity\b|\[object [A-Za-z]+\]).{0,40}/); if(m) found.push(tag+': '+m[0].replace(/\s+/g,' ')); };
+    if(start==='mid' && S.st){ try{ for(const m of mainChapters().slice(0,9)) S.st.story.done[m.id]=1; const c=crime(S.st); c.on=true; c.heat=55; c.dirty=30000; Object.assign(S.st.ratings,{PPL:1,COMM:1,IR:1,ME:1,JET:1}); S.st.cash=400000; }catch(e){ found.push('setup '+e.message); } render(); }
+    for(let i=0;i<n;i++){
+      const els=[...document.querySelectorAll('button:not([disabled]), [data-act]:not(button), a[href^="#"], select, input[type=checkbox], input[type=range], input[type=text], input[type=number], input:not([type]), textarea, summary, .cut')].filter(e=>{ if(!e.isConnected) return false; const st=getComputedStyle(e); if(st.visibility==='hidden'||st.display==='none') return false; const rc=e.getBoundingClientRect(); return rc.width>0&&rc.height>0; })
+        .filter(e=>!SKIP.test((e.dataset&&e.dataset.act||'')+' '+(e.id||'')+' '+(e.className||'')));
+      if(!els.length){ await Wt(50); continue; }
+      // a scene on screen gets clicked through most of the time, as a player would
+      const cut=els.find(e=>e.classList&&e.classList.contains('cut')); const el=(cut&&R()<0.7)?cut:els[Math.floor(R()*els.length)];
+      const label=(el.tagName+'['+((el.dataset&&el.dataset.act)||el.id||'')+'] '+(el.textContent||'').trim().slice(0,30)).replace(/\s+/g,' '); trail.push(label); if(trail.length>12) trail.shift();
+      try{
+        if(el.tagName==='SELECT'){ const o=el.options; if(o.length){ el.selectedIndex=Math.floor(R()*o.length); el.dispatchEvent(new Event('change',{bubbles:true})); } }
+        else if(el.tagName==='INPUT' && el.type==='checkbox'){ el.click(); }
+        else if(el.tagName==='INPUT' && el.type==='range'){ el.value=String(+el.min+(+el.max-+el.min)*R()); el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); }
+        else if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'){ const vals=['','0','-5','999999999','Ana','<b>x</b>','12.5','abc',' ']; el.value=vals[Math.floor(R()*vals.length)]; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); }
+        else el.click();
+      }catch(e){ found.push('click threw: '+e.message+' on '+label); }
+      await Wt(25+Math.floor(R()*40));
+      if(i%25===0){ scan('after '+label); if(S.st && typeof rest==='function' && R()<0.15){ try{ rest(S.st); render(); }catch(e){ found.push('rest: '+e.message); } } }
+      if(S.st && S.st.active && S.st.active.started && R()<0.05){ const sk=document.querySelector('[data-act="test-skip"]'); if(sk) sk.click(); else if(typeof uiP==='function'){ uiP().testSkip=true; } }
+      if(found.length>30) break;
+    }
+    return {found:[...new Set(found)].slice(0,25), trail, day:S.st&&S.st.day, flights:S.st&&S.st.flights, view:S.view}; },[SEED,N,start]).catch(e=>({found:['evaluate failed: '+e.message],trail:[]}));
+  const all=[...r.found, ...[...new Set(errs)].map(e=>'script error: '+e)];
+  if(all.length) bad++;
+  report.push(`${start}: ${all.length?'\n    '+all.slice(0,12).join('\n    ')+'\n    last clicks: '+r.trail.join(' > '):'ok'} (day ${r.day}, ${r.flights} flights, ended on ${r.view})`);
+  await p.close(); }
+console.log(report.join('\n')); console.log(bad?`MONKEY: ${bad} start(s) had problems`:'MONKEY OK'); await b.close(); process.exit(bad?1:0); })();

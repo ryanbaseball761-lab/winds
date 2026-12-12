@@ -35,7 +35,9 @@ const log=await p.evaluate(async(PICK)=>{ const W=ms=>new Promise(r=>setTimeout(
       continue; }
     // a chapter can wait for a license or hours: book a checkride on the Pilot page, or fly an ordinary job to build hours
     S.view='pilot'; render(); await W(100); const ck=q('main [data-act="book-check"]:not([disabled])'); if(ck){ L.push('checkride: '+ck.textContent.trim().slice(0,40)); ck.click(); await W(300); await clickCuts(); if(S.st.active){ grind=0; continue; } }
-    const done=mainChapters().filter(m=>S.st.story.done[m.id]).length; if(done!==lastDone){ lastDone=done; grind=0; } if(grind<60){ S.view='board'; render(); await W(100); const ac=[...document.querySelectorAll('main [data-act="accept"]:not([disabled])')].find(b=>b.offsetParent); if(ac){ grind++; ac.click(); await W(300); await clickCuts(); if(S.st.active) continue; } }
+    const done=mainChapters().filter(m=>S.st.story.done[m.id]).length; if(done!==lastDone){ lastDone=done; grind=0; } if(grind<60){ S.view='board'; render(); await W(100); const ac=[...document.querySelectorAll('main [data-act="accept"]:not([disabled])')].find(b=>b.offsetParent); if(ac){ grind++; ac.click(); await W(300); await clickCuts(); if(S.st.active) continue; }
+      const rs=q('main [data-act="rest"]:not([disabled])'); if(rs){ grind++; rs.click(); await W(300); await clickCuts(); continue; } }
+    else L.push('gave up building hours/lowering Heat after 60 tries: heat '+crime(S.st).heat+', dirty '+Math.round(crime(S.st).dirty||0)+', board buttons '+document.querySelectorAll('main [data-act="accept"]').length);
     S.view='story'; render(); await W(100);
     L.push('stuck: '+(q('main')||{}).innerText.slice(0,1500).replace(/\s+/g,' ')+' || buttons: '+[...document.querySelectorAll('main button')].filter(b=>b.offsetParent).map(b=>b.textContent.trim().slice(0,30)+'['+(b.dataset.act||'')+']'+(b.disabled?'(off)':'')).join(', ')); break; }
   // duplicates
