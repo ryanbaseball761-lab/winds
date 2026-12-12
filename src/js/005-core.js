@@ -88,6 +88,7 @@ function newDayBrief(st){
 
 function archWeight(st, a){
   const storm = stormActive(st);
+  if(a.id==='relief_heavy'){ const mo=monthOf(st.day); return (storm || (mo>=5 && mo<=10)) ? a.w : 0; }
   if(a.id==='relief'){ const mo=monthOf(st.day); return storm ? 8 : (mo>=5 && mo<=10) ? 2 : 0; }   /* "a storm brushed the island" only in hurricane season */
   if(a.id==='festival') return festivalOn(st).length ? 6 : 0;
   return a.w;

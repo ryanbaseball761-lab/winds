@@ -45,7 +45,7 @@ setInterval(()=>{ try{ const P=streamP(); if(!P.on){ if(TWITCH.ws) twitchClose()
   if(v){ if(!v.buttons.every(b=>b.isConnected) ){ endVote(false); return; } if((Date.now()-v.t0)/1000 >= v.sec) endVote(true); else voteRender(); return; }
   if(TWITCH.state!=='live') return;
   const co=[...document.querySelectorAll('.cut .cut-opt:not([disabled])')]; if(co.length>1) return startVote('cut:'+((document.querySelector('.cut .cut-q')||{}).textContent||'').slice(0,40), co);
-  const ch=[...document.querySelectorAll('.choice [data-act="crime-choose"]')]; if(ch.length>1 && S.st && S.st.last) return startVote('ch:'+S.st.last.job.story, ch);
+  const ch=[...document.querySelectorAll('.choice [data-act="crime-choose"]:not([disabled])')]; if(ch.length>1 && S.st && S.st.last) return startVote('ch:'+S.st.last.job.story, ch);
   const bt=[...document.querySelectorAll('.beat [data-act="beat-opt"]')]; if(bt.length>1){ const k=(document.querySelector('.beat .bt-t')||{}).textContent||''; return startVote('beat:'+k.slice(0,40), bt); }
 }catch(_){} }, 1000);
 

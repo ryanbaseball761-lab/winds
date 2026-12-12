@@ -98,6 +98,7 @@ const SPECIAL_NEVER=new Set();
   SPECIALS.forEach(m=>{ if(CH[m.id]) m.chars=CH[m.id]; }); })();
 function specialOk(st, m){ if(!m || SPECIAL_NEVER.has(m.id)) return false; const r=m.req||{}; const known=id=>STORY.some(x=>x.id===id)||SPECIALS.some(x=>x.id===id);
   const did=id=>!known(id) || !!(st.story.done[id] || (st.specialDone||{})[id]);
+  if(m.id==='HR1'){ const mo=monthOf(st.day); if(mo<5 || mo>10) return false; }   /* a hurricane only in hurricane season */
   if(r.after && !did(r.after)) return false; if((r.also||[]).some(x=>!did(x))) return false; if(r.hours && st.minutes/60 < r.hours) return false;
   const dezAway=c=>c==='dez' && st.story.done.CR11 && !st.story.done.CR12;
   if((m.chars||[]).some(c=>(typeof castGone==='function' && castGone(st,c)) || dezAway(c))) return false; return true; }
@@ -203,10 +204,25 @@ AFTER_RENDER.push(function metricLast(){ try{ if(!uiP().metric || typeof toMetri
   return s; }; })();
 /* the manifest names the people the brief names: Mrs. Baptiste is in seat 1A on her own charter, and the honeymooners are
    the honeymooners, not two strangers */
-(function(){ const base=makeManifest; makeManifest=function(job){ const M=base.apply(this, arguments); try{ if(!M || !M.length || !job.client) return M;
+(function(){ const base=makeManifest; makeManifest=function(job){ const M=base.apply(this, arguments); try{ if(M && ['horses','medevac_jet','rig'].includes(job.arch)) M.forEach((p,i)=>{ if(p.trait==='kid'||p.trait==='photo'||p.trait==='vip') p.trait=i%2?'sleeper':'business'; }); if(!M || !M.length || !job.client) return M;
   const c=String(job.client).replace(/\s*\(.*\)\s*$/,'').replace(/^((?:Dr\.|Mr\.|Mrs\.|Ms\.|Captain|Father|Chef)?\s*[A-ZÀ-Ý][^\s,]*(?: [A-ZÀ-Ý][^\s,]*){0,2}), [a-z][\w ]+$/,'$1').trim();
   if(/^(The |Clinic|Post office|Restaurant|Airline|Caribbean |Name withheld|Island |Sea turtle|Your |A |An )/i.test(c) || /,/.test(c) || /\b(club|team|family|party|orchestra|school|crew|office|center|station|trust|fund|studio|group)\b/i.test(c)) return M;
   const pair=c.match(/^(.+?)\s+(?:&|and)\s+(.+?)\s+(\S+)$/); if(pair && M.length>=2){ M[0].name=`${pair[1]} ${pair[3]}`; M[1].name=`${pair[2]} ${pair[3]}`; return M; }
   if(/^[A-ZÀ-Ý][^\s,]*( [A-ZÀ-Ý][^\s,]*){1,3}$/.test(c)) M[0].name=c; }catch(_){} return M; }; })();
 /* nothing is offered out of a runway it can't use: no A330 charter out of St. Barth's 2,119 ft or a 737 out of Statia */
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function departureFits(st, L){ if(!L) return L; return L.filter(j=>{ if(j.kind==='story' || j.kind==='check' || j.special || !AC[j.ac] || !AP[j.from]) return true; try{ return apOk(st, j.from, j.ac); }catch(_){ return true; } }); });
+/* a story choice that costs money needs the money: dirty cash can cover the gap (lawyers take cash), otherwise the choice
+   is shown as out of reach instead of pushing you into overdraft or a "Mari bails you out" rescue */
+function choiceCost(o){ return (o && o.cash<0) ? -o.cash : 0; }
+function choiceShort(st, o){ const need=choiceCost(o); if(!need) return 0; const have=Math.max(0,st.cash)+Math.max(0,crime(st).dirty||0); return Math.max(0, need-have); }
+window.addEventListener('click', e=>{ const b=e.target.closest('[data-act="crime-choose"]'); if(!b || !S.st || !S.st.last) return; const st=S.st; const m=CRIME.find(x=>x.id===st.last.job.story); if(!m||!m.choice) return; const o=m.choice.opts[Number(b.dataset.i)]; const need=choiceCost(o); if(!need) return;
+  if(choiceShort(st,o)>0){ e.stopImmediatePropagation(); e.preventDefault(); toast(`You need ${money(need)} for that, in cash or dirty cash.`); return; }
+  const gap=need-Math.max(0,st.cash); if(gap>0){ const c=crime(st); c.dirty-=gap; move(st, gap, 'Network', 'Dirty cash put toward it'); } }, true);
+(function(){ const T=typeof crimeChoiceHTML==='function'?crimeChoiceHTML:null; if(!T) return; crimeChoiceHTML=function(st){ const h=T.apply(this, arguments); try{ const m=CRIME.find(x=>x.id===st.last.job.story); if(!h || !m || !m.choice) return h; const t=document.createElement('template'); t.innerHTML=h;
+  t.content.querySelectorAll('[data-act="crime-choose"]').forEach(b=>{ const o=m.choice.opts[Number(b.dataset.i)]; if(choiceShort(st,o)>0 && !b.disabled){ b.disabled=true; b.title=`Needs ${money(choiceCost(o))}`; b.insertAdjacentHTML('beforeend',` <small>(needs ${money(choiceCost(o))})</small>`); } }); return t.innerHTML; }catch(_){ return h; } }; })();
+/* the manual landing choices use the same fpm bands the game grades with (they said 100/200/350/600 while Standard grades 110/220/450) */
+(function(){ if(typeof LANDING==='undefined') return; const T=()=>{ const d=(typeof diff==='function')?diff():'standard'; return d==='expert'?[80,170,320]:d==='casual'?[130,260,600]:[110,220,450]; };
+  Object.defineProperty(LANDING.butter,'n',{configurable:true,get(){ return `Butter (under ${T()[0]} fpm)`; }});
+  Object.defineProperty(LANDING.smooth,'n',{configurable:true,get(){ const t=T(); return `Smooth (${t[0]}–${t[1]} fpm)`; }});
+  Object.defineProperty(LANDING.firm,'n',{configurable:true,get(){ const t=T(); return `Firm (${t[1]}–${t[2]} fpm)`; }});
+  Object.defineProperty(LANDING.hard,'n',{configurable:true,get(){ return `Hard (${T()[2]} fpm or more)`; }}); })();

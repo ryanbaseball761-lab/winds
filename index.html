@@ -1793,6 +1793,7 @@ function newDayBrief(st){
 
 function archWeight(st, a){
   const storm = stormActive(st);
+  if(a.id==='relief_heavy'){ const mo=monthOf(st.day); return (storm || (mo>=5 && mo<=10)) ? a.w : 0; }
   if(a.id==='relief'){ const mo=monthOf(st.day); return storm ? 8 : (mo>=5 && mo<=10) ? 2 : 0; }   /* "a storm brushed the island" only in hurricane season */
   if(a.id==='festival') return festivalOn(st).length ? 6 : 0;
   return a.w;
@@ -3734,7 +3735,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.63';
+const TW_VERSION = '0.99.64';
 
 /* ---------- live map ---------- */
 
@@ -6118,7 +6119,7 @@ setInterval(()=>{ try{ const P=streamP(); if(!P.on){ if(TWITCH.ws) twitchClose()
   if(v){ if(!v.buttons.every(b=>b.isConnected) ){ endVote(false); return; } if((Date.now()-v.t0)/1000 >= v.sec) endVote(true); else voteRender(); return; }
   if(TWITCH.state!=='live') return;
   const co=[...document.querySelectorAll('.cut .cut-opt:not([disabled])')]; if(co.length>1) return startVote('cut:'+((document.querySelector('.cut .cut-q')||{}).textContent||'').slice(0,40), co);
-  const ch=[...document.querySelectorAll('.choice [data-act="crime-choose"]')]; if(ch.length>1 && S.st && S.st.last) return startVote('ch:'+S.st.last.job.story, ch);
+  const ch=[...document.querySelectorAll('.choice [data-act="crime-choose"]:not([disabled])')]; if(ch.length>1 && S.st && S.st.last) return startVote('ch:'+S.st.last.job.story, ch);
   const bt=[...document.querySelectorAll('.beat [data-act="beat-opt"]')]; if(bt.length>1){ const k=(document.querySelector('.beat .bt-t')||{}).textContent||''; return startVote('beat:'+k.slice(0,40), bt); }
 }catch(_){} }, 1000);
 
@@ -6995,6 +6996,7 @@ WHATS_NEW.unshift(['0.99.60','In-flight: the single-engine oil/alternator failur
 WHATS_NEW.unshift(['0.99.61','The People tab matches the epilogue once the story is over. The aircraft guide now has real pages for the A330, DC-3, Goose, King Air and Twin Otter instead of borrowing ones that didn\'t fit. PC-12 and TBM reference speeds match the planning numbers. The last "Trade Winds" leftovers are gone from the license number, the profile card file name and Butter Cup codes (old codes still work). Plus profile-card plurals.']);
 WHATS_NEW.unshift(['0.99.62','The Pilot page shows the Instrument Rating as your next step again, instead of the Jet rating. Rank rewards and island perks describe what they really do. The glossary matches the game (hard landings, dirty money, the Butter Cup). Passenger manifests list the people the brief names: Mrs. Baptiste in 1A, the honeymooners, the vet. No "first flight (kid)" passengers on air ambulances, and the retired captain no longer calls you "son". The chapter card says who features in a chapter rather than claiming they\'re all aboard.']);
 WHATS_NEW.unshift(['0.99.63','No more jobs departing from runways too short for the aircraft (an A330 out of St. Barth, a 737 out of Statia). Heat explanations use your difficulty\'s real customs threshold (70 on Casual, 50 on Expert), the "customs is searching" warning matches it, and the flight page counts a paid-off customs officer. Used aircraft come with believable histories. Hard-landing reactions fit the cabin (no "child in the back" with one passenger or with Castillo in the jump seat). After Castillo turns on you, the Heat block stops calling the next chapter "Castillo\'s next job".']);
+WHATS_NEW.unshift(['0.99.64','Story choices that cost money now need the money: dirty cash can cover it, otherwise the choice is marked out of reach (no more overdraft rescues after paying for Dez\'s lawyer). The manual landing log uses the same fpm bands as the grading. The keyboard help lists every shortcut. Racehorse flights carry their grooms and vet, heavy relief cargo and the "After Odalys" charter only happen in hurricane season.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -8962,7 +8964,7 @@ function playAftermath(){
     if(m.id==='CR4') out.push({card:true, kicker:'New: you work for Castillo', title:'Power, Heat and dirty cash', sub:`<p><b>Power</b> grows with every chapter and hard choice, and unlocks rewards.</p><p><b>Heat</b> is how close the law is. Network runs raise it, legit jobs cool it. At ${(typeof customsFloor==='function')?customsFloor(crime(st)):60} customs starts searching your plane; at 80 the feds are watching and the story waits until you cool off. It's always shown at the top of the screen.</p><p><b>Dirty cash</b> from network runs has to be laundered on the Money page before you can spend it.</p>`});
     out.push({card:true, kicker:'Chapter complete', title:m.title, sub:`${cc.on?`<p class="cut-meters"><span>Power ${cc.power}</span><span>Heat ${cc.heat}</span><span>${esc(crimeRank(cc))}</span></p>`:''}${nx?`<p>Next: <b>${esc(nx.title)}</b> · ${esc(nx.hook||'')}</p>`:''}`}); return out; };
   if(m.choice && c.choice[m.id]==null && !L.res.crash){
-    const opts=m.choice.opts.map(o=>({t:o.t, why: (m.id==='CR17' && o.ending && typeof ENDING_REQ!=='undefined') ? ENDING_REQ[o.ending](c) : null}));
+    const opts=m.choice.opts.map(o=>({t:o.t, why: ((m.id==='CR17' && o.ending && typeof ENDING_REQ!=='undefined') ? ENDING_REQ[o.ending](c) : null) || ((typeof choiceShort==='function' && choiceShort(S.st,o)>0) ? `Needs ${money(-o.cash)}` : null)}));
     shots.push({choice:true, q:m.choice.q, opts, pick:i=>{ const btn=document.createElement('button'); btn.dataset.act='crime-choose'; btn.dataset.i=i; btn.style.display='none'; document.body.appendChild(btn); btn.click(); btn.remove();
       const o=m.choice.opts[i]; const after=splitOut(o.out).map(t=>[hereAfter, null, t]); const fx=fxSub(o); const rs=(typeof reactShot==='function')?reactShot(m,i,null):null; if(rs) after.push(rs); if(fx) after.push({card:true, kicker:'Your choice', title:o.t, sub:`<p class="small">${esc(fx)}</p>`, auto:1600}); return after.concat(nextCard()); }});
   } else nextCard().forEach(s=>shots.push(s));
@@ -10972,7 +10974,7 @@ const END_N={kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',
 
 /* ---- 1 + 18. glossary and keys ---- */
 const GLOSSARY=[['Heat','How much attention you\'re getting from customs and police. Network runs raise it; legit flying lowers it.'],['Power','Your standing in the network. High Power opens the Kingpin ending.'],['Dirty money','Network pay. Holding a lot of it raises Heat every day until you clean it on the Money page.'],['Cleaning','Moving dirty money through a business so it\'s safe to spend. Costs a cut and takes days.'],['The network','Castillo\'s smuggling operation, and the runs it offers you.'],['Checkride','The flight test for a new rating. Pass it and the rating is yours.'],['Rating','A license to fly a type of aircraft or in a type of weather (IR = instruments, JET, ATP for airliners).'],['FBO','The private terminal at an airport, where charter passengers board.'],['Deadhead','Flying or riding somewhere with no paying job, just to reposition.'],['fpm','Feet per minute: how hard you touched down. On Standard, under 110 is a butter landing, under 220 is smooth, and 450 or more is hard.'],['Butter Cup','A landing contest at six famous approaches, Maho Beach to Saba. Softest touchdown wins.'],['Upkeep','Daily cost of planes you own or lease and the people who keep them flying.'],['Investigation','A customs operation at one airport for a few days. Expect searches there.'],['Grade','A to F for each flight: landing, tasks, timing and checklist.']];
-const KEYS=[['?','This help'],['Esc','Close a sheet or skip a scene'],['A','Auto-play in cutscenes'],['Enter / Space','Press the focused button'],['Tab','Move between buttons']];
+const KEYS=[['?','This help'],['1 – 7','Jump to Story, Jobs, Flight, Money, Pilot, Learn or Hangar'],['/ or Ctrl+K','Search pages, people and actions'],['F','Back to your booked flight'],['M','Flight menu, while you\'re flying'],['Esc','Close a sheet or skip a scene'],['A','Auto-play in cutscenes'],['Enter / Space','Press the focused button'],['Tab','Move between buttons']];
 function helpSheet(){ twSheet('Help', `<h3 style="margin:0 0 8px">Words you'll see</h3><dl class="r6-gl">${GLOSSARY.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl><h3 style="margin:16px 0 8px">Keys</h3><dl class="r6-gl">${KEYS.map(([k,d])=>`<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(d)}</dd>`).join('')}</dl>`); }
 document.addEventListener('keydown', e=>{ if(e.key!=='?' || /INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'') || document.querySelector('.cut')) return; e.preventDefault(); helpSheet(); });
 document.addEventListener('click', e=>{ if(e.target.closest('[data-act="help"]')) helpSheet(); });
@@ -11880,7 +11882,7 @@ details.raw-save{margin:8px 0}details.raw-save summary{cursor:pointer;margin-bot
 [ {id:'medevac_jet', label:'Air ambulance', kind:'pax', w:4, cls:['jet','turbo','twin'], need:'IR', pax:[2,3], cargo:[150,300], urgent:true, mult:1.4, story:c=>({title:`Air ambulance to ${c.to.isl}`, client:`Caribbean Air Medical`, paras:[`A patient on ${c.from.isl} needs a hospital ${c.from.isl===c.to.isl?'':'on '+c.to.isl}, fast: a nurse, a paramedic and a stretcher strapped where the seats used to be.`,`Smooth beats fast, but you need both. No steep turns, gentle descent, and the nurse will tell you if the patient's pressure drops.`]})},
   {id:'team', label:'Team charter', kind:'pax', w:4, cls:['airliner','regional'], need:'ATP', pax:[40,160], cargo:[2000,5000], mult:1.2, story:c=>{ const t=pick(['the national cricket side','a university basketball team','a football club and its supporters','a carnival band and their costumes']); return {title:`Team charter to ${c.to.isl}`, client:`Island Sports Travel`, paras:[`${c.pax} passengers: ${t}, on their way to ${c.to.isl} for the weekend. They're loud, they're happy, and somebody has brought a drum.`,`The coach wants them on the ground in time to sleep. Land soft: they've got a game tomorrow.`]}; }},
   {id:'crewswap', label:'Cruise ship crew change', kind:'pax', w:4, cls:['airliner','widebody','regional'], need:'ATP', pax:[100,300], cargo:[3000,9000], urgent:true, mult:1.15, story:c=>({title:`Crew change for a cruise ship at ${c.to.isl}`, client:`Oceanic Cruise Lines`, paras:[`${c.pax} cooks, cleaners, dancers and deckhands, finishing nine-month contracts or starting new ones. The ship sails from ${c.to.isl} at six, with or without them.`,`Most of them are asleep before you reach cruise. Keep it that way.`]})},
-  {id:'horses', label:'Racehorse shipment', kind:'cargo', w:2, cls:['airliner','widebody'], need:'ATP', pax:[0,0], cargo:[8000,20000], mult:1.35, story:c=>({title:`Racehorses to ${c.to.isl}`, client:`Garrison Savannah Bloodstock`, paras:[`Eight thoroughbreds in padded stalls, two grooms and a vet riding along. Between them they're worth more than the airplane.`,`Horses hate turbulence and hard landings. Gentle climb, gentle turns, and the smoothest touchdown you've got.`]})},
+  {id:'horses', label:'Racehorse shipment', kind:'cargo', w:2, cls:['airliner','widebody'], need:'ATP', pax:[3,3], cargo:[8000,20000], mult:1.35, story:c=>({title:`Racehorses to ${c.to.isl}`, client:`Garrison Savannah Bloodstock`, paras:[`Eight thoroughbreds in padded stalls, two grooms and a vet riding along. Between them they're worth more than the airplane.`,`Horses hate turbulence and hard landings. Gentle climb, gentle turns, and the smoothest touchdown you've got.`]})},
   {id:'relief_heavy', label:'Relief cargo', kind:'cargo', w:2, cls:['widebody','airliner'], need:'ATP', pax:[0,0], cargo:[15000,60000], mult:1.25, story:c=>({title:`Relief cargo to ${c.to.isl}`, client:`Red Cross Caribbean`, paras:[`Water purifiers, tarpaulins, generators and baby formula. ${c.to.isl} lost power to half the island after last week's storm.`,`The ground crew there has two forklifts and a lot of volunteers. Get it down in one piece.`]})},
   {id:'rig', label:'Offshore crew change', kind:'pax', w:3, cls:['regional','turbo','twin'], need:'COMM', pax:[8,40], cargo:[500,2000], mult:1.2, story:c=>({title:`Offshore crew change to ${c.to.isl}`, client:`Atlantic Basin Energy`, paras:[`${c.pax} rig workers coming off a three-week rotation. They smell like diesel and want to be home.`,`They fly this route every month and they know a bad landing when they feel one.`]})},
 ].forEach(a=>{ if(!ARCH.some(x=>x.id===a.id)) ARCH.push(a); });
@@ -13872,6 +13874,7 @@ const SPECIAL_NEVER=new Set();
   SPECIALS.forEach(m=>{ if(CH[m.id]) m.chars=CH[m.id]; }); })();
 function specialOk(st, m){ if(!m || SPECIAL_NEVER.has(m.id)) return false; const r=m.req||{}; const known=id=>STORY.some(x=>x.id===id)||SPECIALS.some(x=>x.id===id);
   const did=id=>!known(id) || !!(st.story.done[id] || (st.specialDone||{})[id]);
+  if(m.id==='HR1'){ const mo=monthOf(st.day); if(mo<5 || mo>10) return false; }   /* a hurricane only in hurricane season */
   if(r.after && !did(r.after)) return false; if((r.also||[]).some(x=>!did(x))) return false; if(r.hours && st.minutes/60 < r.hours) return false;
   const dezAway=c=>c==='dez' && st.story.done.CR11 && !st.story.done.CR12;
   if((m.chars||[]).some(c=>(typeof castGone==='function' && castGone(st,c)) || dezAway(c))) return false; return true; }
@@ -13977,13 +13980,28 @@ AFTER_RENDER.push(function metricLast(){ try{ if(!uiP().metric || typeof toMetri
   return s; }; })();
 /* the manifest names the people the brief names: Mrs. Baptiste is in seat 1A on her own charter, and the honeymooners are
    the honeymooners, not two strangers */
-(function(){ const base=makeManifest; makeManifest=function(job){ const M=base.apply(this, arguments); try{ if(!M || !M.length || !job.client) return M;
+(function(){ const base=makeManifest; makeManifest=function(job){ const M=base.apply(this, arguments); try{ if(M && ['horses','medevac_jet','rig'].includes(job.arch)) M.forEach((p,i)=>{ if(p.trait==='kid'||p.trait==='photo'||p.trait==='vip') p.trait=i%2?'sleeper':'business'; }); if(!M || !M.length || !job.client) return M;
   const c=String(job.client).replace(/\s*\(.*\)\s*$/,'').replace(/^((?:Dr\.|Mr\.|Mrs\.|Ms\.|Captain|Father|Chef)?\s*[A-ZÀ-Ý][^\s,]*(?: [A-ZÀ-Ý][^\s,]*){0,2}), [a-z][\w ]+$/,'$1').trim();
   if(/^(The |Clinic|Post office|Restaurant|Airline|Caribbean |Name withheld|Island |Sea turtle|Your |A |An )/i.test(c) || /,/.test(c) || /\b(club|team|family|party|orchestra|school|crew|office|center|station|trust|fund|studio|group)\b/i.test(c)) return M;
   const pair=c.match(/^(.+?)\s+(?:&|and)\s+(.+?)\s+(\S+)$/); if(pair && M.length>=2){ M[0].name=`${pair[1]} ${pair[3]}`; M[1].name=`${pair[2]} ${pair[3]}`; return M; }
   if(/^[A-ZÀ-Ý][^\s,]*( [A-ZÀ-Ý][^\s,]*){1,3}$/.test(c)) M[0].name=c; }catch(_){} return M; }; })();
 /* nothing is offered out of a runway it can't use: no A330 charter out of St. Barth's 2,119 ft or a 737 out of Statia */
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function departureFits(st, L){ if(!L) return L; return L.filter(j=>{ if(j.kind==='story' || j.kind==='check' || j.special || !AC[j.ac] || !AP[j.from]) return true; try{ return apOk(st, j.from, j.ac); }catch(_){ return true; } }); });
+/* a story choice that costs money needs the money: dirty cash can cover the gap (lawyers take cash), otherwise the choice
+   is shown as out of reach instead of pushing you into overdraft or a "Mari bails you out" rescue */
+function choiceCost(o){ return (o && o.cash<0) ? -o.cash : 0; }
+function choiceShort(st, o){ const need=choiceCost(o); if(!need) return 0; const have=Math.max(0,st.cash)+Math.max(0,crime(st).dirty||0); return Math.max(0, need-have); }
+window.addEventListener('click', e=>{ const b=e.target.closest('[data-act="crime-choose"]'); if(!b || !S.st || !S.st.last) return; const st=S.st; const m=CRIME.find(x=>x.id===st.last.job.story); if(!m||!m.choice) return; const o=m.choice.opts[Number(b.dataset.i)]; const need=choiceCost(o); if(!need) return;
+  if(choiceShort(st,o)>0){ e.stopImmediatePropagation(); e.preventDefault(); toast(`You need ${money(need)} for that, in cash or dirty cash.`); return; }
+  const gap=need-Math.max(0,st.cash); if(gap>0){ const c=crime(st); c.dirty-=gap; move(st, gap, 'Network', 'Dirty cash put toward it'); } }, true);
+(function(){ const T=typeof crimeChoiceHTML==='function'?crimeChoiceHTML:null; if(!T) return; crimeChoiceHTML=function(st){ const h=T.apply(this, arguments); try{ const m=CRIME.find(x=>x.id===st.last.job.story); if(!h || !m || !m.choice) return h; const t=document.createElement('template'); t.innerHTML=h;
+  t.content.querySelectorAll('[data-act="crime-choose"]').forEach(b=>{ const o=m.choice.opts[Number(b.dataset.i)]; if(choiceShort(st,o)>0 && !b.disabled){ b.disabled=true; b.title=`Needs ${money(choiceCost(o))}`; b.insertAdjacentHTML('beforeend',` <small>(needs ${money(choiceCost(o))})</small>`); } }); return t.innerHTML; }catch(_){ return h; } }; })();
+/* the manual landing choices use the same fpm bands the game grades with (they said 100/200/350/600 while Standard grades 110/220/450) */
+(function(){ if(typeof LANDING==='undefined') return; const T=()=>{ const d=(typeof diff==='function')?diff():'standard'; return d==='expert'?[80,170,320]:d==='casual'?[130,260,600]:[110,220,450]; };
+  Object.defineProperty(LANDING.butter,'n',{configurable:true,get(){ return `Butter (under ${T()[0]} fpm)`; }});
+  Object.defineProperty(LANDING.smooth,'n',{configurable:true,get(){ const t=T(); return `Smooth (${t[0]}–${t[1]} fpm)`; }});
+  Object.defineProperty(LANDING.firm,'n',{configurable:true,get(){ const t=T(); return `Firm (${t[1]}–${t[2]} fpm)`; }});
+  Object.defineProperty(LANDING.hard,'n',{configurable:true,get(){ return `Hard (${T()[2]} fpm or more)`; }}); })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
