@@ -52,12 +52,12 @@ const PRO = {
  CRB:[[`Panama City · 7:45 PM`,'castillo',`My friend! Forget the airline business. I booked you a run myself. Like the old days.`],
       [`The ramp`,null,`Seventeen tons for Cancún. Castillo shakes your hand for a long time.`],
       [`Cockpit`,null,`It's the nicest he's been in months. That's the part that bothers you.`]],
- CR16:[[`Tocumen cargo ramp · 9:30 PM`,null,`The 747-8 freighter is the biggest thing on the airfield. Eighty tons of "textiles" are going in through the nose.`],
+ CR16:[[`Tocumen cargo ramp · 9:30 PM`,null,`The 747-8, its passenger seats stripped out, is the biggest thing on the airfield. Eighty tons of "textiles" are going in through the nose.`],
       [`The ramp`,null,`Two years ago you were scared of a taped box in a Cessna. You stand under the wing and laugh out loud.`]],
  CRT:[[`Montego Bay · 11:00 AM`,null,`The suppliers want a meeting in Cancún. The same airport where Castillo sold you out.`],
       [`Phone call`,'medina',`About Cancún, amigo: nothing personal. Castillo sold me your load for half price. That tells you what he thinks you're worth.`],
       [`Phone call`,'medina',`I think you're worth more. There's a seat at the table for you. Bring the big airplane. These people love a big airplane.`]],
- CR17:[[`Cancún · 8:30 PM`,null,`One hundred tons. Everything the network has, in one airplane.`],
+ CR17:[[`Cancún · 8:30 PM`,null,`Eighty-five tons. Everything the network has, in one airplane, right up to the weight limit.`],
       [`The jump seat`,'castillo',`I'll ride with you, if you don't mind. One last flight. To make peace.`],
       [`Cockpit`,null,`Nobody believes that. Least of all you. Somewhere in Miami, Reyes is waiting.`]]
 };
@@ -69,7 +69,7 @@ const PRO_DYN = {
   /* The Setup: Castillo heard what you told his lawyer */
   CRB:f=>f.toldLawyer?[PRO.CRB[0],[`The ramp`,'castillo',`My lawyer says you had a lot to say about Dez. It doesn't matter. We're friends.`]].concat(PRO.CRB.slice(1)):null,
   /* Heavy: who's with you on the ramp, and what you've been doing since Cancún */
-  CR16:f=>{ const L=f.mari?[[`Tocumen cargo ramp · 9:30 PM`,null,`The 747-8 freighter is the biggest thing on the airfield. Eighty tons are going in through the nose.`],[`The ramp`,'mari',`Eighty tons. I counted every pallet twice. Bring her home, partner.`]]:[PRO.CR16[0]];
+  CR16:f=>{ const L=f.mari?[[`Tocumen cargo ramp · 9:30 PM`,null,`The 747-8, its passenger seats stripped out, is the biggest thing on the airfield. Eighty tons are going in through the nose.`],[`The ramp`,'mari',`Eighty tons. I counted every pallet twice. Bring her home, partner.`]]:[PRO.CR16[0]];
     L.push(f.war ? ['Phone call','castillo','You stole my pilots. Fine. But my buyers in Jamaica want eighty tons, and only you can fly the big airplane. Business is business.'] : f.tipped ? ['Phone call','castillo','Cancún was a misunderstanding. The Medinas went home with nothing, and so did I. Make it up to me: eighty tons, the biggest run we ever did.'] : ['Phone call','castillo','No hard feelings about Cancún, eh? The Medinas got lucky. Make it up to me: eighty tons, the biggest run we ever did.']);
     if(f.war) L.push([`The ramp`,null,`Half of Castillo's pilots fly for you now. Tonight one of them is walking around your 747 with a flashlight, checking the tires for you.`]);
     if(f.patient) L.push([`The cockpit`,null,`Your notebook is forty pages long now. Dates, tail numbers, amounts. Castillo still thinks you're grateful.`]);

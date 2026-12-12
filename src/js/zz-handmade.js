@@ -179,7 +179,7 @@ AFTER_RENDER.push(function lockedLast(){ try{ const f=AFTER_RENDER.find(x=>x.nam
 /* less template, more object: the profile is a pilot licence, the grade is a rubber stamp, the totals are typed */
 document.head.insertAdjacentHTML('beforeend', `<style id="handmade4">
 html:root body main .pf-hero{background:#e9e1cf!important;background-image:repeating-linear-gradient(0deg,rgba(60,50,30,.05) 0 1px,transparent 1px 28px)!important;color:#1d1b17!important;border:0!important;border-radius:3px!important;box-shadow:0 1px 0 rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35)!important;position:relative;padding:26px 28px 22px!important}
-html:root body main .pf-hero:before{content:"PILOT LICENCE · EASTERN CARIBBEAN CIVIL AVIATION";position:absolute;top:10px;left:28px;font:600 10px/1 'TW Type',monospace;letter-spacing:.14em;color:#7a6d55}
+html:root body main .pf-hero:before{content:"PILOT LICENSE · EASTERN CARIBBEAN CIVIL AVIATION";position:absolute;top:10px;left:28px;font:600 10px/1 'TW Type',monospace;letter-spacing:.14em;color:#7a6d55}
 html:root body main .pf-hero h1{color:#1d1b17!important;font-family:'TW Type',monospace!important;text-transform:none!important;letter-spacing:0!important;font-size:30px!important;margin-top:8px!important}
 html:root body main .pf-hero p{color:#4a4233!important}
 html:root body main .pf-hero .label{color:#8a3a26!important;opacity:1!important;font-family:'TW Type',monospace!important}

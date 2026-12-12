@@ -50,7 +50,7 @@ function jobRow(st, j){
   const accept = canAcceptJob(st, j) ? `<button class="btn primary jc-go" data-act="accept" data-id="${j.id}">${j.network?'Take the run':'Accept'} ${ICO_PLANE}</button>` : '';
   return `<div class="jrow k-${kind} ${open?'open':''}"><button class="jr-main" data-act="job-open" data-id="${j.id}" aria-expanded="${open}">
       <span class="jr-dep mono">${j.dep<=st.clock?'Now':hhmm(j.dep)}</span><span class="jr-rt" title="${esc(j.from)} → ${esc(to)}"><b class="mono">${esc(to==='????'?'????':to)}</b><small>${esc(to!=='????'&&AP[to]?AP[to].city||AP[to].n||'':'Sealed')}</small></span><span class="jr-t" title="${esc(j.title)}"><span>${esc(j.title)}${tag?` <em>${tag}</em>`:''}</span><small class="jr-k" data-x="${esc(`${to==='????'?'Sealed':to} · ${AC[j.ac]?AC[j.ac].n:j.ac}${est?' · '+durTxt(est):''} · `)}">${esc(lbl)}</small></span>
-      <span class="jr-m jr-ac" title="${esc((AC[j.ac]||{}).n||'')}">${esc(AC[j.ac]?AC[j.ac].n:j.ac)}</span><span class="jr-blk mono">${est?durTxt(est):''}</span><span class="jr-p">${money(j.pay)}${j.network?'<small class="dirty">dirty · Heat +5</small>':''}</span></button>
+      <span class="jr-m jr-ac" title="${esc((AC[j.ac]||{}).n||'')}">${esc(AC[j.ac]?acShortName(j.ac):j.ac)}</span><span class="jr-blk mono">${est?durTxt(est):''}</span><span class="jr-p">${money(j.pay)}${j.network?'<small class="dirty">dirty · Heat +5</small>':''}</span></button>
     <span class="jr-go">${accept}</span>${open?`<div class="jr-card"><button class="btn sm ghost" data-act="job-map" data-id="${j.id}" style="margin:0 0 10px">Show route on the map</button>${stripHTML(st, j)}</div>`:''}</div>`;
 }
 
@@ -105,3 +105,6 @@ function boardView(){
       <details class="panel b2-more"><summary>Practice and testing</summary><div class="stack" style="margin-top:10px"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm ${testing?'action':''}" data-act="test-session">${testing?'End test session · restore my real career':'Start a test session'}</button><span class="tiny muted">${testing?'Anything you do now is thrown away when you end the session.':''}</span></div><button class="btn sm" data-act="practice" ${st.active?'disabled':''}>Practice landing (no pay, just a grade)</button><label class="row"><input type="checkbox" data-act="calm-test" ${testMode()?'checked':''}> Calm test mode <span class="tiny muted">(no sealed orders or urgent jobs)</span></label></div></details>
     </div></main>`;
 }
+
+/* job list: short aircraft names so the column never cuts off which de Havilland it is */
+function acShortName(id){ const n=(AC[id]||{}).n||id; return n.replace(/^de Havilland Canada /,'').replace(/^Beechcraft /,'').replace(/^Daher /,'').replace(/ Skyhawk G1000$/,' Skyhawk').replace(/ Grand Caravan EX$/,' Grand Caravan').replace(/ Intercontinental$/,''); }

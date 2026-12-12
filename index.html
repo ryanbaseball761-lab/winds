@@ -1043,7 +1043,7 @@ const AP = {
   TLPL:{n:`Hewanorra Intl`,isl:`St Lucia (Vieux Fort)`,c:'LCA',r:'WIN',lat:13.7332,lon:-60.9526,el:14,rw:[['10/28',9000]],note:`Southern tip of St Lucia. The twin Pitons are a short sightseeing hop up the coast.`},
   TBPB:{n:`Grantley Adams Intl`,isl:`Barbados`,c:'BRB',r:'WIN',lat:13.0746,lon:-59.4925,el:169,rw:[['09/27',11000]],note:`The easternmost island, with the trades blowing almost straight down runway 09. British Airways' Concorde once flew here from London.`},
   TVSA:{n:`Argyle Intl`,isl:`St Vincent`,c:'VCT',r:'WIN',lat:13.1567,lon:-61.1499,el:136,rw:[['03/21',9000]],note:`St Vincent's newer international airport on the windward coast.`},
-  TVSB:{n:`J.F. Mitchell`,isl:`Bequia`,c:'VCT',r:'WIN',lat:12.9884,lon:-61.2620,el:15,rw:[['07/25',3600]],note:`Built partly on reclaimed land with water at both ends. A Grenadines classic.`},
+  TVSB:{n:`J.F. Mitchell`,isl:`Bequia`,c:'VCT',r:'WIN',lat:12.9884,lon:-61.2620,el:15,rw:[['12/30',3609]],note:`Built partly on reclaimed land with water at both ends. A Grenadines classic.`},
   TVSM:{n:`Mustique`,isl:`Mustique`,c:'VCT',r:'WIN',lat:12.8879,lon:-61.1802,el:8,rw:[['09/27',3300]],note:`A private island for the very wealthy. Short runway with a hill on the approach. Landing permission must be arranged in advance.`},
   TVSC:{n:`Canouan`,isl:`Canouan`,c:'VCT',r:'WIN',lat:12.6990,lon:-61.3424,el:11,rw:[['03/21',5900]],note:`Resort island with a long runway for its size, popular with private jets.`},
   TVSU:{n:`Union Island`,isl:`Union Island`,c:'VCT',r:'WIN',lat:12.6010,lon:-61.4119,el:16,rw:[['08/26',3300]],note:`The approach drops steeply over a hill to a short strip. Gateway to the Tobago Cays.`},
@@ -3731,7 +3731,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.50';
+const TW_VERSION = '0.99.51';
 
 /* ---------- live map ---------- */
 
@@ -4172,8 +4172,8 @@ const CUP = [
   {id:'maho', ap:'TNCM', n:`Maho Beach`, rw:'10', ac:'Cessna 172 or anything bigger', blurb:`Over the beach, over the fence, onto runway 10 while the crowd films you.`, setup:`MSFS: Sint Maarten (TNCM), start on a 3–5 nm final to runway 10.`, par:[90,160,260]},
   {id:'sbh', ap:'TFFJ', n:`St. Barth dive`, rw:'10', ac:'Cessna 172, Twin Otter or Caravan', blurb:`Over the Col de la Tourmente, a steep dive, and a full stop before the beach.`, setup:`MSFS: St. Barthélemy (TFFJ), approach to runway 10 over the ridge.`, par:[110,180,280]},
   {id:'saba', ap:'TNCS', n:`Saba: the shortest`, rw:'12', ac:'Twin Otter, CubCrafters or a 172 if you dare', blurb:`1,312 feet of runway with cliffs at both ends.`, setup:`MSFS: Saba (TNCS), short final to runway 12.`, par:[120,200,300]},
-  {id:'axa', ap:'TQPF', n:`Anguilla crosswind`, rw:'10', ac:'Any light aircraft', blurb:`Set 15 knots of wind from the north and keep it on the centerline.`, setup:`MSFS: Anguilla (TQPF), runway 10, weather: wind 010° at 15 kt.`, par:[100,170,260]},
-  {id:'bequia', ap:'TVSB', n:`Bequia over the water`, rw:'07', ac:'Any light aircraft', blurb:`The runway starts at the sea wall. Don't land short.`, setup:`MSFS: Bequia (TVSB), final to runway 07.`, par:[100,170,260]},
+  {id:'axa', ap:'TQPF', n:`Anguilla crosswind`, rw:'11', ac:'Any light aircraft', blurb:`Set 15 knots of wind from the north and keep it on the centerline.`, setup:`MSFS: Anguilla (TQPF), runway 11, weather: wind 010° at 15 kt.`, par:[100,170,260]},
+  {id:'bequia', ap:'TVSB', n:`Bequia over the water`, rw:'12', ac:'Any light aircraft', blurb:`The runway starts at the sea wall. Don't land short.`, setup:`MSFS: Bequia (TVSB), final to runway 12.`, par:[100,170,260]},
   {id:'teb', ap:'TNCM', n:`Jet into Juliana`, rw:'10', ac:'Vision Jet or Citation CJ4', blurb:`Bring a jet in over Maho without floating halfway down the runway.`, setup:`MSFS: Sint Maarten (TNCM) in the Vision Jet or CJ4, 5 nm final to runway 10.`, par:[120,200,320]}
 ];
 const RIVALS = [{n:'Jack Calloway', k:'calloway', base:[95,150]},{n:'Kofi Mensah', k:null, base:[120,220]},{n:'Ana Duarte (Winair)', k:null, base:[80,140]},{n:'Captain Abe', k:'abe', base:[70,120]},{n:'Celeste Moreau', k:'celeste', base:[140,260]}];
@@ -5426,7 +5426,7 @@ const CRIME = [
  {id:'CR16',arc:'The Last Run',title:`Heavy`,chars:['mari'],req:{after:'CRB'},from:'MPTO',to:'MKJS',ac:['B748'],pax:0,cargo:160000,cargoLabel:`80 tons of "textiles"`,time:'night',dep:1290,wx:'trades',
   hook:`A Boeing 747 and 80 tons. The biggest load the Caribbean has ever seen.`,
   recap:`You flew a 747 with 80 tons of "textiles" from Panama to Jamaica, the biggest load in the network's history.`,
-  brief:[`A 747-8 freighter sits on the cargo ramp at Panama City with Caribe Cargo painted on the tail. Eighty tons of "textiles". More product in one airplane than the whole network moved last year.`,`Turning north over the Caribbean, with four engines roaring behind you, you realize you aren't scared of anything anymore. That should scare you.`],
+  brief:[`A 747-8 with its passenger seats stripped out sits on the cargo ramp at Panama City with Caribe Cargo painted on the tail. Eighty tons of "textiles". More product in one airplane than the whole network moved last year.`,`Turning north over the Caribbean, with four engines roaring behind you, you realize you aren't scared of anything anymore. That should scare you.`],
   teach:[`The 747 is enormous and slow to respond. Plan everything early: the climb, the descent, the turn onto final. Fly the ILS at Montego Bay and let it settle.`],
   out:{good:`The 747 kisses the runway at Montego Bay. Mari, in the right seat, just shakes her head and laughs.`,ok:`Eighty tons on the ground at Montego Bay. The trucks are already lining up.`,bad:`A heavy, heavy landing, but eighty tons are on the ground at Montego Bay.`},rep:{castillo:4}},
  {id:'CRT',arc:'The Last Run',title:`The Table`,chars:['medina'],req:{after:'CR16'},from:'MKJS',to:'MMUN',ac:['B748'],pax:0,cargo:150000,cargoLabel:`75 tons for the suppliers`,time:'day',dep:720,wx:'trades',
@@ -5438,10 +5438,10 @@ const CRIME = [
   choice:{q:`Medina leans in: "Together, we squeeze Castillo out. After that, we split the Caribbean."`,opts:[
     {t:`Shake his hand`,flag:'medinaAlly',out:`Medina grins and pours two glasses. "Partners." You both know it won't last, but tonight it's enough.`,power:12},
     {t:`Hand Medina's routes to the DEA`,flag:'medinaBurned',out:`Two days later, DEA boats hit every Medina route at once. With Medina gone, the suppliers have only one choice left: you.`,heat:-20,power:8}]}},
- {id:'CR17',arc:'The Last Run',title:`The Last Run`,chars:['castillo','reyes'],req:{after:'CRT'},from:'MMUN',to:'KMIA',ac:['B748'],pax:2,cargo:200000,cargoLabel:`100 tons. Everything.`,time:'night',dep:1260,wx:'showers',
+ {id:'CR17',arc:'The Last Run',title:`The Last Run`,chars:['castillo','reyes'],req:{after:'CRT'},from:'MMUN',to:'KMIA',ac:['B748'],pax:2,cargo:170000,cargoLabel:`85 tons. Everything.`,time:'night',dep:1260,wx:'showers',
   hook:`The last run: a 747 into Miami with everything on board, and Castillo in the jump seat.`,
   recap:`You flew the last run into Miami with Castillo in the jump seat.`,
-  brief:[`One final run: a 747 into Miami with a hundred tons on board, everything the network has. Castillo has asked to ride in the jump seat "to make peace". You both know that's a lie.`,`Reyes has a team waiting at Miami. Castillo wants his network back. And you hold the airline, the ledgers, the routes and the pilots. Tonight decides who runs the Caribbean.`],
+  brief:[`One final run: a 747 into Miami with eighty-five tons on board, as much as a stripped-out 747 can lift, everything the network has. Castillo has asked to ride in the jump seat "to make peace". You both know that's a lie.`,`Reyes has a team waiting at Miami. Castillo wants his network back. And you hold the airline, the ledgers, the routes and the pilots. Tonight decides who runs the Caribbean.`],
   teach:[`Miami is huge and busy. Fly the full STAR and ILS, keep your speed exactly where approach wants it, and land in the touchdown zone.`],
   out:{good:`Wheels down at Miami, smooth as glass. Rain on the windshield. Blue lights circling the cargo ramp. Every flight for two years has been heading to this one. Castillo unbuckles slowly. Nobody says a word.`,ok:`Wheels down at Miami. Rain on the windshield. Blue lights circling the cargo ramp. Every flight for two years has been heading to this one. Castillo unbuckles slowly. Nobody says a word.`,bad:`A hard landing at Miami jolts Castillo awake. Rain on the windshield. Blue lights circling the cargo ramp. Every flight for two years has been heading to this one. Castillo unbuckles slowly. Nobody says a word.`},rep:{},
   choice:{q:`Engines off on the Miami cargo ramp. Castillo is unbuckling in the jump seat. What happens next is up to you.`,opts:[
@@ -5778,12 +5778,12 @@ const PRO = {
  CRB:[[`Panama City · 7:45 PM`,'castillo',`My friend! Forget the airline business. I booked you a run myself. Like the old days.`],
       [`The ramp`,null,`Seventeen tons for Cancún. Castillo shakes your hand for a long time.`],
       [`Cockpit`,null,`It's the nicest he's been in months. That's the part that bothers you.`]],
- CR16:[[`Tocumen cargo ramp · 9:30 PM`,null,`The 747-8 freighter is the biggest thing on the airfield. Eighty tons of "textiles" are going in through the nose.`],
+ CR16:[[`Tocumen cargo ramp · 9:30 PM`,null,`The 747-8, its passenger seats stripped out, is the biggest thing on the airfield. Eighty tons of "textiles" are going in through the nose.`],
       [`The ramp`,null,`Two years ago you were scared of a taped box in a Cessna. You stand under the wing and laugh out loud.`]],
  CRT:[[`Montego Bay · 11:00 AM`,null,`The suppliers want a meeting in Cancún. The same airport where Castillo sold you out.`],
       [`Phone call`,'medina',`About Cancún, amigo: nothing personal. Castillo sold me your load for half price. That tells you what he thinks you're worth.`],
       [`Phone call`,'medina',`I think you're worth more. There's a seat at the table for you. Bring the big airplane. These people love a big airplane.`]],
- CR17:[[`Cancún · 8:30 PM`,null,`One hundred tons. Everything the network has, in one airplane.`],
+ CR17:[[`Cancún · 8:30 PM`,null,`Eighty-five tons. Everything the network has, in one airplane, right up to the weight limit.`],
       [`The jump seat`,'castillo',`I'll ride with you, if you don't mind. One last flight. To make peace.`],
       [`Cockpit`,null,`Nobody believes that. Least of all you. Somewhere in Miami, Reyes is waiting.`]]
 };
@@ -5795,7 +5795,7 @@ const PRO_DYN = {
   /* The Setup: Castillo heard what you told his lawyer */
   CRB:f=>f.toldLawyer?[PRO.CRB[0],[`The ramp`,'castillo',`My lawyer says you had a lot to say about Dez. It doesn't matter. We're friends.`]].concat(PRO.CRB.slice(1)):null,
   /* Heavy: who's with you on the ramp, and what you've been doing since Cancún */
-  CR16:f=>{ const L=f.mari?[[`Tocumen cargo ramp · 9:30 PM`,null,`The 747-8 freighter is the biggest thing on the airfield. Eighty tons are going in through the nose.`],[`The ramp`,'mari',`Eighty tons. I counted every pallet twice. Bring her home, partner.`]]:[PRO.CR16[0]];
+  CR16:f=>{ const L=f.mari?[[`Tocumen cargo ramp · 9:30 PM`,null,`The 747-8, its passenger seats stripped out, is the biggest thing on the airfield. Eighty tons are going in through the nose.`],[`The ramp`,'mari',`Eighty tons. I counted every pallet twice. Bring her home, partner.`]]:[PRO.CR16[0]];
     L.push(f.war ? ['Phone call','castillo','You stole my pilots. Fine. But my buyers in Jamaica want eighty tons, and only you can fly the big airplane. Business is business.'] : f.tipped ? ['Phone call','castillo','Cancún was a misunderstanding. The Medinas went home with nothing, and so did I. Make it up to me: eighty tons, the biggest run we ever did.'] : ['Phone call','castillo','No hard feelings about Cancún, eh? The Medinas got lucky. Make it up to me: eighty tons, the biggest run we ever did.']);
     if(f.war) L.push([`The ramp`,null,`Half of Castillo's pilots fly for you now. Tonight one of them is walking around your 747 with a flashlight, checking the tires for you.`]);
     if(f.patient) L.push([`The cockpit`,null,`Your notebook is forty pages long now. Dates, tail numbers, amounts. Castillo still thinks you're grateful.`]);
@@ -6979,6 +6979,7 @@ WHATS_NEW.unshift(['0.99.47','Licenses now follow real-world rules. You start as
 WHATS_NEW.unshift(['0.99.48','After you walk away, go home, testify or vanish, the network stops sending runs. After the Witness or Ghost ending, the old cast can no longer text or call you. Endings: Hartwell, Castillo and Reyes epilogue and People lines now match the ending you chose. Small labels are easier to read.']);
 WHATS_NEW.unshift(['0.99.49','A new commercial pilot is now a Junior Pilot, not a Trainee. The Witness ending seizes your dirty cash as part of the deal, and Vivienne\'s epilogue no longer contradicts your license coming back.']);
 WHATS_NEW.unshift(['0.99.50','Bank, credit, training-bond and investment buttons now tell you why nothing happened instead of doing nothing. MSFS "Check again" reports the result. The raid offers a San Juan lawyer once Castillo has turned on you. Dez and Mari only show up in random events, empty screens, crash texts, damage reports and the Coral Wing chat while they are actually around. Abe only signs your academy lessons once you have met him, and the radio voice falls back to the examiner instead. Hour milestones count hours in the islands, the Loyal to the End achievement counts both ways of saving Tico, and the Jobs page lists the instrument and multi-engine checkrides as story checkrides.']);
+WHATS_NEW.unshift(['0.99.51','The 747 is the MSFS 747-8 Intercontinental, so the story now strips its passenger seats instead of calling it a freighter, and the last run carries 85 tons, which is about all a stripped 747-8 can lift. Butter Cup runways now match the airport data (Bequia 12, Anguilla 11) and the Start buttons line up. The job list shows short aircraft names, so you can tell a Beaver from a Twin Otter. The pilot license card spells "license" like the rest of the game.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -8410,7 +8411,7 @@ function jobRow(st, j){
   const accept = canAcceptJob(st, j) ? `<button class="btn primary jc-go" data-act="accept" data-id="${j.id}">${j.network?'Take the run':'Accept'} ${ICO_PLANE}</button>` : '';
   return `<div class="jrow k-${kind} ${open?'open':''}"><button class="jr-main" data-act="job-open" data-id="${j.id}" aria-expanded="${open}">
       <span class="jr-dep mono">${j.dep<=st.clock?'Now':hhmm(j.dep)}</span><span class="jr-rt" title="${esc(j.from)} → ${esc(to)}"><b class="mono">${esc(to==='????'?'????':to)}</b><small>${esc(to!=='????'&&AP[to]?AP[to].city||AP[to].n||'':'Sealed')}</small></span><span class="jr-t" title="${esc(j.title)}"><span>${esc(j.title)}${tag?` <em>${tag}</em>`:''}</span><small class="jr-k" data-x="${esc(`${to==='????'?'Sealed':to} · ${AC[j.ac]?AC[j.ac].n:j.ac}${est?' · '+durTxt(est):''} · `)}">${esc(lbl)}</small></span>
-      <span class="jr-m jr-ac" title="${esc((AC[j.ac]||{}).n||'')}">${esc(AC[j.ac]?AC[j.ac].n:j.ac)}</span><span class="jr-blk mono">${est?durTxt(est):''}</span><span class="jr-p">${money(j.pay)}${j.network?'<small class="dirty">dirty · Heat +5</small>':''}</span></button>
+      <span class="jr-m jr-ac" title="${esc((AC[j.ac]||{}).n||'')}">${esc(AC[j.ac]?acShortName(j.ac):j.ac)}</span><span class="jr-blk mono">${est?durTxt(est):''}</span><span class="jr-p">${money(j.pay)}${j.network?'<small class="dirty">dirty · Heat +5</small>':''}</span></button>
     <span class="jr-go">${accept}</span>${open?`<div class="jr-card"><button class="btn sm ghost" data-act="job-map" data-id="${j.id}" style="margin:0 0 10px">Show route on the map</button>${stripHTML(st, j)}</div>`:''}</div>`;
 }
 
@@ -8465,6 +8466,9 @@ function boardView(){
       <details class="panel b2-more"><summary>Practice and testing</summary><div class="stack" style="margin-top:10px"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm ${testing?'action':''}" data-act="test-session">${testing?'End test session · restore my real career':'Start a test session'}</button><span class="tiny muted">${testing?'Anything you do now is thrown away when you end the session.':''}</span></div><button class="btn sm" data-act="practice" ${st.active?'disabled':''}>Practice landing (no pay, just a grade)</button><label class="row"><input type="checkbox" data-act="calm-test" ${testMode()?'checked':''}> Calm test mode <span class="tiny muted">(no sealed orders or urgent jobs)</span></label></div></details>
     </div></main>`;
 }
+
+/* job list: short aircraft names so the column never cuts off which de Havilland it is */
+function acShortName(id){ const n=(AC[id]||{}).n||id; return n.replace(/^de Havilland Canada /,'').replace(/^Beechcraft /,'').replace(/^Daher /,'').replace(/ Skyhawk G1000$/,' Skyhawk').replace(/ Grand Caravan EX$/,' Grand Caravan').replace(/ Intercontinental$/,''); }
 /* ===================== STORY PAGE =====================
    storyView() is the home of the main story: the next chapter (campaignCard), your numbers,
    the story so far, the people, your operation (fleet, crew, safehouse, rank rewards) and the five acts. */
@@ -12731,7 +12735,7 @@ const GAZETTE={
   CR14:f=>['Hartwell Reef Trust under quiet review','The billionaire was last seen boarding a 737 at Juliana.'],
   CR15:f=>['New freight carrier Caribe Cargo launches nightly flights','Eighteen tons of flowers a night. "The Caribbean loves flowers," says the owner.'],
   CRB:f=>f.tipped?['Armed men circle empty cargo ramp at Cancún','The plane they were waiting for parked at the passenger terminal.']:['Cargo seized at gunpoint at Cancún','Police say the trucks had no plates and no lights.'],
-  CR16:f=>f.tipReyes?['DEA raids Jamaican warehouse after anonymous tip','Agents seize more than seventy tons.']:['747 freighter lands at Montego Bay','The biggest cargo flight in the island\'s history, officials say.'],
+  CR16:f=>f.tipReyes?['DEA raids Jamaican warehouse after anonymous tip','Agents seize more than seventy tons.']:['747 cargo flight lands at Montego Bay','The biggest cargo flight in the island\'s history, officials say.'],
   CRT:f=>f.medinaBurned?['DEA boats hit Medina routes across the Caribbean','"A coordinated operation," says Agent E. Reyes.']:['Mexican suppliers switch carriers, sources say','Caribe Cargo declined to comment.'],
   CR17:f=>{ const e=crime(S.st).ending; return e==='witness'?['Castillo arrested on Miami cargo ramp','A key witness is in federal protection.']:e==='kingpin'?['New name rises over Caribbean cargo','Nobody will say it on the record.']:e==='ghost'?['Pilot vanishes after Miami cargo flight','The Citation was found in Bogotá with its tanks dry.']:e==='home'?['Coral Wing Air orders a third Cessna','Owner says the airline is "back where it belongs".']:['Former cargo pilot returns to island charters','"Mostly sunsets," the pilot says.']; } };
 const GAZETTE_FILLER=[['Saba ferry delayed again by swell','Passengers advised to fly.'],['Carnival committee announces this year\'s theme','Rehearsals start Monday.'],['Anguilla wins inter-island cricket by four wickets','Celebrations continue.'],['Fuel prices steady at Juliana','Pilots cautiously optimistic.'],['Turtle nesting season starts early on Nevis','Beach lights to stay off after dark.'],['Sargassum season expected to be heavy','Hotels prepare their rakes.'],['Statia dive shop finds 1700s anchor','"We\'re not moving it," says the owner.'],['St. Barths runway closes for evening resurfacing','Pilots, read the NOTAMs.']];
@@ -13438,7 +13442,7 @@ AFTER_RENDER.push(function lockedLast(){ try{ const f=AFTER_RENDER.find(x=>x.nam
 /* less template, more object: the profile is a pilot licence, the grade is a rubber stamp, the totals are typed */
 document.head.insertAdjacentHTML('beforeend', `<style id="handmade4">
 html:root body main .pf-hero{background:#e9e1cf!important;background-image:repeating-linear-gradient(0deg,rgba(60,50,30,.05) 0 1px,transparent 1px 28px)!important;color:#1d1b17!important;border:0!important;border-radius:3px!important;box-shadow:0 1px 0 rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35)!important;position:relative;padding:26px 28px 22px!important}
-html:root body main .pf-hero:before{content:"PILOT LICENCE · EASTERN CARIBBEAN CIVIL AVIATION";position:absolute;top:10px;left:28px;font:600 10px/1 'TW Type',monospace;letter-spacing:.14em;color:#7a6d55}
+html:root body main .pf-hero:before{content:"PILOT LICENSE · EASTERN CARIBBEAN CIVIL AVIATION";position:absolute;top:10px;left:28px;font:600 10px/1 'TW Type',monospace;letter-spacing:.14em;color:#7a6d55}
 html:root body main .pf-hero h1{color:#1d1b17!important;font-family:'TW Type',monospace!important;text-transform:none!important;letter-spacing:0!important;font-size:30px!important;margin-top:8px!important}
 html:root body main .pf-hero p{color:#4a4233!important}
 html:root body main .pf-hero .label{color:#8a3a26!important;opacity:1!important;font-family:'TW Type',monospace!important}
@@ -13782,6 +13786,7 @@ try{ RATINGS.COMM.unlocks='Where you start: paid charter work, by day or night.'
 /* a scene set at "8:30 AM" isn't drawn at night: the ramp art follows the first clock time in the scene */
 (function(){ if(typeof cutscene!=='function') return; const base=cutscene; cutscene=function(opt){ try{ window.__cutT=null; if(opt && Array.isArray(opt.shots)){ for(const s of opt.shots){ const p=Array.isArray(s)?s[0]:null; const m=typeof p==='string' && p.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i); if(m){ let h=+m[1]%12; if(/pm/i.test(m[3])) h+=12; window.__cutT=h*60+(+m[2]); break; } } } if(opt && typeof opt.art==='string' && /class="(nightramp|dayramp)"/.test(opt.art) && Array.isArray(opt.shots)){
   let t=null; for(const s of opt.shots){ const p=Array.isArray(s)?s[0]:(s&&s.kicker); const m=typeof p==='string' && p.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i); if(m){ let h=+m[1]%12; if(/pm/i.test(m[3])) h+=12; t=h*60+(+m[2]); break; } if(typeof p==='string' && /that evening|tonight|night/i.test(p)){ t=1290; break; } }
+  if(t==null && S.st && typeof S.st.clock==='number') t=S.st.clock;   /* no time in the scene: it's happening now */
   window.__cutT=t; if(t!=null){ const st=S.st, j=st&&((st.active&&st.active.job)||(st.last&&st.last.job)); const ac=(j&&j.ac)||'C172'; opt=Object.assign({}, opt, {art: (t>=420 && t<=1110 && typeof dayRampArt==='function') ? dayRampArt(ac,t) : nightRampArt(ac)}); } } }catch(_){} return base.call(this, opt); }; })();
 /* the debrief's fuel box starts with what should be left (planned fuel minus the trip), so nobody is stuck on a required field */
 AFTER_RENDER.push(function fuelPrefill(){ try{ const f=document.getElementById('fuel'); if(!f || f.value!=='' || f.dataset.pre) return; const a=S.st&&S.st.active; if(!a) return; const u=(document.getElementById('fuelUnit')||{}).value; if(!u || u==='pct') return; const p=plan(a.job); const leftLb=Math.max(0,(p.fuelLb||0)-(p.tripLb||0)); const v={gal:leftLb/(p.density||6), lb:leftLb, kg:leftLb*0.4536, l:leftLb/(p.density||6)*3.785, L:leftLb/(p.density||6)*3.785}[u]; if(v==null) return; f.value=String(Math.round(v)); f.dataset.pre='1'; const lab=f.closest('label'); if(lab && !lab.querySelector('.fuel-est')) lab.insertAdjacentHTML('beforeend','<small class="tiny muted fuel-est">Estimated from the plan. Change it to what your gauges showed.</small>'); }catch(_){} });
@@ -13838,7 +13843,7 @@ if(typeof briefDyn==='function') briefDyn('VJ3', (f,B)=>{ const st=S.st; const a
 /* safety net: no network work after an ending that leaves the network */
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noNetworkAfterEnding(st, L){ const e=crime(st).ending; if(!L || !e || e==='kingpin') return L; return L.filter(j=>!j.network); });
 /* small labels on dark panels: enough contrast to read (WCAG AA) */
-(function(){ try{ const s=document.createElement('style'); s.id='tw-label-contrast'; s.textContent='.label:not(#z){opacity:1!important}'; document.head.appendChild(s); }catch(_){} })();
+(function(){ try{ const s=document.createElement('style'); s.id='tw-label-contrast'; s.textContent='.label:not(#z){opacity:1!important}.cup-card{display:flex;flex-direction:column}.cup-card>.stack{flex:1}.cup-card>.stack>[data-act="cup-start"]{margin-top:auto}'; document.head.appendChild(s); }catch(_){} })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

@@ -35,7 +35,7 @@ const AP = {
   TLPL:{n:`Hewanorra Intl`,isl:`St Lucia (Vieux Fort)`,c:'LCA',r:'WIN',lat:13.7332,lon:-60.9526,el:14,rw:[['10/28',9000]],note:`Southern tip of St Lucia. The twin Pitons are a short sightseeing hop up the coast.`},
   TBPB:{n:`Grantley Adams Intl`,isl:`Barbados`,c:'BRB',r:'WIN',lat:13.0746,lon:-59.4925,el:169,rw:[['09/27',11000]],note:`The easternmost island, with the trades blowing almost straight down runway 09. British Airways' Concorde once flew here from London.`},
   TVSA:{n:`Argyle Intl`,isl:`St Vincent`,c:'VCT',r:'WIN',lat:13.1567,lon:-61.1499,el:136,rw:[['03/21',9000]],note:`St Vincent's newer international airport on the windward coast.`},
-  TVSB:{n:`J.F. Mitchell`,isl:`Bequia`,c:'VCT',r:'WIN',lat:12.9884,lon:-61.2620,el:15,rw:[['07/25',3600]],note:`Built partly on reclaimed land with water at both ends. A Grenadines classic.`},
+  TVSB:{n:`J.F. Mitchell`,isl:`Bequia`,c:'VCT',r:'WIN',lat:12.9884,lon:-61.2620,el:15,rw:[['12/30',3609]],note:`Built partly on reclaimed land with water at both ends. A Grenadines classic.`},
   TVSM:{n:`Mustique`,isl:`Mustique`,c:'VCT',r:'WIN',lat:12.8879,lon:-61.1802,el:8,rw:[['09/27',3300]],note:`A private island for the very wealthy. Short runway with a hill on the approach. Landing permission must be arranged in advance.`},
   TVSC:{n:`Canouan`,isl:`Canouan`,c:'VCT',r:'WIN',lat:12.6990,lon:-61.3424,el:11,rw:[['03/21',5900]],note:`Resort island with a long runway for its size, popular with private jets.`},
   TVSU:{n:`Union Island`,isl:`Union Island`,c:'VCT',r:'WIN',lat:12.6010,lon:-61.4119,el:16,rw:[['08/26',3300]],note:`The approach drops steeply over a hill to a short strip. Gateway to the Tobago Cays.`},
