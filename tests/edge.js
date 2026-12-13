@@ -1,7 +1,7 @@
 // Edge cases: loads saves at the extremes (no money, debt, billions, max Heat, damaged and very old saves, odd names,
 // unreadable save text, the story finished) and opens every page and hangar tab in each, at desktop or phone width.
 // Fails on script errors and on "undefined", "NaN", "Infinity", "[object", "$-" or "e+" numbers anywhere on screen.
-// Usage (from the repo root): node tests/edge.js   (W=400 for phone width)
+// Usage (from the repo root): node tests/edge.js   (W=400 for phone width, ES=1 for the Spanish menus)
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..'); const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixture-save.json'),'utf8'));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -24,7 +24,7 @@ const CASES={
 for(const [name,fn] of Object.entries(CASES)){
   const p=await b.newPage({viewport:{width:W,height:900}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n')[1])); p.on('dialog',d=>d.dismiss());
   let text=null; if(typeof fn==='function'){ const s=clone(FIX); fn(s); text=JSON.stringify(s); } else if(fn===null) text=JSON.stringify(FIX); else if(typeof fn==='string') text=fn;
-  await p.goto('file://'+ROOT+'/index.html'); await p.evaluate(t=>{ localStorage.clear(); if(t!=null) localStorage.setItem('tradewinds.career.v1',t); },text); await p.reload(); await p.waitForTimeout(1500);
+  await p.goto('file://'+ROOT+'/index.html'); await p.evaluate(([t,es])=>{ localStorage.clear(); if(es) localStorage.setItem('tw.lang','es'); if(t!=null) localStorage.setItem('tradewinds.career.v1',t); },[text,!!process.env.ES]); await p.reload(); await p.waitForTimeout(1500);
   const r=await p.evaluate(async(name)=>{ const Wt=ms=>new Promise(r=>setTimeout(r,ms)); const issues=[];
     const clean=()=>document.querySelectorAll('.cut,.title-screen,.lic-overlay,.tw-sheet-bg').forEach(e=>e.remove());
     const scan=tag=>{ document.querySelectorAll('details').forEach(d=>d.open=true); const t=document.body.innerText; const m=t.match(/.{0,40}(\bundefined\b|\bNaN\b|\bInfinity\b|\[object [A-Za-z]+\]|\$-|-\$-|\d\.?\d*e\+\d+).{0,40}/); if(m) issues.push(tag+': '+m[0].replace(/\s+/g,' '));

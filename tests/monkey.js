@@ -10,7 +10,7 @@ for(const start of ['fixture','fresh','mid']){
   const p=await b.newPage({viewport:{width:W,height:900}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n').slice(1,3).join(' ')));
   p.on('dialog',d=>d.dismiss()); p.on('popup',pp=>pp.close().catch(()=>{}));
   await p.addInitScript(sd=>{ let s=sd>>>0||1; Math.random=()=>{ s=(s*1103515245+12345)%2147483648; return s/2147483648; }; }, SEED*31+start.length);   // the game's dice are seeded too, so a failure can be replayed
-  await p.goto('file://'+ROOT+'/index.html'); await p.evaluate(([s,start])=>{ localStorage.clear(); if(start!=='fresh') localStorage.setItem('tradewinds.career.v1',s); },[FIX,start]); await p.reload(); await p.waitForTimeout(1500);
+  await p.goto('file://'+ROOT+'/index.html'); await p.evaluate(([s,start,es])=>{ localStorage.clear(); if(es) localStorage.setItem('tw.lang','es'); if(start!=='fresh') localStorage.setItem('tradewinds.career.v1',s); },[FIX,start,!!process.env.ES]); await p.reload(); await p.waitForTimeout(1500);
   const reloads=[]; let r={found:[],trail:[]}; const runChunk=([seed,n,start])=>p.evaluate(async([seed,n,start])=>{ const Wt=ms=>new Promise(r=>setTimeout(r,ms)); let x=seed*7919+start.length; const R=()=>{ x=(x*1103515245+12345)&0x7fffffff; return x/0x7fffffff; };
     const found=[]; const trail=[];
     // never leave the page, wipe the career, or open files and system dialogs (switching language and replaying the welcome walkthrough reload the page on purpose)
