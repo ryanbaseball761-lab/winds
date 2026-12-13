@@ -135,12 +135,12 @@ function companyTick(st){
     const a=AC[f.ac];
     if(f.loan && f.loan.bal>0){ const interest = f.loan.bal*f.loan.rate/365; const principal = Math.min(f.loan.bal, Math.max(0,f.loan.daily-interest)); txn(st,-interest,'Loan interest',f.reg); txn(st,-principal,'Loan principal',f.reg); f.loan.bal = Math.max(0, f.loan.bal-principal); scoreDelta(st, 0.15); }
     txn(st, -f.value*0.012/365, 'Insurance', f.reg);
-    if(!coUpg(st,'hangar')) txn(st, -({ga:12,stol:12,amph:15,bush:20,hp:22,twin:30,turbo:45,jet:90,regional:160,airliner:600}[a.cls]||30), 'Hangar & parking', f.reg);
+    if(!coUpg(st,'hangar')) txn(st, -({ga:12,stol:12,amph:15,bush:20,hp:22,twin:30,turbo:45,jet:90,regional:160,airliner:600,widebody:900}[a.cls]||30), 'Hangar & parking', f.reg);
     const wearK = coUpg(st,'hangar')?0.7:1;
     f.value = f.value*(1-0.07/365);
     if(f.aog>0){ f.aog--; lines.push(`${f.reg}: grounded for repairs`); continue; }
     if(f.hired){
-      if(f.route){ const r=routeDay(st,f,true); txn(st,r.revenue,'Route revenue',`${f.reg} ${c.base}–${f.route.to}`); txn(st,-r.fuel,'Fuel',f.reg); txn(st,-r.maint,'Maintenance',f.reg); txn(st,-r.fees,'Landing & handling fees',f.reg); txn(st,-r.wage,'Crew wages',f.reg);
+      if(f.route){ const r=routeDay(st,f,true); txn(st,r.revenue,'Route revenue',`${f.reg} ${baseOf(st,f)}–${f.route.to}`); txn(st,-r.fuel,'Fuel',f.reg); txn(st,-r.maint,'Maintenance',f.reg); txn(st,-r.fees,'Landing & handling fees',f.reg); txn(st,-r.wage,'Crew wages',f.reg);
         f.cond = Math.max(35, f.cond - r.legs*0.045*wearK); lines.push(r.grounded ? `${f.reg}: grounded by the storm` : `${f.reg}: ${r.legs} legs to ${f.route.to}, ${Math.round(r.lf*100)}% full, ${money(r.profit)}`); }
       else { const rev = Math.round(CLS[a.cls].daily*rnd(0.55,1.25)*demandIndex(st)*(f.cond/100)*(coUpg(st,'charter')?1.3:1)*(f.refit?1.08:1)); txn(st,rev,'Route revenue',`${f.reg} charter pool`); txn(st,-Math.round(CLS[a.cls].wage*(coUpg(st,'train')?0.8:1)),'Crew wages',f.reg); txn(st,-Math.round(rev*0.32),'Fuel',f.reg); f.cond=Math.max(35,f.cond-rnd(0.2,0.6)*wearK); lines.push(`${f.reg}: charter pool`); }
       f.days=(f.days||0)+1;
