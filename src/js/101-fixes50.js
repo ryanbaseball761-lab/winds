@@ -242,3 +242,4 @@ WHATS_NEW.unshift(['0.99.93','The raid scene and going-broke scene follow the st
 WHATS_NEW.unshift(['0.99.94','The story\'s sense of time follows your calendar ("a few weeks ago", not "two years ago", if that\'s how fast you got there), and chapters no longer claim fixed months between flights. Type checkouts with Mari are always short training legs.']);
 WHATS_NEW.unshift(['0.99.95','The map\'s airport card says "free" for deadheads Coral Wing pays for and prints runway lengths properly (or "water landing area"). The desktop MSFS settings no longer show a "Coming soon" badge.']);
 WHATS_NEW.unshift(['0.99.96','The flight briefing no longer shows "undefined °C" after the weather syncs from the sim or after watching a replay flight, and saves that already had it are repaired when they load.']);
+WHATS_NEW.unshift(['0.99.97','"Watch this flight" no longer crashes the flight page when a scene or menu is open as the replay starts.']);

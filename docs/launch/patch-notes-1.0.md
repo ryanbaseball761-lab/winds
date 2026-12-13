@@ -94,6 +94,7 @@
 - Flight Academy lessons are numbered in the cockpit's own type instead of emoji that looked different on every system, and finished ones show a green tick.
 - Saves & help: the backups panel lines up with the panels above it.
 - Briefing weather: the METAR line no longer reads "undefined °C" after the weather syncs from the sim or after watching a replay flight, and older saves with the gap are repaired on load.
+- Watch mode: "Watch this flight" no longer crashes the flight page ("Turbulence in the code") when a scene or menu is open as the replay starts.
 
 ## Under the hood
 - **Saves repair themselves.** A save with missing or broken parts (no story, an unknown airport, a missing cash value, a flight to an airport that no longer exists) is filled in when it loads instead of crashing pages. A save that can't be read at all is kept aside and the newest backup loads.
