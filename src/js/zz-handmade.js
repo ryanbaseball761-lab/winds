@@ -197,14 +197,18 @@ html:root body main .ring .grade{color:currentColor!important;font-family:"TW Si
 html:root body main td .chip.sea{background:transparent!important;color:#7fd0c4!important;border:0!important;padding:0!important;font-size:11px!important;opacity:.8}
 </style>`);
 /* the header never runs off the screen: on narrow windows or with large text, the least important readouts step aside */
-(function(){ const fit=()=>{ const t=document.querySelector('.topbar'); if(!t) return; const row=t.querySelector('.cb-row')||t; t.classList.remove('tb1','tb2','tb3','tb4');
-  for(const k of ['tb1','tb2','tb3','tb4']){ if(document.documentElement.scrollWidth<=innerWidth+1 && row.scrollWidth<=row.clientWidth+1) break; t.classList.add(k); } };
+(function(){ const fit=()=>{ const t=document.querySelector('.topbar'); if(!t) return; const row=t.querySelector('.cb-row')||t; t.classList.remove('tb1','tb2','tb3','tb4','tb5','tb6','tb7');
+  for(const k of ['tb1','tb2','tb3','tb4','tb5','tb6','tb7']){ if(document.documentElement.scrollWidth<=innerWidth+1 && row.scrollWidth<=row.clientWidth+1) break; t.classList.add(k); } };
   AFTER_RENDER.push(fit); addEventListener('resize', ()=>{ clearTimeout(fit._t); fit._t=setTimeout(fit,80); }); })();
 document.head.insertAdjacentHTML('beforeend', `<style id="tbfit">
 .topbar.tb1 .cb-hud > .cb-ro:first-child{display:none!important}
 .topbar.tb2 .cb-hud .cb-sim{display:none!important}
 .topbar.tb3 .cb-tabs a,.topbar.tb3 .cb-tabs button{padding-left:7px!important;padding-right:7px!important;letter-spacing:.04em!important}
 .topbar.tb4 .cb-hud .dirty-chip small,.topbar.tb4 .cb-hud .cb-ro small{display:none!important}
+.topbar.tb5 .cb-hud .cb-time{display:none!important}
+.topbar.tb6 .cb-brand{display:none!important}
+.topbar.tb7 .cb-hud{flex:1 1 auto!important;min-width:0!important;overflow:hidden;justify-content:flex-end}.topbar.tb7 .cb-hud .cb-ro{padding:0 5px!important}
+@media (max-width:520px){ .jgrid>*{min-width:0} .jgrid .jcard{overflow-wrap:anywhere} main select{max-width:100%} }
 </style>`);
 /* "click again to confirm" buttons survive a re-render: the armed state lives in S, not on the button */
 (function(){ const SEL='[data-act="ng-start"],[data-act="slot-del"],[data-act="bk-restore"],[data-act="lic-off"],[data-act="hold-end"],[data-act="w-sell"],[data-ts="new"]';

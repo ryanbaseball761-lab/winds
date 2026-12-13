@@ -33,7 +33,7 @@ document.addEventListener('change', e=>{ const b=e.target.closest('[data-act="jo
 .b2-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0 6px}.b2-head h2{margin:0;font-size:20px}.b2-head select{width:auto;margin-left:auto;padding:6px 10px;font-size:13px}
 .b2-tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}.b2-tabs button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;cursor:pointer}.b2-tabs button.on{background:var(--ink);color:var(--bg)}.b2-tabs small{opacity:.6;margin-left:2px}
 .b2-hint{margin:0 0 10px}
-.b2-grid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))!important}
+.b2-grid{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))!important}
 .b2-grid .jc-art{display:none}
 .b2-grid .jcard{padding-top:4px}.b2-grid .net-tag{display:none}.b2-grid .jcard:has(.net-tag){border-color:#6b2a20;box-shadow:inset 3px 0 0 #c23a2b}
 .b2-grid .chips .chip:not(.warn):not(.good):not(.vio){display:none}
