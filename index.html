@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.97';
+const TW_VERSION = '0.99.98';
 
 /* ---------- live map ---------- */
 
@@ -7034,6 +7034,7 @@ WHATS_NEW.unshift(['0.99.94','The story\'s sense of time follows your calendar (
 WHATS_NEW.unshift(['0.99.95','The map\'s airport card says "free" for deadheads Coral Wing pays for and prints runway lengths properly (or "water landing area"). The desktop MSFS settings no longer show a "Coming soon" badge.']);
 WHATS_NEW.unshift(['0.99.96','The flight briefing no longer shows "undefined °C" after the weather syncs from the sim or after watching a replay flight, and saves that already had it are repaired when they load.']);
 WHATS_NEW.unshift(['0.99.97','"Watch this flight" no longer crashes the flight page when a scene or menu is open as the replay starts.']);
+WHATS_NEW.unshift(['0.99.98','The Pilot page no longer crashes for some mixes of earned ratings. On phones the header, job cards, rating ladder, preflight tiles and the Spanish tabs all fit the screen without sideways scrolling.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:

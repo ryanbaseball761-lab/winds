@@ -243,3 +243,4 @@ WHATS_NEW.unshift(['0.99.94','The story\'s sense of time follows your calendar (
 WHATS_NEW.unshift(['0.99.95','The map\'s airport card says "free" for deadheads Coral Wing pays for and prints runway lengths properly (or "water landing area"). The desktop MSFS settings no longer show a "Coming soon" badge.']);
 WHATS_NEW.unshift(['0.99.96','The flight briefing no longer shows "undefined °C" after the weather syncs from the sim or after watching a replay flight, and saves that already had it are repaired when they load.']);
 WHATS_NEW.unshift(['0.99.97','"Watch this flight" no longer crashes the flight page when a scene or menu is open as the replay starts.']);
+WHATS_NEW.unshift(['0.99.98','The Pilot page no longer crashes for some mixes of earned ratings. On phones the header, job cards, rating ladder, preflight tiles and the Spanish tabs all fit the screen without sideways scrolling.']);
