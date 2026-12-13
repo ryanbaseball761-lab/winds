@@ -24,7 +24,7 @@ function paxVerdict(p, job, f, res, t){
   const fpm=f.verified?f.simFpm:({butter:80,smooth:150,firm:280,hard:450}[f.landing]||200); const comfort=job.comfort!=null?job.comfort:90; const late=(f.block||0) > plan(job).est*1.15+3;
   let s=4, line='Nice flight, thanks.';
   if(p.trait==='nervous'){ s = comfort>=90 && fpm<200 ? 5 : comfort<70||fpm>300 ? 2 : 3; line = s===5?`"I actually enjoyed that. I didn't think that was possible."`:s<=2?`"Never again. Well... maybe with a different pilot."`:`"I survived. That's a win."`; }
-  if(p.trait==='photo'){ s = t.bank ? 3 : 5; line = s===5?`"Got the shot. You're tagged."`:`"Every photo is sideways. Love the enthusiasm though."`; }
+  if(p.trait==='photo'){ s = t.bank ? 3 : 5; line = (job.dep!=null && typeof isNight==='function' && isNight(job.dep)) ? (s===5?`"Got the lights on the water. You're tagged."`:`"Every photo of the lights is a blur. Love the enthusiasm though."`) : s===5?`"Got the shot. You're tagged."`:`"Every photo is sideways. Love the enthusiasm though."`; }
   if(p.trait==='sleeper'){ s = fpm<200 ? 5 : 3; line = s===5?`"Slept the whole way. Perfect."`:`"Woke up on landing. Rude, but fine."`; }
   if(p.trait==='business'){ s = late ? 2 : 5; line = late?`"I missed the first ten minutes of my meeting."`:`"Early. I like you."`; }
   if(p.trait==='kid'){ s = 5; line = fpm>350?`"That bump was the BEST part!"`:`"Can we go again? Can we? Please?"`; }

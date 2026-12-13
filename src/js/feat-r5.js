@@ -76,7 +76,7 @@ try{ _moodObs.observe(document.body,{childList:true,subtree:true,characterData:t
 AFTER_RESULT.push(function checkDebrief(st, job, f, res){ if(job.kind!=='check' || !job.rating) return; if(st.ratings[job.rating]) return; const o=st.last&&st.last.out; if(!o) return; const R=RATINGS[job.rating]||{}; const ex=(CAST[R.examiner]||{}).n||'The examiner';
   const why=[]; const missed=(job.tasks||[]).filter(t=>!((f&&f.tasks)||[]).includes(t)); if(missed.length) why.push(`you skipped ${missed.length===1?'one of the tasks':missed.length+' tasks'} (${missed.slice(0,2).map(t=>(typeof TASKS!=='undefined'&&TASKS[t]&&TASKS[t].n)||t).join(', ')})`);
   if(f&&f.landing==='hard') why.push(`the landing was hard${f.simFpm?` (${Math.round(f.simFpm)} fpm)`:''}: aim for under 300`); if(res.crash) why.push(`the airplane didn't survive it`); if(!why.length) why.push(`the score came in at ${Math.round(res.score||0)}: you need 70`);
-  o.notes.unshift(`${ex}'s debrief: "Not today. ${why.join('; ')}. Fix that and come back. Half price next time."`); });
+  o.notes.unshift(`${ex}'s debrief: "Not today. ${why.join('; ').replace(/^./,c=>c.toUpperCase())}. Fix that and come back. Half price next time."`); });
 
 /* ---- 11. clients change their minds ---- */
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="accept"]')) return; setTimeout(()=>{ const st=S.st, a=st&&st.active; if(!a || a.started || a.r5chg || a.job.kind!=='gen' || a.job.network) return; a.r5chg=1; const r=Math.random(), j=a.job;

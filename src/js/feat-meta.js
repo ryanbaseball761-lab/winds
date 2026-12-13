@@ -10,7 +10,7 @@
 
 /* ---------- counters the other features feed ---------- */
 function twStats(){ const w=twW(); w.stats=w.stats||{atc:0,ph:0,fuel:0}; return w.stats; }
-AFTER_RESULT.push(function metaCounters(st, job){ const a=S._lastActive; if(!a) return; const S2=twStats(); if(a.order && a.order.atc && a.order.state==='ok') S2.atc++; if(job.fuelLie && a.fuelChecked) S2.fuel++; });
+AFTER_RESULT.push(function metaCounters(st, job){ const a=S._lastActive; if(!a || job.practice) return; const S2=twStats(); if(a.order && a.order.atc && a.order.state==='ok') S2.atc++; if(job.fuelLie && a.fuelChecked) S2.fuel++; });
 
 /* =====================================================================
    SECRET ACHIEVEMENTS

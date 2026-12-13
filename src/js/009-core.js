@@ -132,7 +132,7 @@ document.addEventListener('click', e=>{
 });
 
 /* what each difficulty means, in one line, under the choice on the name form */
-const DIFF_SHORT = { casual:`Forgiving landings, step-by-step help in the first chapters, customs leave you alone until Heat 70, five days for Castillo's jobs.`,
-  standard:`The career as designed. A rough landing costs you pay, customs start searching at Heat 60.`,
-  expert:`Real rules: checklist, fuel reserves and instrument weather enforced, customs from Heat 50, two days for Castillo, 15% more pay.` };
+const DIFF_SHORT = { casual:`Forgiving landings, step-by-step help in the first chapters, and more time for story deadlines.`,
+  standard:`The career as designed. A rough landing costs you pay.`,
+  expert:`Real rules: checklist, fuel reserves and instrument weather enforced, tighter story deadlines, 15% more pay.` };
 document.addEventListener('change', e=>{ if(e.target.name!=='pdiff') return; const d=document.querySelector('.setup-diff-d'); if(d) d.textContent=DIFF_SHORT[e.target.value]||''; });

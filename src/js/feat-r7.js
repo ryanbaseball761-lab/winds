@@ -9,7 +9,7 @@
 function r7(){ const w=twW(); w.r7=w.r7||{}; const R=w.r7; R.wear=R.wear||{}; R.pick=R.pick||{}; return R; }
 
 /* ---- 2. owned planes wear out ---- */
-AFTER_RESULT.push(function wear(st, job, f){ if(!st.owned || !st.owned[job.ac]) return; const R=r7(); const add = f&&f.landing==='hard' ? 9 : f&&f.landing==='firm' ? 3 : 1; R.wear[job.ac]=Math.min(100,(R.wear[job.ac]||0)+add); const w=R.wear[job.ac]; const o=st.last&&st.last.out;
+AFTER_RESULT.push(function wear(st, job, f){ if(job.practice || !st.owned || !st.owned[job.ac]) return; const R=r7(); const add = f&&f.landing==='hard' ? 9 : f&&f.landing==='firm' ? 3 : 1; R.wear[job.ac]=Math.min(100,(R.wear[job.ac]||0)+add); const w=R.wear[job.ac]; const o=st.last&&st.last.out;
   if(o && (add>=9 || w>=60)) o.notes.push(`Your ${planeName(job.ac)} is at ${100-w}% condition.${w>=60?' Book a repair in the hangar: worn planes pay less.':''}`); });
 GEN_JOB_STEPS.push(function wornPay(st, L){ if(!L||!st.owned) return L; const R=r7(); for(const j of L){ const w=R.wear[j.ac]||0; if(st.owned[j.ac] && w>=60 && !j.worn){ j.worn=1; j.pay=Math.round(j.pay*0.9/10)*10; } } return L; });
 function repairCost(k){ return Math.round(((r7().wear[k]||0)*(AC[k].price||200000)*0.0006)/50)*50; }
