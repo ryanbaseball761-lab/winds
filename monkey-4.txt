@@ -1,0 +1,4 @@
+fixture: ok (day 15, 5 flights, ended on money)
+fresh: ok (day 16, 2 flights, ended on hangar)
+mid: ok (day 11, 5 flights, ended on hangar)
+MONKEY OK
