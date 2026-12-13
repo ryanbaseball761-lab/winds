@@ -129,8 +129,8 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function townsIn(st, L
   const e=isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); const rx=new RegExp('\\b([Oo])n (the island of )?'+e,'g'); const fix=s=>typeof s==='string'?s.replace(rx,(m,o)=>(o==='O'?'In ':'in ')+isl):s;
   if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); j.title=fix(j.title); if(j.blurb) j.blurb=fix(j.blurb); if(j.client) j.client=fix(j.client); } } return L; });
 /* sightseeing, proposals, photo surveys, location scouting and kitesurf runs need daylight: none departing after dark */
-const DAYLIGHT_ARCH=new Set(['sunset','proposal','surveyor','film','kite','school','honeymoon','vet','turtle','realestate']);
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function daylightWork(st, L){ if(!L) return L; return L.filter(j=>j.lesson || !(DAYLIGHT_ARCH.has(j.arch) && j.dep!=null && (isNight(j.dep) || isNight(j.dep+(j.est||60))))); });
+const DAYLIGHT_ARCH=new Set(['checkout','sunset','proposal','surveyor','film','kite','school','honeymoon','vet','turtle','realestate']);
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function daylightWork(st, L){ if(!L) return L; return L.filter(j=>j.lesson==='night' || !((DAYLIGHT_ARCH.has(j.arch) || j.lesson) && j.dep!=null && (isNight(j.dep) || isNight(j.dep+(j.est||60))))); });
 /* the same for towns that come from "Country (Town)" names: "in Kingston", "in San Juan", "in Nassau" */
 const TOWNS_IN=['Castries','Vieux Fort','San Juan','Punta Cana','Santo Domingo','Puerto Plata','La Romana','Montego Bay','Kingston','Nassau','Fort Lauderdale','Miami','West Palm Beach','Key West','Cancún','Liberia','Teterboro','Roosevelt Roads'];
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function townsIn2(st, L){ if(!L) return L; const rx=new RegExp('\\b([Oo])n ('+TOWNS_IN.join('|')+')\\b(?!,? (Airport|Intl|International))','g'); const fix=s=>typeof s==='string'?s.replace(rx,(m,o,t)=>(o==='O'?'In ':'in ')+t):s;
@@ -288,3 +288,6 @@ function codeTidy(t){ if(typeof t!=='string' || typeof AP==='undefined') return 
 if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noteCodes(st){ const o=st&&st.last&&st.last.out; if(o && Array.isArray(o.notes)) o.notes=o.notes.map(codeTidy); });
 (function(){ if(typeof toast!=='function') return; const base=toast; toast=function(m){ return base.call(this, typeof m==='string'?codeTidy(m):m, ...[].slice.call(arguments,1)); }; })();
 (function(){ if(typeof addJournal!=='function') return; const base=addJournal; addJournal=function(st, title, text, ...rest){ const t=x=>typeof x==='string'?placeTidyText(codeTidy(x)):x; return base.call(this, st, t(title), t(text), ...rest); }; })();
+/* a checkout or one of Mari's lessons carries Mari, not a paying stranger: no manifest, no comfort score */
+(function(){ if(typeof makeManifest!=='function') return; const base=makeManifest; makeManifest=function(job){ if(job && (job.arch==='checkout' || job.checkout || job.lesson)) return null; return base.apply(this, arguments); }; })();
+if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noComfortForMari(st, job){ if(!job || !(job.arch==='checkout' || job.checkout || job.lesson)) return; const o=st.last&&st.last.out; if(o && Array.isArray(o.notes)) o.notes=o.notes.filter(n=>!/^Passenger comfort:|^Bonus objective (met|missed): Keep the cabin happy/.test(n)); });

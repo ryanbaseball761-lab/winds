@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.77';
+const TW_VERSION = '0.99.78';
 
 /* ---------- live map ---------- */
 
@@ -4978,7 +4978,7 @@ function go(v){ trail('page', v); if(v!=='board') S.allJobs=false; return goBase
 
 /* ===================== SIMPLER: fewer steps, fewer systems, fewer storylines ===================== */
 /* ---- bonus objectives are all checked from MSFS, so no debrief form ---- */
-function makeBonus(job){ const amt=Math.max(30, Math.round(job.pay*0.2/10)*10); const dest=AP[job.local?job.from:job.to]; const opts=['butter','ontime']; if(dest && !dest.water){ opts.push('center'); if(longestRwy(dest)>=3000) opts.push('zone'); } if(job.pax>0) opts.push('comfort');
+function makeBonus(job){ const amt=Math.max(30, Math.round(job.pay*0.2/10)*10); const dest=AP[job.local?job.from:job.to]; const opts=['butter','ontime']; if(dest && !dest.water){ opts.push('center'); if(longestRwy(dest)>=3000) opts.push('zone'); } if(job.pax>0 && !job.checkout && job.arch!=='checkout' && !job.lesson) opts.push('comfort');
   const k=pick(opts);
   return ({ butter:{k, amt, text:`Grease it: touch down under 150 fpm`, auto:'fpm'}, ontime:{k, amt, text:`Arrive on time: block time within 10% of the plan`, auto:'block'},
     zone:{k, amt, text:`Put it on the aiming point: touch down 400–1,800 ft past the threshold`, auto:'zone'}, center:{k, amt, text:`Land on the centerline: within 10 ft`, auto:'center'},
@@ -7013,6 +7013,7 @@ WHATS_NEW.unshift(['0.99.74','After you leave the network, leftover dirty cash s
 WHATS_NEW.unshift(['0.99.75','Airline registrations follow each country\'s format; bonus objectives fit the landing spot (no centerline on water, no aiming point on tiny strips); academy pay, flight-school income and cancellation fees land in the right money categories; net worth counts your own planes and businesses; passenger manifests list real people, without duplicates, and with traits that fit the trip.']);
 WHATS_NEW.unshift(['0.99.76','No spoilers before the story gets there: story and secret achievements stay hidden until earned, and the Help glossary, Logbook filter and difficulty picker no longer mention Castillo or the network early. Also: practice circuits leave your planes alone, Rosa\'s pastries go to the Virgin Islands in the morning, fresh fish lands before dinner, the Philipsburg office covers all of St. Martin, night photographers talk about the lights, and the bush-pilot start has no phantom flights.']);
 WHATS_NEW.unshift(['0.99.77','Copilot speed and flap calls use each aircraft\'s real limits (no "Speed!" in a TBM at legal cruise or a Goose at normal cruise); Mari\'s lessons and checkouts no longer pay client tips or comfort bonuses; place names read cleanly everywhere (no "Mustique, Mustique", no bare airport codes in results, pop-ups, the journal or the airline page); no photo cues in the dark; Mari\'s 747 text makes sense; late-evening "this afternoon" meetings and 6 AM "since this morning" breakdowns are gone; used-plane listings and Mari\'s nudge are accurate.']);
+WHATS_NEW.unshift(['0.99.78','Flying with Mari is just you and Mari: her lessons no longer carry the passengers of the job they were built from, and checkouts and lessons have no random passenger manifest, comfort score or "keep the cabin happy" bonus. Type checkouts and the low-cloud lesson are flown in daylight.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -10908,7 +10909,7 @@ document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="accept"
 const MARI_LESSONS={ night:{t:`Mari's lesson: night circuits`, p:[`"You flew nights in flight school. Island nights are different: no horizon over the water," Mari says. "So we fly in it." Three circuits after sunset, full stop landings.`,`Tips: turn the panel lights down so your eyes adapt. Use the runway lights to judge your height on final, not the black water around them. Fly the numbers: same speed, same power, every circuit.`], dep:19*60+30},
   cloud:{t:`Mari's lesson: under the cloud`, p:[`Low cloud over the island today. "Not dangerous if you respect it," says Mari. "Stay under it, stay slow, stay close to the coast."`,`Tips: set a hard floor of 800 ft and don't go below it. If the cloud comes down to meet you, turn back early, not late. A 180-degree turn is never wrong.`], dep:null} };
 GEN_JOB_STEPS.push(function lessons(st, L){ if(!L || !st.story.done.CW1 || st.story.done.CR5) return L; const R=r5(); for(const k of ['night','cloud']){ if(R.lessons[k]) continue; const arch=ARCH.find(a=>a.local && (typeof archOk!=='function'||archOk(st,a))); if(!arch) break; const j=makeJob(st, arch, false); if(!j) continue;
-    j.lesson=k; j.title=MARI_LESSONS[k].t; j.client='Mari'; j.paras=MARI_LESSONS[k].p; j.pay=Math.round(j.pay*1.2/10)*10; if(MARI_LESSONS[k].dep) j.dep=MARI_LESSONS[k].dep; if(k==='cloud' && j.wx){ j.wx.ifr=false; j.wx.ceil=900; } L.unshift(j); break; } return L; });
+    j.lesson=k; if(j.bonus && j.bonus.k==='comfort') j.bonus={k:'butter', amt:j.bonus.amt, text:`Grease it: touch down under 150 fpm`, auto:'fpm'}; j.pax=1; j.manifest=null; j.cat='pax'; j.vip=false; j.title=MARI_LESSONS[k].t; j.client='Mari'; j.paras=MARI_LESSONS[k].p; j.pay=Math.round(j.pay*1.2/10)*10; if(MARI_LESSONS[k].dep) j.dep=MARI_LESSONS[k].dep; if(k==='cloud' && j.wx){ j.wx.ifr=false; j.wx.ceil=900; } L.unshift(j); break; } return L; });
 AFTER_RESULT.push(function lessonDone(st, job, f, res){ if(!job.lesson || res.crash) return; r5().lessons[job.lesson]=st.day; if(st.rep) st.rep.mari=Math.min(100,(st.rep.mari||0)+3); const o=st.last&&st.last.out; if(o) o.notes.push(job.lesson==='night'?`Mari: "See? The dark is just the day with the lights off."`:`Mari: "You turned back once. Good. That's the whole lesson."`); });
 
 /* ---- 14. a compact jobs board for small screens ---- */
@@ -13941,8 +13942,8 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function townsIn(st, L
   const e=isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); const rx=new RegExp('\\b([Oo])n (the island of )?'+e,'g'); const fix=s=>typeof s==='string'?s.replace(rx,(m,o)=>(o==='O'?'In ':'in ')+isl):s;
   if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); j.title=fix(j.title); if(j.blurb) j.blurb=fix(j.blurb); if(j.client) j.client=fix(j.client); } } return L; });
 /* sightseeing, proposals, photo surveys, location scouting and kitesurf runs need daylight: none departing after dark */
-const DAYLIGHT_ARCH=new Set(['sunset','proposal','surveyor','film','kite','school','honeymoon','vet','turtle','realestate']);
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function daylightWork(st, L){ if(!L) return L; return L.filter(j=>j.lesson || !(DAYLIGHT_ARCH.has(j.arch) && j.dep!=null && (isNight(j.dep) || isNight(j.dep+(j.est||60))))); });
+const DAYLIGHT_ARCH=new Set(['checkout','sunset','proposal','surveyor','film','kite','school','honeymoon','vet','turtle','realestate']);
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function daylightWork(st, L){ if(!L) return L; return L.filter(j=>j.lesson==='night' || !((DAYLIGHT_ARCH.has(j.arch) || j.lesson) && j.dep!=null && (isNight(j.dep) || isNight(j.dep+(j.est||60))))); });
 /* the same for towns that come from "Country (Town)" names: "in Kingston", "in San Juan", "in Nassau" */
 const TOWNS_IN=['Castries','Vieux Fort','San Juan','Punta Cana','Santo Domingo','Puerto Plata','La Romana','Montego Bay','Kingston','Nassau','Fort Lauderdale','Miami','West Palm Beach','Key West','Cancún','Liberia','Teterboro','Roosevelt Roads'];
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function townsIn2(st, L){ if(!L) return L; const rx=new RegExp('\\b([Oo])n ('+TOWNS_IN.join('|')+')\\b(?!,? (Airport|Intl|International))','g'); const fix=s=>typeof s==='string'?s.replace(rx,(m,o,t)=>(o==='O'?'In ':'in ')+t):s;
@@ -14100,6 +14101,9 @@ function codeTidy(t){ if(typeof t!=='string' || typeof AP==='undefined') return 
 if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noteCodes(st){ const o=st&&st.last&&st.last.out; if(o && Array.isArray(o.notes)) o.notes=o.notes.map(codeTidy); });
 (function(){ if(typeof toast!=='function') return; const base=toast; toast=function(m){ return base.call(this, typeof m==='string'?codeTidy(m):m, ...[].slice.call(arguments,1)); }; })();
 (function(){ if(typeof addJournal!=='function') return; const base=addJournal; addJournal=function(st, title, text, ...rest){ const t=x=>typeof x==='string'?placeTidyText(codeTidy(x)):x; return base.call(this, st, t(title), t(text), ...rest); }; })();
+/* a checkout or one of Mari's lessons carries Mari, not a paying stranger: no manifest, no comfort score */
+(function(){ if(typeof makeManifest!=='function') return; const base=makeManifest; makeManifest=function(job){ if(job && (job.arch==='checkout' || job.checkout || job.lesson)) return null; return base.apply(this, arguments); }; })();
+if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noComfortForMari(st, job){ if(!job || !(job.arch==='checkout' || job.checkout || job.lesson)) return; const o=st.last&&st.last.out; if(o && Array.isArray(o.notes)) o.notes=o.notes.filter(n=>!/^Passenger comfort:|^Bonus objective (met|missed): Keep the cabin happy/.test(n)); });
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

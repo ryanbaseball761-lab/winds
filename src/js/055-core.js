@@ -1,6 +1,6 @@
 /* ===================== SIMPLER: fewer steps, fewer systems, fewer storylines ===================== */
 /* ---- bonus objectives are all checked from MSFS, so no debrief form ---- */
-function makeBonus(job){ const amt=Math.max(30, Math.round(job.pay*0.2/10)*10); const dest=AP[job.local?job.from:job.to]; const opts=['butter','ontime']; if(dest && !dest.water){ opts.push('center'); if(longestRwy(dest)>=3000) opts.push('zone'); } if(job.pax>0) opts.push('comfort');
+function makeBonus(job){ const amt=Math.max(30, Math.round(job.pay*0.2/10)*10); const dest=AP[job.local?job.from:job.to]; const opts=['butter','ontime']; if(dest && !dest.water){ opts.push('center'); if(longestRwy(dest)>=3000) opts.push('zone'); } if(job.pax>0 && !job.checkout && job.arch!=='checkout' && !job.lesson) opts.push('comfort');
   const k=pick(opts);
   return ({ butter:{k, amt, text:`Grease it: touch down under 150 fpm`, auto:'fpm'}, ontime:{k, amt, text:`Arrive on time: block time within 10% of the plan`, auto:'block'},
     zone:{k, amt, text:`Put it on the aiming point: touch down 400–1,800 ft past the threshold`, auto:'zone'}, center:{k, amt, text:`Land on the centerline: within 10 ft`, auto:'center'},
