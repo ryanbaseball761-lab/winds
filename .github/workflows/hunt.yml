@@ -13,15 +13,15 @@ jobs:
       fail-fast: false
       matrix:
         run:
-          - {name: d5, seed: 5, w: 1300, es: ''}
-          - {name: d6, seed: 6, w: 1300, es: ''}
-          - {name: d7, seed: 7, w: 1300, es: ''}
-          - {name: d8, seed: 8, w: 1300, es: ''}
-          - {name: p9, seed: 9, w: 400, es: ''}
-          - {name: p10, seed: 10, w: 400, es: ''}
-          - {name: t11, seed: 11, w: 820, es: ''}
-          - {name: es12, seed: 12, w: 1300, es: '1'}
-          - {name: es13, seed: 13, w: 400, es: '1'}
+          - {name: d21, seed: 21, w: 1300, es: ''}
+          - {name: d22, seed: 22, w: 1300, es: ''}
+          - {name: d23, seed: 23, w: 1300, es: ''}
+          - {name: d24, seed: 24, w: 1300, es: ''}
+          - {name: p25, seed: 25, w: 400, es: ''}
+          - {name: p26, seed: 26, w: 400, es: ''}
+          - {name: t27, seed: 27, w: 820, es: ''}
+          - {name: es28, seed: 28, w: 1300, es: '1'}
+          - {name: es29, seed: 29, w: 400, es: '1'}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,7 +34,7 @@ jobs:
       - name: Monkey
         run: |
           mkdir -p out
-          set +e; W=${{ matrix.run.w }} ES=${{ matrix.run.es }} timeout 2400 node tests/monkey.js ${{ matrix.run.seed }} 3000 > out/monkey-${{ matrix.run.name }}.txt 2>&1
+          set +e; W=${{ matrix.run.w }} ES=${{ matrix.run.es }} timeout 2400 node tests/monkey.js ${{ matrix.run.seed }} 8000 > out/monkey-${{ matrix.run.name }}.txt 2>&1
           code=$?; echo "exit $code" >> out/monkey-${{ matrix.run.name }}.txt; tail -n 20 out/monkey-${{ matrix.run.name }}.txt; exit $code
       - uses: actions/upload-artifact@v4
         if: always()
