@@ -141,7 +141,7 @@ function settleFlight(st, job, f, res){
   st.minutes += res.block; st.flights += 1; if(!f.watched || f.landing!=='butter') st.stats[f.landing] = (st.stats[f.landing]||0)+1; st.stats.nm += p.dist; if(job.scen && f.scen==='book') st.stats.scen++;
   const firstType = !st.types[job.ac]; st.types[job.ac] = (st.types[job.ac]||0) + 1; if(firstType && !res.crash) out.notes.push(`New type in your logbook: ${a.n}.`);
   const firstAp = !st.visited[landedAt]; st.visited[landedAt]=true; if(firstAp && !AP[landedAt].water) { const A=AP[landedAt], nm=A.n, pl=(typeof placeName==='function'?placeName(landedAt):A.isl).replace(/, .*$/,''); const norm=x=>String(x).toLowerCase().replace(/[^a-z]/g,''); out.notes.push(`First landing at ${nm}${norm(nm).includes(norm(pl))||norm(pl).includes(norm(nm))?'':', '+pl}.`); }
-  st.log.unshift({ id:uid(), net:job.network?1:undefined, day:st.day, dep:job.dep, from:job.from, to:landedAt, ac:job.ac, min:res.block, grade:res.grade, score:res.score, pay:out.pay-out.costs, title:job.title, kind:job.kind, landing:f.landing, verified:!!f.verified&&!f.watched, watched:f.watched?1:undefined, fpm:f.verified?f.simFpm:null });
+  st.log.unshift({ id:uid(), net:job.network?1:undefined, story:job.story||undefined, day:st.day, dep:job.dep, from:job.from, to:landedAt, ac:job.ac, min:res.block, grade:res.grade, score:res.score, pay:out.pay-out.costs, title:job.title, kind:job.kind, landing:f.landing, verified:!!f.verified&&!f.watched, watched:f.watched?1:undefined, fpm:f.verified?f.simFpm:null });
   st.log = st.log.slice(0,300);
   // clock
   const start = Math.max(st.clock, job.dep);

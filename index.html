@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.85';
+const TW_VERSION = '0.99.86';
 
 /* ---------- live map ---------- */
 
@@ -7021,6 +7021,7 @@ WHATS_NEW.unshift(['0.99.82','Story details that didn\'t add up: the 737 MAX in 
 WHATS_NEW.unshift(['0.99.83','The Story page tells you when the Starling side story opens instead of showing it with no button.']);
 WHATS_NEW.unshift(['0.99.84','The Starling card on the Story page says exactly what opens the next side chapter (a chapter, a rating or hours), and after the first Starling flight it describes the charters you fly for Vivienne instead of the instructor ride.']);
 WHATS_NEW.unshift(['0.99.85','Realism and sense: no legit flights into unlit strips or seaplane water after dark, no night record runs, nothing on the board over max weight (and the load sheet only offers what the airplane can lift). Regular clients stay off proposals, honeymoons and follow-ups. Checklists fixed for the DC-3 and the electric ES-30; the pattern lesson no longer asks for carb heat in a fuel-injected Skyhawk. Place names: Ceiba, New York, Chicago and London instead of airport nicknames, and no airport codes on the Money page. Cruise ships sail when it makes sense, fish lateness is judged one way, and lessons get no load sheet.']);
+WHATS_NEW.unshift(['0.99.86','The story keeps track of the jet you flew: Halcón, the group chat and the next-chapter note name your actual airplane, and your Hartwell\'s Secret backstory follows the A320/A321. Storm bonuses name who pays. Carnival week on St. Martin is once a year (mid-April to early May), not every month. The bush pilot\'s 250-hour milestone makes sense, and career stats show place names.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7229,7 +7230,7 @@ function settleFlight(st, job, f, res){
   st.minutes += res.block; st.flights += 1; if(!f.watched || f.landing!=='butter') st.stats[f.landing] = (st.stats[f.landing]||0)+1; st.stats.nm += p.dist; if(job.scen && f.scen==='book') st.stats.scen++;
   const firstType = !st.types[job.ac]; st.types[job.ac] = (st.types[job.ac]||0) + 1; if(firstType && !res.crash) out.notes.push(`New type in your logbook: ${a.n}.`);
   const firstAp = !st.visited[landedAt]; st.visited[landedAt]=true; if(firstAp && !AP[landedAt].water) { const A=AP[landedAt], nm=A.n, pl=(typeof placeName==='function'?placeName(landedAt):A.isl).replace(/, .*$/,''); const norm=x=>String(x).toLowerCase().replace(/[^a-z]/g,''); out.notes.push(`First landing at ${nm}${norm(nm).includes(norm(pl))||norm(pl).includes(norm(nm))?'':', '+pl}.`); }
-  st.log.unshift({ id:uid(), net:job.network?1:undefined, day:st.day, dep:job.dep, from:job.from, to:landedAt, ac:job.ac, min:res.block, grade:res.grade, score:res.score, pay:out.pay-out.costs, title:job.title, kind:job.kind, landing:f.landing, verified:!!f.verified&&!f.watched, watched:f.watched?1:undefined, fpm:f.verified?f.simFpm:null });
+  st.log.unshift({ id:uid(), net:job.network?1:undefined, story:job.story||undefined, day:st.day, dep:job.dep, from:job.from, to:landedAt, ac:job.ac, min:res.block, grade:res.grade, score:res.score, pay:out.pay-out.costs, title:job.title, kind:job.kind, landing:f.landing, verified:!!f.verified&&!f.watched, watched:f.watched?1:undefined, fpm:f.verified?f.simFpm:null });
   st.log = st.log.slice(0,300);
   // clock
   const start = Math.max(st.clock, job.dep);
@@ -10849,15 +10850,15 @@ DAY_HOOKS.push(function schoolPay(st){ if(!invOwned('school') || st.day%7!==0) r
 
 /* ---- 3. Halcón walks onto the ramp at the start of Act 2 ---- */
 AFTER_RESULT.push(function halconIntro(st, job, f, res){ if(job.story!=='CR5' || res.crash || r5().halIntro) return; r5().halIntro=1;
-  setTimeout(()=>{ try{ cutscene({col:'#2f6fa8', art:(typeof dayRampArt==='function'?dayRampArt('SF50'):''), shots:[{card:true,kicker:'A new rival',title:'Halcón',sub:'<p>Every fast pilot has a faster one waiting.</p>'},
+  setTimeout(()=>{ try{ cutscene({col:'#2f6fa8', art:(typeof dayRampArt==='function'?dayRampArt(job.ac||'SF50'):''), shots:[{card:true,kicker:'A new rival',title:'Halcón',sub:'<p>Every fast pilot has a faster one waiting.</p>'},
     [`Ramp · ${job.to}`, null, `A pilot in mirrored sunglasses is leaning on your wingtip. He's younger than you, and he's already looked inside your cockpit.`],
-    [`Ramp · ${job.to}`, null, `"They call me Halcón. The falcon." He taps the Vision Jet's nose. "Nice toy. I fly for people who pay better than Castillo. When they want your routes, I'll take them."`],
+    [`Ramp · ${job.to}`, null, `"They call me Halcón. The falcon." He taps the ${job.ac==='CJ4'?'Citation':'Vision Jet'}'s nose. "Nice toy. I fly for people who pay better than Castillo. When they want your routes, I'll take them."`],
     [`Ramp · ${job.to}`, null, `He walks off before you can answer. His jet is gone before you finish the shutdown checklist.`]], onEnd:()=>{} }); }catch(_){} }, 1200); });
 
 /* ---- 4. storms: landing in one is worth something ---- */
 AFTER_RESULT.push(function stormLanding(st, job, f, res){ if(!job.storm || res.crash) return; const o=st.last&&st.last.out; if(!o) return;
   if(typeof o.score==='number') o.score=Math.min(100,o.score+4);
-  if(res.grade==='A'||res.grade==='B'){ const b=Math.round(Math.max(150,(o.pay||0)*0.1)/10)*10; txn(st,b,'Gifts & windfalls','Storm landing bonus'); o.pay+=b; o.notes.push(`A clean landing in a storm. The client adds ${money(b)}. (Scoring is a little more forgiving on storm days.)`); }
+  if(res.grade==='A'||res.grade==='B'){ const b=Math.round(Math.max(150,(o.pay||0)*0.1)/10)*10; txn(st,b,'Gifts & windfalls','Storm landing bonus'); o.pay+=b; o.notes.push(`A clean landing in a storm. ${job.network?'The buyer adds':(job.lesson||job.arch==='checkout')?'Coral Wing adds':job.company?'Your company books':'The client adds'} ${money(b)}. (Scoring is a little more forgiving on storm days.)`); }
   else o.notes.push(`Storm landings are hard. Scoring was a little more forgiving today.`); });
 
 /* ---- 5. island reputation unlocks perks ---- */
@@ -10927,8 +10928,8 @@ document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="b2-comp
 /* ---- 15. milestone cards ---- */
 const MILESTONES=[ ['h10',st=>st.minutes>=600,'10 hours here','Ten hours in the islands. The trade winds are starting to feel familiar.'], ['h50',st=>st.minutes>=3000,'50 hours here','Fifty hours in the islands. The ramp crews wave you through now.'], ['h100',st=>st.minutes>=6000,'100 hours here','A hundred hours in the islands. Most pilots never get here.'], ['h250',st=>st.minutes>=15000,'250 hours here','Two hundred and fifty hours in the islands, as many as your whole logbook had when you arrived. The trade winds feel like home.'],
   ['jet',(st,j)=>AC[j.ac]&&AC[j.ac].cls==='jet','Your first jet','Faster than anything you\'ve flown. Your hands only shook a little.'], ['liner',(st,j)=>AC[j.ac]&&AC[j.ac].cls==='airliner','Your first airliner','Seventy tons of airplane, and it goes where you point it. Nobody back home will believe it.'], ['jumbo',(st,j)=>j.ac==='B748','The 747','Four engines. The Queen of the Skies, and you\'re flying her.'] ];
-AFTER_RESULT.push(function milestones(st, job, f, res){ if(res.crash) return; const R=r5(); const hit=MILESTONES.find(m=>!R.ms[m[0]] && m[1](st,job)); MILESTONES.forEach(m=>{ if(!R.ms[m[0]] && m[1](st,job)) R.ms[m[0]]=st.day; }); if(!hit) return;
-  addJournal(st,`Milestone: ${hit[2]}`,hit[3],[],'milestone'); setTimeout(()=>{ try{ if(!document.querySelector('.cut')) cutscene({col:'#c8962a', shots:[{card:true,kicker:'Milestone',title:hit[2],sub:`<p>${esc(hit[3])}</p>`,auto:3200}], onEnd:()=>{} }); }catch(_){} }, 2500); });
+AFTER_RESULT.push(function milestones(st, job, f, res){ if(res.crash) return; const R=r5(); const hit=MILESTONES.find(m=>!R.ms[m[0]] && m[1](st,job)); MILESTONES.forEach(m=>{ if(!R.ms[m[0]] && m[1](st,job)) R.ms[m[0]]=st.day; }); if(!hit) return; const txt=(hit[0]==='h250' && st.backstory==='bush') ? 'Two hundred and fifty hours in the islands. After the Rupununi, the trade winds feel like home.' : hit[3];
+  addJournal(st,`Milestone: ${hit[2]}`,txt,[],'milestone'); setTimeout(()=>{ try{ if(!document.querySelector('.cut')) cutscene({col:'#c8962a', shots:[{card:true,kicker:'Milestone',title:hit[2],sub:`<p>${esc(txt)}</p>`,auto:3200}], onEnd:()=>{} }); }catch(_){} }, 2500); });
 
 /* ---- 16. the Coral Wing group chat ---- */
 const GROUP=[
@@ -10950,7 +10951,7 @@ const GROUP=[
 const GROUP_WHO={dez:'Dez',mari:'Mari',tico:'Tico'};
 DAY_HOOKS.push(function groupChat(st){ const R=r5(); const F=flagsOf(st); const g=GROUP.find(x=>!R.gseen[x.id] && st.story.done[x.need] && !st.story.done[x.not] && (!x.gate||x.gate(F))); if(!g || Math.random()<0.4) return; R.gseen[g.id]=st.day; R.group.unshift({id:g.id, day:st.day, L:g.L}); if(R.group.length>20) R.group.length=20; R.gUnread=(R.gUnread||0)+1; try{ phoneBadge(); }catch(_){} });
 function groupHTML(){ const R=r5(); R.gUnread=0; if(!R.group.length) return `<p class="muted">The Coral Wing chat is quiet. Give it a day.</p>`;
-  return `<ol class="ph-list r5-group">${R.group.map(m=>`<li><small class="mono muted">Day ${m.day}</small>${m.L.map(([w,t])=>`<p style="margin:4px 0"><b>${esc(GROUP_WHO[w]||w)}:</b> ${esc(t.replace('@you',(S.st.pilot&&S.st.pilot.name)||'you'))}</p>`).join('')}</li>`).join('')}</ol>`; }
+  return `<ol class="ph-list r5-group">${R.group.map(m=>`<li><small class="mono muted">Day ${m.day}</small>${m.L.map(([w,t])=>`<p style="margin:4px 0"><b>${esc(GROUP_WHO[w]||w)}:</b> ${esc(t.replace('@you',(S.st.pilot&&S.st.pilot.name)||'you').replace(/Vision Jet/g, m.id==='g4'&&typeof storyAcNow==='function'&&storyAcNow('CR5')==='CJ4'?'Citation':'Vision Jet'))}</p>`).join('')}</li>`).join('')}</ol>`; }
 
 /* ---- 17. photo mode (desktop app): a picture of your screen, MSFS and all ---- */
 async function photoShot(){ const n=window.twNative; if(!n||!n.shot){ toast('Photo mode works in the desktop app.'); return; } const a=S.st&&S.st.active; const f=await n.shot(a?`${a.job.from}-${a.job.local?a.job.from:a.job.to}`:'calm-hands'); toast(f?'Photo saved in your Calm Hands photos folder.':'Couldn\'t take the photo.'); if(f) try{ twSfx&&twSfx('stamp'); }catch(_){} }
@@ -11051,7 +11052,7 @@ const TW_TONE={mari:1.25,dez:0.85,tico:1.5,castillo:0.7,medina:0.75,reyes:1.1,vi
 
 /* ---- 10. the next chapter, teased ---- */
 AFTER_RESULT.push(function teaser(st, job, f, res){ if(job.kind!=='story' || res.crash) return; const MC=mainChapters(); if(!MC.some(m=>m.id===job.story)) return; const nx=MC.find(m=>!st.story.done[m.id]); const o=st.last&&st.last.out; if(!nx||!o) return;
-  o.notes.push(`Next chapter: “${nx.title}”${nx.ac&&nx.ac[0]&&AC[nx.ac[0]]?`, in the ${AC[nx.ac[0]].n}`:''}.`); });
+  const nac=(()=>{ try{ const L=storyAircraft(st,nx); if(L&&L.length) return L[0]; }catch(_){} return nx.ac&&nx.ac[0]; })(); o.notes.push(`Next chapter: “${nx.title}”${nac&&AC[nac]?`, in the ${AC[nac].n}`:''}.`); });
 
 /* ---- 11. easy-read font ---- */
 AFTER_RENDER.push(function easyRead(){ const u=(S.st&&S.st.ui)||{}; document.documentElement.classList.toggle('easyread', !!u.easy); const sec=document.querySelector('.ui3-set'); if(sec && !sec.querySelector('[data-act="ui-easy"]')) sec.insertAdjacentHTML('beforeend', `<label class="row" style="gap:8px;margin-top:6px"><input type="checkbox" data-act="ui-easy" ${u.easy?'checked':''}> Easy-read font (plainer letters, wider spacing)</label><p style="margin-top:10px"><button class="btn sm ghost" data-act="help">Glossary and keys</button></p>`); });
@@ -11065,14 +11066,14 @@ AFTER_RENDER.push(function firstWeek(){ const st=S.st; if(!st) return; const u=s
 /* ---- 13. career stats (Pilot page) ---- */
 function statsHTML(st){ if(st.log.length<3) return ''; const cnt=(k)=>{ const m={}; st.log.forEach(l=>{ m[l[k]]=(m[l[k]]||0)+1; }); return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]; };
   const ac=cnt('ac'), to=cnt('to'), longest=st.log.reduce((a,b)=>(b.min||0)>(a.min||0)?b:a), earned=st.log.reduce((s,l)=>s+(l.pay||0),0), soft=st.log.filter(l=>l.fpm).sort((a,b)=>a.fpm-b.fpm)[0];
-  return `<section class="panel r6-stats"><div class="section-title"><h2>Career stats</h2></div><div class="ro-strip"><div><small>Favorite plane</small><b>${esc(AC[ac[0]]?planeName(ac[0]):ac[0])}</b><span class="tiny muted">${ac[1]} flight${ac[1]===1?'':'s'}</span></div><div><small>Most visited</small><b>${esc((AP[to[0]]||{}).isl||to[0])}</b><span class="tiny muted">${to[1]} landing${to[1]===1?'':'s'}</span></div><div><small>Longest flight</small><b>${durTxt(longest.min||0)}</b><span class="tiny muted">${esc(longest.from)} → ${esc(longest.to)}</span></div><div><small>Lifetime pay</small><b class="mono">${money(earned)}</b></div>${soft?`<div><small>Softest landing</small><b class="mono">${Math.round(soft.fpm)} fpm</b><span class="tiny muted">${esc(soft.to)}</span></div>`:''}</div></section>`; }
+  return `<section class="panel r6-stats"><div class="section-title"><h2>Career stats</h2></div><div class="ro-strip"><div><small>Favorite plane</small><b>${esc(AC[ac[0]]?planeName(ac[0]):ac[0])}</b><span class="tiny muted">${ac[1]} flight${ac[1]===1?'':'s'}</span></div><div><small>Most visited</small><b>${esc(AP[to[0]]?placeName(to[0]):to[0])}</b><span class="tiny muted">${to[1]} landing${to[1]===1?'':'s'}</span></div><div><small>Longest flight</small><b>${durTxt(longest.min||0)}</b><span class="tiny muted">${esc(longest.from)} → ${esc(longest.to)}</span></div><div><small>Lifetime pay</small><b class="mono">${money(earned)}</b></div>${soft?`<div><small>Softest landing</small><b class="mono">${Math.round(soft.fpm)} fpm</b><span class="tiny muted">${esc(soft.to)}</span></div>`:''}</div></section>`; }
 
 /* ---- 14. airport details on the map ---- */
 function apInfoHTML(st,k){ const a=AP[k]; if(!a) return ''; const isl=islOf(k), rep=islRep(isl), perks=typeof islPerks==='function'?islPerks(isl):[]; const n=st.log.filter(l=>l.to===k||l.from===k).length; const fav=(twW().r4&&twW().r4.fav||{})[k];
   return `<div class="r6-ap small" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px"><p style="margin:0 0 4px"><b>${esc(k)}</b> · runway ${longestRwy(a)} ft${a.water?' · water':''} · ${n} of your flights</p><p class="muted" style="margin:0 0 4px">Local standing: ${rep}${perks.length?'':' (perks start at 15)'}</p>${perks.map(p=>`<p style="margin:0">✓ ${esc(p)}</p>`).join('')}${fav?'<p style="margin:4px 0 0">★ One of your favourites</p>':''}</div>`; }
 
 /* ---- 15. best deal today, 16. Carnival week ---- */
-function carnivalOn(day){ return day>10 && (day%30)>=20 && (day%30)<=26; }
+function carnivalOn(day){ const d=dateOf(day), m=d.getUTCMonth(), n=d.getUTCDate(); return (m===3 && n>=15) || (m===4 && n<=3); }   /* St. Maarten Carnival: mid-April to early May, once a year */
 GEN_JOB_STEPS.push(function dealsAndCarnival(st, L){ if(!L) return L; if(carnivalOn(st.day)) for(const j of L){ if(!j.network && j.kind!=='story' && !j.carnival && (j.pax||0)>0 && ['TNCM','TFFG'].includes(j.to)){ j.carnival=1; j.pay=Math.round(j.pay*1.3/10)*10; } }
   const legit=L.filter(j=>!j.network && j.kind!=="story" && j.est>0); legit.forEach(j=>delete j.deal); const best=legit.slice().sort((a,b)=>b.pay/b.est-a.pay/a.est)[0]; if(best) best.deal=1; return L; });
 (function(){ const o=forecastHTML; forecastHTML=function(st){ let h=o(st); if(carnivalOn(st.day)) h=h.replace('</p>',' <b>Carnival week on St. Martin:</b> passenger jobs there pay 30% more.</p>'); return h; }; })();
@@ -14114,7 +14115,7 @@ if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noComfortForMar
 (function(){ if(typeof phonePush!=='function') return; const base=phonePush; phonePush=function(m){ if(m && typeof m.text==='string') m=Object.assign({}, m, {text:codeTidy(m.text)}); return base.apply(this, [m, ...[].slice.call(arguments,1)]); }; })();
 /* the airliner chapters say "737" and Keys to the Jet teaches the Vision Jet: when you fly them in an A320/A321 or the CJ4,
    the words follow the airplane you're actually in */
-function storyAcNow(id){ try{ const st=S.st; if(!st) return null; const a=st.active&&st.active.job; if(a && a.story===id) return a.ac; const l=st.last&&st.last.job; if(l && l.story===id) return l.ac;
+function storyAcNow(id){ try{ const st=S.st; if(!st) return null; const flown=(st.log||[]).find(l=>l.story===id && l.kind==='story'); if(flown && flown.ac && !(st.active&&st.active.job&&st.active.job.story===id)) return flown.ac; const a=st.active&&st.active.job; if(a && a.story===id) return a.ac; const l=st.last&&st.last.job; if(l && l.story===id) return l.ac;
   const m=STORY.find(x=>x.id===id); const L=m&&typeof storyAircraft==='function'?storyAircraft(st,m):[]; return L[0]||null; }catch(_){ return null; } }
 const AIRBUS_SHORT={A320:'A320', A321:'A321'};
 function swap737(id, t){ if(typeof t!=='string') return t; const ac=storyAcNow(id), n=AIRBUS_SHORT[ac]; t=t.replace(/is twenty-two years old and smells/,'has had three owners in five years and smells'); return n ? t.replace(/\b737\b/g, n) : t; }
@@ -14148,6 +14149,7 @@ GEN_JOB_STEPS.push(function underMaxWeight(st, L){ if(!Array.isArray(L) || typeo
 /* the cruise ship's sailing time follows when you actually get there */
 GEN_JOB_STEPS.push(function shipSails(st, L){ if(!Array.isArray(L)) return L; for(const j of L){ if(!j || j.arch!=='crewswap' || !Array.isArray(j.paras) || j.dep==null) continue; const est=j.est||(typeof plan==='function'?(plan(j).est||0):0); const arr=(j.dep+est)%1440;
   const when = arr<300 ? 'at six this morning' : arr<960 ? 'at six' : arr<1260 ? 'at midnight' : 'at dawn'; j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/ at six, with or without them/, ` ${when}, with or without them`):p); } return L; });
+(function(){ if(typeof echoFor!=='function') return; const base=echoFor; echoFor=function(st,id){ const e=base.apply(this, arguments); return (typeof e==='string' && ['CR14','CR15','CRB'].includes(id)) ? swap737(id, e) : e; }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

@@ -294,7 +294,7 @@ if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noComfortForMar
 (function(){ if(typeof phonePush!=='function') return; const base=phonePush; phonePush=function(m){ if(m && typeof m.text==='string') m=Object.assign({}, m, {text:codeTidy(m.text)}); return base.apply(this, [m, ...[].slice.call(arguments,1)]); }; })();
 /* the airliner chapters say "737" and Keys to the Jet teaches the Vision Jet: when you fly them in an A320/A321 or the CJ4,
    the words follow the airplane you're actually in */
-function storyAcNow(id){ try{ const st=S.st; if(!st) return null; const a=st.active&&st.active.job; if(a && a.story===id) return a.ac; const l=st.last&&st.last.job; if(l && l.story===id) return l.ac;
+function storyAcNow(id){ try{ const st=S.st; if(!st) return null; const flown=(st.log||[]).find(l=>l.story===id && l.kind==='story'); if(flown && flown.ac && !(st.active&&st.active.job&&st.active.job.story===id)) return flown.ac; const a=st.active&&st.active.job; if(a && a.story===id) return a.ac; const l=st.last&&st.last.job; if(l && l.story===id) return l.ac;
   const m=STORY.find(x=>x.id===id); const L=m&&typeof storyAircraft==='function'?storyAircraft(st,m):[]; return L[0]||null; }catch(_){ return null; } }
 const AIRBUS_SHORT={A320:'A320', A321:'A321'};
 function swap737(id, t){ if(typeof t!=='string') return t; const ac=storyAcNow(id), n=AIRBUS_SHORT[ac]; t=t.replace(/is twenty-two years old and smells/,'has had three owners in five years and smells'); return n ? t.replace(/\b737\b/g, n) : t; }
@@ -328,3 +328,4 @@ GEN_JOB_STEPS.push(function underMaxWeight(st, L){ if(!Array.isArray(L) || typeo
 /* the cruise ship's sailing time follows when you actually get there */
 GEN_JOB_STEPS.push(function shipSails(st, L){ if(!Array.isArray(L)) return L; for(const j of L){ if(!j || j.arch!=='crewswap' || !Array.isArray(j.paras) || j.dep==null) continue; const est=j.est||(typeof plan==='function'?(plan(j).est||0):0); const arr=(j.dep+est)%1440;
   const when = arr<300 ? 'at six this morning' : arr<960 ? 'at six' : arr<1260 ? 'at midnight' : 'at dawn'; j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/ at six, with or without them/, ` ${when}, with or without them`):p); } return L; });
+(function(){ if(typeof echoFor!=='function') return; const base=echoFor; echoFor=function(st,id){ const e=base.apply(this, arguments); return (typeof e==='string' && ['CR14','CR15','CRB'].includes(id)) ? swap737(id, e) : e; }; })();

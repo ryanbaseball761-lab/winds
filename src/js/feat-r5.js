@@ -21,15 +21,15 @@ DAY_HOOKS.push(function schoolPay(st){ if(!invOwned('school') || st.day%7!==0) r
 
 /* ---- 3. Halcón walks onto the ramp at the start of Act 2 ---- */
 AFTER_RESULT.push(function halconIntro(st, job, f, res){ if(job.story!=='CR5' || res.crash || r5().halIntro) return; r5().halIntro=1;
-  setTimeout(()=>{ try{ cutscene({col:'#2f6fa8', art:(typeof dayRampArt==='function'?dayRampArt('SF50'):''), shots:[{card:true,kicker:'A new rival',title:'Halcón',sub:'<p>Every fast pilot has a faster one waiting.</p>'},
+  setTimeout(()=>{ try{ cutscene({col:'#2f6fa8', art:(typeof dayRampArt==='function'?dayRampArt(job.ac||'SF50'):''), shots:[{card:true,kicker:'A new rival',title:'Halcón',sub:'<p>Every fast pilot has a faster one waiting.</p>'},
     [`Ramp · ${job.to}`, null, `A pilot in mirrored sunglasses is leaning on your wingtip. He's younger than you, and he's already looked inside your cockpit.`],
-    [`Ramp · ${job.to}`, null, `"They call me Halcón. The falcon." He taps the Vision Jet's nose. "Nice toy. I fly for people who pay better than Castillo. When they want your routes, I'll take them."`],
+    [`Ramp · ${job.to}`, null, `"They call me Halcón. The falcon." He taps the ${job.ac==='CJ4'?'Citation':'Vision Jet'}'s nose. "Nice toy. I fly for people who pay better than Castillo. When they want your routes, I'll take them."`],
     [`Ramp · ${job.to}`, null, `He walks off before you can answer. His jet is gone before you finish the shutdown checklist.`]], onEnd:()=>{} }); }catch(_){} }, 1200); });
 
 /* ---- 4. storms: landing in one is worth something ---- */
 AFTER_RESULT.push(function stormLanding(st, job, f, res){ if(!job.storm || res.crash) return; const o=st.last&&st.last.out; if(!o) return;
   if(typeof o.score==='number') o.score=Math.min(100,o.score+4);
-  if(res.grade==='A'||res.grade==='B'){ const b=Math.round(Math.max(150,(o.pay||0)*0.1)/10)*10; txn(st,b,'Gifts & windfalls','Storm landing bonus'); o.pay+=b; o.notes.push(`A clean landing in a storm. The client adds ${money(b)}. (Scoring is a little more forgiving on storm days.)`); }
+  if(res.grade==='A'||res.grade==='B'){ const b=Math.round(Math.max(150,(o.pay||0)*0.1)/10)*10; txn(st,b,'Gifts & windfalls','Storm landing bonus'); o.pay+=b; o.notes.push(`A clean landing in a storm. ${job.network?'The buyer adds':(job.lesson||job.arch==='checkout')?'Coral Wing adds':job.company?'Your company books':'The client adds'} ${money(b)}. (Scoring is a little more forgiving on storm days.)`); }
   else o.notes.push(`Storm landings are hard. Scoring was a little more forgiving today.`); });
 
 /* ---- 5. island reputation unlocks perks ---- */
@@ -99,8 +99,8 @@ document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="b2-comp
 /* ---- 15. milestone cards ---- */
 const MILESTONES=[ ['h10',st=>st.minutes>=600,'10 hours here','Ten hours in the islands. The trade winds are starting to feel familiar.'], ['h50',st=>st.minutes>=3000,'50 hours here','Fifty hours in the islands. The ramp crews wave you through now.'], ['h100',st=>st.minutes>=6000,'100 hours here','A hundred hours in the islands. Most pilots never get here.'], ['h250',st=>st.minutes>=15000,'250 hours here','Two hundred and fifty hours in the islands, as many as your whole logbook had when you arrived. The trade winds feel like home.'],
   ['jet',(st,j)=>AC[j.ac]&&AC[j.ac].cls==='jet','Your first jet','Faster than anything you\'ve flown. Your hands only shook a little.'], ['liner',(st,j)=>AC[j.ac]&&AC[j.ac].cls==='airliner','Your first airliner','Seventy tons of airplane, and it goes where you point it. Nobody back home will believe it.'], ['jumbo',(st,j)=>j.ac==='B748','The 747','Four engines. The Queen of the Skies, and you\'re flying her.'] ];
-AFTER_RESULT.push(function milestones(st, job, f, res){ if(res.crash) return; const R=r5(); const hit=MILESTONES.find(m=>!R.ms[m[0]] && m[1](st,job)); MILESTONES.forEach(m=>{ if(!R.ms[m[0]] && m[1](st,job)) R.ms[m[0]]=st.day; }); if(!hit) return;
-  addJournal(st,`Milestone: ${hit[2]}`,hit[3],[],'milestone'); setTimeout(()=>{ try{ if(!document.querySelector('.cut')) cutscene({col:'#c8962a', shots:[{card:true,kicker:'Milestone',title:hit[2],sub:`<p>${esc(hit[3])}</p>`,auto:3200}], onEnd:()=>{} }); }catch(_){} }, 2500); });
+AFTER_RESULT.push(function milestones(st, job, f, res){ if(res.crash) return; const R=r5(); const hit=MILESTONES.find(m=>!R.ms[m[0]] && m[1](st,job)); MILESTONES.forEach(m=>{ if(!R.ms[m[0]] && m[1](st,job)) R.ms[m[0]]=st.day; }); if(!hit) return; const txt=(hit[0]==='h250' && st.backstory==='bush') ? 'Two hundred and fifty hours in the islands. After the Rupununi, the trade winds feel like home.' : hit[3];
+  addJournal(st,`Milestone: ${hit[2]}`,txt,[],'milestone'); setTimeout(()=>{ try{ if(!document.querySelector('.cut')) cutscene({col:'#c8962a', shots:[{card:true,kicker:'Milestone',title:hit[2],sub:`<p>${esc(txt)}</p>`,auto:3200}], onEnd:()=>{} }); }catch(_){} }, 2500); });
 
 /* ---- 16. the Coral Wing group chat ---- */
 const GROUP=[
@@ -122,7 +122,7 @@ const GROUP=[
 const GROUP_WHO={dez:'Dez',mari:'Mari',tico:'Tico'};
 DAY_HOOKS.push(function groupChat(st){ const R=r5(); const F=flagsOf(st); const g=GROUP.find(x=>!R.gseen[x.id] && st.story.done[x.need] && !st.story.done[x.not] && (!x.gate||x.gate(F))); if(!g || Math.random()<0.4) return; R.gseen[g.id]=st.day; R.group.unshift({id:g.id, day:st.day, L:g.L}); if(R.group.length>20) R.group.length=20; R.gUnread=(R.gUnread||0)+1; try{ phoneBadge(); }catch(_){} });
 function groupHTML(){ const R=r5(); R.gUnread=0; if(!R.group.length) return `<p class="muted">The Coral Wing chat is quiet. Give it a day.</p>`;
-  return `<ol class="ph-list r5-group">${R.group.map(m=>`<li><small class="mono muted">Day ${m.day}</small>${m.L.map(([w,t])=>`<p style="margin:4px 0"><b>${esc(GROUP_WHO[w]||w)}:</b> ${esc(t.replace('@you',(S.st.pilot&&S.st.pilot.name)||'you'))}</p>`).join('')}</li>`).join('')}</ol>`; }
+  return `<ol class="ph-list r5-group">${R.group.map(m=>`<li><small class="mono muted">Day ${m.day}</small>${m.L.map(([w,t])=>`<p style="margin:4px 0"><b>${esc(GROUP_WHO[w]||w)}:</b> ${esc(t.replace('@you',(S.st.pilot&&S.st.pilot.name)||'you').replace(/Vision Jet/g, m.id==='g4'&&typeof storyAcNow==='function'&&storyAcNow('CR5')==='CJ4'?'Citation':'Vision Jet'))}</p>`).join('')}</li>`).join('')}</ol>`; }
 
 /* ---- 17. photo mode (desktop app): a picture of your screen, MSFS and all ---- */
 async function photoShot(){ const n=window.twNative; if(!n||!n.shot){ toast('Photo mode works in the desktop app.'); return; } const a=S.st&&S.st.active; const f=await n.shot(a?`${a.job.from}-${a.job.local?a.job.from:a.job.to}`:'calm-hands'); toast(f?'Photo saved in your Calm Hands photos folder.':'Couldn\'t take the photo.'); if(f) try{ twSfx&&twSfx('stamp'); }catch(_){} }
