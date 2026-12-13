@@ -18,11 +18,11 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="own
 
 /* ---- 3. cheapest fuel nearby (map) ---- */
 function cheapFuelHTML(st,k){ try{ const near=Object.keys(AP).filter(x=>!AP[x].water && distNm(AP[k],AP[x])<=120).map(x=>[x,fuelPrice(st,x,'avgas')]).sort((a,b)=>a[1]-b[1]); const here=fuelPrice(st,k,'avgas'), best=near[0]; if(!best) return '';
-  return `<p class="muted" style="margin:4px 0 0">Avgas here: ${perVol(here)}.${best[0]!==k?` Cheapest within 120 nm: ${esc(AP[best[0]].isl)} (${best[0]}), ${perVol(best[1])}.`:' The cheapest around.'}</p>`; }catch(_){ return ''; } }
+  return `<p class="muted" style="margin:4px 0 0">Avgas here: ${perVol(here)}.${best[0]!==k?` Cheapest within 120 nm: ${esc(placeName(best[0]))} (${best[0]}), ${perVol(best[1])}.`:' The cheapest around.'}</p>`; }catch(_){ return ''; } }
 (function(){ const o=apInfoHTML; apInfoHTML=function(st,k){ return o(st,k).replace(/<\/div>$/, cheapFuelHTML(st,k)+'</div>'); }; })();
 
 /* ---- 6. Reyes warns you when customs sets up ---- */
-(function(){ const o=invRoll; invRoll=function(st){ const before=invNow(st); const r=o.apply(this,arguments); const now=invNow(st); if(!before && now){ const f=flagsOf(st); if(f.informant || f.ledgers || (st.rep&&st.rep.reyes>=30)) try{ phonePush({from:'reyes', text:`Off the record: customs is setting up at ${AP[now.ap].isl} for the next few days. Stay away from ${now.ap}.`}); }catch(_){} } return r; }; })();
+(function(){ const o=invRoll; invRoll=function(st){ const before=invNow(st); const r=o.apply(this,arguments); const now=invNow(st); if(!before && now){ const f=flagsOf(st); if(f.informant || f.ledgers || (st.rep&&st.rep.reyes>=30)) try{ phonePush({from:'reyes', text:`Off the record: customs is setting up at ${AP[now.ap].n} (${placeName(now.ap)}) for the next few days. Stay away from there.`}); }catch(_){} } return r; }; })();
 
 /* ---- 7. your history with each person (People tab) ---- */
 function historyHTML(st){ const done=mainChapters().filter(m=>st.story.done[m.id]); const ch=(st.story.choice||{}); const lines=[];
@@ -45,10 +45,10 @@ document.addEventListener('click', e=>{ if(e.target.closest('[data-act="r7-credi
 
 /* ---- 10. your birthday ---- */
 function bdayDay(st){ return 20 + (hashStr('bday'+(st.cid||st.created||(st.pilot&&st.pilot.name)||''))%60); }
-DAY_HOOKS.push(function birthday(st){ const R=r7(); const b=bdayDay(st); if((st.day-b)%120!==0 || st.day<b || R.bday===st.day) return; R.bday=st.day; const f=flagsOf(st);
+DAY_HOOKS.push(function birthday(st){ const R=r7(); const b=bdayDay(st); if((st.day-b)%365!==0 || st.day<b || R.bday===st.day) return; R.bday=st.day; const f=flagsOf(st);
   const dzOut=castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12); const who=(f.mari||!st.story.done.CR13||f.mariBooks)?'mari':!dzOut?'dez':'contact'; txn(st,300,'Gifts & windfalls','Birthday money');
   try{ phonePush({from:who, fromName: who==='contact'?'The hangar crew':undefined, text: who==='contact'?`Happy birthday, boss. The crew chipped in. $300 in your account, and there's cake in the break room.`: who==='mari'?(dzOut?`Happy birthday! There's a cake in the hangar office, and $300 in your account from all of us.`:`Happy birthday! There's a cake in the hangar office. Dez already ate a corner. $300 in your account from all of us.`):`happy birthday rookie. mari would have bought a cake. i bought fuel. $300 in your account`}); if(!dzOut && who==='mari') setTimeout(()=>{ try{ phonePush({from:'dez', text:`it was a small corner`}); }catch(_){} }, 1500); }catch(_){}
-  addJournal(st,'Your birthday','Cake in the hangar office, slightly eaten.',[who],'milestone'); });
+  addJournal(st,'Your birthday',(who==='mari'&&!dzOut)?'Cake in the hangar office, slightly eaten.':who==='dez'?'No cake. Dez bought fuel instead.':'Cake in the hangar office.',[who],'milestone'); });
 
 /* ---- 11. traffic on the map ---- */
 AFTER_RENDER.push(function mapTraffic(){ if(S.view!=='map') return; const svg=document.querySelector('svg.map'); if(!svg || svg.querySelector('.r7-traf')) return; const st=S.st; const v=MAPV[S.mapZoom||'east']; const vb=svg.viewBox.baseVal; const W=vb.width, H=vb.height;
@@ -61,8 +61,8 @@ AFTER_RENDER.push(function mapTraffic(){ if(S.view!=='map') return; const svg=do
 
 /* ---- 12. island weather on the forecast ---- */
 function islWx(isl, day){ const h=hashStr('wx'+isl+day)%10; return h<5?'sunny':h<8?'scattered showers':'low cloud'; }
-(function(){ const o=forecastHTML; forecastHTML=function(st){ const h=o(st); const here=islOf(st.loc); const isls=[...new Set(Object.keys(AP).filter(k=>!AP[k].water && distNm(AP[st.loc],AP[k])<150).map(k=>islOf(k)))].filter(i=>i!==here).slice(0,window.innerWidth<560?1:3);
-  const line=[here].concat(isls).map(i=>`${esc(i)}: ${stormOn(st.day)?'storms':islWx(i,st.day)}`).join(' · '); return stormOn(st.day) ? h : h.replace('Today: trade winds, scattered cloud. ','').replace('</p>', `<br><span class="muted">${line}</span></p>`); }; })();
+(function(){ const o=forecastHTML; forecastHTML=function(st){ const h=o(st); const here=islOf(st.loc); const isls=[...new Set(Object.keys(AP).filter(k=>!AP[k].water && distNm(AP[st.loc],AP[k])<150).map(k=>islOf(k)))].filter(i=>i!==here && !(/^(Sint Maarten|Saint-Martin)$/.test(i) && /^(Sint Maarten|Saint-Martin)$/.test(here))).slice(0,window.innerWidth<560?1:3);
+  const line=[here].concat(isls).map(i=>`${esc(String(i).replace(/^(.+?) \((.+)\)$/,'$1'))}: ${stormOn(st.day)?'storms':islWx(i,st.day)}`).join(' · '); return stormOn(st.day) ? h : h.replace('Today: trade winds, scattered cloud. ','').replace('</p>', `<br><span class="muted">${line}</span></p>`); }; })();
 
 /* ---- 13. more of the jobs you like ---- */
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="accept"]')) return; setTimeout(()=>{ const a=S.st&&S.st.active; if(!a||a.r7p) return; a.r7p=1; const k=a.job.arch; if(!k||a.job.network||a.job.kind==='story') return; const R=r7(); R.pick[k]=(R.pick[k]||0)+1; },300); });

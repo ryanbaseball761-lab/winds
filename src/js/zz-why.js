@@ -329,3 +329,10 @@ GEN_JOB_STEPS.push(function underMaxWeight(st, L){ if(!Array.isArray(L) || typeo
 GEN_JOB_STEPS.push(function shipSails(st, L){ if(!Array.isArray(L)) return L; for(const j of L){ if(!j || j.arch!=='crewswap' || !Array.isArray(j.paras) || j.dep==null) continue; const est=j.est||(typeof plan==='function'?(plan(j).est||0):0); const arr=(j.dep+est)%1440;
   const when = arr<300 ? 'at six this morning' : arr<960 ? 'at six' : arr<1260 ? 'at midnight' : 'at dawn'; j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/ at six, with or without them/, ` ${when}, with or without them`):p); } return L; });
 (function(){ if(typeof echoFor!=='function') return; const base=echoFor; echoFor=function(st,id){ const e=base.apply(this, arguments); return (typeof e==='string' && ['CR14','CR15','CRB'].includes(id)) ? swap737(id, e) : e; }; })();
+/* one plane, one name: "Name it" in the hangar and the name box in aircraft history are the same name */
+(function(){ const A=ACH.find(a=>a.id==='sx_name'); if(A) A.t=s=>!!((s.w&&s.w.ac&&Object.values(s.w.ac).some(h=>h&&h.nick)) || (s.w&&s.w.r5&&s.w.r5.names&&Object.values(s.w.r5.names).some(Boolean)));
+  if(typeof planeName==='function'){ const base=planeName; planeName=function(k){ const n=S.st&&r5().names[k]; if(n) return base(k); let h=null; try{ h=S.st&&S.st.w&&S.st.w.ac&&S.st.w.ac[k]; }catch(_){} return h&&h.nick ? `${h.nick} (${(AC[k]||{}).n||k})` : base(k); }; }
+  document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="own-name-ok"]'); if(!b||!S.st) return; setTimeout(()=>{ try{ const k=b.dataset.id, n=r5().names[k]; const h=acHist(k); if(h) { if(n) h.nick=n; else delete h.nick; save(); } }catch(_){} }, 0); });
+  document.addEventListener('change', e=>{ const i=e.target.closest('.w-nick'); if(!i||!S.st) return; try{ const v=i.value.trim().slice(0,24); if(v) r5().names[i.dataset.id]=v; else delete r5().names[i.dataset.id]; save(); }catch(_){} });
+})();
+(function(){ const A=ACH.find(a=>a.id==='cx_jet'); if(A) A.d='Fly Castillo\'s jet in Keys to the Jet.'; })();
