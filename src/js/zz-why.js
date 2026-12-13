@@ -129,7 +129,7 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function townsIn(st, L
   const e=isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); const rx=new RegExp('\\b([Oo])n (the island of )?'+e,'g'); const fix=s=>typeof s==='string'?s.replace(rx,(m,o)=>(o==='O'?'In ':'in ')+isl):s;
   if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); j.title=fix(j.title); if(j.blurb) j.blurb=fix(j.blurb); if(j.client) j.client=fix(j.client); } } return L; });
 /* sightseeing, proposals, photo surveys, location scouting and kitesurf runs need daylight: none departing after dark */
-const DAYLIGHT_ARCH=new Set(['checkout','sunset','proposal','surveyor','film','kite','school','honeymoon','vet','turtle','realestate']);
+const DAYLIGHT_ARCH=new Set(['record','checkout','sunset','proposal','surveyor','film','kite','school','honeymoon','vet','turtle','realestate']);
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function daylightWork(st, L){ if(!L) return L; return L.filter(j=>j.lesson==='night' || !((DAYLIGHT_ARCH.has(j.arch) || j.lesson) && j.dep!=null && (isNight(j.dep) || isNight(j.dep+(j.est||60))))); });
 /* the same for towns that come from "Country (Town)" names: "in Kingston", "in San Juan", "in Nassau" */
 const TOWNS_IN=['Castries','Vieux Fort','San Juan','Punta Cana','Santo Domingo','Puerto Plata','La Romana','Montego Bay','Kingston','Nassau','Fort Lauderdale','Miami','West Palm Beach','Key West','Cancún','Liberia','Teterboro','Roosevelt Roads'];
@@ -306,3 +306,25 @@ function swap737(id, t){ if(typeof t!=='string') return t; const ac=storyAcNow(i
 try{ outDyn('CR5','good',(f,t)=>storyAcNow('CR5')==='CJ4' ? t.replace('before the engine spools down','before the engines spool down') : t); }catch(_){}
 try{ proDyn('CR7',(f,P)=>storyAcNow('CR7')==='CJ4' ? P.map(x=>Array.isArray(x)?x.map((y,i)=>i===2&&typeof y==='string'?y.replace('You start the engine before','You start the engines before'):y):x) : P); }catch(_){}
 try{ ['good','ok','bad'].forEach(k=>outDyn('CR9',k,(f,t)=>storyAcNow('CR9')==='SF50' ? t.replace('before the engines have spooled down','before the engine has spooled down') : t)); }catch(_){}
+function plu(n, w, p){ return `${n} ${n===1?w:(p||w+'s')}`; }
+(function(){ if(typeof txn!=='function') return; const base=txn; txn=function(st, amt, cat, memo){ return base.call(this, st, amt, cat, typeof memo==='string'?codeTidy(memo):memo); }; })();
+/* strips with no runway lights (and the seaplane water) are daylight-only in real life: no legit work lands or leaves there after dark.
+   (Network night drops at an unlit strip are the point of a night drop, so they stay.) */
+const DAY_ONLY=new Set(['TFFJ','TNCS','TAPH','TRPG','TVSU','TGPZ','TJCP','TUPW','TUPA','MYES','MZPL','TDCF','TVSM','TFFM']);
+function dayOnlyAp(k){ return DAY_ONLY.has(k) || !!(AP[k] && AP[k].water); }
+GEN_JOB_STEPS.push(function unlitStrips(st, L){ if(!Array.isArray(L)) return L; return L.filter(j=>{ if(!j || j.network || j.kind==='story' || j.dep==null) return true;
+  const est=j.est || (typeof plan==='function' ? (plan(j).est||0) : 0); const to=j.local?j.from:j.to;
+  if(dayOnlyAp(j.from) && isNight(j.dep%1440)) return false; if(dayOnlyAp(to) && isNight((j.dep+est)%1440)) return false; return true; }); });
+/* nothing on the board is over the airplane's max weight: trim spare cargo, and if the people alone (with fuel) are too heavy, it isn't offered */
+GEN_JOB_STEPS.push(function underMaxWeight(st, L){ if(!Array.isArray(L) || typeof plan!=='function') return L; return L.filter(j=>{ if(!j || j.kind==='story') return true; let p; try{ p=plan(j); }catch(_){ return true; } if(!(p.over>0)) return true;
+  if((j.cargo||0)>0){ j.cargo=Math.max(0, Math.floor(((j.cargo||0)-p.over-10)/5)*5); try{ p=plan(j); }catch(_){ return true; } } return !(p.over>0); }); });
+/* the load sheet never offers a load the airplane can't lift with this trip's fuel */
+(function(){ if(typeof loadOpts!=='function' || typeof plan!=='function') return; const base=loadOpts;
+  const overWith=(job, cargo)=>{ try{ return plan(Object.assign({}, job, {cargo})).over||0; }catch(_){ return 0; } };
+  loadOpts=function(job){ const L=base.apply(this, arguments); const cb=job.cargoBase!=null?job.cargoBase:(job.cargo||0);
+    return L.filter(o=>{ if(o.heavy) return overWith(job, cb+350)<=0; if(o.add) return overWith(job, cb+o.add)<=0; return true; }); };
+  const pick=loadPick; loadPick=function(k){ pick.apply(this, arguments); const a=S.st&&S.st.active, job=a&&a.job; if(!job||job.load!=='heavy') return; let over=overWith(job, job.cargo); if(over>0){ job.cargo=Math.max(job.cargoBase||0, Math.floor((job.cargo-over-20)/10)*10); save(); S.keepScroll=true; render(); } };
+})();
+/* the cruise ship's sailing time follows when you actually get there */
+GEN_JOB_STEPS.push(function shipSails(st, L){ if(!Array.isArray(L)) return L; for(const j of L){ if(!j || j.arch!=='crewswap' || !Array.isArray(j.paras) || j.dep==null) continue; const est=j.est||(typeof plan==='function'?(plan(j).est||0):0); const arr=(j.dep+est)%1440;
+  const when = arr<300 ? 'at six this morning' : arr<960 ? 'at six' : arr<1260 ? 'at midnight' : 'at dawn'; j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/ at six, with or without them/, ` ${when}, with or without them`):p); } return L; });

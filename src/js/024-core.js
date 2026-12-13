@@ -79,7 +79,7 @@ const LESSONS = [
    {t:`Take off and climb straight ahead.`, check:(s,x,m)=>{ if(s.motion.onGround && m.p0==null) m.p0={lat:s.position.lat,lon:s.position.lon}; return !s.motion.onGround && m.p0!=null; }, live:`Airborne`},
    {t:`Turn crosswind, then downwind, at about 1,000 ft above the runway. Hold it for 20 seconds.`, check:(s,x,m)=>hold(m,'dw', !s.motion.onGround && s.position.aglFt>800 && s.position.aglFt<1300, 20), live:`Pattern altitude`},
    {t:`Turn base, then final, and land on the same runway.`, check:(s,x,m)=>{ if(!s.motion.onGround) m.wasAir=true; return m.wasAir && s.motion.onGround && m.p0 && distNm({lat:s.position.lat,lon:s.position.lon}, m.p0) < 3; }, live:`Landed back`}],
-  tips:[`Abeam the numbers on downwind: carb heat (in a 172), power back, first notch of flaps.`,`Turn base when the runway is about 45° behind your shoulder.`],
+  tips:[`Abeam the numbers on downwind: power back, first notch of flaps. (Carbureted planes add carb heat here; the G1000 Skyhawk is fuel-injected and has none.)`,`Turn base when the runway is about 45° behind your shoulder.`],
   real:`Students fly dozens of patterns ("touch and goes") before their first solo, which usually comes after 10–20 hours.`},
  {id:'L10', n:`The landing`, lvl:'Intermediate', min:15, icon:'🛬', setup:`MSFS: start "on approach" to TNCM runway 10 (pick the airport, then "Approach") in the 172.`,
   why:`Good landings come from good approaches. Get stable early (on speed, on glidepath, configured) and the landing almost takes care of itself.`,

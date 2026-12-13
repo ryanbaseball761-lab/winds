@@ -20,7 +20,7 @@ const LOADS={
     {k:'extra', t:'Take the extra package', d:'A second bag nobody wrote down. 40% more cash, 6 more Heat, and customs is more likely to look.', pay:1.4, heat:6, edge:-6, label:'the extra package'},
     {k:'light', t:'Only what you saw packed', d:'You watch every bag go in and turn away the rest. 10% less money, 3 less Heat, and customs has less to find.', pay:0.9, heat:-3, edge:4, label:'a light load'} ] };
 function loadKind(job){ return job.network ? 'network' : (job.cat==='cargo' || (!job.pax && job.cargo)) ? 'cargo' : 'pax'; }
-function loadEligible(job){ return job && job.kind!=='story' && job.kind!=='check' && !job.practice && !job.company && !job.airline && !job.request && !job.scen; }
+function loadEligible(job){ return job && job.kind!=='story' && job.kind!=='check' && !job.practice && !job.company && !job.airline && !job.request && !job.scen && !job.lesson && job.arch!=='checkout'; }
 function loadOpts(job){ const A=AC[job.ac]||{}; const L=LOADS[loadKind(job)]||[];
   return L.filter(o=>{ if(o.heavy){ const free=(A.useful||0)-(job.pax||0)*200-(job.cargoBase!=null?job.cargoBase:(job.cargo||0)); return free>350; } if(o.k==='fresh' && (job.local || ['catch','chef'].includes(job.arch))) return false; if(o.k==='premium' && ['medevac_jet','school','medical','relief','priest'].includes(job.arch)) return false; if(o.k==='mail' && job.arch==='mail') return false; if(o.k==='scenic' && (job.urgent || job.local || (job.dep!=null && typeof isNight==='function' && isNight(job.dep)))) return false; return true; }); }
 function loadOf(a){ const job=a&&a.job; if(!job||!job.load) return null; return (LOADS[loadKind(job)]||[]).find(o=>o.k===job.load)||null; }
@@ -70,7 +70,7 @@ AFTER_RESULT.push(function loadResult(st, job, f, res){ if(!job.load) return; le
   if(st.log&&st.log[0]) st.log[0].load=o.label||o.t;
   if(res.crash){ return; }
   const land=f&&f.landing; const pay=job.pay||0, base=job.payBase||pay;
-  if(o.k==='fresh'){ const est=job.est||((typeof plan==='function')?(plan(job).est||0):0); const late=est && res.block && res.block>est+10; if(late){ const cut=Math.round(base*0.15/10)*10; txn(st,-cut,'Claims','Fish arrived warm'); say(`The fish arrived ${res.block-est} minutes late and warm. The buyer knocked ${money(cut)} off.`); } else say('The fish arrived cold and on time. The chef was waiting at the fence with a cooler.'); }
+  if(o.k==='fresh'){ const est=job.est||((typeof plan==='function')?(plan(job).est||0):0); const late=est && res.block && res.block>est+10; if(late){ const cut=Math.round(base*0.15/10)*10; txn(st,-cut,'Claims','Fish arrived warm'); say(`The fish arrived ${plu(res.block-est,'minute')} late and warm. The buyer knocked ${money(cut)} off.`); } else say('The fish arrived cold and on time. The chef was waiting at the fence with a cooler.'); }
   if(o.k==='fragile'){ if(land==='hard'){ const cut=Math.round((pay-base)+base*0.2); txn(st,-cut,'Claims','Damaged crate'); say(`Hard landing: two screens in the crate cracked. The claim costs you ${money(cut)}.`); } else if(land==='firm'){ const cut=Math.round(base*0.08/10)*10; txn(st,-cut,'Claims','Crate claim'); say(`A firm landing and one cracked glass panel. The claim is ${money(cut)}.`); } else say('Not a scratch on the crate. The shipper asks for you by name next time.'); }
   if(o.k==='heavy') say(`You hauled ${Math.round((job.cargo||0)-(job.cargoBase||0)).toLocaleString()} lb of extra machine parts.`);
   if(o.k==='mail' && !job.local && ((f&&f.landedAt)||job.to)!==job.to){ say('The mail sack never reached its island, so the post office pays nothing for it.'); }
@@ -79,7 +79,7 @@ AFTER_RESULT.push(function loadResult(st, job, f, res){ if(!job.load) return; le
   if(o.heat){ const c=crime(st); crBump(c,'heat',o.heat); say(o.heat>0?`The extra package: Heat +${o.heat}.`:`A light load: Heat ${o.heat}.`); }
   /* the person at the other end texts you */
   const to=job.local?job.from:job.to, place=placeName(to); const T={
-    fresh:land&&res.block&&job.est&&res.block>job.est+10?`Fish came in warm. I'll still serve it, but I won't tell anyone it's from you. – the chef in ${place}`:`Fish was perfect. Tonight's special is on you. Same time next week? – the chef in ${place}`,
+    fresh:(()=>{ const e=job.est||((typeof plan==='function')?(plan(job).est||0):0); return e && res.block && res.block>e+10; })()?`Fish came in warm. I'll still serve it, but I won't tell anyone it's from you. – the chef in ${place}`:`Fish was perfect. Tonight's special is on you. Same time next week? – the chef in ${place}`,
     fragile:land==='hard'?`Two screens cracked. My insurance man says hello. – the shipper`:land==='firm'?`One glass panel cracked. I've seen worse. – the shipper`:`Not a scratch. You're the first pilot who didn't break something. – the shipper`,
     mail:`The post office in ${place} says thank you. A little girl got her birthday card on her birthday.`,
     premium:(f && f.smooth!==false && land!=='hard' && land!=='firm')?`Thank you for the champagne flight! Best part of our trip. Five stars, if pilots get stars.`:`Thanks for the champagne. Most of it even stayed in the glasses.`,

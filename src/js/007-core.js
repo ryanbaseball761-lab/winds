@@ -259,9 +259,9 @@ function pilotExtras(st){
   let chart='<p class="small muted">Fly a few flights to see your trend.</p>';
   if(last.length>=2){ const x=i=>P+i*(W-2*P)/(last.length-1), y=v=>H-P-(v/100)*(H-2*P);
     const pts=last.map((l,i)=>`${x(i).toFixed(1)},${y(l.score).toFixed(1)}`).join(' ');
-    chart=`<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Scores of your last ${last.length} flights">${[50,70,90].map(v=>`<line x1="${P}" x2="${W-P}" y1="${y(v)}" y2="${y(v)}" class="cg"/><text x="2" y="${y(v)+4}" class="ct">${v}</text>`).join('')}<polyline points="${pts}" class="cl"/>${last.map((l,i)=>`<circle cx="${x(i)}" cy="${y(l.score)}" r="4.5" class="cd g${l.grade}"><title>Day ${l.day}: ${esc(l.title)} · ${l.score}${l.fpm?` · ${l.fpm} fpm`:''}</title></circle>`).join('')}</svg>`; }
+    chart=`<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Scores of your last ${plu(last.length,'flight')}">${[50,70,90].map(v=>`<line x1="${P}" x2="${W-P}" y1="${y(v)}" y2="${y(v)}" class="cg"/><text x="2" y="${y(v)+4}" class="ct">${v}</text>`).join('')}<polyline points="${pts}" class="cl"/>${last.map((l,i)=>`<circle cx="${x(i)}" cy="${y(l.score)}" r="4.5" class="cd g${l.grade}"><title>Day ${l.day}: ${esc(l.title)} · ${l.score}${l.fpm?` · ${l.fpm} fpm`:''}</title></circle>`).join('')}</svg>`; }
   return `<div class="grid-2">
-    <section class="panel stack"><div class="row between"><h3>Score trend</h3><span class="small muted">Last ${last.length} flights</span></div>${chart}</section>
+    <section class="panel stack"><div class="row between"><h3>Score trend</h3><span class="small muted">Last ${plu(last.length,'flight')}</span></div>${chart}</section>
     <section class="panel stack"><p class="label">Rank</p><h2>${esc(r.name)}</h2>${r.next?`<div class="meter"><i style="width:${r.pct}%"></i></div><p class="small muted">${(st.minutes/60).toFixed(1)} of ${r.nextH} hours to ${esc(r.next)}</p>`:'<p class="small">The top of the ladder.</p>'}</section>
   </div>
   <section><div class="section-title"><h2>Achievements</h2><span class="small muted">${got.length} of ${ACH.length}</span></div>

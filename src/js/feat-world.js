@@ -20,7 +20,7 @@ function wSeed(n){ const st=S.st; return rng(hashStr(`${st.day}|${n||0}|${st.pil
 function islOf(code){ return (AP[code] && AP[code].isl) || code; }
 /* a place as people say it: "Dominican Republic (Santo Domingo)" -> "Santo Domingo", "Nevis" -> "Nevis" */
 function placeDistinct(code, others){ const base=k=>placeName(k).replace(/, .*$/,''); const b=base(code); return (others||[]).some(x=>x!==code && base(x)===b) ? `${b} (${AP[code].n})` : placeName(code); }
-function placeName(code){ const s=String((AP[code]&&AP[code].isl)||code||''); if(/^Tortola \(/.test(s)) return 'Tortola'; const m=s.match(/\(([^)]+)\)/); return m?m[1].trim():s; }
+function placeName(code){ const s=String((AP[code]&&AP[code].isl)||code||''); if(/^Tortola \(/.test(s)) return 'Tortola'; if(/^(New York|Chicago|London) \((JFK|O'Hare|Gatwick)\)$/.test(s)) return s.replace(/ \(.*$/,''); if(/^[^(]+ \([^)]+\), /.test(s)) return s.replace(/ \(.*$/,''); const m=s.match(/\(([^)]+)\)/); return m?m[1].trim():s; }
 
 /* a panel that opens over the page (Esc or the button closes it) */
 let twSheetOpener=null;
