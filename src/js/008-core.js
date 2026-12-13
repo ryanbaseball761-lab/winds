@@ -280,7 +280,7 @@ document.addEventListener('click', e=>{
     case 'co-hire': { const f=st.company.fleet.find(x=>x.fid===b.dataset.f); f.hired=!f.hired; if(!f.hired) f.route=null; st.jobsKey=''; done(); break; }
     case 'co-repair': { const f=st.company.fleet.find(x=>x.fid===b.dataset.f); const cost=Math.round((100-f.cond)*f.value*0.0004*(coUpg(st,'hangar')?0.6:1)); if(st.cash<cost) return; txn(st,-cost,'Repairs',`${f.reg} overhaul`); f.cond=100; done(); break; }
     case 'co-payoff': { const f=st.company.fleet.find(x=>x.fid===b.dataset.f); if(st.cash<f.loan.bal) return; txn(st,-f.loan.bal,'Loan principal',`${f.reg} paid off`); f.loan.bal=0; scoreDelta(st,20); done(); toast(`${f.reg} is paid off.`); break; }
-    case 'co-sell': { const c=st.company; const f=c.fleet.find(x=>x.fid===b.dataset.f); const proceeds=Math.round(fairValue(f)*0.97); txn(st,proceeds,'Aircraft sales',f.reg); if(f.loan&&f.loan.bal>0) txn(st,-f.loan.bal,'Loan principal',`${f.reg} loan settled`); c.fleet=c.fleet.filter(x=>x!==f); S.confirm=null; st.jobsKey=''; done(); toast(`Sold ${f.reg}.`); break; }
+    case 'co-sell': { const c=st.company; const f=c.fleet.find(x=>x.fid===b.dataset.f); const proceeds=Math.round(fairValue(f)*0.97); const short=((f.loan&&f.loan.bal)||0)-proceeds-Math.max(0,st.cash); if(short>0){ S.confirm=null; done(); toast(`The loan on ${f.reg} is more than the sale brings in. You need ${money(short)} more cash to settle it.`); break; } txn(st,proceeds,'Aircraft sales',f.reg); if(f.loan&&f.loan.bal>0) txn(st,-f.loan.bal,'Loan principal',`${f.reg} loan settled`); c.fleet=c.fleet.filter(x=>x!==f); S.confirm=null; st.jobsKey=''; done(); toast(`Sold ${f.reg}.`); break; }
     default: return;
   }
 });
