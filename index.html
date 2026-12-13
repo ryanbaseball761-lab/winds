@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.93';
+const TW_VERSION = '0.99.94';
 
 /* ---------- live map ---------- */
 
@@ -5401,7 +5401,7 @@ const CRIME = [
  {id:'CR14',arc:'Heavy Metal',title:`Hartwell's Secret`,chars:['hartwell','castillo'],req:{after:'CR13',ratings:['ATP']},from:'TNCM',to:'MDSD',ac:LINER,pax:2,cargo:30000,cargoLabel:`15 tons of "machine parts"`,time:'day',dep:660,wx:'trades',
   hook:`Your first airliner, and a billionaire who wants out.`,
   recap:`You flew your first airliner load to Santo Domingo. Lionel Hartwell handed you the ledgers that hold Castillo's money.`,
-  brief:[`Six months of night classes and checkrides later, your airline license is three days old. Castillo has leased a tired 737 under a fake name, and you're flying fifteen tons to Santo Domingo. Lionel Hartwell, whose charity owns the Vision Jet on paper, is riding in the jump seat.`,`At cruise he finally speaks. His coral foundation has been washing Castillo's money for years, and he wants out. He puts a locked case on the console. "The ledgers. Every account. Whoever holds these holds Castillo."`],
+  brief:[`After the night classes and the checkrides, your airline license is three days old. Castillo has leased a tired 737 under a fake name, and you're flying fifteen tons to Santo Domingo. Lionel Hartwell, whose charity owns the Vision Jet on paper, is riding in the jump seat.`,`At cruise he finally speaks. His coral foundation has been washing Castillo's money for years, and he wants out. He puts a locked case on the console. "The ledgers. Every account. Whoever holds these holds Castillo."`],
   teach:[`Your first airliner: brief the departure, use the autopilot and FMS, and fly a stabilized ILS at Santo Domingo. Autopilot off by 1,000 ft if you're feeling brave.`],
   out:{good:`You grease the 737 on at Santo Domingo. Hartwell nods slowly. "Castillo was right about you. That's what worries me."`,ok:`The 737 is on the ground in Santo Domingo, in one piece. Hartwell unclenches his hands.`,bad:`A heavy landing. Fifteen tons of "machine parts" shift in the hold. Hartwell is very quiet.`},rep:{hartwell:6},
   choice:{q:`The ledgers are in your hands. With them, every dollar Castillo moves would have to pass through you.`,opts:[
@@ -5410,7 +5410,7 @@ const CRIME = [
  {id:'CR15',arc:'Heavy Metal',title:`Caribe Cargo`,chars:['castillo','mari'],req:{after:'CR14'},from:'MDSD',to:'MPTO',ac:LINER,pax:0,cargo:36000,cargoLabel:`18 tons of "fresh flowers"`,time:'night',dep:1230,wx:'trades',
   hook:`Your own cargo airline, eighteen tons a night, and a partner who wants half.`,
   recap:`You launched Caribe Cargo, your own airline, and flew eighteen tons of "flowers" to Panama.`,
-  brief:[`Six months of 737 runs pay better than anything you've ever flown. You stop renting airplanes and buy a struggling freight company and paint a new name on the tails: Caribe Cargo. On paper it flies flowers and fish. In reality it flies eighteen tons a night of whatever pays.`,`Tonight's first run is eighteen tons to Panama. Castillo's driver stands at the cargo door and counts every pallet that goes in.`],
+  brief:[`The 737 runs pay better than anything you've ever flown. You stop renting airplanes and buy a struggling freight company and paint a new name on the tails: Caribe Cargo. On paper it flies flowers and fish. In reality it flies eighteen tons a night of whatever pays.`,`Tonight's first run is eighteen tons to Panama. Castillo's driver stands at the cargo door and counts every pallet that goes in.`],
   teach:[`A long night leg to Panama City. Plan your fuel with a real reserve, and expect thunderstorms near the coast.`],
   out:{good:`Eighteen tons of "flowers" land at Tocumen right on schedule. Customs waves the pallets through without looking. It's your airline now.`,ok:`The flowers land in Panama. Customs barely looks. It's your airline now.`,bad:`A rough night and a firm landing, but the pallets are in Panama. It's your airline now.`},rep:{castillo:4},
   choice:{q:`Castillo wants half of Caribe Cargo. He's smiling, but his driver isn't.`,opts:[
@@ -5748,7 +5748,7 @@ const PRO = {
  CR5:[[`Private hangar · San Juan · 9:30 AM`,null,`The hangar door rolls up. A white Vision Jet sits under the lights, polished like jewelry.`],
       [`Hangar office`,'hartwell',`Lionel Hartwell. My foundation owns her. On paper, anyway. Mateo says you're the best he's found, and Mateo is very hard to please.`],
       [`Phone call`,'castillo',`Nine bags. Don't count them. Money isn't a crime, my friend. Not until somebody asks where it came from.`],
-      [`Cockpit`,null,`You run your hand along the glareshield. Last month you were flying a Cessna with a cracked seat.`]],
+      [`Cockpit`,null,`You run your hand along the glareshield. Not long ago you were flying a Cessna with a cracked seat.`]],
  CR6:[[`Juliana · 9:40 PM`,null,`A van pulls up to the jet with its lights off.`],
       [`The ramp`,null,`Four people climb out of a minivan with no plates. A mother. Her brother. A young man. A boy, maybe ten, holding an inhaler like a toy.`],
       [`Phone call`,'castillo',`No stops. No radio. They paid for quiet.`]],
@@ -7030,6 +7030,7 @@ WHATS_NEW.unshift(['0.99.90','After the walk-away, witness, ghost and home endin
 WHATS_NEW.unshift(['0.99.91','La Isabela, Santiago Cibao and Marie-Galante have real airport descriptions instead of a developer note. Widebodies in your airline pay widebody parking, and route revenue from a second base shows that base.']);
 WHATS_NEW.unshift(['0.99.92','In-flight moments make sense: no wing-dip photo stops in an airliner, no "kid in row two" without a family aboard, Mari only watches departures from Juliana, the seaplane traffic call only plays arriving at Juliana, and Castillo stops calling after the finale. No "keep the cabin happy" objective without a cabin. The Night Run\'s kidney gets a realistic deadline.']);
 WHATS_NEW.unshift(['0.99.93','The raid scene and going-broke scene follow the story: before chapter 9 the raid is led by an unnamed agent (you haven\'t met Reyes yet), and if Mari has left, the office covers your debts instead of her.']);
+WHATS_NEW.unshift(['0.99.94','The story\'s sense of time follows your calendar ("a few weeks ago", not "two years ago", if that\'s how fast you got there), and chapters no longer claim fixed months between flights. Type checkouts with Mari are always short training legs.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7523,7 +7524,7 @@ const GEN_JOB_STEPS = [
   function checkoutJobs(st, L){ if(st.company) return;
     const pool=Object.keys(AC).filter(k=>st.hangar[k] && !canFly(st,k) && CHECKOUT_TXT[AC[k].cls] && !AC[k].custom && !['jet','regional','airliner','widebody'].includes(AC[k].cls) && AC[k].req.filter(r=>!st.ratings[r]).length<=2);
     let n=0; for(let t=0;t<10 && n<2 && pool.length;t++){ const acId=pick(pool); if(L.some(j=>j.ac===acId)) continue; const a=AC[acId];
-      const to=pickDest(st, st.loc, acId, {id:'checkout'}, Math.max(25, 40*a.cruise/60)); if(!to) continue;
+      const tgt=Math.max(25, 40*a.cruise/60); const to=pickDest(st, st.loc, acId, {id:'checkout'}, tgt); if(!to || distNm(AP[st.loc],AP[to])>Math.max(250, tgt*2)) continue;
       const dep=Math.round((st.clock+ri(30,150))/5)*5; const job={ id:uid(), kind:'gen', arch:'checkout', label:'Type checkout · with Mari', cat:'pax', from:st.loc, to, local:false, tourNm:0, ac:acId, pax:1, cargo:20, dep, wx:genWx(st,to,null,dep), checkout:true, company:false };
       const p=plan(job); if(p.over>0 || !p.range) continue;
       job.title=`Checkout: ${a.n}`; job.client=CAST.mari.n; job.paras=[`A dealer has lent Coral Wing a ${a.n} for the season, and Mari wants you checked out in it before the busy months. Your license doesn't cover it on your own yet, so she'll ride in the right seat as your instructor. Fly it to ${AP[to].isl} to her standards, and she'll sign your logbook.`, CHECKOUT_TXT[a.cls]];
@@ -14171,6 +14172,13 @@ GEN_JOB_STEPS.push(function shipSails(st, L){ if(!Array.isArray(L)) return L; fo
 (function(){ const base=phonePush; phonePush=function(m){ try{ if(m && m.pid==='h1' && typeof m.text==='string' && storyAcNow('CR5')==='CJ4') m=Object.assign({}, m, {text:m.text.replace('the Vision Jet','the Citation')}); }catch(_){} return base.apply(this, [m, ...[].slice.call(arguments,1)]); }; })();
 /* "keep the cabin happy" needs a cabin: no comfort objective on cargo-only work, network runs or flights with Mari */
 GEN_JOB_STEPS.push(function comfortNeedsPax(st, L){ if(!Array.isArray(L)) return L; for(const j of L){ if(j && j.bonus && j.bonus.k==='comfort' && (!(j.pax>0) || j.network || j.lesson || j.arch==='checkout')) j.bonus={k:'butter', amt:j.bonus.amt, text:`Grease it: touch down under 150 fpm`, auto:'fpm'}; } return L; });
+/* the story's sense of time follows your calendar: "two years ago" only if it really was */
+function agoWords(st){ const d=(st&&st.day)||1; return d<50?'A few weeks ago':d<120?'A few months ago':d<300?'Last year':d<600?'A year ago':'Two years ago'; }
+function forWords(st){ const d=(st&&st.day)||1; return d<50?'For weeks':d<120?'For months':d<365?'For most of a year':'For a year'; }
+try{ proDyn('CR16', (f,P)=>P.map(x=>Array.isArray(x)?x.map((y,i)=>i===2&&typeof y==='string'?y.replace(/^Two years ago you were scared/, agoWords(S.st)+' you were scared'):y):x)); }catch(_){}
+try{ briefDyn('CR13', (f,B)=>B.map(t=>typeof t==='string'?t.replace(/^For a year you've been stacking/, forWords(S.st)+" you've been stacking"):t)); }catch(_){}
+(function(){ if(typeof BEATS==='undefined' || !Array.isArray(BEATS.CR16)) return; BEATS.CR16=BEATS.CR16.map(b=>Array.isArray(b)&&typeof b[2]==='string'&&/Two years ago a box/.test(b[2]) ? [b[0], b[1], ()=>b[2].replace('Two years ago a box', agoWords(S.st)+' a box')] : b); })();
+(function(){ if(typeof proFor!=='function') return; const base=proFor; proFor=function(id){ const P=base.apply(this, arguments); if(id!=='CR16' || !Array.isArray(P)) return P; return P.map(x=>Array.isArray(x)?x.map((y,i)=>i===2&&typeof y==='string'?y.replace(/^Two years ago you were scared/, agoWords(S.st)+' you were scared'):y):x); }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

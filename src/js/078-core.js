@@ -17,7 +17,7 @@ const PRO = {
  CR5:[[`Private hangar · San Juan · 9:30 AM`,null,`The hangar door rolls up. A white Vision Jet sits under the lights, polished like jewelry.`],
       [`Hangar office`,'hartwell',`Lionel Hartwell. My foundation owns her. On paper, anyway. Mateo says you're the best he's found, and Mateo is very hard to please.`],
       [`Phone call`,'castillo',`Nine bags. Don't count them. Money isn't a crime, my friend. Not until somebody asks where it came from.`],
-      [`Cockpit`,null,`You run your hand along the glareshield. Last month you were flying a Cessna with a cracked seat.`]],
+      [`Cockpit`,null,`You run your hand along the glareshield. Not long ago you were flying a Cessna with a cracked seat.`]],
  CR6:[[`Juliana · 9:40 PM`,null,`A van pulls up to the jet with its lights off.`],
       [`The ramp`,null,`Four people climb out of a minivan with no plates. A mother. Her brother. A young man. A boy, maybe ten, holding an inhaler like a toy.`],
       [`Phone call`,'castillo',`No stops. No radio. They paid for quiet.`]],
