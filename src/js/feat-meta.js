@@ -56,7 +56,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="cup
    PHOTO MOMENTS
    ===================================================================== */
 const PHOTO_SPOTS = {TNCM:`Maho Beach on short final. The crowd on the sand is filming you.`, TFFJ:`Over the ridge into St. Barth. The road is right under your wheels.`, TNCS:`Saba's runway, cliffs on every side.`, TQPF:`Anguilla's water, that color.`, TFFR:`Guadeloupe's volcano off your wing.`, TBPB:`Barbados at golden hour.`};
-SIM_TICK.push(function photoMoment(){ const a=S.st&&S.st.active; if(!a||!a.started||a.photoSaid||S.simState!=='live') return; const s=S.sim; if(!s||!s.position||s.motion.onGround) return; const to=a.job.local?a.job.from:a.job.to; const t=PHOTO_SPOTS[to]; if(!t||!AP[to]) return;
+SIM_TICK.push(function photoMoment(){ const a=S.st&&S.st.active; if(!a||!a.started||a.photoSaid||S.simState!=='live') return; const s=S.sim; if(!s||!s.position||s.motion.onGround) return; const to=a.job.local?a.job.from:a.job.to; if(typeof a.job.dep==='number' && isNight(a.job.dep+(a.job.est||(typeof plan==='function'?(plan(a.job).est||30):30)))) return; const t=PHOTO_SPOTS[to]; if(!t||!AP[to]) return;
   const d=distNm({lat:s.position.lat,lon:s.position.lon},AP[to]); if(d>5 || (s.position.aglFt||0)>1800 || document.querySelector('.beat')) return; a.photoSaid=1; save();
   showBeat(a,{who:'self', text:`${t}|Photo moment: hit your MSFS screenshot key now.`}, 'photo'); });
 

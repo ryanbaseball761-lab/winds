@@ -64,8 +64,8 @@ const SIM_TICK = [
   function safetyCalls(){ const a=S.st&&S.st.active, s=S.sim; if(!simRelevant(a) || !s.motion || s.motion.onGround) return;
     if(SAFE.id!==a.job.id){ SAFE.id=a.job.id; SAFE.t={}; }
     const cls=AC[a.job.ac].cls, ias=s.motion.ias, x=s.ext||{};
-    if(ias > (VWARN[cls]||200)) safeSay('fast', `Speed! ${ias} knots. Power back.`, 20000);
-    if(x.flaps && x.flaps.handle>0 && ias > (VFLAP[cls]||110)) safeSay('flapfast', `Too fast for flaps. Slow down before you extend them.`, 20000);
+    const VMO_AC={GOOSE:190,B38M:335,TBM:258,KA350:255,PC12:230,C208:170,PC6:145,DHC6:165,SF50:245,CJ4:295,A320:340,A321:340,A333:325,B748:355,G36:195,DA62:185,DA40:170}; if(ias > (VMO_AC[a.job.ac]||VWARN[cls]||200)) safeSay('fast', `Speed! ${ias} knots. Power back.`, 20000);
+    if(x.flaps && x.flaps.handle>0 && ias > (({GOOSE:120,C152:85,C172:110,DA40:108,G36:150,DA62:155,C208:170,PC12:165,TBM:175,KA350:200,SF50:185,CJ4:195,A320:225,A321:225,B38M:245,A333:235,B748:270})[a.job.ac]||VFLAP[cls]||110)) safeSay('flapfast', `Too fast for flaps. Slow down before you extend them.`, 20000);
     // fuel: enough for the rest of the trip plus the reserve?
     const dest=a.job.local?AP[a.job.from]:AP[a.job.to]; const p=plan(a.job); const ac=AC[a.job.ac];
     if(s.systems && s.systems.fuelLb!=null && ac.burn>0 && s.position){ const togo=a.job.local?0:distNm({lat:s.position.lat,lon:s.position.lon},dest); const needLb=(togo/Math.max(60,s.motion.gs||ac.cruise)*60 + p.reserveMin*0.75)/60*ac.burn; if(s.systems.fuelLb < needLb) safeSay('fuel', `Fuel check. We're getting close to the reserve. Consider the nearest airport.`, 300000); } },

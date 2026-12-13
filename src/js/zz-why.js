@@ -73,6 +73,7 @@ try{ if(typeof briefDyn==='function'){
 }catch(_){}
 /* "on Florida (Miami)" and "on Mayagüez, Puerto Rico" read badly: places that aren't small islands are "in" the town */
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeWords(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/[(,]/.test(isl)) continue; const town=/\(([^)]+)\)/.test(isl) ? isl.match(/\(([^)]+)\)/)[1] : isl.split(',')[0].trim(); const esc=isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); const rx=new RegExp('\\bon '+esc,'g'); if(Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(rx,(/Island|\bCay\b/.test(town)?'on ':'in ')+town):p); }
+    if(j.dep!=null && (j.dep%1440)<480 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/since this morning/g,'since last night'):p);
     if((j.dep||0)>=720 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/the morning mail/g,'the mail').replace(/at breakfast/g,'this morning'):p);
     if(((j.dep||0)>=1080 || (j.dep||0)+(j.est||0)>=1050) && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/The skipper wants them aboard by sunset\./,'The skipper wants them aboard tonight.').replace(/ and be back on the ground before dark\./,' and keep the turns gentle: it\'s dark out there.').replace(/this afternoon/g,'tonight'):p);
     if((j.pax||0)===1 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/\bVisitors from ([^ ]+(?: [A-Z][a-z]+)?) booked/,'A visitor from $1 booked'):p); if((j.pax||0)===1 && typeof j.client==='string') j.client=j.client.replace(/ and friends$/,''); } return L; });
@@ -240,7 +241,7 @@ window.addEventListener('click', e=>{ const b=e.target.closest('[data-act="crime
 const FAR_OK=new Set(['mainland','airline','aog','vip_ceo','vip_celeb','celebrity','medevac_jet','ferry','lost']);
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function farAwayJobs(st, L){ if(!L) return L; const out=L.filter(j=>{ if(j.lesson || (j.kind!=='gen' && !j.network)) return true; const far=[j.from,j.to].some(k=>AP[k]&&AP[k].r==='LONG'); return !far || (!j.network && FAR_OK.has(j.arch)); });
   /* at a long-haul airport, top the board up with work that belongs there, so you're not stranded */
-  if(AP[st.loc] && AP[st.loc].r==='LONG' && typeof makeJob==='function'){ const pool=ARCH.filter(a=>FAR_OK.has(a.id) && a.id!=='airline' && (typeof archOk!=='function' || archOk(st,a))); for(let t=0;t<30 && out.filter(j=>j.kind==='gen').length<5 && pool.length;t++){ try{ const j=makeJob(st, pool[t%pool.length], false); if(j && j.to!==st.loc && !out.some(x=>x.to===j.to && x.arch===j.arch)) out.push(j); }catch(_){} } }
+  if(AP[st.loc] && AP[st.loc].r==='LONG' && typeof makeJob==='function'){ const pool=ARCH.filter(a=>FAR_OK.has(a.id) && a.id!=='airline' && (typeof archOk!=='function' || archOk(st,a))); for(let t=0;t<30 && out.filter(j=>j.kind==='gen').length<5 && pool.length;t++){ try{ const j=makeJob(st, pool[t%pool.length], false); const w=ARCH_WINDOW[j&&j.arch]; if(j && w && j.dep!=null && !j.urgent && ((j.dep%1440)<w[0] || (j.dep%1440)>w[1])) continue; if(j && j.to!==st.loc && !out.some(x=>x.to===j.to && x.arch===j.arch)) out.push(j); }catch(_){} } }
   return out; });
 /* city names take "in", and the long-haul airports read as their city ("in JFK" -> "in New York") */
 const PLACE_CITY=['Atlanta','Paris','Amsterdam','Madrid','Belize City','Panama City','New York','Chicago','London','Teterboro','Miami','Fort Lauderdale','West Palm Beach','Key West','Cancún','Liberia','San Juan','Santo Domingo','Kingston','Montego Bay','Punta Cana','Puerto Plata','La Romana','Castries','Vieux Fort','Nassau','Freeport'];
@@ -279,3 +280,11 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function ngNetPay(st, 
   const adults={proposal:['photo','nervous'],honeymoon:['photo','sleeper','nervous'],cricket:['sleeper','nervous','photo','business'],team:['sleeper','nervous','photo'],vip_ceo:['business','vip','nervous'],doctor:['business','sleeper'],film:['photo','business'],surveyor:['photo','business'],sail:['sleeper','nervous','photo'],kite:['photo','sleeper','nervous']}[job.arch];
   if(adults) M.forEach((p,i)=>{ if(!adults.includes(p.trait)) p.trait=adults[i%adults.length]; });
   if(job.arch==='school') M.forEach((p,i)=>{ p.trait = i<2 ? 'business' : (p.trait==='business'||p.trait==='elder'||p.trait==='vip') ? 'kid' : p.trait; }); }catch(_){} return M; }; })();
+/* prose never shows a bare airport code: "BUSTED at TQPF", "You landed at TJIG instead of TJSJ", "You're now at TNCM." */
+function codeTidy(t){ if(typeof t!=='string' || typeof AP==='undefined') return t; const codes=[...new Set((t.match(/\b[A-Z]{4}\b/g)||[]).filter(k=>AP[k]))]; if(!codes.length) return t;
+  const nm=k=>{ try{ return (typeof placeName==='function'?placeName(k):AP[k].isl)||AP[k].n; }catch(_){ return AP[k].n; } };
+  const clash=k=>codes.some(b=>b!==k && nm(b)===nm(k));
+  return t.replace(/\b[A-Z]{4}\b/g, k=>AP[k] ? (clash(k) ? AP[k].n : nm(k)) : k); }
+if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noteCodes(st){ const o=st&&st.last&&st.last.out; if(o && Array.isArray(o.notes)) o.notes=o.notes.map(codeTidy); });
+(function(){ if(typeof toast!=='function') return; const base=toast; toast=function(m){ return base.call(this, typeof m==='string'?codeTidy(m):m, ...[].slice.call(arguments,1)); }; })();
+(function(){ if(typeof addJournal!=='function') return; const base=addJournal; addJournal=function(st, title, text, ...rest){ const t=x=>typeof x==='string'?placeTidyText(codeTidy(x)):x; return base.call(this, st, t(title), t(text), ...rest); }; })();

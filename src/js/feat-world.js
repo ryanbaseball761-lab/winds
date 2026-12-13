@@ -19,6 +19,7 @@ function wRep(k,v){ const st=S.st; if(!st.rep) st.rep={}; st.rep[k]=clamp((st.re
 function wSeed(n){ const st=S.st; return rng(hashStr(`${st.day}|${n||0}|${st.pilot&&st.pilot.name||''}|tw`)); }
 function islOf(code){ return (AP[code] && AP[code].isl) || code; }
 /* a place as people say it: "Dominican Republic (Santo Domingo)" -> "Santo Domingo", "Nevis" -> "Nevis" */
+function placeDistinct(code, others){ const base=k=>placeName(k).replace(/, .*$/,''); const b=base(code); return (others||[]).some(x=>x!==code && base(x)===b) ? `${b} (${AP[code].n})` : placeName(code); }
 function placeName(code){ const s=String((AP[code]&&AP[code].isl)||code||''); if(/^Tortola \(/.test(s)) return 'Tortola'; const m=s.match(/\(([^)]+)\)/); return m?m[1].trim():s; }
 
 /* a panel that opens over the page (Esc or the button closes it) */
@@ -72,7 +73,7 @@ const PHONE_POOL = [
     opts:[{t:`We'll talk`, reply:`We will.`}, {t:`It's mine`, reply:`Enjoy it while it is.`, rep:{castillo:-4}, heat:2}]},
   {id:'t3', from:'tico', need:['CR11'], text:`im ok boss. new number. dont look for me. thank u`, gate:f=>f.ticoRan},
   {id:'d4', from:'dez', need:['CR12'], not:['CR13'], text:`out. lawyer says i owe u. i say we're even. beer friday`, gate:f=>f.dezFree},
-  {id:'m4', from:'mari', need:['CR16'], gate:f=>f.mariBooks, text:`Saw the 747 leave from the office window. Couldn't decide if I was proud or terrified. Both, I think.`},
+  {id:'m4', from:'mari', need:['CR16'], gate:f=>f.mariBooks, text:`Someone at Tocumen posted a photo of the 747 with you in the left seat. I've looked at it all morning. Couldn't decide if I was proud or terrified. Both, I think.`},
   {id:'b1', from:'bank', need:[], text:`Island Credit Union: your account is now active. Savings pay 4.5% APY. Reply STOP to opt out.`},
 ];
 
@@ -408,7 +409,7 @@ function bushJob(st){ const acs=eligibleAircraft(st).filter(k=>['stol','bush'].i
 GEN_JOB_STEPS.push(function bushJobs(st, L){ if(!L) return; if(L.some(j=>j.bush)) return L; const out=L.slice(); for(let i=0;i<2;i++){ const j=bushJob(st); if(j && !out.some(x=>x.to===j.to && x.bush)) out.push(j); } return out; });
 AFTER_RESULT.push(function bushBonus(st, job, f, res){ if(!job.bush || res.crash || ((f&&f.landedAt)||job.to)!==job.to) return; const o=st.last&&st.last.out; if(!o) return; const A=f&&f.tda;
   const good = A ? (A.zone==='aim'||A.zone==='zone') : (res.grade==='A'||res.grade==='B');
-  if(good){ const b=Math.max(50, Math.round(job.pay*0.2/10)*10); txn(st,b,'Tips & bonuses','Short-field landing'); o.pay+=b; o.notes.push(`Short-field landing at ${job.to}: ${money(b)} bonus.`); } });
+  if(good){ const b=Math.max(50, Math.round(job.pay*0.2/10)*10); txn(st,b,'Tips & bonuses','Short-field landing'); o.pay+=b; o.notes.push(`Short-field landing at ${AP[job.local?job.from:job.to].n}: ${money(b)} bonus.`); } });
 
 /* one "This week" card: the market event, an investigation, and Castillo's deadline, together */
 function weekCardHTML(st){ const L=[]; const e=mktNow(); if(e) L.push(`<li><b>Market</b><span>${esc(e.text)} Until day ${e.until}.</span></li>`);

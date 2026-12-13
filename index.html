@@ -2236,7 +2236,7 @@ function debriefView(job, p){
       <label class="field"><span>${unit==='pct'?'Battery remaining (%)':'Fuel remaining at shutdown'}</span><input id="fuel" type="number" min="0" step="any" required value=""></label>
       ${unit==='pct'?'':`<label class="field"><span>Fuel units</span><select id="fuelUnit"><option value="gal" ${unit==='gal'?'selected':''}>US gallons</option><option value="lb" ${unit==='lb'?'selected':''}>pounds</option><option value="kg">kilograms</option></select></label>`}
       <label class="field"><span>Block time (minutes)</span><input id="block" type="number" min="1" max="${p.est*2+30}" step="1" required value="${mins}"><small>Planned: ${p.est} min${started?'. Prefilled from your timer.':''}</small></label>
-      <label class="field"><span>Where did you land?</span><select id="landedAt">${[job.to,...alts.filter(k=>k!==job.to)].map(k=>`<option value="${k}">${k} · ${esc(placeName(k))}${k===job.to?' (planned)':''}</option>`).join('')}</select></label>
+      <label class="field"><span>Where did you land?</span><select id="landedAt">${[job.to,...alts.filter(k=>k!==job.to)].map((k,_i,L)=>`<option value="${k}">${k} · ${esc(typeof placeDistinct==='function'?placeDistinct(k,L):placeName(k))}${k===job.to?' (planned)':''}</option>`).join('')}</select></label>
     </div>
     <fieldset class="field" style="border:0;padding:0;margin:0"><span>Airmanship (tick what you actually did)</span>
       <label class="check"><input type="checkbox" id="checklist" checked> Used the checklists: preflight, before takeoff, approach</label>
@@ -2482,7 +2482,7 @@ function makeListings(st){
     const value = Math.round(nv * Math.pow(0.95, Math.min(age,30)));
     const fair = Math.round(value*(0.55+0.45*cond/100));
     const price = Math.round(fair * rnd(0.78,1.15) / 1000)*1000;
-    L.push({ id:'L'+uid(), ac:k, year: 2026-age, cond, value, fair, price, note: pick(notes.filter(n=>{ const c=(AC[k]||{}).cls; if(/flight school/.test(n)) return ['ga','twin','hp'].includes(c); if(/island airline/.test(n)) return ['turbo','twin','regional','airliner'].includes(c) || k==='BEAVER' || k==='GOOSE'; if(/Celebrity-owned/.test(n)) return ['jet','turbo','hp','widebody','airliner'].includes(c); if(/charter company/.test(n)) return c!=='widebody'; return true; })), hours: Math.round(age*ri(250,700)) }); }
+    L.push({ id:'L'+uid(), ac:k, year: 2026-age, cond, value, fair, price, note: pick(notes.filter(n=>{ const c=(AC[k]||{}).cls; if(/flight school/.test(n)) return ['ga','twin','hp'].includes(c); if(/island airline/.test(n)) return ['turbo','twin','regional','airliner'].includes(c) || k==='BEAVER' || k==='GOOSE'; if(/Celebrity-owned/.test(n)) return ['jet','turbo','hp','widebody','airliner'].includes(c); if(/charter company/.test(n)) return c!=='widebody'; if(/One owner/.test(n)) return age<=25; if(/Engine near overhaul/.test(n)) return age>=5; return true; })), hours: Math.round(age*ri(250,700)) }); }
   return L.sort((a,b)=>a.price-b.price);
 }
 function ensureMarket(st){ const F=fin(st); if(!F.market || st.day - F.marketDay >= 7){ F.market = makeListings(st); F.marketDay = st.day; } return F.market; }
@@ -2606,7 +2606,7 @@ function companyView(){
     const opts = f.hired ? routeOptions(st,f) : []; let routeHTML='';
     if(f.hired){ const r = f.route ? routeDay(st,f,false) : null; const bf = f.route ? bestFare(st,f) : null;
       routeHTML = `<div class="stack" style="gap:6px;border-top:1px dashed var(--line);padding-top:8px"><p class="label">Route for the hired pilot</p>
-        <div class="row" style="gap:6px;flex-wrap:wrap"><select data-route-to="${f.fid}" style="width:auto;max-width:100%" aria-label="Route destination"><option value="">Charter pool (no fixed route)</option>${opts.map(k=>`<option value="${k}" ${f.route&&f.route.to===k?'selected':''}>${baseOf(st,f)} ⇄ ${k} · ${esc(placeName(k))} (${Math.round(distNm(AP[baseOf(st,f)],AP[k]))} nm)</option>`).join('')}</select><button class="btn sm" data-act="co-bestroute" data-f="${f.fid}" title="Tries every destination at its best fare and picks the most profitable">Find the best route</button></div>
+        <div class="row" style="gap:6px;flex-wrap:wrap"><select data-route-to="${f.fid}" style="width:auto;max-width:100%" aria-label="Route destination"><option value="">Charter pool (no fixed route)</option>${opts.map(k=>`<option value="${k}" ${f.route&&f.route.to===k?'selected':''}>${baseOf(st,f)} ⇄ ${k} · ${esc(typeof placeDistinct==='function'?placeDistinct(k,opts):placeName(k))} (${Math.round(distNm(AP[baseOf(st,f)],AP[k]))} nm)</option>`).join('')}</select><button class="btn sm" data-act="co-bestroute" data-f="${f.fid}" title="Tries every destination at its best fare and picks the most profitable">Find the best route</button></div>
         ${f.route?`<label class="field"><span>Fare per seat, each way: ${money(f.route.fare)} <span class="muted">(market rate ${money(refFare(r.d))})</span></span><input type="range" min="${Math.round(refFare(r.d)*0.4)}" max="${Math.round(refFare(r.d)*2.2)}" step="5" value="${f.route.fare}" data-route-fare="${f.fid}"></label>
           <dl class="kv small"><dt>Schedule</dt><dd>${r.legs} legs/day · ${durTxt(r.block)} each</dd><dt>Load factor</dt><dd>${Math.round(r.lf*100)}% (${r.pax} of ${a.pax} seats)</dd><dt>Travelers</dt><dd title="People who fly this route each day at your fare. Every aircraft you put on it shares them.">~${r.market}/day${r.share>1?` · shared by ${r.share} of your aircraft`:''}</dd><dt>Revenue</dt><dd>${money(r.revenue)}/day</dd><dt>Costs</dt><dd>fuel ${money(r.fuel)}, maint ${money(r.maint)}, fees ${money(r.fees)}, pilot ${money(r.wage)}</dd><dt>Profit</dt><dd><b style="color:${r.profit<0?'var(--bad)':'var(--good)'}">${money(r.profit)}/day</b> before loan & insurance</dd></dl>
           ${bf && Math.abs(bf.fare-f.route.fare)>10?`<p class="tiny muted">Your revenue manager thinks ${money(bf.fare)} would earn about ${money(bf.profit)}/day.</p>`:''}`:`<p class="tiny muted">Charter pool: the pilot takes whatever charters come up. Steady but unremarkable. Pick a route to set your own fares.</p>`}</div>`; }
@@ -2618,7 +2618,7 @@ function companyView(){
         ${S.confirm==='sell-'+f.fid ? `<button class="btn sm danger" data-act="co-sell" data-f="${f.fid}">Sell: ${money(Math.round(fv*0.97))} (${money(Math.round(fv*0.97)-(f.loan?f.loan.bal:0))} after loan)</button><button class="btn sm" data-act="confirm-no">Keep</button>` : `<button class="btn sm ghost" data-act="sell" data-f="${f.fid}">Sell</button>`}</div>${routeHTML}</div>`; }).join('');
   const led=(c.ledger||[]).slice(0,10);
   return `<main class="wrap stack fade">
-    <section class="panel"><div class="row between"><div><p class="label">Your company · based at ${esc(c.base)}</p><h1 style="font-size:32px">${esc(c.name)}</h1></div><div class="row" style="gap:22px"><div class="stat"><span class="label">Fleet</span><span class="mono" style="font-size:20px">${c.fleet.length}</span></div><div class="stat"><span class="label">Company value</span><span class="mono" style="font-size:20px" title="Aircraft equity plus facilities and bases at half their cost">${money(companyValue(st))}</span></div><div class="stat"><span class="label">Last day's profit</span><span class="mono" style="font-size:20px">${led[0]?money(led[0].net):'—'}</span></div><div class="stat"><span class="label">Demand</span><span style="font-size:20px;font-weight:600" title="${esc(seasonName(st))}: charter demand ×${demandIndex(st).toFixed(2)} of normal">${demandIndex(st)>=1.15?'Busy':demandIndex(st)<0.85?'Quiet':'Normal'}</span></div></div></div>
+    <section class="panel"><div class="row between"><div><p class="label">Your company · based at ${esc(placeName(c.base))}</p><h1 style="font-size:32px">${esc(c.name)}</h1></div><div class="row" style="gap:22px"><div class="stat"><span class="label">Fleet</span><span class="mono" style="font-size:20px">${c.fleet.length}</span></div><div class="stat"><span class="label">Company value</span><span class="mono" style="font-size:20px" title="Aircraft equity plus facilities and bases at half their cost">${money(companyValue(st))}</span></div><div class="stat"><span class="label">Last day's profit</span><span class="mono" style="font-size:20px">${led[0]?money(led[0].net):'—'}</span></div><div class="stat"><span class="label">Demand</span><span style="font-size:20px;font-weight:600" title="${esc(seasonName(st))}: charter demand ×${demandIndex(st).toFixed(2)} of normal">${demandIndex(st)>=1.15?'Busy':demandIndex(st)<0.85?'Quiet':'Normal'}</span></div></div></div>
       <p class="small muted" style="margin-top:8px">Aircraft "with you" show up as company jobs on the job board: you collect the full charter fare and pay fuel, maintenance and fees. Aircraft with a hired pilot fly a route or the charter pool every day you rest. Loan payments, insurance and hangar fees come out daily either way. Demand follows the seasons: busy December to April, slow in September and October.</p></section>
     ${c.fleet.length?`<section><div class="section-title"><h2>Fleet</h2></div><div class="cards">${fleet}</div></section>`:''}
     ${led.length?`<section class="panel"><h3>Daily operations log</h3><div class="scroll-x" tabindex="0"><table><thead><tr><th>Day</th><th class="num">Net</th><th>Notes</th></tr></thead><tbody>${led.map(l=>`<tr><td class="mono">${l.day}</td><td class="num">${money(l.net)}</td><td class="small" style="white-space:normal">${esc(l.lines.join(' · ')||'Loans, insurance and hangar fees')}</td></tr>`).join('')}</tbody></table></div></section>`:''}
@@ -2636,7 +2636,7 @@ function coUpgHTML(st){ const c=st.company; const owned=CO_UPG.filter(u=>coUpg(s
   const upk=owned.reduce((t,u)=>t+u.day,0)+bases.length*BASE_DAY;
   return `<section class="panel stack"><div class="row between"><div><p class="label">Grow the company</p><h2>Facilities and bases</h2></div><span class="small muted">${owned.length}/${CO_UPG.length} built · ${bases.length} extra base${bases.length===1?'':'s'}${upk?` · upkeep ${money(upk)}/day`:''}</span></div>
     <div class="cards">${CO_UPG.map(u=>{ const has=coUpg(st,u.id); return `<div class="cell stack" style="gap:6px"><div class="row between"><h4>${esc(u.n)}</h4>${has?'<span class="chip good">Built</span>':''}</div><p class="small">${esc(u.d)}</p><p class="tiny muted">${money(u.cost)} · then ${money(u.day)}/day</p>${has?'':st.cash<u.cost?`<p class="small muted co-short">You need ${money(u.cost-st.cash)} more to build it.</p>`:`<button class="btn sm primary" data-act="co-upg" data-v="${u.id}">Build · ${money(u.cost)}</button>`}</div>`; }).join('')}
-      <div class="cell stack" style="gap:6px"><h4>Open a new base</h4><p class="small">Station aircraft at another hub and fly routes from there. Bigger hubs have more travelers.</p><p class="tiny muted">${money(BASE_COST)} · then ${money(BASE_DAY)}/day${bases.length?` · yours: ${bases.join(', ')}`:''}</p>${free.length?`<div class="row" style="gap:6px"><select id="co-newbase" style="width:auto" aria-label="New base">${free.map(k=>`<option value="${k}">${k} · ${esc(placeName(k))}</option>`).join('')}</select>${st.cash<BASE_COST?'':`<button class="btn sm primary" data-act="co-base">Open · ${money(BASE_COST)}</button>`}</div>${st.cash<BASE_COST?`<p class="small muted co-short">You need ${money(BASE_COST-st.cash)} more to open one.</p>`:''}`:'<p class="small muted">You have a base at every hub.</p>'}</div></div></section>`; }
+      <div class="cell stack" style="gap:6px"><h4>Open a new base</h4><p class="small">Station aircraft at another hub and fly routes from there. Bigger hubs have more travelers.</p><p class="tiny muted">${money(BASE_COST)} · then ${money(BASE_DAY)}/day${bases.length?` · yours: ${bases.map(k=>esc(placeName(k))).join(', ')}`:''}</p>${free.length?`<div class="row" style="gap:6px"><select id="co-newbase" style="width:auto" aria-label="New base">${free.map(k=>`<option value="${k}">${k} · ${esc(placeName(k))}</option>`).join('')}</select>${st.cash<BASE_COST?'':`<button class="btn sm primary" data-act="co-base">Open · ${money(BASE_COST)}</button>`}</div>${st.cash<BASE_COST?`<p class="small muted co-short">You need ${money(BASE_COST-st.cash)} more to open one.</p>`:''}`:'<p class="small muted">You have a base at every hub.</p>'}</div></div></section>`; }
 
 /* ---------- goals panel ---------- */
 
@@ -2661,13 +2661,13 @@ document.addEventListener('click', e=>{
       c.fleet.push(f); if(first){ c.bought=true; st.voucher=0; } if(kind==='used') F.market=F.market.filter(x=>x.id!==id);
       st.jobsKey=''; addJournal(st, `Bought ${f.reg}`, `${c.name} takes delivery of a ${kind==='used'?'used ':''}${AC[acId].n}, ${f.reg}. ${money(down)} ${dp>=100?'in cash':'down, '+money(f.loan.daily)+' a day for '+yrs+' years at '+(rate*100).toFixed(1)+'%'}.`, ['mari'], 'milestone'); checkAch(st); done(); toast(`Welcome to the fleet, ${f.reg}.`); break; }
     case 'co-upg': { const u=CO_UPG.find(x=>x.id===b.dataset.v); const c=st.company; if(!u||coUpg(st,u.id)||st.cash<u.cost) return; txn(st,-u.cost,'Aircraft purchases',`${c.name}: ${u.n}`); c.upg=c.upg||{}; c.upg[u.id]=st.day; checkAch(st); addJournal(st,`${u.n} opens`,`${c.name} opens its ${u.n.toLowerCase()}. ${u.d}`,['mari'],'milestone'); done(); toast(`${u.n} built.`); break; }
-    case 'co-base': { const c=st.company; const k=(document.getElementById('co-newbase')||{}).value; if(!k||!AP[k]||st.cash<BASE_COST) return; c.bases=c.bases||[]; if(c.bases.includes(k)||k===c.base) return; txn(st,-BASE_COST,'Aircraft purchases',`${c.name}: base at ${k}`); c.bases.push(k); checkAch(st); addJournal(st,`New base: ${k}`,`${c.name} opens a base at ${AP[k].n||k}. Station aircraft there from the fleet list.`,['mari'],'milestone'); done(); toast(`Base opened at ${k}.`); break; }
+    case 'co-base': { const c=st.company; const k=(document.getElementById('co-newbase')||{}).value; if(!k||!AP[k]||st.cash<BASE_COST) return; c.bases=c.bases||[]; if(c.bases.includes(k)||k===c.base) return; const kn=(typeof placeName==='function'?placeName(k):AP[k].n); txn(st,-BASE_COST,'Aircraft purchases',`${c.name}: base at ${kn}`); c.bases.push(k); checkAch(st); addJournal(st,`New base: ${kn}`,`${c.name} opens a base at ${AP[k].n||kn}. Station aircraft there from the fleet list.`,['mari'],'milestone'); done(); toast(`Base opened at ${kn}.`); break; }
     case 'co-refit': { const f=st.company.fleet.find(x=>x.fid===b.dataset.f); const cost=refitCost(f); if(!f||f.refit||st.cash<cost) return; txn(st,-cost,'Maintenance',`${f.reg} cabin refit`); f.refit=true; f.value=Math.round(f.value*1.03); done(); toast(`${f.reg} has a new cabin.`); break; }
     case 'co-bestroute': { const f=st.company.fleet.find(x=>x.fid===b.dataset.f); if(!f) return; const keep=f.route; let best=null;
       for(const to of routeOptions(st,f)){ f.route={to,fare:100}; const bf=bestFare(st,f); if(bf && (!best||bf.profit>best.profit)) best={to,fare:bf.fare,profit:bf.profit}; }
       const pool=Math.round(CLS[AC[f.ac].cls].daily*0.9*demandIndex(st)*(f.cond/100)*(coUpg(st,'charter')?1.3:1)*0.68-CLS[AC[f.ac].cls].wage*(coUpg(st,'train')?0.8:1));
       if(!best || best.profit<pool){ f.route=null; done(); toast(`The charter pool beats every route for ${f.reg} (about ${money(pool)}/day).`); break; }
-      f.route={to:best.to, fare:best.fare}; done(); toast(`${f.reg}: ${baseOf(st,f)} ⇄ ${best.to} at ${money(best.fare)}, about ${money(best.profit)}/day.`); break; }
+      f.route={to:best.to, fare:best.fare}; done(); toast(`${f.reg}: ${placeName(baseOf(st,f))} ⇄ ${placeName(best.to)} at ${money(best.fare)}, about ${money(best.profit)}/day.`); break; }
     case 'co-hire': { const f=st.company.fleet.find(x=>x.fid===b.dataset.f); f.hired=!f.hired; if(!f.hired) f.route=null; st.jobsKey=''; done(); break; }
     case 'co-repair': { const f=st.company.fleet.find(x=>x.fid===b.dataset.f); const cost=Math.round((100-f.cond)*f.value*0.0004*(coUpg(st,'hangar')?0.6:1)); if(st.cash<cost) return; txn(st,-cost,'Repairs',`${f.reg} overhaul`); f.cond=100; done(); break; }
     case 'co-payoff': { const f=st.company.fleet.find(x=>x.fid===b.dataset.f); if(st.cash<f.loan.bal) return; txn(st,-f.loan.bal,'Loan principal',`${f.reg} paid off`); f.loan.bal=0; scoreDelta(st,20); done(); toast(`${f.reg} is paid off.`); break; }
@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.76';
+const TW_VERSION = '0.99.77';
 
 /* ---------- live map ---------- */
 
@@ -7012,6 +7012,7 @@ WHATS_NEW.unshift(['0.99.73','Night story chapters get night weather names; Tort
 WHATS_NEW.unshift(['0.99.74','After you leave the network, leftover dirty cash stops raising Heat (no surprise raid), and the weekly report and Story page stop showing Power and Heat; New Game+ really pays +50% on network runs and builds Heat faster, and says it keeps a quarter of your cash; same-city airports are told apart in the travel list; custom aircraft can have zero seats; Mari only warns about rain when storms are forecast.']);
 WHATS_NEW.unshift(['0.99.75','Airline registrations follow each country\'s format; bonus objectives fit the landing spot (no centerline on water, no aiming point on tiny strips); academy pay, flight-school income and cancellation fees land in the right money categories; net worth counts your own planes and businesses; passenger manifests list real people, without duplicates, and with traits that fit the trip.']);
 WHATS_NEW.unshift(['0.99.76','No spoilers before the story gets there: story and secret achievements stay hidden until earned, and the Help glossary, Logbook filter and difficulty picker no longer mention Castillo or the network early. Also: practice circuits leave your planes alone, Rosa\'s pastries go to the Virgin Islands in the morning, fresh fish lands before dinner, the Philipsburg office covers all of St. Martin, night photographers talk about the lights, and the bush-pilot start has no phantom flights.']);
+WHATS_NEW.unshift(['0.99.77','Copilot speed and flap calls use each aircraft\'s real limits (no "Speed!" in a TBM at legal cruise or a Goose at normal cruise); Mari\'s lessons and checkouts no longer pay client tips or comfort bonuses; place names read cleanly everywhere (no "Mustique, Mustique", no bare airport codes in results, pop-ups, the journal or the airline page); no photo cues in the dark; Mari\'s 747 text makes sense; late-evening "this afternoon" meetings and 6 AM "since this morning" breakdowns are gone; used-plane listings and Mari\'s nudge are accurate.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7195,7 +7196,7 @@ function settleFlight(st, job, f, res){
     let gross = Math.round(job.pay*factor);
     if(job.company){ const rev = Math.round(gross*2.6); const cb = companyFlightCost(st, job, res.block); const cost = cb.total; out.pay = rev; out.costs = cost; out.costBreak = cb; txn(st, rev, 'Company revenue', job.title); txn(st, -cb.fuel, 'Fuel', job.title); txn(st, -cb.maint, 'Maintenance', job.title); txn(st, -cb.fees, 'Landing & handling fees', job.title); const f2 = st.company.fleet.find(x=>x.ac===job.ac && !x.hired); if(f2){ f2.cond = Math.max(30, f2.cond - (f.landing==='hard'?6:f.landing==='firm'?1.2:0.6)); f2.flights=(f2.flights||0)+1; } }
     else { out.pay = gross; txn(st, gross, 'Flight pay', job.title); }
-    if(res.grade==='A' && !res.crash && (landedAt===job.to || job.local || divertedOk)){ const bonus = Math.round(job.pay*0.1/10)*10; if(!job.company && job.kind!=='check' && bonus>0){ const who = job.network ? ((st.story.done||{}).CRB?'Your people add a bonus for a clean run':'Castillo\'s people add a bonus for a clean run') : job.arch==='ferry' ? 'The owner adds a bonus for an excellent delivery' : (!job.pax && job.cargo) ? 'The shipper adds a bonus for an excellent flight' : 'Client tip for an excellent flight'; txn(st, bonus, 'Tips & bonuses', job.network?'Network bonus':'Client tip'); out.notes.push(`${who}: ${money(bonus)}.`); out.pay += bonus; } }
+    if(res.grade==='A' && !res.crash && job.arch!=='checkout' && !job.lesson && (landedAt===job.to || job.local || divertedOk)){ const bonus = Math.round(job.pay*0.1/10)*10; if(!job.company && job.kind!=='check' && bonus>0){ const who = job.network ? ((st.story.done||{}).CRB?'Your people add a bonus for a clean run':'Castillo\'s people add a bonus for a clean run') : job.arch==='ferry' ? 'The owner adds a bonus for an excellent delivery' : (!job.pax && job.cargo) ? 'The shipper adds a bonus for an excellent flight' : 'Client tip for an excellent flight'; txn(st, bonus, 'Tips & bonuses', job.network?'Network bonus':'Client tip'); out.notes.push(`${who}: ${money(bonus)}.`); out.pay += bonus; } }
   }
   if(res.crash){ const fine = Math.round(Math.max(2000, (a.price||5e6)*0.002)); txn(st, -fine, 'Accidents & fines', job.title); out.costs += fine; out.notes.push(`Accident investigation, insurance excess and repairs: ${money(fine)}.`); st.stats.crash++; }
   // reputation
@@ -7219,7 +7220,7 @@ function settleFlight(st, job, f, res){
   if(f.verified && !f.watched){ out.notes.push(`Recorded by MSFS: touchdown at ${f.simFpm} fpm${f.simBounces?`, with ${f.simBounces} bounce${f.simBounces>1?'s':''}`:''}.`); }
   st.minutes += res.block; st.flights += 1; if(!f.watched || f.landing!=='butter') st.stats[f.landing] = (st.stats[f.landing]||0)+1; st.stats.nm += p.dist; if(job.scen && f.scen==='book') st.stats.scen++;
   const firstType = !st.types[job.ac]; st.types[job.ac] = (st.types[job.ac]||0) + 1; if(firstType && !res.crash) out.notes.push(`New type in your logbook: ${a.n}.`);
-  const firstAp = !st.visited[landedAt]; st.visited[landedAt]=true; if(firstAp && !AP[landedAt].water) out.notes.push(`First landing at ${AP[landedAt].n}, ${AP[landedAt].isl}.`);
+  const firstAp = !st.visited[landedAt]; st.visited[landedAt]=true; if(firstAp && !AP[landedAt].water) { const A=AP[landedAt], nm=A.n, pl=(typeof placeName==='function'?placeName(landedAt):A.isl).replace(/, .*$/,''); const norm=x=>String(x).toLowerCase().replace(/[^a-z]/g,''); out.notes.push(`First landing at ${nm}${norm(nm).includes(norm(pl))||norm(pl).includes(norm(nm))?'':', '+pl}.`); }
   st.log.unshift({ id:uid(), net:job.network?1:undefined, day:st.day, dep:job.dep, from:job.from, to:landedAt, ac:job.ac, min:res.block, grade:res.grade, score:res.score, pay:out.pay-out.costs, title:job.title, kind:job.kind, landing:f.landing, verified:!!f.verified&&!f.watched, watched:f.watched?1:undefined, fpm:f.verified?f.simFpm:null });
   st.log = st.log.slice(0,300);
   // clock
@@ -7409,7 +7410,7 @@ function afterFlight(st, job, f, res, out){
   // passenger comfort
   if(job.pax && typeof job.comfort==='number' && !res.crash){
     out.notes.push(`Passenger comfort: ${job.comfort}/100.`);
-    if(job.comfort>=90 && !job.company){ const tip=Math.max(20, Math.round(job.pay*0.08/10)*10); txn(st, tip, 'Tips & bonuses', 'Comfort bonus'); out.pay += tip; out.notes.push(`The passengers loved the ride: ${money(tip)} comfort bonus.`); }
+    if(job.comfort>=90 && !job.company && job.arch!=='checkout' && !job.lesson){ const tip=Math.max(20, Math.round(job.pay*0.08/10)*10); txn(st, tip, 'Tips & bonuses', 'Comfort bonus'); out.pay += tip; out.notes.push(`The passengers loved the ride: ${money(tip)} comfort bonus.`); }
     else if(job.comfort<50){ st.reputation = clamp(st.reputation-2,0,100); out.notes.push(`A rough ride. Word gets around: reputation −2.`); }
   }
   // the instructor's summary
@@ -7431,7 +7432,7 @@ function afterFlight(st, job, f, res, out){
   { const M=job.manifest; if(M && !res.crash){
       const t=(job._cab&&job._cab.tally)||{}; const v=M.map(p=>Object.assign({p}, paxVerdict(p,job,f,res,t))); out.manifest=v;
       const tips = v.reduce((sum,x)=>sum + (x.s===5 ? (x.p.trait==='vip'?60:20) : 0), 0);
-      if(tips>0 && !job.company){ txn(st,tips,'Tips & bonuses','Passenger tips'); out.pay+=tips; out.notes.push(`Passenger tips: ${money(tips)}.`); } } }
+      if(tips>0 && !job.company && job.arch!=='checkout' && !job.lesson){ txn(st,tips,'Tips & bonuses','Passenger tips'); out.pay+=tips; out.notes.push(`Passenger tips: ${money(tips)}.`); } } }
   // the weekly landing league
   if(st.log[0] && !st.log[0].at) st.log[0].at=Date.now();
   if(!f.watched){ const rows=leagueRows(st); const i=rows.findIndex(x=>x.me); if(i===0 && f.verified && rows.length>1) out.notes.push(`You're top of this week's landing league, ahead of ${rows[1].n}.`); else if(i>0 && f.verified) out.notes.push(`Landing league: you're #${i+1} this week. ${rows[0].n} leads with ${rows[0].fpm} fpm.`); }
@@ -7773,8 +7774,8 @@ const SIM_TICK = [
   function safetyCalls(){ const a=S.st&&S.st.active, s=S.sim; if(!simRelevant(a) || !s.motion || s.motion.onGround) return;
     if(SAFE.id!==a.job.id){ SAFE.id=a.job.id; SAFE.t={}; }
     const cls=AC[a.job.ac].cls, ias=s.motion.ias, x=s.ext||{};
-    if(ias > (VWARN[cls]||200)) safeSay('fast', `Speed! ${ias} knots. Power back.`, 20000);
-    if(x.flaps && x.flaps.handle>0 && ias > (VFLAP[cls]||110)) safeSay('flapfast', `Too fast for flaps. Slow down before you extend them.`, 20000);
+    const VMO_AC={GOOSE:190,B38M:335,TBM:258,KA350:255,PC12:230,C208:170,PC6:145,DHC6:165,SF50:245,CJ4:295,A320:340,A321:340,A333:325,B748:355,G36:195,DA62:185,DA40:170}; if(ias > (VMO_AC[a.job.ac]||VWARN[cls]||200)) safeSay('fast', `Speed! ${ias} knots. Power back.`, 20000);
+    if(x.flaps && x.flaps.handle>0 && ias > (({GOOSE:120,C152:85,C172:110,DA40:108,G36:150,DA62:155,C208:170,PC12:165,TBM:175,KA350:200,SF50:185,CJ4:195,A320:225,A321:225,B38M:245,A333:235,B748:270})[a.job.ac]||VFLAP[cls]||110)) safeSay('flapfast', `Too fast for flaps. Slow down before you extend them.`, 20000);
     // fuel: enough for the rest of the trip plus the reserve?
     const dest=a.job.local?AP[a.job.from]:AP[a.job.to]; const p=plan(a.job); const ac=AC[a.job.ac];
     if(s.systems && s.systems.fuelLb!=null && ac.burn>0 && s.position){ const togo=a.job.local?0:distNm({lat:s.position.lat,lon:s.position.lon},dest); const needLb=(togo/Math.max(60,s.motion.gs||ac.cruise)*60 + p.reserveMin*0.75)/60*ac.burn; if(s.systems.fuelLb < needLb) safeSay('fuel', `Fuel check. We're getting close to the reserve. Consider the nearest airport.`, 300000); } },
@@ -9251,6 +9252,7 @@ function wRep(k,v){ const st=S.st; if(!st.rep) st.rep={}; st.rep[k]=clamp((st.re
 function wSeed(n){ const st=S.st; return rng(hashStr(`${st.day}|${n||0}|${st.pilot&&st.pilot.name||''}|tw`)); }
 function islOf(code){ return (AP[code] && AP[code].isl) || code; }
 /* a place as people say it: "Dominican Republic (Santo Domingo)" -> "Santo Domingo", "Nevis" -> "Nevis" */
+function placeDistinct(code, others){ const base=k=>placeName(k).replace(/, .*$/,''); const b=base(code); return (others||[]).some(x=>x!==code && base(x)===b) ? `${b} (${AP[code].n})` : placeName(code); }
 function placeName(code){ const s=String((AP[code]&&AP[code].isl)||code||''); if(/^Tortola \(/.test(s)) return 'Tortola'; const m=s.match(/\(([^)]+)\)/); return m?m[1].trim():s; }
 
 /* a panel that opens over the page (Esc or the button closes it) */
@@ -9304,7 +9306,7 @@ const PHONE_POOL = [
     opts:[{t:`We'll talk`, reply:`We will.`}, {t:`It's mine`, reply:`Enjoy it while it is.`, rep:{castillo:-4}, heat:2}]},
   {id:'t3', from:'tico', need:['CR11'], text:`im ok boss. new number. dont look for me. thank u`, gate:f=>f.ticoRan},
   {id:'d4', from:'dez', need:['CR12'], not:['CR13'], text:`out. lawyer says i owe u. i say we're even. beer friday`, gate:f=>f.dezFree},
-  {id:'m4', from:'mari', need:['CR16'], gate:f=>f.mariBooks, text:`Saw the 747 leave from the office window. Couldn't decide if I was proud or terrified. Both, I think.`},
+  {id:'m4', from:'mari', need:['CR16'], gate:f=>f.mariBooks, text:`Someone at Tocumen posted a photo of the 747 with you in the left seat. I've looked at it all morning. Couldn't decide if I was proud or terrified. Both, I think.`},
   {id:'b1', from:'bank', need:[], text:`Island Credit Union: your account is now active. Savings pay 4.5% APY. Reply STOP to opt out.`},
 ];
 
@@ -9640,7 +9642,7 @@ function bushJob(st){ const acs=eligibleAircraft(st).filter(k=>['stol','bush'].i
 GEN_JOB_STEPS.push(function bushJobs(st, L){ if(!L) return; if(L.some(j=>j.bush)) return L; const out=L.slice(); for(let i=0;i<2;i++){ const j=bushJob(st); if(j && !out.some(x=>x.to===j.to && x.bush)) out.push(j); } return out; });
 AFTER_RESULT.push(function bushBonus(st, job, f, res){ if(!job.bush || res.crash || ((f&&f.landedAt)||job.to)!==job.to) return; const o=st.last&&st.last.out; if(!o) return; const A=f&&f.tda;
   const good = A ? (A.zone==='aim'||A.zone==='zone') : (res.grade==='A'||res.grade==='B');
-  if(good){ const b=Math.max(50, Math.round(job.pay*0.2/10)*10); txn(st,b,'Tips & bonuses','Short-field landing'); o.pay+=b; o.notes.push(`Short-field landing at ${job.to}: ${money(b)} bonus.`); } });
+  if(good){ const b=Math.max(50, Math.round(job.pay*0.2/10)*10); txn(st,b,'Tips & bonuses','Short-field landing'); o.pay+=b; o.notes.push(`Short-field landing at ${AP[job.local?job.from:job.to].n}: ${money(b)} bonus.`); } });
 
 /* one "This week" card: the market event, an investigation, and Castillo's deadline, together */
 function weekCardHTML(st){ const L=[]; const e=mktNow(); if(e) L.push(`<li><b>Market</b><span>${esc(e.text)} Until day ${e.until}.</span></li>`);
@@ -10367,7 +10369,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="cup
    PHOTO MOMENTS
    ===================================================================== */
 const PHOTO_SPOTS = {TNCM:`Maho Beach on short final. The crowd on the sand is filming you.`, TFFJ:`Over the ridge into St. Barth. The road is right under your wheels.`, TNCS:`Saba's runway, cliffs on every side.`, TQPF:`Anguilla's water, that color.`, TFFR:`Guadeloupe's volcano off your wing.`, TBPB:`Barbados at golden hour.`};
-SIM_TICK.push(function photoMoment(){ const a=S.st&&S.st.active; if(!a||!a.started||a.photoSaid||S.simState!=='live') return; const s=S.sim; if(!s||!s.position||s.motion.onGround) return; const to=a.job.local?a.job.from:a.job.to; const t=PHOTO_SPOTS[to]; if(!t||!AP[to]) return;
+SIM_TICK.push(function photoMoment(){ const a=S.st&&S.st.active; if(!a||!a.started||a.photoSaid||S.simState!=='live') return; const s=S.sim; if(!s||!s.position||s.motion.onGround) return; const to=a.job.local?a.job.from:a.job.to; if(typeof a.job.dep==='number' && isNight(a.job.dep+(a.job.est||(typeof plan==='function'?(plan(a.job).est||30):30)))) return; const t=PHOTO_SPOTS[to]; if(!t||!AP[to]) return;
   const d=distNm({lat:s.position.lat,lon:s.position.lon},AP[to]); if(d>5 || (s.position.aglFt||0)>1800 || document.querySelector('.beat')) return; a.photoSaid=1; save();
   showBeat(a,{who:'self', text:`${t}|Photo moment: hit your MSFS screenshot key now.`}, 'photo'); });
 
@@ -11023,7 +11025,7 @@ function shelfHTML(st){ const ms=(twW().r5&&twW().r5.ms)||{}; const items=[]; (t
 
 /* ---- 6. a nudge if you haven't flown in a while ---- */
 DAY_HOOKS.push(function nudge(st){ if(st.active || !st.log.length) return; const last=st.log[0].day; const R=r6(); if(st.day-last<3 || R.nudged===last) return; R.nudged=last;
-  const best=(st.jobs||[]).filter(j=>!j.network&&j.kind!=='story').sort((a,b)=>b.pay-a.pay)[0]; try{ phonePush({from:'mari', generic:1, text:`Haven't seen you fly in ${st.day-last} days.${best?` There's a ${best.from} to ${best.local?best.from:best.to} job on the board paying ${money(best.pay)}.`:''} The planes don't fly themselves.`}); }catch(_){} });
+  const best=(st.jobs||[]).filter(j=>!j.network&&j.kind!=='story').sort((a,b)=>b.pay-a.pay)[0]; try{ phonePush({from:'mari', generic:1, text:`Haven't seen you fly in ${st.day-last} days. There's work on the board this morning. The planes don't fly themselves.`}); }catch(_){} });
 
 /* ---- 7. back to your flight, from anywhere ---- */
 AFTER_RENDER.push(function flightPill(){ const st=S.st; let p=document.querySelector('.r6-pill'); const want=st && st.active && S.view!=='flight' && !S._title; if(!want){ if(p) p.remove(); return; }
@@ -13883,6 +13885,7 @@ try{ if(typeof briefDyn==='function'){
 }catch(_){}
 /* "on Florida (Miami)" and "on Mayagüez, Puerto Rico" read badly: places that aren't small islands are "in" the town */
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeWords(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/[(,]/.test(isl)) continue; const town=/\(([^)]+)\)/.test(isl) ? isl.match(/\(([^)]+)\)/)[1] : isl.split(',')[0].trim(); const esc=isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); const rx=new RegExp('\\bon '+esc,'g'); if(Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(rx,(/Island|\bCay\b/.test(town)?'on ':'in ')+town):p); }
+    if(j.dep!=null && (j.dep%1440)<480 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/since this morning/g,'since last night'):p);
     if((j.dep||0)>=720 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/the morning mail/g,'the mail').replace(/at breakfast/g,'this morning'):p);
     if(((j.dep||0)>=1080 || (j.dep||0)+(j.est||0)>=1050) && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/The skipper wants them aboard by sunset\./,'The skipper wants them aboard tonight.').replace(/ and be back on the ground before dark\./,' and keep the turns gentle: it\'s dark out there.').replace(/this afternoon/g,'tonight'):p);
     if((j.pax||0)===1 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/\bVisitors from ([^ ]+(?: [A-Z][a-z]+)?) booked/,'A visitor from $1 booked'):p); if((j.pax||0)===1 && typeof j.client==='string') j.client=j.client.replace(/ and friends$/,''); } return L; });
@@ -14050,7 +14053,7 @@ window.addEventListener('click', e=>{ const b=e.target.closest('[data-act="crime
 const FAR_OK=new Set(['mainland','airline','aog','vip_ceo','vip_celeb','celebrity','medevac_jet','ferry','lost']);
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function farAwayJobs(st, L){ if(!L) return L; const out=L.filter(j=>{ if(j.lesson || (j.kind!=='gen' && !j.network)) return true; const far=[j.from,j.to].some(k=>AP[k]&&AP[k].r==='LONG'); return !far || (!j.network && FAR_OK.has(j.arch)); });
   /* at a long-haul airport, top the board up with work that belongs there, so you're not stranded */
-  if(AP[st.loc] && AP[st.loc].r==='LONG' && typeof makeJob==='function'){ const pool=ARCH.filter(a=>FAR_OK.has(a.id) && a.id!=='airline' && (typeof archOk!=='function' || archOk(st,a))); for(let t=0;t<30 && out.filter(j=>j.kind==='gen').length<5 && pool.length;t++){ try{ const j=makeJob(st, pool[t%pool.length], false); if(j && j.to!==st.loc && !out.some(x=>x.to===j.to && x.arch===j.arch)) out.push(j); }catch(_){} } }
+  if(AP[st.loc] && AP[st.loc].r==='LONG' && typeof makeJob==='function'){ const pool=ARCH.filter(a=>FAR_OK.has(a.id) && a.id!=='airline' && (typeof archOk!=='function' || archOk(st,a))); for(let t=0;t<30 && out.filter(j=>j.kind==='gen').length<5 && pool.length;t++){ try{ const j=makeJob(st, pool[t%pool.length], false); const w=ARCH_WINDOW[j&&j.arch]; if(j && w && j.dep!=null && !j.urgent && ((j.dep%1440)<w[0] || (j.dep%1440)>w[1])) continue; if(j && j.to!==st.loc && !out.some(x=>x.to===j.to && x.arch===j.arch)) out.push(j); }catch(_){} } }
   return out; });
 /* city names take "in", and the long-haul airports read as their city ("in JFK" -> "in New York") */
 const PLACE_CITY=['Atlanta','Paris','Amsterdam','Madrid','Belize City','Panama City','New York','Chicago','London','Teterboro','Miami','Fort Lauderdale','West Palm Beach','Key West','Cancún','Liberia','San Juan','Santo Domingo','Kingston','Montego Bay','Punta Cana','Puerto Plata','La Romana','Castries','Vieux Fort','Nassau','Freeport'];
@@ -14089,6 +14092,14 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function ngNetPay(st, 
   const adults={proposal:['photo','nervous'],honeymoon:['photo','sleeper','nervous'],cricket:['sleeper','nervous','photo','business'],team:['sleeper','nervous','photo'],vip_ceo:['business','vip','nervous'],doctor:['business','sleeper'],film:['photo','business'],surveyor:['photo','business'],sail:['sleeper','nervous','photo'],kite:['photo','sleeper','nervous']}[job.arch];
   if(adults) M.forEach((p,i)=>{ if(!adults.includes(p.trait)) p.trait=adults[i%adults.length]; });
   if(job.arch==='school') M.forEach((p,i)=>{ p.trait = i<2 ? 'business' : (p.trait==='business'||p.trait==='elder'||p.trait==='vip') ? 'kid' : p.trait; }); }catch(_){} return M; }; })();
+/* prose never shows a bare airport code: "BUSTED at TQPF", "You landed at TJIG instead of TJSJ", "You're now at TNCM." */
+function codeTidy(t){ if(typeof t!=='string' || typeof AP==='undefined') return t; const codes=[...new Set((t.match(/\b[A-Z]{4}\b/g)||[]).filter(k=>AP[k]))]; if(!codes.length) return t;
+  const nm=k=>{ try{ return (typeof placeName==='function'?placeName(k):AP[k].isl)||AP[k].n; }catch(_){ return AP[k].n; } };
+  const clash=k=>codes.some(b=>b!==k && nm(b)===nm(k));
+  return t.replace(/\b[A-Z]{4}\b/g, k=>AP[k] ? (clash(k) ? AP[k].n : nm(k)) : k); }
+if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noteCodes(st){ const o=st&&st.last&&st.last.out; if(o && Array.isArray(o.notes)) o.notes=o.notes.map(codeTidy); });
+(function(){ if(typeof toast!=='function') return; const base=toast; toast=function(m){ return base.call(this, typeof m==='string'?codeTidy(m):m, ...[].slice.call(arguments,1)); }; })();
+(function(){ if(typeof addJournal!=='function') return; const base=addJournal; addJournal=function(st, title, text, ...rest){ const t=x=>typeof x==='string'?placeTidyText(codeTidy(x)):x; return base.call(this, st, t(title), t(text), ...rest); }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
