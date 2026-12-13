@@ -221,6 +221,8 @@ function checkrideJob(st, rid, acId){
 function migrate(st){
   registerCustomAc(st);   // first, so custom aircraft count as known in the repair below
   repairSave(st);
+  /* weather adopted from a watched replay or an older bridge could miss its temperature or pressure ("undefined °C" in the briefing) */
+  [st.active&&st.active.job, st.last&&st.last.job].concat(Array.isArray(st.jobs)?st.jobs:[]).forEach(j=>{ const w=j&&j.wx; if(!w||typeof w!=='object') return; if(!isFinite(w.t)) w.t=28; if(!isFinite(w.td)) w.td=w.t-5; if(!isFinite(w.qnh)||w.qnh<900) w.qnh=1013; });
   st.celebs=st.celebs||{}; st.souvenirs=st.souvenirs||{}; st.gifts=st.gifts||{}; st.followups=Array.isArray(st.followups)?st.followups:[]; st.ach=st.ach||{}; st.reviews=Array.isArray(st.reviews)?st.reviews:[]; if(!st.landedAt){ st.landedAt={}; (st.log||[]).forEach(l=>{ if(l.landing!=='crash') st.landedAt[l.to]=(st.landedAt[l.to]||0)+1; }); } if(!st.stats) st.stats={butter:0,smooth:0,firm:0,hard:0,crash:0,nm:0,diverts:0,scen:0}; if(!st.cooldown) st.cooldown={}; if(!st.visited) st.visited={}; Object.keys(AC).forEach(k=>{ if(st.hangar[k]===undefined) st.hangar[k]=true; }); Object.keys(CAST).forEach(k=>{ if(st.rep[k]===undefined) st.rep[k]=10; });
   st.ui=st.ui||{}; if(!st.ui.tsReset094){ st.ui.tsReset094=1; st.ui.testSkip=false; }   // 0.94: the testing shortcut is opt-in again (Hangar, Settings); it had been switching itself on after the first flight
   /* 0.99.47: the license ladder follows real-world rules. Ratings earned under the old rules stay valid: a jet type rating implies the
