@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.94';
+const TW_VERSION = '0.99.95';
 
 /* ---------- live map ---------- */
 
@@ -4396,10 +4396,10 @@ function touchdownPanel(f){ const A=f&&f.tda; if(!A) return ''; if(A.off) return
   return `<section class="panel stack"><div class="row between"><div><p class="label">Where you touched down</p><h3>Runway ${esc(A.runway)}</h3></div><span class="chip ${A.zone==='aim'||A.zone==='zone'?'good':'warn'}">${A.fromThr<0?'Short':A.fromThr.toLocaleString()+' ft'}</span></div>${runwaySVG(A)}<p class="small">${esc(zoneTxt)} ${esc(clTxt)}</p></section>`; }
 /* the flight card shows exactly where you put it down */
 /* ===================== SIM SYNC: briefing weather and clock follow MSFS ===================== */
-function simWx(base){ const x=S.sim&&S.sim.ext; if(!x || S.simState!=='live') return null; const w=x.weather; if(!w) return null;
+function simWx(base){ const x=S.sim&&S.sim.ext; if(!x || S.simState!=='live' || S.sim.watch) return null; const w=x.weather; if(!w) return null;   /* a watched (replayed) flight is not MSFS: its made-up weather never replaces the briefing */
   const vis = Math.min(10, w.visSm||10); const ifr = vis < 3 || (w.inCloud && vis<5); const cat = vis<1?'LIFR':vis<3?'IFR':vis<5?'MVFR':'VFR';
   const cl = w.inCloud ? [['BKN',1500],['OVC',4000]] : (base && base.cl) || [['FEW',2500]];
-  return Object.assign({}, base||{}, { key:'live', n:'Live MSFS weather', cat, ifr, desc:`Taken from your MSFS session at the departure airport.`, dir: w.windKt<3?0:(Math.round(w.windDir/10)*10)%360||360, spd:w.windKt, gust:0, vis, cl, t:w.oatC, td:w.oatC-5, qnh:w.qnhHpa, live:true, wx: vis<3?'BR':'' }); }
+  return Object.assign({}, base||{}, { key:'live', n:'Live MSFS weather', cat, ifr, desc:`Taken from your MSFS session at the departure airport.`, dir: w.windKt<3?0:(Math.round(w.windDir/10)*10)%360||360, spd:w.windKt, gust:0, vis, cl, t:isFinite(w.oatC)?w.oatC:(base&&isFinite(base.t)?base.t:28), td:isFinite(w.oatC)?w.oatC-5:(base&&isFinite(base.td)?base.td:22), qnh:isFinite(w.qnhHpa)&&w.qnhHpa>900?w.qnhHpa:(base&&isFinite(base.qnh)?base.qnh:1013), live:true, wx: vis<3?'BR':'' }); }
 function simMinutes(){ const t=S.sim&&S.sim.simLocalTime; if(!t || S.simState!=='live') return null; const [h,m]=t.split(':').map(Number); return h*60+m; }
 function atDeparture(job){ const s=S.sim; if(!s||!s.position||S.simState!=='live') return false; return distNm({lat:s.position.lat,lon:s.position.lon}, AP[job.from]) < 3; }
 function syncPrefs(){ const st=S.st; st.sync = st.sync || {wx:true, time:true}; return st.sync; }
@@ -7031,6 +7031,7 @@ WHATS_NEW.unshift(['0.99.91','La Isabela, Santiago Cibao and Marie-Galante have 
 WHATS_NEW.unshift(['0.99.92','In-flight moments make sense: no wing-dip photo stops in an airliner, no "kid in row two" without a family aboard, Mari only watches departures from Juliana, the seaplane traffic call only plays arriving at Juliana, and Castillo stops calling after the finale. No "keep the cabin happy" objective without a cabin. The Night Run\'s kidney gets a realistic deadline.']);
 WHATS_NEW.unshift(['0.99.93','The raid scene and going-broke scene follow the story: before chapter 9 the raid is led by an unnamed agent (you haven\'t met Reyes yet), and if Mari has left, the office covers your debts instead of her.']);
 WHATS_NEW.unshift(['0.99.94','The story\'s sense of time follows your calendar ("a few weeks ago", not "two years ago", if that\'s how fast you got there), and chapters no longer claim fixed months between flights. Type checkouts with Mari are always short training legs.']);
+WHATS_NEW.unshift(['0.99.95','The flight briefing no longer shows "undefined °C" after the weather syncs from the sim or after watching a replay flight, and saves that already had it are repaired when they load.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7708,6 +7709,8 @@ function checkrideJob(st, rid, acId){
 function migrate(st){
   registerCustomAc(st);   // first, so custom aircraft count as known in the repair below
   repairSave(st);
+  /* weather adopted from a watched replay or an older bridge could miss its temperature or pressure ("undefined °C" in the briefing) */
+  [st.active&&st.active.job, st.last&&st.last.job].concat(Array.isArray(st.jobs)?st.jobs:[]).forEach(j=>{ const w=j&&j.wx; if(!w||typeof w!=='object') return; if(!isFinite(w.t)) w.t=28; if(!isFinite(w.td)) w.td=w.t-5; if(!isFinite(w.qnh)||w.qnh<900) w.qnh=1013; });
   st.celebs=st.celebs||{}; st.souvenirs=st.souvenirs||{}; st.gifts=st.gifts||{}; st.followups=Array.isArray(st.followups)?st.followups:[]; st.ach=st.ach||{}; st.reviews=Array.isArray(st.reviews)?st.reviews:[]; if(!st.landedAt){ st.landedAt={}; (st.log||[]).forEach(l=>{ if(l.landing!=='crash') st.landedAt[l.to]=(st.landedAt[l.to]||0)+1; }); } if(!st.stats) st.stats={butter:0,smooth:0,firm:0,hard:0,crash:0,nm:0,diverts:0,scen:0}; if(!st.cooldown) st.cooldown={}; if(!st.visited) st.visited={}; Object.keys(AC).forEach(k=>{ if(st.hangar[k]===undefined) st.hangar[k]=true; }); Object.keys(CAST).forEach(k=>{ if(st.rep[k]===undefined) st.rep[k]=10; });
   st.ui=st.ui||{}; if(!st.ui.tsReset094){ st.ui.tsReset094=1; st.ui.testSkip=false; }   // 0.94: the testing shortcut is opt-in again (Hangar, Settings); it had been switching itself on after the first flight
   /* 0.99.47: the license ladder follows real-world rules. Ratings earned under the old rules stay valid: a jet type rating implies the

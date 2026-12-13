@@ -10,7 +10,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,6 +35,17 @@ jobs:
           { node tests/soak.js; echo "soak.js exit $?"; } > out/soak.txt 2>&1
           { node tests/playthrough.js; echo "playthrough.js exit $?"; } > out/playthrough.txt 2>&1
           { W=400 node tests/playthrough.js; echo "playthrough400 exit $?"; } > out/playthrough400.txt 2>&1
+          { node tests/edge.js; echo "edge.js exit $?"; } > out/edge.txt 2>&1
+          { W=400 node tests/edge.js; echo "edge400 exit $?"; } > out/edge400.txt 2>&1
+          { node tests/invariants.js; echo "invariants.js exit $?"; } > out/invariants.txt 2>&1
+          { node tests/simscen.js; echo "simscen.js exit $?"; } > out/simscen.txt 2>&1
+          { node tests/simstory.js; echo "simstory.js exit $?"; } > out/simstory.txt 2>&1
+          for e in atc-hdg atc-alt failure intercept; do { node tests/simevents.js $e; echo "simevents $e exit $?"; } > out/simevents-$e.txt 2>&1; done
+          for s in 3 11 29; do { node tests/soak.js $s; echo "soak $s exit $?"; } > out/soak-$s.txt 2>&1; done
+          for c in 1 2; do { node tests/playthrough.js $c; echo "playthrough choice $c exit $?"; } > out/playthrough-c$c.txt 2>&1; done
+          { node server/test.js; echo "server exit $?"; } > out/server.txt 2>&1
+          for s in 1 2 4; do { timeout 1200 node tests/monkey.js $s; echo "monkey $s exit $?"; } > out/monkey-$s.txt 2>&1; done
+          { W=400 timeout 1200 node tests/monkey.js 3; echo "monkey400 exit $?"; } > out/monkey400.txt 2>&1
           cp tests/snapshots/baseline.json out/old-baseline.json
           { node tests/snapshot.js save; echo "save exit $?"; } > out/save.txt 2>&1
           cp tests/snapshots/baseline.json out/new-baseline.json
