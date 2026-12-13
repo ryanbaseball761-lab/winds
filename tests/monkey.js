@@ -15,9 +15,9 @@ for(const start of ['fixture','fresh','mid']){
     const found=[]; const trail=[];
     // never leave the page, wipe the career, or open files and system dialogs (switching language and replaying the welcome walkthrough reload the page on purpose)
     const SKIP=/\blang\b|walk-again|del|reset|wipe|new-career|ng-start|quit|bug-copy|export|import|open-logs|open-folder|copy|share|download|print|panel-install|panel-setup|restart|twitch|stream-|mk-|market|login|sign|license-key|lic-|tts-key|choose-sync|sync-dir|file/i;
-    const wide=new Set();
+    const wide=new Set(); let seenErr; try{ seenErr=new Set(JSON.parse(sessionStorage.getItem('monkey.seen')||'[]')); }catch(_){ seenErr=new Set(); }
     const scan=tag=>{ const t=document.body.innerText; const m=t.match(/.{0,40}(\bundefined\b|\bNaN\b|\bInfinity\b|\[object [A-Za-z]+\]).{0,40}/); if(m){ let ctx=''; try{ const a=S.st&&S.st.active, j=a&&a.job; if(j) ctx=' [active job: '+JSON.stringify({kind:j.kind,arch:j.arch,label:j.label||j.title,from:j.from,to:j.to,story:j.story,wx:j.wx}).slice(0,600)+']'; }catch(_){} found.push(tag+': '+m[0].replace(/\s+/g,' ')+ctx); }
-      if(/Turbulence in the code|Something went wrong on that screen/.test(t)) found.push(tag+': a screen crashed (view '+S.view+')');
+      try{ for(const e of JSON.parse(localStorage.getItem('tw.errors')||'[]')){ const k=String(e.msg).replace(/\d+/g,'#'); if(!seenErr.has(k)){ seenErr.add(k); try{ sessionStorage.setItem('monkey.seen',JSON.stringify([...seenErr])); }catch(_){} found.push(tag+': logged error on '+e.view+': '+e.msg); } } }catch(_){}
       const sw=document.documentElement.scrollWidth; if(sw>innerWidth+2 && !wide.has(S.view)){ wide.add(S.view); found.push(tag+': page wider than the window on '+S.view+' ('+sw+'px)'); } };
     if(start==='mid' && S.st){ try{ for(const m of mainChapters().slice(0,9)) S.st.story.done[m.id]=1; const c=crime(S.st); c.on=true; c.heat=55; c.dirty=30000; Object.assign(S.st.ratings,{PPL:1,COMM:1,IR:1,ME:1,JET:1}); S.st.cash=400000; }catch(e){ found.push('setup '+e.message); } render(); }
     for(let i=0;i<n;i++){
