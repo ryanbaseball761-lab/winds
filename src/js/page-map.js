@@ -51,7 +51,7 @@ function mapView(){
         ${s.q?`<p class="small">${st.ratings[s.q]?'<span class="chip good">Qualified</span>':`<span class="chip warn">Needs ${esc(RATINGS[s.q].n)}</span>`}</p>`:''}
         <p class="small">${st.landedAt&&st.landedAt[sel]?`You've landed here ${st.landedAt[sel]} time${st.landedAt[sel]>1?'s':''}.`:`You haven't landed here yet.`}${regions.includes(s.r)?'':' This region unlocks with '+esc(RATINGS[REGIONS[s.r].unlock].n)+'.'}</p>
         ${jobsHere.length?`<div><p class="label">Jobs to here today</p><ul class="tight small">${jobsHere.map(j=>`<li>${esc(j.title)} · ${money(j.pay)}</li>`).join('')}</ul></div>`:''}
-        ${dh?`<button class="btn" data-act="deadhead" data-to="${sel}" ${st.active||st.cash<dh.cost?'disabled':''}>Deadhead here · ${money(dh.cost)} · ${durTxt(dh.min)}</button>`:''}
+        ${dh?`<button class="btn" data-act="deadhead" data-to="${sel}" ${st.active||st.cash<dh.cost?'disabled':''}>Deadhead here · ${dh.cost>0?money(dh.cost):'free'} · ${durTxt(dh.min)}</button>`:''}
       </aside>
     </div></main>`;
 }

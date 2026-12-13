@@ -78,7 +78,7 @@ function statsHTML(st){ if(st.log.length<3) return ''; const cnt=(k)=>{ const m=
 
 /* ---- 14. airport details on the map ---- */
 function apInfoHTML(st,k){ const a=AP[k]; if(!a) return ''; const isl=islOf(k), rep=islRep(isl), perks=typeof islPerks==='function'?islPerks(isl):[]; const n=st.log.filter(l=>l.to===k||l.from===k).length; const fav=(twW().r4&&twW().r4.fav||{})[k];
-  return `<div class="r6-ap small" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px"><p style="margin:0 0 4px"><b>${esc(k)}</b> · runway ${longestRwy(a)} ft${a.water?' · water':''} · ${n} of your flights</p><p class="muted" style="margin:0 0 4px">Local standing: ${rep}${perks.length?'':' (perks start at 15)'}</p>${perks.map(p=>`<p style="margin:0">✓ ${esc(p)}</p>`).join('')}${fav?'<p style="margin:4px 0 0">★ One of your favourites</p>':''}</div>`; }
+  return `<div class="r6-ap small" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px"><p style="margin:0 0 4px"><b>${esc(k)}</b> · ${a.water?'water landing area':`runway ${Number(longestRwy(a)).toLocaleString()} ft`}${a.water?' · water':''} · ${n} of your flights</p><p class="muted" style="margin:0 0 4px">Local standing: ${rep}${perks.length?'':' (perks start at 15)'}</p>${perks.map(p=>`<p style="margin:0">✓ ${esc(p)}</p>`).join('')}${fav?'<p style="margin:4px 0 0">★ One of your favourites</p>':''}</div>`; }
 
 /* ---- 15. best deal today, 16. Carnival week ---- */
 function carnivalOn(day){ const d=dateOf(day), m=d.getUTCMonth(), n=d.getUTCDate(); return (m===3 && n>=15) || (m===4 && n<=3); }   /* St. Maarten Carnival: mid-April to early May, once a year */

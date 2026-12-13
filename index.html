@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.94';
+const TW_VERSION = '0.99.95';
 
 /* ---------- live map ---------- */
 
@@ -4665,7 +4665,7 @@ let PANEL_ST=null; if(window.twNative && twNative.panelStatus) twNative.panelSta
 document.addEventListener('click', async e=>{ if(!e.target.closest('[data-act="panel-install"]')) return; const r=await twNative.panelInstall(); if(r&&r.ok){ toast('Installed. Start (or restart) MSFS and click the Calm Hands icon in the toolbar.'); PANEL_ST=Object.assign({},PANEL_ST,{installed:true}); } else toast(r&&r.why==='no-community'?"Couldn't find your MSFS Community folder. Is MSFS installed on this PC?":"Couldn't install the panel."); S.keepScroll=true; render(); });
 function panelSetupHTML(){ if(!(window.twNative && twNative.panelSetup)) return '';
   if(PANEL_ST && PANEL_ST.prebuilt) return `<section class="panel stack"><div class="row between"><div><p class="label">MSFS toolbar</p><h3>Calm Hands inside the sim</h3></div><button class="btn sm ${PANEL_ST.installed?'':'primary'}" data-act="panel-install">${PANEL_ST.installed?'Reinstall':'Install the in-sim panel'}</button></div><p class="small muted">Adds a Calm Hands button to the MSFS toolbar: your job, checklist, live numbers, story moments you can answer, flight orders and chat votes, without alt-tabbing. ${PANEL_ST.installed?'Installed: click the Calm Hands icon in the MSFS toolbar.':'One click, no SDK needed. Restart MSFS afterwards.'}</p></section>`;
-  return `<section class="panel stack"><div class="row between"><div><p class="label">MSFS toolbar</p><h3>Calm Hands inside the sim</h3></div><span class="chip">Coming soon</span></div><p class="small muted">A Calm Hands button in the MSFS toolbar (your job, checklist, live numbers and story moments without alt-tabbing) isn't in this beta yet. Until then, use the mini window: on the Flight page, open a small window that stays on top of MSFS. Or use the phone companion.</p><p class="tiny muted">Have the MSFS SDK? <button class="btn ghost sm" data-act="panel-setup">Build the panel yourself</button></p></section>`; }
+  return `<section class="panel stack"><div class="row between"><div><p class="label">MSFS toolbar</p><h3>Calm Hands beside the sim</h3></div></div><p class="small muted">To see your job, checklist, live numbers and story moments without alt-tabbing, use the mini window: on the Flight page, open a small window that stays on top of MSFS. Or use the phone companion.</p><p class="tiny muted">Have the MSFS SDK? <button class="btn ghost sm" data-act="panel-setup">Build the panel yourself</button></p></section>`; }
 document.addEventListener('click', async e=>{ if(!e.target.closest('[data-act="panel-setup"]')) return; const d=await twNative.panelSetup(); toast(d?'Opened the panel folder. Double-click build-and-install.bat.':'Couldn\'t prepare the panel files.'); });
 
 /* ---- 2. premium voices: OpenAI TTS through the app, with Windows voices as the fallback ---- */
@@ -7031,6 +7031,7 @@ WHATS_NEW.unshift(['0.99.91','La Isabela, Santiago Cibao and Marie-Galante have 
 WHATS_NEW.unshift(['0.99.92','In-flight moments make sense: no wing-dip photo stops in an airliner, no "kid in row two" without a family aboard, Mari only watches departures from Juliana, the seaplane traffic call only plays arriving at Juliana, and Castillo stops calling after the finale. No "keep the cabin happy" objective without a cabin. The Night Run\'s kidney gets a realistic deadline.']);
 WHATS_NEW.unshift(['0.99.93','The raid scene and going-broke scene follow the story: before chapter 9 the raid is led by an unnamed agent (you haven\'t met Reyes yet), and if Mari has left, the office covers your debts instead of her.']);
 WHATS_NEW.unshift(['0.99.94','The story\'s sense of time follows your calendar ("a few weeks ago", not "two years ago", if that\'s how fast you got there), and chapters no longer claim fixed months between flights. Type checkouts with Mari are always short training legs.']);
+WHATS_NEW.unshift(['0.99.95','The map\'s airport card says "free" for deadheads Coral Wing pays for and prints runway lengths properly (or "water landing area"). The desktop MSFS settings no longer show a "Coming soon" badge.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -8751,7 +8752,7 @@ function mapView(){
         ${s.q?`<p class="small">${st.ratings[s.q]?'<span class="chip good">Qualified</span>':`<span class="chip warn">Needs ${esc(RATINGS[s.q].n)}</span>`}</p>`:''}
         <p class="small">${st.landedAt&&st.landedAt[sel]?`You've landed here ${st.landedAt[sel]} time${st.landedAt[sel]>1?'s':''}.`:`You haven't landed here yet.`}${regions.includes(s.r)?'':' This region unlocks with '+esc(RATINGS[REGIONS[s.r].unlock].n)+'.'}</p>
         ${jobsHere.length?`<div><p class="label">Jobs to here today</p><ul class="tight small">${jobsHere.map(j=>`<li>${esc(j.title)} · ${money(j.pay)}</li>`).join('')}</ul></div>`:''}
-        ${dh?`<button class="btn" data-act="deadhead" data-to="${sel}" ${st.active||st.cash<dh.cost?'disabled':''}>Deadhead here · ${money(dh.cost)} · ${durTxt(dh.min)}</button>`:''}
+        ${dh?`<button class="btn" data-act="deadhead" data-to="${sel}" ${st.active||st.cash<dh.cost?'disabled':''}>Deadhead here · ${dh.cost>0?money(dh.cost):'free'} · ${durTxt(dh.min)}</button>`:''}
       </aside>
     </div></main>`;
 }
@@ -11079,7 +11080,7 @@ function statsHTML(st){ if(st.log.length<3) return ''; const cnt=(k)=>{ const m=
 
 /* ---- 14. airport details on the map ---- */
 function apInfoHTML(st,k){ const a=AP[k]; if(!a) return ''; const isl=islOf(k), rep=islRep(isl), perks=typeof islPerks==='function'?islPerks(isl):[]; const n=st.log.filter(l=>l.to===k||l.from===k).length; const fav=(twW().r4&&twW().r4.fav||{})[k];
-  return `<div class="r6-ap small" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px"><p style="margin:0 0 4px"><b>${esc(k)}</b> · runway ${longestRwy(a)} ft${a.water?' · water':''} · ${n} of your flights</p><p class="muted" style="margin:0 0 4px">Local standing: ${rep}${perks.length?'':' (perks start at 15)'}</p>${perks.map(p=>`<p style="margin:0">✓ ${esc(p)}</p>`).join('')}${fav?'<p style="margin:4px 0 0">★ One of your favourites</p>':''}</div>`; }
+  return `<div class="r6-ap small" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px"><p style="margin:0 0 4px"><b>${esc(k)}</b> · ${a.water?'water landing area':`runway ${Number(longestRwy(a)).toLocaleString()} ft`}${a.water?' · water':''} · ${n} of your flights</p><p class="muted" style="margin:0 0 4px">Local standing: ${rep}${perks.length?'':' (perks start at 15)'}</p>${perks.map(p=>`<p style="margin:0">✓ ${esc(p)}</p>`).join('')}${fav?'<p style="margin:4px 0 0">★ One of your favourites</p>':''}</div>`; }
 
 /* ---- 15. best deal today, 16. Carnival week ---- */
 function carnivalOn(day){ const d=dateOf(day), m=d.getUTCMonth(), n=d.getUTCDate(); return (m===3 && n>=15) || (m===4 && n<=3); }   /* St. Maarten Carnival: mid-April to early May, once a year */
