@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.89';
+const TW_VERSION = '0.99.90';
 
 /* ---------- live map ---------- */
 
@@ -6443,7 +6443,8 @@ const SAFEHOUSES = [ {id:'flat',n:'Back-street flat in Cole Bay',cost:25000,perk
   {id:'villa',n:'Gated villa above Cupecoy',cost:120000,perk:'Heat −2 every new day, laundering fees −5%'},
   {id:'strip',n:'Private strip on a quiet cay',cost:600000,perk:'Network runs pay +20%, Heat −3 every new day'} ];
 function safeLevel(st){ const c=crime(st); return SAFEHOUSES.findIndex(s=>s.id===c.safe); }
-function dailyCosts(st){ const d=st.story.done; const L=[]; FLEET.forEach(f=>{ if(d[f[0]] && UPKEEP[f[1]]) L.push([`${f[2]} (${f[3]}) upkeep`, UPKEEP[f[1]]]); }); const c=crime(st); if(c.crew){ for(const k in WAGES) if(crewHas(st,k)) L.push([`${CREW.find(x=>x.id===k).n} wages`, WAGES[k]]); }
+function dailyCosts(st){ const d=st.story.done; const L=[]; const c=crime(st); const keeps=!c.ending || c.ending==='kingpin';   /* after any other ending, Castillo's aircraft and crew are gone, and so are their bills */
+  if(keeps) FLEET.forEach(f=>{ if(d[f[0]] && UPKEEP[f[1]]) L.push([`${f[2]} (${f[3]}) upkeep`, UPKEEP[f[1]]]); }); if(c.crew && keeps){ for(const k in WAGES) if(crewHas(st,k)) L.push([`${CREW.find(x=>x.id===k).n} wages`, WAGES[k]]); }
   if(st.w && st.w.ins) L.push(['Hull insurance', insDaily(st)]);
   for(const k in (st.owned||{})) if(AC[k]) L.push([`Your ${AC[k].n}: hangar and upkeep`, ownUpkeep(k)]);
   return L; }
@@ -7025,6 +7026,7 @@ WHATS_NEW.unshift(['0.99.86','The story keeps track of the jet you flew: Halcón
 WHATS_NEW.unshift(['0.99.87','Your birthday is once a year, and its journal entry matches who sent the cake. Both plane-naming boxes share one name and both count for "She Has a Name". The island forecast no longer splits St. Martin into two islands with different weather or prints raw labels, and Reyes\'s customs tip and the map\'s fuel tip name places cleanly.']);
 WHATS_NEW.unshift(['0.99.88','Hull insurance is priced on the planes you own, not every aircraft installed in MSFS. Discord chapter shares name the chapter. Your plane\'s name shows everywhere, whichever box you named it in. The Barbados photo moment isn\'t "golden hour" at noon, and a skipped scene no longer promises a replay that doesn\'t exist.']);
 WHATS_NEW.unshift(['0.99.89','Place names read like people say them in twists, passenger requests, practice landings, share cards, texts, contacts and pop-ups (no more "on Puerto Rico (San Juan)"). Hartwell\'s text names the jet you flew for him.']);
+WHATS_NEW.unshift(['0.99.90','After the walk-away, witness, ghost and home endings you no longer pay daily upkeep for Castillo\'s jets and airliners or wages for his crew, and the Money page drops the empty "Owed to Castillo" box. The forecast lists St. Martin once.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -11170,7 +11172,7 @@ AFTER_RENDER.push(function mapTraffic(){ if(S.view!=='map') return; const svg=do
 
 /* ---- 12. island weather on the forecast ---- */
 function islWx(isl, day){ const h=hashStr('wx'+isl+day)%10; return h<5?'sunny':h<8?'scattered showers':'low cloud'; }
-(function(){ const o=forecastHTML; forecastHTML=function(st){ const h=o(st); const here=islOf(st.loc); const isls=[...new Set(Object.keys(AP).filter(k=>!AP[k].water && distNm(AP[st.loc],AP[k])<150).map(k=>islOf(k)))].filter(i=>i!==here && !(/^(Sint Maarten|Saint-Martin)$/.test(i) && /^(Sint Maarten|Saint-Martin)$/.test(here))).slice(0,window.innerWidth<560?1:3);
+(function(){ const o=forecastHTML; forecastHTML=function(st){ const h=o(st); const here=islOf(st.loc); const isls=[...new Set(Object.keys(AP).filter(k=>!AP[k].water && distNm(AP[st.loc],AP[k])<150).map(k=>islOf(k)))].filter(i=>i!==here && !(/^(Sint Maarten|Saint-Martin)$/.test(i) && /^(Sint Maarten|Saint-Martin)$/.test(here))).filter((i,n,A)=>!(i==='Saint-Martin' && A.includes('Sint Maarten'))).slice(0,window.innerWidth<560?1:3);
   const line=[here].concat(isls).map(i=>`${esc(String(i).replace(/^(.+?) \((.+)\)$/,'$1'))}: ${stormOn(st.day)?'storms':islWx(i,st.day)}`).join(' · '); return stormOn(st.day) ? h : h.replace('Today: trade winds, scattered cloud. ','').replace('</p>', `<br><span class="muted">${line}</span></p>`); }; })();
 
 /* ---- 13. more of the jobs you like ---- */
@@ -11304,7 +11306,7 @@ const PAX_OOF=[`Someone in row 2 says "Ow."`,`A child in the back shouts "AGAIN!
 AFTER_RESULT.push(function paxOof(st, job, f){ if(!f || f.landing!=='hard' || !(job.pax>0) || job.network || job.kind==='story' || job.kind==='check' || ['medevac_jet','medical','checkout'].includes(job.arch) || job.lesson) return; const o=st.last&&st.last.out; const L=job.pax>=3 ? PAX_OOF.filter(x=>!/child/.test(x) || !['rig','cricket','team','band','vip_ceo','kite','film','dive','divers','crewswap','horses'].includes(job.arch)) : [`You hear a coffee cup hit the floor.`,`Your passenger lets out a long breath and says nothing.`]; if(o) o.notes.push(L[hashStr(job.id+st.day)%L.length]); });   /* no "child in the back" with one passenger, or with Castillo in the jump seat */
 
 /* ---- 13. credit and debt at the top of the Money page ---- */
-function creditStripHTML(st){ const F=fin(st); const c=crime(st); const loan=(st.w&&st.w.loan&&st.w.loan.owe)||0; return `<div class="ro-strip r8-credit"><div><small>Credit score</small><b class="mono">${F.score||680}</b></div><div><small>Credit card</small><b class="mono">${money(F.credit||0)}</b></div><div><small>Savings</small><b class="mono">${money(F.savings||0)}</b></div>${c.on?`<div><small>Owed to Castillo</small><b class="mono">${money(loan)}</b></div>`:''}</div>`; }
+function creditStripHTML(st){ const F=fin(st); const c=crime(st); const loan=(st.w&&st.w.loan&&st.w.loan.owe)||0; return `<div class="ro-strip r8-credit"><div><small>Credit score</small><b class="mono">${F.score||680}</b></div><div><small>Credit card</small><b class="mono">${money(F.credit||0)}</b></div><div><small>Savings</small><b class="mono">${money(F.savings||0)}</b></div>${c.on&&(loan>0||!c.ending)?`<div><small>Owed to Castillo</small><b class="mono">${money(loan)}</b></div>`:''}</div>`; }
 
 /* ---- 14. "Recommended" for new pilots ---- */
 AFTER_RENDER.push(function recommend(){ const st=S.st; if(!st || S.view!=='board' || st.flights>=10) return; document.querySelectorAll('.chip').forEach(ch=>{ if(ch.textContent==='Best deal today') ch.textContent='Recommended for you'; }); });
