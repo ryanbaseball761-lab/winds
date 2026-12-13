@@ -53,8 +53,8 @@ const CELEBS = {
     meet:[`Your passenger is wearing a fishing vest with forty pockets and a hat that says "BIG TUNA." Hector "Big Tuna" Morales has hosted a fishing show for twenty-five years, and he spends the flight spotting birds diving on bait fish. "Marlin down there," he says. He's right.`,
           `Big Tuna is back with a record-weight wahoo on ice in your cargo hold. It is very large and very dead.`,
           `Big Tuna retires his lucky lure on live TV and gives it to "the pilot who always found me fish."`]},
-  penny:{n:`Lady Penelope Ashworth`,what:`92-year-old wartime ferry pilot`,col:'#78350f',gift:`her original ferry pilot's wings`,
-    meet:[`Your passenger is ninety-two, sharp as a tack, and flew Spitfires as a ferry pilot during the Second World War. "Just a little hop," says Lady Penelope Ashworth. "I want to feel a takeoff again." She watches your hands the whole time and nods approvingly at your checklist.`,
+  penny:{n:`Lady Penelope Ashworth`,what:`100-year-old wartime ferry pilot`,col:'#78350f',gift:`her original ferry pilot's wings`,
+    meet:[`Your passenger is a hundred years old, sharp as a tack, and flew Spitfires as a ferry pilot during the Second World War. "Just a little hop," says Lady Penelope Ashworth. "I want to feel a takeoff again." She watches your hands the whole time and nods approvingly at your checklist.`,
           `Penny is back. She'd like to take the controls for one minute at cruise. Legally, you're the pilot in command. Practically, she is the most experienced pilot who has ever sat in your airplane.`,
           `Penny's final flight. On the ramp she unpins something from her coat. "These belong with someone who still flies," she says.`]}
 };

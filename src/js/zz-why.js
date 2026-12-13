@@ -297,7 +297,7 @@ if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noComfortForMar
 function storyAcNow(id){ try{ const st=S.st; if(!st) return null; const a=st.active&&st.active.job; if(a && a.story===id) return a.ac; const l=st.last&&st.last.job; if(l && l.story===id) return l.ac;
   const m=STORY.find(x=>x.id===id); const L=m&&typeof storyAircraft==='function'?storyAircraft(st,m):[]; return L[0]||null; }catch(_){ return null; } }
 const AIRBUS_SHORT={A320:'A320', A321:'A321'};
-function swap737(id, t){ const ac=storyAcNow(id), n=AIRBUS_SHORT[ac]; return (n && typeof t==='string') ? t.replace(/\b737\b/g, n).replace(/is twenty-two years old and smells/,'has had three owners in five years and smells') : t; }
+function swap737(id, t){ if(typeof t!=='string') return t; const ac=storyAcNow(id), n=AIRBUS_SHORT[ac]; t=t.replace(/is twenty-two years old and smells/,'has had three owners in five years and smells'); return n ? t.replace(/\b737\b/g, n) : t; }
 ['CR14','CR15','CRB'].forEach(id=>{ try{ briefDyn(id, (f,B)=>B.map(t=>swap737(id,t))); }catch(_){}
   try{ ['good','ok','bad'].forEach(k=>outDyn(id, k, (f,t)=>swap737(id,t))); }catch(_){}
   try{ if(PRO[id]) proDyn(id, (f,P)=>P.map(x=>Array.isArray(x)?x.map((y,i)=>i===2?swap737(id,y):y):x)); }catch(_){} });

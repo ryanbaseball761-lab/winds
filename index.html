@@ -1964,8 +1964,8 @@ const CELEBS = {
     meet:[`Your passenger is wearing a fishing vest with forty pockets and a hat that says "BIG TUNA." Hector "Big Tuna" Morales has hosted a fishing show for twenty-five years, and he spends the flight spotting birds diving on bait fish. "Marlin down there," he says. He's right.`,
           `Big Tuna is back with a record-weight wahoo on ice in your cargo hold. It is very large and very dead.`,
           `Big Tuna retires his lucky lure on live TV and gives it to "the pilot who always found me fish."`]},
-  penny:{n:`Lady Penelope Ashworth`,what:`92-year-old wartime ferry pilot`,col:'#78350f',gift:`her original ferry pilot's wings`,
-    meet:[`Your passenger is ninety-two, sharp as a tack, and flew Spitfires as a ferry pilot during the Second World War. "Just a little hop," says Lady Penelope Ashworth. "I want to feel a takeoff again." She watches your hands the whole time and nods approvingly at your checklist.`,
+  penny:{n:`Lady Penelope Ashworth`,what:`100-year-old wartime ferry pilot`,col:'#78350f',gift:`her original ferry pilot's wings`,
+    meet:[`Your passenger is a hundred years old, sharp as a tack, and flew Spitfires as a ferry pilot during the Second World War. "Just a little hop," says Lady Penelope Ashworth. "I want to feel a takeoff again." She watches your hands the whole time and nods approvingly at your checklist.`,
           `Penny is back. She'd like to take the controls for one minute at cruise. Legally, you're the pilot in command. Practically, she is the most experienced pilot who has ever sat in your airplane.`,
           `Penny's final flight. On the ramp she unpins something from her coat. "These belong with someone who still flies," she says.`]}
 };
@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.81';
+const TW_VERSION = '0.99.82';
 
 /* ---------- live map ---------- */
 
@@ -4473,13 +4473,13 @@ document.addEventListener('click', e=>{ const s=e.target.closest('[data-act="sta
   if(bad.length){ e.stopImmediatePropagation(); e.preventDefault(); toast(`Expert mode: fix the pre-flight check first (${bad.map(c=>c.t).join('; ')}).`); const el=document.getElementById('preflight'); if(el) el.scrollIntoView({behavior:'smooth', block:'center'}); } }, true);
 
 /* ---- mid-game story: The Logbook ---- */
-CAST.lucille = {n:`Lucille Bain`, col:'#7a5c99', role:`Retired schoolteacher, Antigua`, bio:`Eddie Bain's daughter. Seventy-one, sharp as a tack, and still angry at her father for disappearing in 1981.`};
+CAST.lucille = {n:`Lucille Bain`, col:'#7a5c99', role:`Retired schoolteacher, Nevis`, bio:`Eddie Bain's daughter. Seventy-one, sharp as a tack, and still angry at her father for disappearing in 1981.`};
 ARC_META['The Logbook'] = {main:true, n:1.7, tag:`An old pilot's logbook, a mystery from 1981, and the examiner who knew him.`, col:'#1f9d55'};
 STORY.push(
  {id:'LB1',arc:`The Logbook`,title:`Ghost in the Logbook`,chars:['wilkins','mari'],req:{after:'CW4',hours:4},from:'TNCM',to:'TQPF',ac:['C152','C172','DA40','G36'],pax:1,cargo:20,cargoLabel:`a cracked leather logbook from 1978`,time:'day',dep:600,wx:'trades',
   brief:[`Clearing out Coral Wing's lost-and-found, you find a leather logbook with a broken strap. The first page says "E. Bain, Commercial Pilot, 1978." Inside are three years of island mail runs, written in neat block capitals.`,`Examiner Grace Wilkins goes very quiet when she sees it. "Eddie Bain taught me to fly," she says. "He vanished in 1981. I'd like to fly his first entry with you. Juliana to Anguilla, the way he did it: map, clock and compass."`],
   teach:[`Fly it by pilotage: pick landmarks before you go, note the time over each one, and compare against your planned groundspeed.`,`Anguilla is low and flat. From 2,500 ft it can hide against the haze until you're close, so trust your heading and time.`],
-  out:{good:`Wilkins times the leg to the minute against Eddie's entry. "Forty-four years apart and the same number," she says, and writes your name under his.`,ok:`A solid leg. Wilkins reads you Eddie's remark for that day: "Haze. Found it anyway."`,bad:`Wilkins doesn't say much. She reads Eddie's remark aloud: "Rough one. Do better tomorrow." Then she smiles. "He'd have liked you."`},rep:{wilkins:5,mari:2}},
+  out:{good:`Wilkins times the leg to the minute against Eddie's entry. "Forty-eight years apart and the same number," she says, and writes your name under his.`,ok:`A solid leg. Wilkins reads you Eddie's remark for that day: "Haze. Found it anyway."`,bad:`Wilkins doesn't say much. She reads Eddie's remark aloud: "Rough one. Do better tomorrow." Then she smiles. "He'd have liked you."`},rep:{wilkins:5,mari:2}},
  {id:'LB2',arc:`The Logbook`,title:`The One That Matters`,chars:['wilkins'],req:{after:'LB1',hours:7},from:'TQPF',to:'TKPN',ac:['C172','DA40','G36','C208'],pax:1,cargo:30,cargoLabel:`a tin of letters from the logbook's back pocket`,time:'day',dep:540,wx:'trades',
   brief:[`Tucked in the back of the logbook is a bundle of letters addressed to "Lucille, Nevis," never posted. Eddie's last entries say the same thing every week: "Nevis. The one that matters."`,`Wilkins has found a Lucille Bain in the Nevis phone book. "Fly me there," she says. "I'm not sure what I'm going to say to her."`],
   teach:[`Nevis Peak makes its own weather. The cloud cap and the lee-side downdrafts sit right where you join the circuit for 10.`,`On a short, sloping runway, a stabilized approach matters more than ever. If you're high and fast at 300 ft, go around.`],
@@ -7017,6 +7017,7 @@ WHATS_NEW.unshift(['0.99.78','Flying with Mari is just you and Mari: her lessons
 WHATS_NEW.unshift(['0.99.79','Mari\'s lessons: no passenger twists, she\'s "riding along" on the cabin panel, and a rough lesson docks your pay, not a "fare". Journal entries for local flights say "around Anegada", not "from Anegada to Anegada"; the Coral Wing surprise party only happens at home; phone texts name the place instead of an airport code.']);
 WHATS_NEW.unshift(['0.99.80','Selling an airline aircraft whose loan is bigger than the sale (and your cash) no longer pushes you into negative cash: it tells you how much more you need. The "Busted" screen names the airport\'s island instead of its code.']);
 WHATS_NEW.unshift(['0.99.81','The story follows the airplane you fly: the airliner chapters say A320 or A321 (not "737") when that\'s what you\'re in, Keys to the Jet gives CJ4 advice in the CJ4, and engine counts match (one engine in the Vision Jet, two in the CJ4).']);
+WHATS_NEW.unshift(['0.99.82','Story details that didn\'t add up: the 737 MAX in Hartwell\'s Secret is no longer "twenty-two years old", Lady Penelope is old enough to have flown Spitfires in the war, and Lucille\'s profile puts her on Nevis, where the Logbook story finds her.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -14113,7 +14114,7 @@ if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noComfortForMar
 function storyAcNow(id){ try{ const st=S.st; if(!st) return null; const a=st.active&&st.active.job; if(a && a.story===id) return a.ac; const l=st.last&&st.last.job; if(l && l.story===id) return l.ac;
   const m=STORY.find(x=>x.id===id); const L=m&&typeof storyAircraft==='function'?storyAircraft(st,m):[]; return L[0]||null; }catch(_){ return null; } }
 const AIRBUS_SHORT={A320:'A320', A321:'A321'};
-function swap737(id, t){ const ac=storyAcNow(id), n=AIRBUS_SHORT[ac]; return (n && typeof t==='string') ? t.replace(/\b737\b/g, n).replace(/is twenty-two years old and smells/,'has had three owners in five years and smells') : t; }
+function swap737(id, t){ if(typeof t!=='string') return t; const ac=storyAcNow(id), n=AIRBUS_SHORT[ac]; t=t.replace(/is twenty-two years old and smells/,'has had three owners in five years and smells'); return n ? t.replace(/\b737\b/g, n) : t; }
 ['CR14','CR15','CRB'].forEach(id=>{ try{ briefDyn(id, (f,B)=>B.map(t=>swap737(id,t))); }catch(_){}
   try{ ['good','ok','bad'].forEach(k=>outDyn(id, k, (f,t)=>swap737(id,t))); }catch(_){}
   try{ if(PRO[id]) proDyn(id, (f,P)=>P.map(x=>Array.isArray(x)?x.map((y,i)=>i===2?swap737(id,y):y):x)); }catch(_){} });
