@@ -16,3 +16,7 @@ long random sessions, then fixes what turns up and adds a test that would have c
 - New tests: `tests/edge.js` (13 extreme or damaged saves, every page and hangar tab, every section opened) and
   `tests/monkey.js` (long seeded random sessions clicking anything on screen). The visual audit also runs the
   invariants, in-flight event, story-flight and server tests, three soak seeds and the monkey.
+
+## Round 2 (Dec 13)
+- **Watch mode crashed the page** (found by the random-click test, seeds 9 and 12, phone width and Spanish). "Watch this flight" switched the game to live sim mode and drew the page before the first replay sample existed, so the flight page read `S.sim.motion` of nothing and fell to the "Turbulence in the code" screen, worst when a scene or sheet was open and held the replay. Fix: watch mode builds its first sample before drawing; the flight page and the weather tally check for sim data. Test: `tests/edge.js` case "watch mode held by a scene".
+- New coverage: Spanish menus in the edge test (`ES=1`), and a parallel bug-hunt workflow (`.github/workflows/hunt.yml`) with nine 3000-action random sessions at desktop, tablet and phone width, in English and Spanish.

@@ -28,6 +28,7 @@ function watchFlight(){ const st=S.st, a=st&&st.active; if(!a||WATCH.run||a.star
   const tdPt=(()=>{ try{ const ends=rwyEnds(to.code||(job.local?job.from:job.to)); if(!ends.length) return {lat:to.lat,lon:to.lon,hdg:brg}; const e=ends.slice().sort((x,y)=>Math.abs(((x.hdg-brg+540)%360)-180)-Math.abs(((y.hdg-brg+540)%360)-180))[0];
     const d=(e.disp||0)+900+Math.random()*500, h=e.hdg*Math.PI/180, kx=Math.cos(e.thr.lat*Math.PI/180)*364567; return {lat:e.thr.lat+d*Math.cos(h)/364567, lon:e.thr.lon+d*Math.sin(h)/kx, hdg:e.hdg}; }catch(_){ return {lat:to.lat,lon:to.lon,hdg:brg}; } })();
   WATCH.run={k:0, steps, timer:null, mcp0};
+  S.sim=mk(0,'parked'); S.sim.systems.engineRunning=false; /* the page draws before the first tick (or while a scene holds it): never 'live' with no sim data */
   const tick=()=>{ const R=WATCH.run; if(!R) return; const a2=S.st&&S.st.active;
     if(!a2 || a2.job.id!==job.id){ watchStop(true); return; }
     if(document.querySelector('.cut') || document.querySelector('.tw-sheet-bg') || document.querySelector('.beat button')){ R.timer=setTimeout(tick, 600); return; }

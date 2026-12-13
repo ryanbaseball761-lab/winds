@@ -37,6 +37,8 @@ jobs:
           { W=400 node tests/playthrough.js; echo "playthrough400 exit $?"; } > out/playthrough400.txt 2>&1
           { node tests/edge.js; echo "edge.js exit $?"; } > out/edge.txt 2>&1
           { W=400 node tests/edge.js; echo "edge400 exit $?"; } > out/edge400.txt 2>&1
+          { ES=1 W=400 node tests/edge.js; echo "edge-es400 exit $?"; } > out/edge-es400.txt 2>&1
+          { ES=1 node tests/edge.js; echo "edge-es exit $?"; } > out/edge-es.txt 2>&1
           { node tests/invariants.js; echo "invariants.js exit $?"; } > out/invariants.txt 2>&1
           { node tests/simscen.js; echo "simscen.js exit $?"; } > out/simscen.txt 2>&1
           { node tests/simstory.js; echo "simstory.js exit $?"; } > out/simstory.txt 2>&1

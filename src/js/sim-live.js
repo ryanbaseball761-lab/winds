@@ -145,8 +145,8 @@ function coachTickBody(){
   coachCalls();
   const a=S.st&&S.st.active; if(a && a.cab) a.job._cab = {tally:a.cab.tally};
   const x=S.sim&&S.sim.ext; if(!a || !x || S.simState!=='live') return;
-  const w=x.weather; const W = a.job._wx = a.job._wx || {maxWind:0, minVis:99, cloud:false};
-  W.maxWind=Math.max(W.maxWind, w.windKt||0); W.minVis=Math.min(W.minVis, w.visSm||99); if(w.inCloud && !S.sim.motion.onGround) W.cloud=true;
+  const w=x.weather||{}; const W = a.job._wx = a.job._wx || {maxWind:0, minVis:99, cloud:false};
+  W.maxWind=Math.max(W.maxWind, w.windKt||0); W.minVis=Math.min(W.minVis, w.visSm||99); if(w && w.inCloud && S.sim.motion && !S.sim.motion.onGround) W.cloud=true;
 }
 function coachTick(){ return noGearCheck(coachTickBody)(); }
 
