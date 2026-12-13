@@ -292,3 +292,17 @@ if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noteCodes(st){ 
 (function(){ if(typeof makeManifest!=='function') return; const base=makeManifest; makeManifest=function(job){ if(job && (job.arch==='checkout' || job.checkout || job.lesson)) return null; return base.apply(this, arguments); }; })();
 if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noComfortForMari(st, job){ if(!job || !(job.arch==='checkout' || job.checkout || job.lesson)) return; const o=st.last&&st.last.out; if(o && Array.isArray(o.notes)) o.notes=o.notes.filter(n=>!/^Passenger comfort:|^Bonus objective (met|missed): Keep the cabin happy/.test(n)); });
 (function(){ if(typeof phonePush!=='function') return; const base=phonePush; phonePush=function(m){ if(m && typeof m.text==='string') m=Object.assign({}, m, {text:codeTidy(m.text)}); return base.apply(this, [m, ...[].slice.call(arguments,1)]); }; })();
+/* the airliner chapters say "737" and Keys to the Jet teaches the Vision Jet: when you fly them in an A320/A321 or the CJ4,
+   the words follow the airplane you're actually in */
+function storyAcNow(id){ try{ const st=S.st; if(!st) return null; const a=st.active&&st.active.job; if(a && a.story===id) return a.ac; const l=st.last&&st.last.job; if(l && l.story===id) return l.ac;
+  const m=STORY.find(x=>x.id===id); const L=m&&typeof storyAircraft==='function'?storyAircraft(st,m):[]; return L[0]||null; }catch(_){ return null; } }
+const AIRBUS_SHORT={A320:'A320', A321:'A321'};
+function swap737(id, t){ const ac=storyAcNow(id), n=AIRBUS_SHORT[ac]; return (n && typeof t==='string') ? t.replace(/\b737\b/g, n).replace(/is twenty-two years old and smells/,'has had three owners in five years and smells') : t; }
+['CR14','CR15','CRB'].forEach(id=>{ try{ briefDyn(id, (f,B)=>B.map(t=>swap737(id,t))); }catch(_){}
+  try{ ['good','ok','bad'].forEach(k=>outDyn(id, k, (f,t)=>swap737(id,t))); }catch(_){}
+  try{ if(PRO[id]) proDyn(id, (f,P)=>P.map(x=>Array.isArray(x)?x.map((y,i)=>i===2?swap737(id,y):y):x)); }catch(_){} });
+(function(){ if(typeof storyJob!=='function') return; const base=storyJob; storyJob=function(st, m, ac){ const j=base.apply(this, arguments); try{ if(j && j.story==='CR5' && j.ac==='CJ4') j.teachStory=[`The CJ4 is a pressurized twin jet. Climb into the 30s, start down early: jets don't slow down or descend like a Cessna. Approach at about ${typeof vappOf==='function'&&vappOf('CJ4')||115} knots.`];
+  if(j && ['CR14','CR15','CRB'].includes(j.story) && AIRBUS_SHORT[j.ac] && Array.isArray(j.paras)) j.paras=j.paras.map(t=>typeof t==='string'?t.replace(/\b737\b/g, AIRBUS_SHORT[j.ac]):t); }catch(_){} return j; }; })();
+try{ outDyn('CR5','good',(f,t)=>storyAcNow('CR5')==='CJ4' ? t.replace('before the engine spools down','before the engines spool down') : t); }catch(_){}
+try{ proDyn('CR7',(f,P)=>storyAcNow('CR7')==='CJ4' ? P.map(x=>Array.isArray(x)?x.map((y,i)=>i===2&&typeof y==='string'?y.replace('You start the engine before','You start the engines before'):y):x) : P); }catch(_){}
+try{ ['good','ok','bad'].forEach(k=>outDyn('CR9',k,(f,t)=>storyAcNow('CR9')==='SF50' ? t.replace('before the engines have spooled down','before the engine has spooled down') : t)); }catch(_){}
