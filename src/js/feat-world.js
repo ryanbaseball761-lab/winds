@@ -183,7 +183,7 @@ function bribeCustoms(st, job, res){ const c=crime(st); const o=st.last&&st.last
     if(c.on && !res.crash && (job.network||job.kind==='story') && bribeActive(job.to) && c.heat>=60){
       const b=twW().bribes[job.to]; b.used=(b.used||0)+1;
       if(Math.random()<0.1*b.used){ delete twW().bribes[job.to]; crBump(c,'heat',15); islBump(islOf(job.to),-15); if(o) o.notes.push(`Your man in customs at ${job.to} got caught taking money. He gave them your name. Heat +15.`);
-        phonePush({from:'reyes', text:`A customs officer in ${islOf(job.to)} just told us a very interesting story about you.`}); return true; }
+        phonePush({from:'reyes', text:`A customs officer in ${placeName(job.to)} just told us a very interesting story about you.`}); return true; }
       if(job.network){ crBump(c,'heat',12); crBump(c,'power',1); }
       if(o) o.notes.push(`Customs came out to the plane at ${job.to}. Your man looked at the paperwork, then at you, and waved you through.`); return true; }
     return false; }
@@ -288,7 +288,7 @@ function islandsHTML(){ const w=twW(); const L=Object.entries(w.isl).filter(([,v
   return `<section class="panel w-isl"><div class="section-title"><h2>Islands</h2></div>
     ${L.length?`<table class="w-tab"><tbody>${L.map(([k,v])=>`<tr><td>${esc(String(k).replace(/^(.*?)\s*\((.*)\)$/,(m,a,b)=>/Bahamas|Turks/.test(a)?b:b+', '+a))}</td><td><span class="w-bar"><i style="left:50%;width:${Math.abs(v)}%;${v<0?'transform:translateX(-100%);background:var(--bad)':''}"></i></span></td><td class="mono">${v>0?'+':''}${v}</td><td class="muted">${islWord(v)}</td></tr>`).join('')}</tbody></table>`:`<p class="muted">Nobody knows you anywhere yet.</p>`}
     <h3 style="margin-top:18px">Contacts</h3>
-    ${met.length?`<ul class="w-contacts">${met.map(k=>`<li><b>${esc(k.n)}</b> <span class="muted">${esc(k.role)}. ${esc(islOf(k.ap))} (${k.ap}).</span> ${contactLevel(k.id)?`<span class="chip">${contactLevel(k.id)} job${contactLevel(k.id)>1?'s':''}</span>`:''}</li>`).join('')}</ul>`:`<p class="muted">Be good to an island and someone there will start sending you work.</p>`}</section>`; }
+    ${met.length?`<ul class="w-contacts">${met.map(k=>`<li><b>${esc(k.n)}</b> <span class="muted">${esc(k.role)}. ${esc(placeName(k.ap))} (${k.ap}).</span> ${contactLevel(k.id)?`<span class="chip">${contactLevel(k.id)} job${contactLevel(k.id)>1?'s':''}</span>`:''}</li>`).join('')}</ul>`:`<p class="muted">Be good to an island and someone there will start sending you work.</p>`}</section>`; }
 
 /* what your money is for: the next aircraft of your own, as a savings bar (a 20% down payment buys it through your airline) */
 function ownUpkeep(k){ return Math.max(40, Math.round(AC[k].price*0.0003/10)*10); }

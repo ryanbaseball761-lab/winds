@@ -18,7 +18,7 @@ document.addEventListener('change', e=>{ const b=e.target.closest('[data-act="ca
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="practice"]') || !S.st || S.st.active) return; const st=S.st; const s=S.sim;
   let code=st.loc; if(S.simState==='live' && s && s.position){ const n=nearestAirport(s.position.lat, s.position.lon); if(n.d<8 && !AP[n.code].water) code=n.code; }
   const L=loadedAircraft(); const acId=(L.id && AC[L.id]) ? L.id : (eligibleAircraft(st).find(k=>apOk(st,code,k)) || 'C172');
-  const dep=Math.round(st.clock/5)*5; const job={ id:'P-'+uid(), kind:'practice', practice:true, label:'Practice', cat:'pax', from:code, to:code, local:true, tourNm:15, ac:acId, pax:0, cargo:0, dep, wx:genWx(st,code,null,dep), title:`Practice landing at ${AP[code].isl}`, client:'', paras:[`Take off, fly a circuit, and land. No pay and nothing goes in your logbook: just your landing grade, the runway diagram and the copilot calls.`] };
+  const dep=Math.round(st.clock/5)*5; const job={ id:'P-'+uid(), kind:'practice', practice:true, label:'Practice', cat:'pax', from:code, to:code, local:true, tourNm:15, ac:acId, pax:0, cargo:0, dep, wx:genWx(st,code,null,dep), title:`Practice landing at ${placeName(code)}`, client:'', paras:[`Take off, fly a circuit, and land. No pay and nothing goes in your logbook: just your landing grade, the runway diagram and the copilot calls.`] };
   job.pay=0; job.est=plan(job).est; st.active={job, accepted:Date.now()}; save(); S.showResult=false; go('flight'); toast('Practice: start the engine in MSFS and fly a circuit.'); });
 
 /* ---- "something's off": a note saved into the flight's log ---- */

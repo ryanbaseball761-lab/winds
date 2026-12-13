@@ -1978,13 +1978,13 @@ function nextCeleb(st){ st.celebs = st.celebs || {}; const met = CELEB_ORDER.fil
 const TWISTS = [
   {id:'tip', w:6, fx:(st,c)=>{ const amt=Math.round((c.job.pay*rnd(0.5,1.5))/10)*10+100; txn(st,amt,'Gifts & windfalls','Plot twist'); return {title:`An envelope on the seat`, text:`After everyone has gone, you find an envelope tucked into the seat pocket. Inside: ${money(amt)} in cash and a note: "For the smoothest flight of my life. Don't spend it on fuel."`, cash:amt}; }, ok:c=>c.good && c.job.pax},
   {id:'forgot', w:4, fx:(st,c)=>{ addFollowup(st, { from:c.landed, to:c.job.from, ac:c.job.ac, pax:0, cargo:5, title:`The forgotten passport`, client:c.job.client||`Your passenger`, mult:1.6,
-      paras:[`Your passenger from the last flight is standing at immigration on ${AP[c.landed].isl} with no passport. It's sitting in a hotel safe back on ${AP[c.job.from].isl}, and the hotel has agreed to send it to the airport.`,`Fly back, collect one small envelope from a very apologetic hotel manager, and the passenger buys you dinner. Probably.`] });
-      return {title:`"Have you seen my passport?"`, text:`Twenty minutes after landing, your passenger runs back across the ramp, pale. Their passport is still in the hotel safe on ${AP[c.job.from].isl}. They'll pay double if you can fetch it. Check the job board.`}; }, ok:c=>c.job.pax && !c.job.local && AP[c.job.from] && AP[c.landed] && ZONE(AP[c.job.from].c)!==ZONE(AP[c.landed].c)},
+      paras:[`Your passenger from the last flight is standing at immigration on ${placeName(c.landed)} with no passport. It's sitting in a hotel safe back on ${placeName(c.job.from)}, and the hotel has agreed to send it to the airport.`,`Fly back, collect one small envelope from a very apologetic hotel manager, and the passenger buys you dinner. Probably.`] });
+      return {title:`"Have you seen my passport?"`, text:`Twenty minutes after landing, your passenger runs back across the ramp, pale. Their passport is still in the hotel safe on ${placeName(c.job.from)}. They'll pay double if you can fetch it. Check the job board.`}; }, ok:c=>c.job.pax && !c.job.local && AP[c.job.from] && AP[c.landed] && ZONE(AP[c.job.from].c)!==ZONE(AP[c.landed].c)},
   {id:'rebook', w:5, fx:(st,c)=>{ const dests=Object.keys(AP).filter(k=>k!==c.landed && !AP[k].water && allowedRegions(st).includes(AP[k].r) && apOk(st,k,c.job.ac) && distNm(AP[c.landed],AP[k])<AC[c.job.ac].range*0.6 && distNm(AP[c.landed],AP[k])>15); if(!dests.length) return null; const to=pick(dests);
       addFollowup(st, { from:c.landed, to, ac:c.job.ac, pax:c.job.pax||1, cargo:c.job.cargo||0, title:(n=>`${n} ${/&| and /.test(n)?'want':'wants'} you again`)((c.job.client||'Your client').split(/[,(]/)[0].trim()), client:c.job.client||`Your client`, mult:1.3,
-        paras:[`Your last client loved the flight so much they cancelled the airline ticket for their next leg. Their assistant called dispatch: "Same pilot. Same airplane. Tomorrow, or today if possible."`,`Next stop: ${AP[to].isl}. Repeat clients are how charter pilots stay in business.`] });
+        paras:[`Your last client loved the flight so much they cancelled the airline ticket for their next leg. Their assistant called dispatch: "Same pilot. Same airplane. Tomorrow, or today if possible."`,`Next stop: ${placeName(to)}. Repeat clients are how charter pilots stay in business.`] });
       return {title:`A repeat booking`, text:`Your client calls Coral Wing before you've even shut down: they want you for their next leg to ${placeName(to)}. It's on the job board.`}; }, ok:c=>c.good && c.job.pax && !c.job.local},
-  {id:'iguana', w:2, fx:(st,c)=>{ addSouvenir(st,'iguana'); return {title:`A stowaway`, text:`Something moves in the cargo hold. It's a green iguana, about three feet long, who rode the whole way from ${AP[c.job.from].isl} without a ticket. Dez names him Iggy. He now lives in the hangar rafters and eats Dez's mangoes.`}; }, ok:c=>!st_has(c.st,'iguana') && !castGone(c.st,'dez') && !(c.st.story.done.CR11 && !c.st.story.done.CR12)},
+  {id:'iguana', w:2, fx:(st,c)=>{ addSouvenir(st,'iguana'); return {title:`A stowaway`, text:`Something moves in the cargo hold. It's a green iguana, about three feet long, who rode the whole way from ${placeName(c.job.from)} without a ticket. Dez names him Iggy. He now lives in the hangar rafters and eats Dez's mangoes.`}; }, ok:c=>!st_has(c.st,'iguana') && !castGone(c.st,'dez') && !(c.st.story.done.CR11 && !c.st.story.done.CR12)},
   {id:'drawing', w:3, fx:(st,c)=>{ addSouvenir(st,'drawing'); return {title:`Art from the back row`, text:`The youngest passenger hands you a crayon drawing on the way out: your airplane, a very large sun, and a stick figure labeled "THE PILOT (COOL)". It goes on the hangar wall.`}; }, ok:c=>c.job.pax>=2 && !st_has(c.st,'drawing')},
   {id:'island', w:1, fx:(st,c)=>{ addSouvenir(st,'key'); st.rep.hartwell=clamp((st.rep.hartwell||10)+3,0,100); return {title:`"I own a small island"`, text:`As you unload, your passenger mentions casually that they own a small island nearby ("very small, really just a sandbar with a palm tree") and hands you a brass key. "The gate's on the north side. Use it whenever you like."`}; }, ok:c=>c.good && c.job.vip && !st_has(c.st,'key')},
   {id:'magazine', w:3, fx:(st,c)=>{ st.reputation=clamp(st.reputation+6,0,100); return {title:`You're in a magazine`, text:`One of your passengers was a travel writer. Three weeks later, a glossy magazine runs a story called "The Best Way to See the Caribbean Is From the Left Seat," and it mentions you by name. Phones ring at Coral Wing all week. (+6 reputation)`}; }, ok:c=>c.good && c.job.pax},
@@ -2036,8 +2036,8 @@ function surpriseDecorate(st, jobs){
   return out;
 }
 function celebStory(st, c, j){ const C=CELEBS[c]; const n=Math.min(2,(st.celebs&&st.celebs[c])||0);
-  return { title: n===0 ? `A very private charter to ${AP[j.to].isl}` : n===1 ? `${C.n} is back` : `${C.n}'s last flight with you`, client: n===0 ? `Name withheld` : `${C.n} (${C.what})`,
-    paras: [C.meet[n], `Today's leg goes from ${AP[j.from].isl} to ${AP[j.to].isl}. Whatever happens, the phones stay in pockets and the flight stays off social media.`] }; }
+  return { title: n===0 ? `A very private charter to ${placeName(j.to)}` : n===1 ? `${C.n} is back` : `${C.n}'s last flight with you`, client: n===0 ? `Name withheld` : `${C.n} (${C.what})`,
+    paras: [C.meet[n], `Today's leg goes from ${placeName(j.from)} to ${placeName(j.to)}. Whatever happens, the phones stay in pockets and the flight stays off social media.`] }; }
 ARCH.push({id:'celebrity',label:`Celebrity charter`,kind:'vip',w:0,cls:['ga','hp','turbo','twin','bush','jet','amph'],need:'COMM',pax:[1,4],cargo:[60,250],vip:true,mult:1.3,
   story:c=>({title:`A private charter`,client:`Name withheld`,paras:[`A charter booked under a false name.`]})});
 
@@ -2076,8 +2076,8 @@ Make it surprising, funny or strange, but plausible enough to fly: a mystery pas
 Recurring cast you may use: ${Object.values(CAST).map(c=>c.n+' ('+c.role+')').join('; ')}.
 
 Fixed facts:
-From: ${AP[base.from].n}, ${AP[base.from].isl}
-To: ${base.local?'local flight returning to the same airport':`${AP[base.to].n}, ${AP[base.to].isl}`}
+From: ${AP[base.from].n}, ${placeName(base.from)}
+To: ${base.local?'local flight returning to the same airport':`${AP[base.to].n}, ${placeName(base.to)}`}
 Aircraft: ${a.n}
 Passengers: ${base.pax}; cargo: ${base.cargo} lb
 Departure: ${hhmm(base.dep)} local; weather: ${base.wx.n}
@@ -3093,7 +3093,7 @@ function flightCardBase(st){
   g.fillStyle='#fff'; g.font=`600 76px ${mono}`; g.fillText(job.from,76,232); const wF=g.measureText(job.from).width;
   g.fillStyle='#ff9470'; g.font=`700 44px ${body}`; g.fillText('→',76+wF+22,222);
   g.fillStyle='#fff'; g.font=`600 76px ${mono}`; g.fillText(job.local?job.from:to,76+wF+86,232);
-  g.fillStyle='rgba(255,255,255,.7)'; g.font=`500 19px ${body}`; g.fillText(`${AP[job.from].isl} to ${AP[to].isl}`.slice(0,52),78,266);
+  g.fillStyle='rgba(255,255,255,.7)'; g.font=`500 19px ${body}`; g.fillText(`${placeName(job.from)} to ${placeName(to)}`.slice(0,52),78,266);
   g.fillStyle='#fff'; g.font=`700 30px ${disp}`; wrapText(g, job.title, 76, 322, 590, 36, 2);
   // stats
   const fpm = f && f.verified ? `${f.simFpm} fpm` : ({butter:'< 100 fpm',smooth:'100–200 fpm',firm:'200–350 fpm',hard:'350+ fpm',crash:'crash'}[f.landing]||'—');
@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.88';
+const TW_VERSION = '0.99.89';
 
 /* ---------- live map ---------- */
 
@@ -4205,7 +4205,7 @@ function cupTick(){
   const medal=medalFor(c,fpm,b); const prev=C.best[c.id]; const better=!prev || fpm<prev.fpm;
   if(better) C.best[c.id]={fpm, g:r.touchdown.g, bounces:b, medal, day:st.day};
   const firstMedal = medal && (!prev || !prev.medal || ['bronze','silver','gold'].indexOf(medal)>['bronze','silver','gold'].indexOf(prev.medal));
-  if(firstMedal){ const cash={gold:600,silver:350,bronze:200}[medal]; txn(st,cash,'Gifts & windfalls',`Butter Cup ${MEDAL[medal][1]}: ${c.n}`); addJournal(st,`Butter Cup: ${MEDAL[medal][1]} at ${c.n}`,`${fpm} fpm${b?`, ${b} bounce${b>1?'s':''}`:''}. The ramp at ${AP[c.ap].isl} saw it.`,['calloway'],'milestone'); }
+  if(firstMedal){ const cash={gold:600,silver:350,bronze:200}[medal]; txn(st,cash,'Gifts & windfalls',`Butter Cup ${MEDAL[medal][1]}: ${c.n}`); addJournal(st,`Butter Cup: ${MEDAL[medal][1]} at ${c.n}`,`${fpm} fpm${b?`, ${b} bounce${b>1?'s':''}`:''}. The ramp at ${placeName(c.ap)} saw it.`,['calloway'],'milestone'); }
   S.cupResult={id:c.id, fpm, g:r.touchdown.g, b, medal, better, firstMedal}; save(); S.view='cup'; render();
   try{ if(typeof chime==='function') chime(true); if(window.speechSynthesis && voiceOn()){ const u=new SpeechSynthesisUtterance(medal?`${MEDAL[medal][1]} medal. ${fpm} feet per minute.`:`${fpm} feet per minute. No medal this time.`); u.volume=voiceVol(); speechSynthesis.speak(u); } }catch(_){}
 }
@@ -5002,7 +5002,7 @@ function urgentOn(){ try{ return localStorage.getItem('tw.urgent')==='on'; }catc
 
 /* ---- 1. requests during the flight, checked from MSFS ---- */
 const ASKS = [
-  {k:'lap', when:j=>!j.local, text:j=>`A passenger asks for one lap around ${AP[j.to].isl} before you land. Circle the destination at 1,000–2,500 ft.`},
+  {k:'lap', when:j=>!j.local, text:j=>`A passenger asks for one lap around ${placeName(j.to)} before you land. Circle the destination at 1,000–2,500 ft.`},
   {k:'climb', when:j=>!j.local, text:j=>{ const alt=['ga','stol','amph','hp','bush'].includes(AC[j.ac].cls)?6500:12500; j._askAlt=alt; return `The cabin is getting bounced around. Climb to at least ${alt.toLocaleString()} ft to find smoother air.`; }},
   {k:'hold', when:j=>true, text:j=>`Traffic at the destination: you've been asked to hold. Stay airborne at least 10 minutes longer than planned.`},
   {k:'coast', when:j=>!j.local, text:j=>`A photographer on board wants one pass along the coastline below 1,500 ft, away from the airports.`}
@@ -5082,7 +5082,7 @@ document.addEventListener('change', e=>{ const b=e.target.closest('[data-act="ca
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="practice"]') || !S.st || S.st.active) return; const st=S.st; const s=S.sim;
   let code=st.loc; if(S.simState==='live' && s && s.position){ const n=nearestAirport(s.position.lat, s.position.lon); if(n.d<8 && !AP[n.code].water) code=n.code; }
   const L=loadedAircraft(); const acId=(L.id && AC[L.id]) ? L.id : (eligibleAircraft(st).find(k=>apOk(st,code,k)) || 'C172');
-  const dep=Math.round(st.clock/5)*5; const job={ id:'P-'+uid(), kind:'practice', practice:true, label:'Practice', cat:'pax', from:code, to:code, local:true, tourNm:15, ac:acId, pax:0, cargo:0, dep, wx:genWx(st,code,null,dep), title:`Practice landing at ${AP[code].isl}`, client:'', paras:[`Take off, fly a circuit, and land. No pay and nothing goes in your logbook: just your landing grade, the runway diagram and the copilot calls.`] };
+  const dep=Math.round(st.clock/5)*5; const job={ id:'P-'+uid(), kind:'practice', practice:true, label:'Practice', cat:'pax', from:code, to:code, local:true, tourNm:15, ac:acId, pax:0, cargo:0, dep, wx:genWx(st,code,null,dep), title:`Practice landing at ${placeName(code)}`, client:'', paras:[`Take off, fly a circuit, and land. No pay and nothing goes in your logbook: just your landing grade, the runway diagram and the copilot calls.`] };
   job.pay=0; job.est=plan(job).est; st.active={job, accepted:Date.now()}; save(); S.showResult=false; go('flight'); toast('Practice: start the engine in MSFS and fly a circuit.'); });
 
 /* ---- "something's off": a note saved into the flight's log ---- */
@@ -7024,6 +7024,7 @@ WHATS_NEW.unshift(['0.99.85','Realism and sense: no legit flights into unlit str
 WHATS_NEW.unshift(['0.99.86','The story keeps track of the jet you flew: Halcón, the group chat and the next-chapter note name your actual airplane, and your Hartwell\'s Secret backstory follows the A320/A321. Storm bonuses name who pays. Carnival week on St. Martin is once a year (mid-April to early May), not every month. The bush pilot\'s 250-hour milestone makes sense, and career stats show place names.']);
 WHATS_NEW.unshift(['0.99.87','Your birthday is once a year, and its journal entry matches who sent the cake. Both plane-naming boxes share one name and both count for "She Has a Name". The island forecast no longer splits St. Martin into two islands with different weather or prints raw labels, and Reyes\'s customs tip and the map\'s fuel tip name places cleanly.']);
 WHATS_NEW.unshift(['0.99.88','Hull insurance is priced on the planes you own, not every aircraft installed in MSFS. Discord chapter shares name the chapter. Your plane\'s name shows everywhere, whichever box you named it in. The Barbados photo moment isn\'t "golden hour" at noon, and a skipped scene no longer promises a replay that doesn\'t exist.']);
+WHATS_NEW.unshift(['0.99.89','Place names read like people say them in twists, passenger requests, practice landings, share cards, texts, contacts and pop-ups (no more "on Puerto Rico (San Juan)"). Hartwell\'s text names the jet you flew for him.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9427,7 +9428,7 @@ function bribeCustoms(st, job, res){ const c=crime(st); const o=st.last&&st.last
     if(c.on && !res.crash && (job.network||job.kind==='story') && bribeActive(job.to) && c.heat>=60){
       const b=twW().bribes[job.to]; b.used=(b.used||0)+1;
       if(Math.random()<0.1*b.used){ delete twW().bribes[job.to]; crBump(c,'heat',15); islBump(islOf(job.to),-15); if(o) o.notes.push(`Your man in customs at ${job.to} got caught taking money. He gave them your name. Heat +15.`);
-        phonePush({from:'reyes', text:`A customs officer in ${islOf(job.to)} just told us a very interesting story about you.`}); return true; }
+        phonePush({from:'reyes', text:`A customs officer in ${placeName(job.to)} just told us a very interesting story about you.`}); return true; }
       if(job.network){ crBump(c,'heat',12); crBump(c,'power',1); }
       if(o) o.notes.push(`Customs came out to the plane at ${job.to}. Your man looked at the paperwork, then at you, and waved you through.`); return true; }
     return false; }
@@ -9532,7 +9533,7 @@ function islandsHTML(){ const w=twW(); const L=Object.entries(w.isl).filter(([,v
   return `<section class="panel w-isl"><div class="section-title"><h2>Islands</h2></div>
     ${L.length?`<table class="w-tab"><tbody>${L.map(([k,v])=>`<tr><td>${esc(String(k).replace(/^(.*?)\s*\((.*)\)$/,(m,a,b)=>/Bahamas|Turks/.test(a)?b:b+', '+a))}</td><td><span class="w-bar"><i style="left:50%;width:${Math.abs(v)}%;${v<0?'transform:translateX(-100%);background:var(--bad)':''}"></i></span></td><td class="mono">${v>0?'+':''}${v}</td><td class="muted">${islWord(v)}</td></tr>`).join('')}</tbody></table>`:`<p class="muted">Nobody knows you anywhere yet.</p>`}
     <h3 style="margin-top:18px">Contacts</h3>
-    ${met.length?`<ul class="w-contacts">${met.map(k=>`<li><b>${esc(k.n)}</b> <span class="muted">${esc(k.role)}. ${esc(islOf(k.ap))} (${k.ap}).</span> ${contactLevel(k.id)?`<span class="chip">${contactLevel(k.id)} job${contactLevel(k.id)>1?'s':''}</span>`:''}</li>`).join('')}</ul>`:`<p class="muted">Be good to an island and someone there will start sending you work.</p>`}</section>`; }
+    ${met.length?`<ul class="w-contacts">${met.map(k=>`<li><b>${esc(k.n)}</b> <span class="muted">${esc(k.role)}. ${esc(placeName(k.ap))} (${k.ap}).</span> ${contactLevel(k.id)?`<span class="chip">${contactLevel(k.id)} job${contactLevel(k.id)>1?'s':''}</span>`:''}</li>`).join('')}</ul>`:`<p class="muted">Be good to an island and someone there will start sending you work.</p>`}</section>`; }
 
 /* what your money is for: the next aircraft of your own, as a savings bar (a 20% down payment buys it through your airline) */
 function ownUpkeep(k){ return Math.max(40, Math.round(AC[k].price*0.0003/10)*10); }
@@ -14069,7 +14070,7 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function farAwayJobs(s
 /* city names take "in", and the long-haul airports read as their city ("in JFK" -> "in New York") */
 const PLACE_CITY=['Atlanta','Paris','Amsterdam','Madrid','Belize City','Panama City','New York','Chicago','London','Teterboro','Miami','Fort Lauderdale','West Palm Beach','Key West','Cancún','Liberia','San Juan','Santo Domingo','Kingston','Montego Bay','Punta Cana','Puerto Plata','La Romana','Castries','Vieux Fort','Nassau','Freeport'];
 const PLACE_ALIAS={"JFK":'New York',"O'Hare":'Chicago',"Gatwick":'London'};
-function placeTidyText(t){ if(typeof t!=='string') return t; t=t.replace(/\b(New York|Chicago|London) \((JFK|O'Hare|Gatwick)\)/g,'$1').replace(/\b(?:Florida|New Jersey|Mexico|Costa Rica|Bahamas|Turks & Caicos|Dominican Republic|Jamaica|Puerto Rico|St Lucia) \(([^)]+)\)/g,'$1'); t=t.replace(/(^|[^(])\bBeef Island\b(?!\))/g,'$1Tortola').replace(/\bin Tortola\b/g,'on Tortola');
+function placeTidyText(t){ if(typeof t!=='string') return t; t=t.replace(/\bCeiba \(Roosevelt Roads\), Puerto Rico\b/g,'Ceiba').replace(/\b(New York|Chicago|London) \((JFK|O'Hare|Gatwick)\)/g,'$1').replace(/\b(?:Florida|New Jersey|Mexico|Costa Rica|Bahamas|Turks & Caicos|Dominican Republic|Jamaica|Puerto Rico|St Lucia) \(([^)]+)\)/g,'$1'); t=t.replace(/(^|[^(])\bBeef Island\b(?!\))/g,'$1Tortola').replace(/\bin Tortola\b/g,'on Tortola');
   t=t.replace(/\b(on|in) (JFK|O'Hare|Gatwick)\b/g,(m,p,a)=>'in '+PLACE_ALIAS[a]);
   for(const c of PLACE_CITY) t=t.replace(new RegExp('\\bon '+c.replace(/[.']/g,'\\$&')+'\\b','g'),'in '+c);
   return t; }
@@ -14108,13 +14109,13 @@ function codeTidy(t){ if(typeof t!=='string' || typeof AP==='undefined') return 
   const nm=k=>{ try{ return (typeof placeName==='function'?placeName(k):AP[k].isl)||AP[k].n; }catch(_){ return AP[k].n; } };
   const clash=k=>codes.some(b=>b!==k && nm(b)===nm(k));
   return t.replace(/\b[A-Z]{4}\b/g, k=>AP[k] ? (clash(k) ? AP[k].n : nm(k)) : k); }
-if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noteCodes(st){ const o=st&&st.last&&st.last.out; if(o && Array.isArray(o.notes)) o.notes=o.notes.map(codeTidy); });
-(function(){ if(typeof toast!=='function') return; const base=toast; toast=function(m){ return base.call(this, typeof m==='string'?codeTidy(m):m, ...[].slice.call(arguments,1)); }; })();
+if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noteCodes(st){ const o=st&&st.last&&st.last.out; if(o && Array.isArray(o.notes)) o.notes=o.notes.map(n=>placeTidyText(codeTidy(n))); });
+(function(){ if(typeof toast!=='function') return; const base=toast; toast=function(m){ return base.call(this, typeof m==='string'?placeTidyText(codeTidy(m)):m, ...[].slice.call(arguments,1)); }; })();
 (function(){ if(typeof addJournal!=='function') return; const base=addJournal; addJournal=function(st, title, text, ...rest){ const t=x=>typeof x==='string'?placeTidyText(codeTidy(x)):x; return base.call(this, st, t(title), t(text), ...rest); }; })();
 /* a checkout or one of Mari's lessons carries Mari, not a paying stranger: no manifest, no comfort score */
 (function(){ if(typeof makeManifest!=='function') return; const base=makeManifest; makeManifest=function(job){ if(job && (job.arch==='checkout' || job.checkout || job.lesson)) return null; return base.apply(this, arguments); }; })();
 if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noComfortForMari(st, job){ if(!job || !(job.arch==='checkout' || job.checkout || job.lesson)) return; const o=st.last&&st.last.out; if(o && Array.isArray(o.notes)) o.notes=o.notes.filter(n=>!/^Passenger comfort:|^Bonus objective (met|missed): Keep the cabin happy/.test(n)); });
-(function(){ if(typeof phonePush!=='function') return; const base=phonePush; phonePush=function(m){ if(m && typeof m.text==='string') m=Object.assign({}, m, {text:codeTidy(m.text)}); return base.apply(this, [m, ...[].slice.call(arguments,1)]); }; })();
+(function(){ if(typeof phonePush!=='function') return; const base=phonePush; phonePush=function(m){ if(m && typeof m.text==='string') m=Object.assign({}, m, {text:placeTidyText(codeTidy(m.text))}); return base.apply(this, [m, ...[].slice.call(arguments,1)]); }; })();
 /* the airliner chapters say "737" and Keys to the Jet teaches the Vision Jet: when you fly them in an A320/A321 or the CJ4,
    the words follow the airplane you're actually in */
 function storyAcNow(id){ try{ const st=S.st; if(!st) return null; const flown=(st.log||[]).find(l=>l.story===id && l.kind==='story'); if(flown && flown.ac && !(st.active&&st.active.job&&st.active.job.story===id)) return flown.ac; const a=st.active&&st.active.job; if(a && a.story===id) return a.ac; const l=st.last&&st.last.job; if(l && l.story===id) return l.ac;
@@ -14160,6 +14161,8 @@ GEN_JOB_STEPS.push(function shipSails(st, L){ if(!Array.isArray(L)) return L; fo
 })();
 (function(){ const A=ACH.find(a=>a.id==='cx_jet'); if(A) A.d='Fly Castillo\'s jet in Keys to the Jet.'; })();
 (function(){ if(typeof acName!=='function') return; const base=acName; acName=function(k){ const n=base.apply(this, arguments); if(n) return n; try{ const r=S.st && r5().names[k]; return r ? `"${r}"` : n; }catch(_){ return n; } }; })();
+/* Hartwell's jet is the one you flew in Keys to the Jet */
+(function(){ const base=phonePush; phonePush=function(m){ try{ if(m && m.pid==='h1' && typeof m.text==='string' && storyAcNow('CR5')==='CJ4') m=Object.assign({}, m, {text:m.text.replace('the Vision Jet','the Citation')}); }catch(_){} return base.apply(this, [m, ...[].slice.call(arguments,1)]); }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

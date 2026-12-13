@@ -2,7 +2,7 @@
 
 /* ---- 1. requests during the flight, checked from MSFS ---- */
 const ASKS = [
-  {k:'lap', when:j=>!j.local, text:j=>`A passenger asks for one lap around ${AP[j.to].isl} before you land. Circle the destination at 1,000–2,500 ft.`},
+  {k:'lap', when:j=>!j.local, text:j=>`A passenger asks for one lap around ${placeName(j.to)} before you land. Circle the destination at 1,000–2,500 ft.`},
   {k:'climb', when:j=>!j.local, text:j=>{ const alt=['ga','stol','amph','hp','bush'].includes(AC[j.ac].cls)?6500:12500; j._askAlt=alt; return `The cabin is getting bounced around. Climb to at least ${alt.toLocaleString()} ft to find smoother air.`; }},
   {k:'hold', when:j=>true, text:j=>`Traffic at the destination: you've been asked to hold. Stay airborne at least 10 minutes longer than planned.`},
   {k:'coast', when:j=>!j.local, text:j=>`A photographer on board wants one pass along the coastline below 1,500 ft, away from the airports.`}

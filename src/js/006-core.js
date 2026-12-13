@@ -67,13 +67,13 @@ function nextCeleb(st){ st.celebs = st.celebs || {}; const met = CELEB_ORDER.fil
 const TWISTS = [
   {id:'tip', w:6, fx:(st,c)=>{ const amt=Math.round((c.job.pay*rnd(0.5,1.5))/10)*10+100; txn(st,amt,'Gifts & windfalls','Plot twist'); return {title:`An envelope on the seat`, text:`After everyone has gone, you find an envelope tucked into the seat pocket. Inside: ${money(amt)} in cash and a note: "For the smoothest flight of my life. Don't spend it on fuel."`, cash:amt}; }, ok:c=>c.good && c.job.pax},
   {id:'forgot', w:4, fx:(st,c)=>{ addFollowup(st, { from:c.landed, to:c.job.from, ac:c.job.ac, pax:0, cargo:5, title:`The forgotten passport`, client:c.job.client||`Your passenger`, mult:1.6,
-      paras:[`Your passenger from the last flight is standing at immigration on ${AP[c.landed].isl} with no passport. It's sitting in a hotel safe back on ${AP[c.job.from].isl}, and the hotel has agreed to send it to the airport.`,`Fly back, collect one small envelope from a very apologetic hotel manager, and the passenger buys you dinner. Probably.`] });
-      return {title:`"Have you seen my passport?"`, text:`Twenty minutes after landing, your passenger runs back across the ramp, pale. Their passport is still in the hotel safe on ${AP[c.job.from].isl}. They'll pay double if you can fetch it. Check the job board.`}; }, ok:c=>c.job.pax && !c.job.local && AP[c.job.from] && AP[c.landed] && ZONE(AP[c.job.from].c)!==ZONE(AP[c.landed].c)},
+      paras:[`Your passenger from the last flight is standing at immigration on ${placeName(c.landed)} with no passport. It's sitting in a hotel safe back on ${placeName(c.job.from)}, and the hotel has agreed to send it to the airport.`,`Fly back, collect one small envelope from a very apologetic hotel manager, and the passenger buys you dinner. Probably.`] });
+      return {title:`"Have you seen my passport?"`, text:`Twenty minutes after landing, your passenger runs back across the ramp, pale. Their passport is still in the hotel safe on ${placeName(c.job.from)}. They'll pay double if you can fetch it. Check the job board.`}; }, ok:c=>c.job.pax && !c.job.local && AP[c.job.from] && AP[c.landed] && ZONE(AP[c.job.from].c)!==ZONE(AP[c.landed].c)},
   {id:'rebook', w:5, fx:(st,c)=>{ const dests=Object.keys(AP).filter(k=>k!==c.landed && !AP[k].water && allowedRegions(st).includes(AP[k].r) && apOk(st,k,c.job.ac) && distNm(AP[c.landed],AP[k])<AC[c.job.ac].range*0.6 && distNm(AP[c.landed],AP[k])>15); if(!dests.length) return null; const to=pick(dests);
       addFollowup(st, { from:c.landed, to, ac:c.job.ac, pax:c.job.pax||1, cargo:c.job.cargo||0, title:(n=>`${n} ${/&| and /.test(n)?'want':'wants'} you again`)((c.job.client||'Your client').split(/[,(]/)[0].trim()), client:c.job.client||`Your client`, mult:1.3,
-        paras:[`Your last client loved the flight so much they cancelled the airline ticket for their next leg. Their assistant called dispatch: "Same pilot. Same airplane. Tomorrow, or today if possible."`,`Next stop: ${AP[to].isl}. Repeat clients are how charter pilots stay in business.`] });
+        paras:[`Your last client loved the flight so much they cancelled the airline ticket for their next leg. Their assistant called dispatch: "Same pilot. Same airplane. Tomorrow, or today if possible."`,`Next stop: ${placeName(to)}. Repeat clients are how charter pilots stay in business.`] });
       return {title:`A repeat booking`, text:`Your client calls Coral Wing before you've even shut down: they want you for their next leg to ${placeName(to)}. It's on the job board.`}; }, ok:c=>c.good && c.job.pax && !c.job.local},
-  {id:'iguana', w:2, fx:(st,c)=>{ addSouvenir(st,'iguana'); return {title:`A stowaway`, text:`Something moves in the cargo hold. It's a green iguana, about three feet long, who rode the whole way from ${AP[c.job.from].isl} without a ticket. Dez names him Iggy. He now lives in the hangar rafters and eats Dez's mangoes.`}; }, ok:c=>!st_has(c.st,'iguana') && !castGone(c.st,'dez') && !(c.st.story.done.CR11 && !c.st.story.done.CR12)},
+  {id:'iguana', w:2, fx:(st,c)=>{ addSouvenir(st,'iguana'); return {title:`A stowaway`, text:`Something moves in the cargo hold. It's a green iguana, about three feet long, who rode the whole way from ${placeName(c.job.from)} without a ticket. Dez names him Iggy. He now lives in the hangar rafters and eats Dez's mangoes.`}; }, ok:c=>!st_has(c.st,'iguana') && !castGone(c.st,'dez') && !(c.st.story.done.CR11 && !c.st.story.done.CR12)},
   {id:'drawing', w:3, fx:(st,c)=>{ addSouvenir(st,'drawing'); return {title:`Art from the back row`, text:`The youngest passenger hands you a crayon drawing on the way out: your airplane, a very large sun, and a stick figure labeled "THE PILOT (COOL)". It goes on the hangar wall.`}; }, ok:c=>c.job.pax>=2 && !st_has(c.st,'drawing')},
   {id:'island', w:1, fx:(st,c)=>{ addSouvenir(st,'key'); st.rep.hartwell=clamp((st.rep.hartwell||10)+3,0,100); return {title:`"I own a small island"`, text:`As you unload, your passenger mentions casually that they own a small island nearby ("very small, really just a sandbar with a palm tree") and hands you a brass key. "The gate's on the north side. Use it whenever you like."`}; }, ok:c=>c.good && c.job.vip && !st_has(c.st,'key')},
   {id:'magazine', w:3, fx:(st,c)=>{ st.reputation=clamp(st.reputation+6,0,100); return {title:`You're in a magazine`, text:`One of your passengers was a travel writer. Three weeks later, a glossy magazine runs a story called "The Best Way to See the Caribbean Is From the Left Seat," and it mentions you by name. Phones ring at Coral Wing all week. (+6 reputation)`}; }, ok:c=>c.good && c.job.pax},
@@ -125,8 +125,8 @@ function surpriseDecorate(st, jobs){
   return out;
 }
 function celebStory(st, c, j){ const C=CELEBS[c]; const n=Math.min(2,(st.celebs&&st.celebs[c])||0);
-  return { title: n===0 ? `A very private charter to ${AP[j.to].isl}` : n===1 ? `${C.n} is back` : `${C.n}'s last flight with you`, client: n===0 ? `Name withheld` : `${C.n} (${C.what})`,
-    paras: [C.meet[n], `Today's leg goes from ${AP[j.from].isl} to ${AP[j.to].isl}. Whatever happens, the phones stay in pockets and the flight stays off social media.`] }; }
+  return { title: n===0 ? `A very private charter to ${placeName(j.to)}` : n===1 ? `${C.n} is back` : `${C.n}'s last flight with you`, client: n===0 ? `Name withheld` : `${C.n} (${C.what})`,
+    paras: [C.meet[n], `Today's leg goes from ${placeName(j.from)} to ${placeName(j.to)}. Whatever happens, the phones stay in pockets and the flight stays off social media.`] }; }
 ARCH.push({id:'celebrity',label:`Celebrity charter`,kind:'vip',w:0,cls:['ga','hp','turbo','twin','bush','jet','amph'],need:'COMM',pax:[1,4],cargo:[60,250],vip:true,mult:1.3,
   story:c=>({title:`A private charter`,client:`Name withheld`,paras:[`A charter booked under a false name.`]})});
 
@@ -165,8 +165,8 @@ Make it surprising, funny or strange, but plausible enough to fly: a mystery pas
 Recurring cast you may use: ${Object.values(CAST).map(c=>c.n+' ('+c.role+')').join('; ')}.
 
 Fixed facts:
-From: ${AP[base.from].n}, ${AP[base.from].isl}
-To: ${base.local?'local flight returning to the same airport':`${AP[base.to].n}, ${AP[base.to].isl}`}
+From: ${AP[base.from].n}, ${placeName(base.from)}
+To: ${base.local?'local flight returning to the same airport':`${AP[base.to].n}, ${placeName(base.to)}`}
 Aircraft: ${a.n}
 Passengers: ${base.pax}; cargo: ${base.cargo} lb
 Departure: ${hhmm(base.dep)} local; weather: ${base.wx.n}

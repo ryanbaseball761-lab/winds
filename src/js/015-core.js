@@ -17,7 +17,7 @@ function flightCardBase(st){
   g.fillStyle='#fff'; g.font=`600 76px ${mono}`; g.fillText(job.from,76,232); const wF=g.measureText(job.from).width;
   g.fillStyle='#ff9470'; g.font=`700 44px ${body}`; g.fillText('→',76+wF+22,222);
   g.fillStyle='#fff'; g.font=`600 76px ${mono}`; g.fillText(job.local?job.from:to,76+wF+86,232);
-  g.fillStyle='rgba(255,255,255,.7)'; g.font=`500 19px ${body}`; g.fillText(`${AP[job.from].isl} to ${AP[to].isl}`.slice(0,52),78,266);
+  g.fillStyle='rgba(255,255,255,.7)'; g.font=`500 19px ${body}`; g.fillText(`${placeName(job.from)} to ${placeName(to)}`.slice(0,52),78,266);
   g.fillStyle='#fff'; g.font=`700 30px ${disp}`; wrapText(g, job.title, 76, 322, 590, 36, 2);
   // stats
   const fpm = f && f.verified ? `${f.simFpm} fpm` : ({butter:'< 100 fpm',smooth:'100–200 fpm',firm:'200–350 fpm',hard:'350+ fpm',crash:'crash'}[f.landing]||'—');

@@ -31,7 +31,7 @@ function cupTick(){
   const medal=medalFor(c,fpm,b); const prev=C.best[c.id]; const better=!prev || fpm<prev.fpm;
   if(better) C.best[c.id]={fpm, g:r.touchdown.g, bounces:b, medal, day:st.day};
   const firstMedal = medal && (!prev || !prev.medal || ['bronze','silver','gold'].indexOf(medal)>['bronze','silver','gold'].indexOf(prev.medal));
-  if(firstMedal){ const cash={gold:600,silver:350,bronze:200}[medal]; txn(st,cash,'Gifts & windfalls',`Butter Cup ${MEDAL[medal][1]}: ${c.n}`); addJournal(st,`Butter Cup: ${MEDAL[medal][1]} at ${c.n}`,`${fpm} fpm${b?`, ${b} bounce${b>1?'s':''}`:''}. The ramp at ${AP[c.ap].isl} saw it.`,['calloway'],'milestone'); }
+  if(firstMedal){ const cash={gold:600,silver:350,bronze:200}[medal]; txn(st,cash,'Gifts & windfalls',`Butter Cup ${MEDAL[medal][1]}: ${c.n}`); addJournal(st,`Butter Cup: ${MEDAL[medal][1]} at ${c.n}`,`${fpm} fpm${b?`, ${b} bounce${b>1?'s':''}`:''}. The ramp at ${placeName(c.ap)} saw it.`,['calloway'],'milestone'); }
   S.cupResult={id:c.id, fpm, g:r.touchdown.g, b, medal, better, firstMedal}; save(); S.view='cup'; render();
   try{ if(typeof chime==='function') chime(true); if(window.speechSynthesis && voiceOn()){ const u=new SpeechSynthesisUtterance(medal?`${MEDAL[medal][1]} medal. ${fpm} feet per minute.`:`${fpm} feet per minute. No medal this time.`); u.volume=voiceVol(); speechSynthesis.speak(u); } }catch(_){}
 }
