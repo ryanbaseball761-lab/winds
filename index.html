@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.92';
+const TW_VERSION = '0.99.93';
 
 /* ---------- live map ---------- */
 
@@ -7029,6 +7029,7 @@ WHATS_NEW.unshift(['0.99.89','Place names read like people say them in twists, p
 WHATS_NEW.unshift(['0.99.90','After the walk-away, witness, ghost and home endings you no longer pay daily upkeep for Castillo\'s jets and airliners or wages for his crew, and the Money page drops the empty "Owed to Castillo" box. The forecast lists St. Martin once.']);
 WHATS_NEW.unshift(['0.99.91','La Isabela, Santiago Cibao and Marie-Galante have real airport descriptions instead of a developer note. Widebodies in your airline pay widebody parking, and route revenue from a second base shows that base.']);
 WHATS_NEW.unshift(['0.99.92','In-flight moments make sense: no wing-dip photo stops in an airliner, no "kid in row two" without a family aboard, Mari only watches departures from Juliana, the seaplane traffic call only plays arriving at Juliana, and Castillo stops calling after the finale. No "keep the cabin happy" objective without a cabin. The Night Run\'s kidney gets a realistic deadline.']);
+WHATS_NEW.unshift(['0.99.93','The raid scene and going-broke scene follow the story: before chapter 9 the raid is led by an unnamed agent (you haven\'t met Reyes yet), and if Mari has left, the office covers your debts instead of her.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -12148,16 +12149,16 @@ const VOICE_FILES={have:new Set(), base:null, cur:null};
 const RAID_OPTS=[
   {id:'lawyer', t:'Call Castillo\'s lawyer', d:'He arrives in eleven minutes, in a better suit than anyone in the room. It costs you.', cash:-12000, heat:-26, power:2, after:`The lawyer talks for forty minutes and says nothing. The agents leave with a box of old logbooks. Castillo sends you the bill.`},
   {id:'clean', t:'Lie low and fly clean', d:'No network runs for a while. Legit work only, and smile for the cameras.', heat:-20, power:-6, cool:7, after:`You fly mail, tourists and fish for a week. Every flight is on time and every manifest is perfect. The cars outside the hangar thin out.`},
-  {id:'give', t:'Give Reyes something small', d:'A name she half knows already. It buys you room, and someone will notice.', heat:-30, con:-2, power:-3, flag:'gaveName', after:`You give her a dock worker in Philipsburg. She writes it down slowly, like she's deciding whether to believe you. She leaves. The next day the dock worker doesn't come to work.`}
+  {id:'give', get t(){ return S.st&&S.st.story.done.CR9?'Give Reyes something small':'Give the agent something small'; }, d:'A name she half knows already. It buys you room, and someone will notice.', heat:-30, con:-2, power:-3, flag:'gaveName', after:`You give her a dock worker in Philipsburg. She writes it down slowly, like she's deciding whether to believe you. She leaves. The next day the dock worker doesn't come to work.`}
 ];
 DAY_HOOKS.push(function raidCheck(st){ const c=crime(st); if(!c.on||c.heat<90||(c.ending&&c.ending!=='kingpin')) return; const w=twW(); if(w.raidDay&&(st.day-w.raidDay)<20) return; w.raidDay=st.day; w.raidPending=1; save();
   setTimeout(()=>{ try{ cutscene({col:'#c0392b', art:(SCENES.hangar?SCENES.hangar():''), shots:[{card:true,kicker:'Heat '+c.heat,title:'The raid',sub:'<p>6:10 in the morning.</p>',auto:2200},
     ['Hangar three · 6:10 AM',null,'Six cars, no sirens. They come in through both doors at once.'],
-    ['Hangar three','reyes','Morning. We have a warrant for the hangar and the aircraft. You can make coffee, or you can make this hard.'],
+    [st.story.done.CR9?['Hangar three','reyes','Morning. We have a warrant for the hangar and the aircraft. You can make coffee, or you can make this hard.']:['Hangar three',null,'A tired-looking agent in a windbreaker holds up a warrant. "For the hangar and the aircraft. You can make coffee, or you can make this hard."']][0],
     ['Hangar three',null,'They go through everything: the drums, the logbooks, the seat cushions. You have about an hour to decide what kind of pilot you are.']],
     onEnd:()=>raidChoice() }); }catch(_){ raidChoice(); } }, 1200); });
 function raidOpts(){ const st=S.st; const f=crime(st).flags||{}; const hostile=st.story.done.CRB || f.war || castGone(st,'castillo'); return RAID_OPTS.map(o=> o.id==='lawyer' && hostile ? Object.assign({},o,{t:'Call a lawyer from San Juan', d:'She bills by the minute and is worth every one of them.', power:0, after:`The lawyer talks for forty minutes and says nothing. The agents leave with a box of old logbooks. Her bill arrives before you're home.`}) : o); }
-function raidChoice(){ twSheet('The raid', `<p>Reyes is waiting for you by the coffee machine. Heat has to come down or the story stops here.</p><div class="stack" style="gap:10px;margin-top:12px">${raidOpts().map(o=>`<button class="btn ${o.id==='clean'?'primary':''}" style="text-align:left;justify-content:flex-start;padding:12px 14px" data-act="raid-pick" data-v="${o.id}"><b>${esc(o.t)}</b><br><span class="small muted">${esc(o.d)}${o.cash?` ${money(-o.cash)}.`:''}</span></button>`).join('')}</div>`); }
+function raidChoice(){ twSheet('The raid', `<p>${S.st&&S.st.story.done.CR9?'Reyes is':'The lead agent is'} waiting for you by the coffee machine. Heat has to come down or the story stops here.</p><div class="stack" style="gap:10px;margin-top:12px">${raidOpts().map(o=>`<button class="btn ${o.id==='clean'?'primary':''}" style="text-align:left;justify-content:flex-start;padding:12px 14px" data-act="raid-pick" data-v="${o.id}"><b>${esc(o.t)}</b><br><span class="small muted">${esc(o.d)}${o.cash?` ${money(-o.cash)}.`:''}</span></button>`).join('')}</div>`); }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="raid-pick"]'); if(!b||!S.st) return; const o=raidOpts().find(x=>x.id===b.dataset.v); if(!o) return; const st=S.st, c=crime(st);
   if(o.cash){ if(st.cash < -o.cash){ toast('Not enough cash for the lawyer.'); return; } txn(st,o.cash,'Legal',o.t==='Call a lawyer from San Juan'?'Lawyer, San Juan':'Castillo\'s lawyer'); }
   delete twW().raidPending; crBump(c,'heat',o.heat); if(o.power) crBump(c,'power',o.power); if(o.con) crBump(c,'con',o.con); if(o.flag) c.flags[o.flag]=1; if(o.cool) twW().cleanUntil=(st.day||0)+o.cool;
@@ -12175,6 +12176,7 @@ GEN_JOB_STEPS.push(function comebackPay(st,L){ if(!L) return L; const u=twW().co
 
 /* (c) going broke: Mari's rescue loan gets a scene instead of a line in the journal */
 DAY_HOOKS.push(function brokeScene(st){ const F=fin(st); const w=twW(); if(!F.rescue||w.brokeScene) return; w.brokeScene=1; save();
+  const mg=typeof castGone==='function' && castGone(st,'mari'); if(mg){ setTimeout(()=>{ try{ cutscene({col:'#c8962a', art:(SCENES.office?SCENES.office():''), shots:[['Coral Wing Air · the office',null,'Your card gets declined for coffee. Then for fuel. The new office manager watches the whole thing from behind the counter.'],['The office',null,'"The company covered it," she says, without looking up. "It comes out of every flight until it\'s paid back."']], onEnd:()=>{} }); }catch(_){} }, 1500); return; }
   setTimeout(()=>{ try{ cutscene({col:'#c8962a', art:(SCENES.office?SCENES.office():''), shots:[
     ['Coral Wing Air · Mari\'s office',null,'Your card gets declined for coffee. Then for fuel. Mari watches the whole thing from the doorway.'],
     ['Mari\'s office','mari','Sit. I covered it. Don\'t thank me, you\'re paying it back out of every flight until it\'s gone.'],
