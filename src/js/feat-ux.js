@@ -57,7 +57,7 @@ document.head.insertAdjacentHTML('beforeend', `<style id="ux4">
 /* ---------- skipping means skipping: a scene that starts right after you pressed Skip is skipped too (choices still show) ---------- */
 document.addEventListener('click', e=>{ if(e.target.closest('.cut-skip')) S._skipUntil=Date.now()+6000; }, true);
 (function(){ const o=cutscene; cutscene=function(opts){ try{ const sh=(opts&&opts.shots)||[]; const hasChoice=sh.some(s=>s&&!Array.isArray(s)&&(s.choice||s.opts||typeof s.pick==='function'));
-    if(S._skipUntil && Date.now()<S._skipUntil && !hasChoice){ S._skipUntil=0; setTimeout(()=>{ try{ opts.onEnd&&opts.onEnd(); }catch(_){} toast('Scene skipped. You can replay it from the Story page.'); },50); return; } }catch(_){} return o.apply(this,arguments); }; })();
+    if(S._skipUntil && Date.now()<S._skipUntil && !hasChoice){ S._skipUntil=0; setTimeout(()=>{ try{ opts.onEnd&&opts.onEnd(); }catch(_){} toast('Scene skipped.'); },50); return; } }catch(_){} return o.apply(this,arguments); }; })();
 
 /* ---------- the story, front and centre ---------- */
 function chapterVoice(id){ const P=(typeof PRO!=='undefined'&&PRO[id])||[]; const s=P.find(x=>Array.isArray(x)&&x[1]&&CAST[x[1]]&&typeof x[2]==='string'); if(s) return {who:s[1], line:s[2]}; const n=P.find(x=>Array.isArray(x)&&typeof x[2]==='string'); return n?{who:null,line:n[2]}:null; }

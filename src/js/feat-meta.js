@@ -55,7 +55,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="cup
 /* =====================================================================
    PHOTO MOMENTS
    ===================================================================== */
-const PHOTO_SPOTS = {TNCM:`Maho Beach on short final. The crowd on the sand is filming you.`, TFFJ:`Over the ridge into St. Barth. The road is right under your wheels.`, TNCS:`Saba's runway, cliffs on every side.`, TQPF:`Anguilla's water, that color.`, TFFR:`Guadeloupe's volcano off your wing.`, TBPB:`Barbados at golden hour.`};
+const PHOTO_SPOTS = {TNCM:`Maho Beach on short final. The crowd on the sand is filming you.`, TFFJ:`Over the ridge into St. Barth. The road is right under your wheels.`, TNCS:`Saba's runway, cliffs on every side.`, TQPF:`Anguilla's water, that color.`, TFFR:`Guadeloupe's volcano off your wing.`, TBPB:`Barbados's south coast below you, every shade of turquoise.`};
 SIM_TICK.push(function photoMoment(){ const a=S.st&&S.st.active; if(!a||!a.started||a.photoSaid||S.simState!=='live') return; const s=S.sim; if(!s||!s.position||s.motion.onGround) return; const to=a.job.local?a.job.from:a.job.to; if(typeof a.job.dep==='number' && isNight(a.job.dep+(a.job.est||(typeof plan==='function'?(plan(a.job).est||30):30)))) return; const t=PHOTO_SPOTS[to]; if(!t||!AP[to]) return;
   const d=distNm({lat:s.position.lat,lon:s.position.lon},AP[to]); if(d>5 || (s.position.aglFt||0)>1800 || document.querySelector('.beat')) return; a.photoSaid=1; save();
   showBeat(a,{who:'self', text:`${t}|Photo moment: hit your MSFS screenshot key now.`}, 'photo'); });
@@ -103,7 +103,7 @@ document.addEventListener('click', async e=>{ if(!e.target.closest('[data-act="s
    one during a network run brings questions you can't answer.
    ===================================================================== */
 function insOn(){ return !!(S.st && S.st.w && S.st.w.ins); }
-function insDaily(st){ const n=1+Object.keys(st.hangar||{}).length; return 25*n; }
+function insDaily(st){ const n=1+Object.keys(st.owned||{}).filter(k=>st.owned[k]).length+((st.company&&st.company.fleet)||[]).length; return 25*n; }   /* the planes you own, not the aircraft you have installed in MSFS */
 DAY_HOOKS.push(st=>{ if(st.w && st.w.ins){ txn(st, -insDaily(st), 'Insurance', 'Hull insurance'); } });
 AFTER_RESULT.push(function accident(st, job, f, res){ if(!res.crash || job.practice) return; const o=st.last&&st.last.out; if(!o) return; const c=crime(st);
   const note=o.notes.find(n=>/^Accident investigation, insurance excess and repairs: /.test(n)); const cost=note ? Number(note.replace(/[^0-9]/g,'')) : 0;
@@ -129,7 +129,7 @@ AFTER_RESULT.push(function tourOff(st){ if(!st.tourDone){ st.tourDone=true; } })
 /* ---- one-click share to Discord: copy the picture (or the text) and open Discord, ready to paste ---- */
 const DISCORD_URL='https://discord.com/channels/@me';
 async function shareDiscord(what, b){ let text='', cv=null;
-  if(what==='chapter'){ const m=S.st.last&&S.st.last.job&&S.st.last.job.mission; const ch=m&&mainChapters().find(x=>x.id===m); text=`Calm Hands: just finished ${ch&&ch.title?'"'+ch.title+'"':'a chapter'}, grade ${S.st.last.res.grade}.`; try{ cv=drawChapterCard(S.st); }catch(_){} }
+  if(what==='chapter'){ const m=S.st.last&&S.st.last.job&&(S.st.last.job.story||S.st.last.job.mission); const ch=m&&mainChapters().find(x=>x.id===m); text=`Calm Hands: just finished ${ch&&ch.title?'"'+ch.title+'"':'a chapter'}, grade ${S.st.last.res.grade}.`; try{ cv=drawChapterCard(S.st); }catch(_){} }
   else if(what==='cup'){ text=`Butter Cup, ${b.dataset.n}: ${b.dataset.fpm} fpm. Beat it in Calm Hands with my code ${b.dataset.c}`; }
   let how='text';
   try{ if(cv && window.ClipboardItem && navigator.clipboard.write){ const blob=await new Promise(r=>cv.toBlob(r,'image/png')); await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]); how='image'; } else { await navigator.clipboard.writeText(text); } }

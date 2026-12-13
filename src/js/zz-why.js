@@ -336,3 +336,4 @@ GEN_JOB_STEPS.push(function shipSails(st, L){ if(!Array.isArray(L)) return L; fo
   document.addEventListener('change', e=>{ const i=e.target.closest('.w-nick'); if(!i||!S.st) return; try{ const v=i.value.trim().slice(0,24); if(v) r5().names[i.dataset.id]=v; else delete r5().names[i.dataset.id]; save(); }catch(_){} });
 })();
 (function(){ const A=ACH.find(a=>a.id==='cx_jet'); if(A) A.d='Fly Castillo\'s jet in Keys to the Jet.'; })();
+(function(){ if(typeof acName!=='function') return; const base=acName; acName=function(k){ const n=base.apply(this, arguments); if(n) return n; try{ const r=S.st && r5().names[k]; return r ? `"${r}"` : n; }catch(_){ return n; } }; })();
