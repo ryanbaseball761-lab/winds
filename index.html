@@ -13570,7 +13570,7 @@ html:root body main td .chip.sea{background:transparent!important;color:#7fd0c4!
 </style>`);
 /* the header never runs off the screen: on narrow windows or with large text, the least important readouts step aside */
 (function(){ const fit=()=>{ const t=document.querySelector('.topbar'); if(!t) return; const row=t.querySelector('.cb-row')||t; t.classList.remove('tb1','tb2','tb3','tb4','tb5','tb6','tb7');
-  for(const k of ['tb1','tb2','tb3','tb4','tb5','tb6','tb7']){ if(document.documentElement.scrollWidth<=innerWidth+1 && row.scrollWidth<=row.clientWidth+1) break; t.classList.add(k); } };
+  for(const k of ['tb1','tb2','tb3','tb4','tb5','tb6','tb7']){ if(row.scrollWidth<=row.clientWidth+1 && t.scrollWidth<=t.clientWidth+1 && t.getBoundingClientRect().right<=innerWidth+1) break; /* only the header's own fit: a wide table below must not hide the header's readouts */ t.classList.add(k); } };
   AFTER_RENDER.push(fit); addEventListener('resize', ()=>{ clearTimeout(fit._t); fit._t=setTimeout(fit,80); }); })();
 document.head.insertAdjacentHTML('beforeend', `<style id="tbfit">
 .topbar.tb1 .cb-hud > .cb-ro:first-child{display:none!important}
