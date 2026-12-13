@@ -13,15 +13,18 @@ jobs:
       fail-fast: false
       matrix:
         run:
-          - {name: d21, seed: 21, w: 1300, es: ''}
-          - {name: d22, seed: 22, w: 1300, es: ''}
-          - {name: d23, seed: 23, w: 1300, es: ''}
-          - {name: d24, seed: 24, w: 1300, es: ''}
-          - {name: p25, seed: 25, w: 400, es: ''}
-          - {name: p26, seed: 26, w: 400, es: ''}
-          - {name: t27, seed: 27, w: 820, es: ''}
-          - {name: es28, seed: 28, w: 1300, es: '1'}
-          - {name: es29, seed: 29, w: 400, es: '1'}
+          - {name: d31, seed: 31, w: 1300, es: ''}
+          - {name: d32, seed: 32, w: 1300, es: ''}
+          - {name: d33, seed: 33, w: 1920, es: ''}
+          - {name: d34, seed: 34, w: 1024, es: ''}
+          - {name: p35, seed: 35, w: 400, es: ''}
+          - {name: p36, seed: 36, w: 375, es: ''}
+          - {name: p37, seed: 37, w: 360, es: ''}
+          - {name: t38, seed: 38, w: 820, es: ''}
+          - {name: es39, seed: 39, w: 1300, es: '1'}
+          - {name: es40, seed: 40, w: 375, es: '1'}
+          - {name: es41, seed: 41, w: 820, es: '1'}
+          - {name: d42, seed: 42, w: 1300, es: ''}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
