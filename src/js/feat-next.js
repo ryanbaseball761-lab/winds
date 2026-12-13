@@ -39,19 +39,19 @@ const AIR_MOMENTS = [
   {k:'tico2', net:true, need:['CR10'], not:['CR11'], who:'tico', text:`Cargo's strapped tight. I checked twice. Okay, three times.`},
   {k:'radar', net:true, heat:30, who:'self', text:`The radar warning chirps once, then goes quiet.|Someone painted you. Maybe nobody's looking.`},
   {k:'radar2', net:true, heat:55, who:'radio', text:`Unidentified aircraft, squawk one-two-zero-zero and say intentions.|You don't answer. Nobody calls again.`},
-  {k:'cast1', net:true, need:['CR4'], who:'castillo', text:`Just checking you're on time. I like people who are on time.`},
+  {k:'cast1', net:true, need:['CR4'], not:['CR17'], who:'castillo', text:`Just checking you're on time. I like people who are on time.`},
   {k:'cast2', net:true, need:['CR7'], not:['CRB'], who:'castillo', text:`When you land, don't call me. I'll know.`},
   {k:'dez1', net:true, need:['CR2'], not:['CR12'], who:'dez', text:`Mari asked where you are. I said fuel stop. Don't make me a liar.`},
   {k:'med1', net:true, need:['CRM'], not:['CRT'], who:'radio', text:`Hola, Castillo's pilot. Nice route. Be a shame if something happened to it.|Static, then nothing. Medina's people.`},
-  {k:'night', net:true, night:true, who:'self', text:`No moon, no lights, just the instruments and the sound of the engine.|This is the part they pay you for.`},
+  {k:'night', net:true, night:true, who:'self', text:`No moon, no lights, just the instruments and the hum of the airplane.|This is the part they pay you for.`},
   // legit flights
-  {k:'mari1', net:false, not:['CR13'], who:'mari', text:`Smooth departure. I watched from the office. Don't let it go to your head.`},
+  {k:'mari1', net:false, not:['CR13'], home:true, who:'mari', text:`Smooth departure. I watched from the office. Don't let it go to your head.`},
   {k:'mari2', net:false, need:['CR3'], not:['CR13'], who:'mari', text:`Invoices are paid this month. First time in a year. Whatever you're doing, keep doing it.|You don't answer that one.`},
-  {k:'pax1', net:false, pax:true, who:'self', text:`The passenger by the window is filming the coastline. You give the wing a gentle dip so he gets the shot.`},
+  {k:'pax1', net:false, pax:true, small:true, who:'self', text:`The passenger by the window is filming the coastline. You give the wing a gentle dip so he gets the shot.`},
   {k:'pax2', net:false, pax:true, who:'self', text:`Someone in the back starts clapping when the turbulence stops. A couple of others join in.`},
-  {k:'pax3', net:false, pax:true, who:'self', text:`A kid in row two has his face pressed to the window the whole way. You remember that feeling.`},
+  {k:'pax3', net:false, pax:true, kid:true, who:'self', text:`A kid in row two has his face pressed to the window the whole way. You remember that feeling.`},
   {k:'reyes1', net:false, need:['CR9'], not:['CR17'], who:'reyes', text:`Nice flying today. Legal flying. I like that version of you.|Reyes. She has your number now.`},
-  {k:'atc1', net:false, who:'radio', text:`Juliana approach, traffic is a seaplane, low, eleven o'clock. He doesn't talk to anybody, so keep your eyes open.`},
+  {k:'atc1', net:false, toHome:true, who:'radio', text:`Juliana approach, traffic is a seaplane, low, eleven o'clock. He doesn't talk to anybody, so keep your eyes open.`},
   {k:'calm', net:false, who:'self', text:`Blue water, white sand, nothing on the radio. Some days this is just a good job.`},
   // weather, any job
   {k:'storm', storm:true, who:'radio', text:`All stations, a line of cells building south of the islands. Expect moderate turbulence below eight thousand.|Tighten your belt.`},
@@ -59,7 +59,7 @@ const AIR_MOMENTS = [
 ];
 function airMomentFor(st, a){ const j=a.job; if(j.kind==='story'||j.practice||j.local) return null; const c=crime(st), done=(st.story&&st.story.done)||{}; const night=a.toMin!=null?(a.toMin>=1170||a.toMin<330):!!j.night;
   const seen=(twW().airSeen=twW().airSeen||{}); const day=st.day||0; const storm=typeof stormOn==='function' && stormOn(day);
-  const L=AIR_MOMENTS.filter(m=> (m.net==null || !!j.network===m.net) && (!m.need||m.need.every(x=>done[x])) && (!m.not||!m.not.some(x=>done[x])) && (!m.heat||(c.on&&c.heat>=m.heat)) && (!m.night||night) && (!m.storm||storm) && (!m.pax||(j.pax||0)>0) && (!m.net||c.on) && !(seen[m.k] && day-seen[m.k]<6));
+  const L=AIR_MOMENTS.filter(m=> (m.net==null || !!j.network===m.net) && (!m.need||m.need.every(x=>done[x])) && (!m.not||!m.not.some(x=>done[x])) && (!m.heat||(c.on&&c.heat>=m.heat)) && (!m.night||night) && (!m.storm||storm) && (!m.pax||(j.pax||0)>0) && (!m.home||j.from==='TNCM') && (!m.toHome||j.to==='TNCM') && (!m.kid||((j.pax||0)>=2 && !['rig','cricket','team','band','vip_ceo','kite','film','dive','divers','crewswap','horses','medevac_jet','doctor','surveyor','mainland'].includes(j.arch))) && (!m.small||!['airliner','widebody','regional'].includes((AC[j.ac]||{}).cls)) && (!m.net||c.on) && !(seen[m.k] && day-seen[m.k]<6));
   if(!L.length) return null; const pick=L[hashStr(j.id+'|air')%L.length]; return pick; }
 SIM_TICK.push(function airMoments(){ const st=S.st, a=st&&st.active; if(!a||!a.started||a.airSaid||S.simState!=='live'||a.job.kind==='story') return;
   if(a.order && a.order.state==='active') return; if(document.querySelector('.beat, .cut')) return; if(Date.now()-BEAT.last<60000) return;

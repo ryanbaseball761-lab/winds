@@ -339,3 +339,5 @@ GEN_JOB_STEPS.push(function shipSails(st, L){ if(!Array.isArray(L)) return L; fo
 (function(){ if(typeof acName!=='function') return; const base=acName; acName=function(k){ const n=base.apply(this, arguments); if(n) return n; try{ const r=S.st && r5().names[k]; return r ? `"${r}"` : n; }catch(_){ return n; } }; })();
 /* Hartwell's jet is the one you flew in Keys to the Jet */
 (function(){ const base=phonePush; phonePush=function(m){ try{ if(m && m.pid==='h1' && typeof m.text==='string' && storyAcNow('CR5')==='CJ4') m=Object.assign({}, m, {text:m.text.replace('the Vision Jet','the Citation')}); }catch(_){} return base.apply(this, [m, ...[].slice.call(arguments,1)]); }; })();
+/* "keep the cabin happy" needs a cabin: no comfort objective on cargo-only work, network runs or flights with Mari */
+GEN_JOB_STEPS.push(function comfortNeedsPax(st, L){ if(!Array.isArray(L)) return L; for(const j of L){ if(j && j.bonus && j.bonus.k==='comfort' && (!(j.pax>0) || j.network || j.lesson || j.arch==='checkout')) j.bonus={k:'butter', amt:j.bonus.amt, text:`Grease it: touch down under 150 fpm`, auto:'fpm'}; } return L; });
