@@ -208,7 +208,7 @@ document.head.insertAdjacentHTML('beforeend', `<style id="tbfit">
 .topbar.tb5 .cb-hud .cb-time{display:none!important}
 .topbar.tb6 .cb-brand{display:none!important}
 .topbar.tb7 .cb-hud{flex:1 1 auto!important;min-width:0!important;overflow:hidden;justify-content:flex-end}.topbar.tb7 .cb-hud .cb-ro{padding:0 5px!important}
-@media (max-width:520px){ .jgrid>*{min-width:0} .jgrid .jcard{overflow-wrap:anywhere} main select{max-width:100%} }
+@media (max-width:560px){ .jgrid>*,.grid-2>*,.ladder>*,.rung>*,.su-grid>*,.big-grid>*{min-width:0} .jgrid .jcard,.rung,.su-tile{overflow-wrap:anywhere} main select{max-width:100%} html.ckp .su-grid{grid-template-columns:minmax(0,1fr)!important} .b2-tabs{overflow-x:auto;scrollbar-width:none;max-width:100%}.b2-tabs::-webkit-scrollbar{display:none}.b2-tabs button{flex:none} .bigmode{overflow:hidden} }
 </style>`);
 /* "click again to confirm" buttons survive a re-render: the armed state lives in S, not on the button */
 (function(){ const SEL='[data-act="ng-start"],[data-act="slot-del"],[data-act="bk-restore"],[data-act="lic-off"],[data-act="hold-end"],[data-act="w-sell"],[data-ts="new"]';
