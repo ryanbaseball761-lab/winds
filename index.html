@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.101';
+const TW_VERSION = '0.99.102';
 
 /* ---------- live map ---------- */
 
@@ -4423,7 +4423,7 @@ Object.assign(AC.CJ4, {burn:1050, cruise:430}); Object.assign(AC.DHC6, {burn:620
 const P_ = a => pick(a);
 ARCH.push(
  {id:'vet',label:`Flying vet`,kind:'pax',w:4,cls:['ga','stol','hp','bush','turbo'],need:'PPL',pax:[1,1],cargo:[60,180],
-  story:c=>{const v=`Dr. ${P_(NAMES.last)}`; const pet=P_([`a racehorse with colic`,`a herd of goats with a mystery cough`,`a donkey that ate a fishing net`,`a sea turtle tangled in line`,`a farm full of sheep due for vaccines`]);return{title:`Vet call: ${c.to.isl}`,client:`${v}, veterinarian`,paras:[`${v} is the only large-animal vet for three islands, and today it's ${pet} on ${c.to.isl}. The kit takes up the back seat and smells faintly of iodine.`,`"I'll be two hours," the vet says, which always means four. A farmer will run the vet back on the evening ferry, so it's one way for you.`]}}},
+  story:c=>{const v=`Dr. ${P_(NAMES.last)}`; const pet=P_([`a racehorse with colic`,`a herd of goats with a mystery cough`,`a donkey that ate a fishing net`,`a sea turtle tangled in line`,`a farm full of sheep due for vaccines`]);return{title:`Vet call: ${c.to.isl}`,client:`${v}, veterinarian`,paras:[`${v} is the only large-animal vet for three islands, and today it's ${pet} on ${c.to.isl}. The kit is wedged in wherever it fits and smells faintly of iodine.`,`"I'll be two hours," the vet says, which always means four. A farmer will run the vet back on the evening ferry, so it's one way for you.`]}}},
  {id:'band',label:`Steel band gig`,kind:'pax',w:3,cls:['turbo','twin','bush'],need:'COMM',pax:[5,9],cargo:[300,700],
   story:c=>({title:`The band plays ${c.to.isl} tonight`,client:`The ${P_(['Silver Tide','Pan Royale','Harbour Lights','Moonsplash'])} Steel Orchestra`,paras:[`A steel orchestra has a festival slot on ${c.to.isl} tonight, and the ferry broke down with their pans already on the dock. The pans are big, light and fragile, and the players won't let them out of sight.`,`Weight is fine, but volume isn't: load carefully and keep the center of gravity in limits. The bandleader will tune the tenor pan the moment you're parked, whether you like it or not.`]})},
  {id:'surveyor',label:`Survey flight`,kind:'pax',w:3,cls:['ga','hp','stol','twin','turbo'],need:'COMM',pax:[1,2],cargo:[80,250],local:true,
@@ -5287,7 +5287,7 @@ const CRIME = [
  {id:'CW1',arc:'Clean Hands',title:`The Extra Box`,chars:['dez','mari'],req:{},from:'TNCM',to:'TQPF',ac:['C172','DA40','C152','G36'],pax:1,cargo:40,cargoLabel:`a taped box with no label`,time:'day',dep:540,wx:'trades',
   hook:`A short hop to Anguilla, and a box that isn't on the manifest.`,
   recap:`You flew Dez's unlabeled box to Anguilla. A man in a white pickup took it without a word, and Dez tried to pay you for it.`,
-  brief:[`Coral Wing Air is behind on its bills, and Mari has been sleeping in her office. Your job today is simple: fly Dez to Anguilla.`,`At the plane, Dez slides a taped-up box behind the rear seat. "Favor for a friend," he says. "It's not on the manifest. Don't make it weird." Your hands are slick on the yoke before you've even started the engine.`],
+  brief:[`Coral Wing Air is behind on its bills, and Mari has been sleeping in her office. Your job today is simple: fly Dez to Anguilla.`,`At the plane, Dez slides a taped-up box in behind the seats. "Favor for a friend," he says. "It's not on the manifest. Don't make it weird." Your hands are slick on the yoke before you've even started the engine.`],
   teach:[`Anguilla is about 10 nm north of Juliana. Climb to 2,500 ft and you'll see it straight ahead.`],
   out:{good:`A man in a white pickup is waiting by the fence. He takes the box, nods once and drives off. "See?" Dez grins. "Easy money."`,ok:`The man at the fence checks the box carefully before he takes it. "He's fussy," Dez shrugs. "Easy money."`,bad:`The box took a beating on that landing. The man at the fence opens it, checks inside and gives you a long look before he drives away.`},rep:{dez:4}},
  {id:'CR2',arc:'Clean Hands',title:`Cash Run`,chars:['dez'],req:{after:'CW1'},from:'TQPF',to:'TKPN',ac:['C172','DA40','C152','G36'],pax:0,cargo:30,cargoLabel:`a padlocked gym bag`,time:'day',dep:600,wx:'trades',
@@ -7038,6 +7038,7 @@ WHATS_NEW.unshift(['0.99.98','Bug fixes: towns read as towns in job titles and t
 WHATS_NEW.unshift(['0.99.99','Bug fixes: the load sheet adds up, checkouts and daytime network runs get the right flight banner, a regular client\'s first booking says "New client", the Pilot page and profile count airports the same way, weekly reports stop coming from Caribe Cargo after you leave, a negative flight total shows as −$ instead of +-$, and the island list uses normal place names.']);
 WHATS_NEW.unshift(['0.99.100','Story fixes: chapter 1 is a one-way trip to Anguilla (chapter 2 starts there), the Nevis broker no longer counts the money before you do, Halcón and the "somebody is watching" scene play after the Keys to the Jet landing instead of before it, every choice explains itself, and time-words follow how long you have actually played. Also: no jobs at the very edge of a plane\'s range, the mail run sticks to small islands, fuel-stop names read cleanly, and a few labels and plurals are fixed.']);
 WHATS_NEW.unshift(['0.99.101','Bug fixes: Ceiba is never called "Roosevelt Roads" in job titles, "Miami Intl in Miami" is gone, Keys to the Jet flown in the CJ4 names the Citation everywhere, The Rat in the Vision Jet has one engine, Vivienne\'s story adapts if Mari or Dez are gone, Dez stops texting once he\'s arrested, aircraft guides and a runway list are tidied, and a few lines that named the wrong plane or the wrong gender are fixed.']);
+WHATS_NEW.unshift(['0.99.102','Licensing: the Citation CJ4 has two engines, so it now needs the Multi-Engine rating like every other twin, and chapter 10 asks for that checkride first (the Pilot page explains the order). Also: no "rear seat" in the two-seat Cessna, and the vet\'s kit no longer takes a seat that isn\'t there.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -8844,7 +8845,7 @@ function pilotFold(h){ const t=tpl(h); const main=t.content.querySelector('main'
   return t.innerHTML; }
 /* the ratings the story needs, in order, with a Book button when one is ready */
 function storyLadderHTML(st){ const steps=LADDER.map(([r,u])=>{ const has=st.ratings[r]; const ready=!has && checkrideReady(st,r).ok; return `<div class="lad ${has?'has':ready?'ready':''}"><span class="lad-dot">${has?'✓':ready?'!':''}</span><b>${esc(RATINGS[r].n)}</b><small>${esc(u)}</small>${ready?(checkrideAircraft(st,r).length?`<button class="btn sm action" data-act="book-check" data-r="${r}">Book checkride · ${money(feeFor(st,r))}</button>`:`<a href="#" class="small" data-act="nav" data-v="hangar">Tick an aircraft for it in the Hangar</a>`):''}</div>`; }).join('<i class="lad-line"></i>');
-  return `<section class="panel ladder"><p class="label">Your path through the story</p><div class="lad-row">${steps}</div><p class="small muted" style="margin-top:8px">Real-world order: you start with a commercial license, add the instrument rating before the jet, and multi-engine before the airline license. The other ratings open up side work.</p></section>`; }
+  return `<section class="panel ladder"><p class="label">Your path through the story</p><div class="lad-row">${steps}</div><p class="small muted" style="margin-top:8px">Real-world order: you start with a commercial license, add the instrument rating before the jet, and multi-engine before anything with two engines: the Citation and the airliners. The other ratings open up side work.</p></section>`; }
 /* ===================== CUTSCENES =====================
    One engine plays every scene: prologues, aftermaths, decisions, recaps and endings.
      cutscene({shots, col, art, onEnd, rain})
@@ -14292,6 +14293,13 @@ function swapJet(t){ if(typeof t!=='string' || storyAcNow('CR5')!=='CJ4') return
   m.choice.opts.forEach(o=>{ let v=o.out; Object.defineProperty(o,'out',{configurable:true, enumerable:true, get(){ return fix(v); }, set(x){ v=x; }}); });
   ['good','ok','bad'].forEach(k=>{ try{ outDyn('CR11',k,(f,t)=>fix(t)); }catch(_){} }); }catch(_){} })();
 try{ briefDyn('CR14',(f,B)=>B.map(swapJet)); }catch(_){}
+/* real-world licensing: the CJ4 has two engines, so it needs the multi-engine rating as well as the jet type rating,
+   and the Citation chapter asks for it the way Keys to the Jet asks for the jet rating */
+(function(){ try{ if(AC.CJ4 && Array.isArray(AC.CJ4.req) && !AC.CJ4.req.includes('ME')) AC.CJ4.req=AC.CJ4.req.concat('ME');
+  const m=STORY.find(x=>x.id==='CR10'); if(m){ m.req=m.req||{}; m.req.ratings=[...new Set([...(m.req.ratings||[]),'ME'])]; }
+  if(typeof LADDER!=='undefined'){ const j=LADDER.find(x=>x[0]==='JET'), e=LADDER.find(x=>x[0]==='ME'); if(j) j[1]='Act 2 · the Vision Jet'; if(e) e[1]='Before the Citation · two engines'; } }catch(_){} })();
+/* until the multi-engine checkride is done, "The Citation" still shows the Citation it's about, not the Vision Jet */
+(function(){ if(typeof storyAircraft!=='function') return; const base=storyAircraft; storyAircraft=function(st, m){ const L=base.apply(this, arguments); try{ if(m && m.id==='CR10' && st && !st.ratings.ME && st.hangar && st.hangar.CJ4 && L[0]!=='CJ4') return ['CJ4'].concat(L.filter(k=>k!=='CJ4')); }catch(_){} return L; }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

@@ -398,3 +398,10 @@ function swapJet(t){ if(typeof t!=='string' || storyAcNow('CR5')!=='CJ4') return
   m.choice.opts.forEach(o=>{ let v=o.out; Object.defineProperty(o,'out',{configurable:true, enumerable:true, get(){ return fix(v); }, set(x){ v=x; }}); });
   ['good','ok','bad'].forEach(k=>{ try{ outDyn('CR11',k,(f,t)=>fix(t)); }catch(_){} }); }catch(_){} })();
 try{ briefDyn('CR14',(f,B)=>B.map(swapJet)); }catch(_){}
+/* real-world licensing: the CJ4 has two engines, so it needs the multi-engine rating as well as the jet type rating,
+   and the Citation chapter asks for it the way Keys to the Jet asks for the jet rating */
+(function(){ try{ if(AC.CJ4 && Array.isArray(AC.CJ4.req) && !AC.CJ4.req.includes('ME')) AC.CJ4.req=AC.CJ4.req.concat('ME');
+  const m=STORY.find(x=>x.id==='CR10'); if(m){ m.req=m.req||{}; m.req.ratings=[...new Set([...(m.req.ratings||[]),'ME'])]; }
+  if(typeof LADDER!=='undefined'){ const j=LADDER.find(x=>x[0]==='JET'), e=LADDER.find(x=>x[0]==='ME'); if(j) j[1]='Act 2 · the Vision Jet'; if(e) e[1]='Before the Citation · two engines'; } }catch(_){} })();
+/* until the multi-engine checkride is done, "The Citation" still shows the Citation it's about, not the Vision Jet */
+(function(){ if(typeof storyAircraft!=='function') return; const base=storyAircraft; storyAircraft=function(st, m){ const L=base.apply(this, arguments); try{ if(m && m.id==='CR10' && st && !st.ratings.ME && st.hangar && st.hangar.CJ4 && L[0]!=='CJ4') return ['CJ4'].concat(L.filter(k=>k!=='CJ4')); }catch(_){} return L; }; })();

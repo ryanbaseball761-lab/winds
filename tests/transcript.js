@@ -42,7 +42,7 @@ const log=await p.evaluate(async(PICK)=>{ const W=ms=>new Promise(r=>setTimeout(
       continue; }
     if(/Still needed:[^.]*hours flown here/.test((q('main')||{}).innerText||'') && (S.st.__hrs||0)<6){ S.st.__hrs=(S.st.__hrs||0)+1; S.st.minutes+=600; save(); T.push('TEST added 10 hours (bot flies no jobs)'); continue; }
     const op=[...document.querySelectorAll('main [data-act="nav"][data-v="pilot"]')][0]; if(op && !S.st.__opn && !/Still needed/.test((q('main')||{}).innerText||'')){ S.st.__opn=1; op.click(); await W(400); const bc=q('[data-act="book-check"]'); if(bc){ T.push('TEST booked checkride via Pilot page'); bc.click(); await W(400); await clickCuts(); S.st.__opn=0; continue; } }
-    if(crime(S.st).heat>=80 && !S.st.__cooled){ S.st.__cooled=1; crime(S.st).heat=60; save(); T.push('TEST cooled Heat to 60'); continue; }
+    if(crime(S.st).heat>=80 && (S.st.__cooled||0)<3){ S.st.__cooled=(S.st.__cooled||0)+1; crime(S.st).heat=60; save(); T.push('TEST cooled Heat to 60'); continue; }
     L.push('stuck: '+(q('main')||{}).innerText.slice(0,200).replace(/\s+/g,' ')); break; }
   // duplicates
   const bySig={}; cuts.forEach(c=>{ (bySig[c.sig]=bySig[c.sig]||[]).push(c); });
