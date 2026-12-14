@@ -4151,7 +4151,7 @@ function bigInner(){
   const eta = live && !s.motion.onGround && pr.togo!=null ? Math.round(pr.togo/Math.max(s.motion.gs,1)*60) : null;
   return `<div class="big-top"><span>${esc(a.job.from)} → ${esc(a.job.local?a.job.from:a.job.to)} · ${esc(AC[a.job.ac].n)}</span><span class="big-ph">${esc(ph.n)}</span></div>
     ${c?`<div class="big-call">${esc(c.who)}: ${esc(c.text)}</div>`:''}
-    <div class="big-grid">${live? T('IAS',s.motion.ias,'kt')+T('ALT',(s.position.altFt||0).toLocaleString(),'ft')+T('V/S',(s.motion.vsFpm>0?'+':'')+s.motion.vsFpm,'fpm',s.motion.vsFpm<-1000?'warn':'')+T('HDG',String(s.position.hdg||0).padStart(3,'0')+'°','')+T('TO GO',pr.togo!=null?Math.round(pr.togo):'—','nm')+T('ETA',eta!=null?eta:'—','min')
+    <div class="big-grid">${live? T('IAS',Math.round(s.motion.ias||0),'kt')+T('ALT',Math.round(s.position.altFt||0).toLocaleString(),'ft')+T('V/S',(s.motion.vsFpm>0?'+':'')+Math.round(s.motion.vsFpm||0),'fpm',s.motion.vsFpm<-1000?'warn':'')+T('HDG',String(Math.round(((+s.position.hdg||0)%360+360)%360)%360).padStart(3,'0')+'°','')+T('TO GO',pr.togo!=null?Math.round(pr.togo):'—','nm')+T('ETA',eta!=null?eta:'—','min')
       : `<p class="big-empty">Waiting for MSFS…</p>`}</div>
     <div class="big-bar"><i style="width:${pr.pct==null?0:pr.pct.toFixed(1)}%"></i></div>
     <p class="big-hint">Press Esc or tap anywhere to close</p>`;

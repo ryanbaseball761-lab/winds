@@ -31,7 +31,7 @@ for(const [name,fn] of Object.entries(CASES)){
   await p.goto('file://'+ROOT+'/index.html'); await p.evaluate(([t,es])=>{ localStorage.clear(); if(es) localStorage.setItem('tw.lang','es'); if(t!=null) localStorage.setItem('tradewinds.career.v1',t); },[text,!!process.env.ES]); await p.reload(); await p.waitForTimeout(1500);
   const r=await p.evaluate(async(name)=>{ const Wt=ms=>new Promise(r=>setTimeout(r,ms)); const issues=[];
     const clean=()=>document.querySelectorAll('.cut,.title-screen,.lic-overlay,.tw-sheet-bg').forEach(e=>e.remove());
-    const scan=tag=>{ document.querySelectorAll('details').forEach(d=>d.open=true); const t=document.body.innerText; const m=t.match(/.{0,40}(\bundefined\b|\bNaN\b|\bInfinity\b|\[object [A-Za-z]+\]|\$-|-\$-|\d\.?\d*e\+\d+).{0,40}/); if(m) issues.push(tag+': '+m[0].replace(/\s+/g,' '));
+    const scan=tag=>{ document.querySelectorAll('details').forEach(d=>d.open=true); const t=document.body.innerText; const m=t.match(/.{0,40}(\bundefined\b|\bNaN\b|\bInfinity\b|\[object [A-Za-z]+\]|\$-|-\$-|\d\.?\d*e\+\d+|\d\.\d{6,}).{0,40}/); if(m) issues.push(tag+': '+m[0].replace(/\s+/g,' '));
       try{ const E=JSON.parse(localStorage.getItem('tw.errors')||'[]'); for(const e of E.slice(window.__errSeen||0)) issues.push(tag+': the game logged an error: '+e.msg); window.__errSeen=E.length; }catch(_){}
       if(document.documentElement.scrollWidth>innerWidth+1) issues.push(tag+': page wider than the window ('+document.documentElement.scrollWidth+'px)'); };
     clean(); if(!S.st){ scan('start screen'); return issues; } S._title=false;
