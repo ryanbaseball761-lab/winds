@@ -64,9 +64,9 @@ function boardingPass(st, job, p, a, started, mins, ai){
       ${job.kind==='story' ? '' : `<p class="label" style="margin-top:12px">${esc(job.label)}${job.client?` · ${esc(job.client)}`:''}</p>
       <h1 class="pass-title">${esc(ai?.headline || job.title)}</h1>`}
       <div class="pass-route">
-        <div><div class="code">${esc(job.from)}</div><div class="city">${esc(from.isl)}</div></div>
+        <div><div class="code">${esc(job.from)}</div><div class="city">${esc(placeName(job.from))}</div></div>
         ${passPlane()}
-        <div style="text-align:right"><div class="code">${job.local?'↺':esc(job.to)}</div><div class="city">${job.local?'Local flight':esc(to.isl)}</div></div>
+        <div style="text-align:right"><div class="code">${job.local?'↺':esc(job.to)}</div><div class="city">${job.local?'Local flight':esc(placeName(job.to))}</div></div>
       </div>
       <div class="pass-fields">
         <div><span>Flight</span><b class="mono">${esc(flightNo(job))}</b></div>
@@ -108,7 +108,7 @@ function preflightHTML(job){
   const rwBig = R.dep && !R.dep.water ? `<div class="su-rw"><span><small>Take off</small><b class="mono">${esc(R.dep.rw)}</b></span>${R.arr?`<i>→</i><span><small>Land</small><b class="mono">${landRw}</b></span>`:''}</div>` : `<div class="su-rw"><span><b>Into the wind</b></span></div>`;
   const tiles = [
     tile('', '🅿','1. Spawn here', `<b>${esc(park.spot?park.spot.name:((t=>t.charAt(0).toUpperCase()+t.slice(1))(park.text.split(' parking')[0]||'GA ramp')))}</b><p class="tiny">${esc(park.text)}</p>`, park.spot && live && S.sim.position && distNm({lat:S.sim.position.lat,lon:S.sim.position.lon},AP[job.from])<3 && S.sim.motion && S.sim.motion.gs<1 ? `<button class="btn" data-act="park-move">Move me there</button>`:''),
-    (AC[job.ac]&&AC[job.ac].fuel==='elec') ? tile('todo','🔋','2. Battery &amp; weight', `<b>Battery at 100%</b><p class="tiny">Charge to full before you load in. Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.</p>`, '') : tile(fuel&&fuel.ok?'ok':'todo','⛽','2. Fuel &amp; weight', `<b>${Number(fuelGal).toLocaleString()} gal of fuel</b><p class="tiny">${fuel?esc(fuel.t):'At least '+p.gal+' gal: the trip plus a '+(p.reserveMin||30)+'-minute reserve'}. Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.</p>`, live?`<button class="btn primary" data-act="pf-load" ${S.loading?'disabled':''}>${S.loading?'Loading…':'Load into MSFS'}</button>`:`<span class="tiny muted">Set in the MSFS fuel &amp; payload menu</span>`),
+    (AC[job.ac]&&AC[job.ac].fuel==='elec') ? tile('todo','🔋','2. Battery &amp; weight', `<b>Battery at 100%</b><p class="tiny">Charge to full before you load in. Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.</p>`, '') : tile(fuel&&fuel.ok?'ok':'todo','⛽','2. Fuel &amp; weight', `<b>${Number(fuelGal).toLocaleString()} gal of fuel</b><p class="tiny">${fuel?esc(fuel.t):'At least '+Number(p.gal).toLocaleString()+' gal: the trip plus a '+(p.reserveMin||30)+'-minute reserve'}. Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.</p>`, live?`<button class="btn primary" data-act="pf-load" ${S.loading?'disabled':''}>${S.loading?'Loading…':'Load into MSFS'}</button>`:`<span class="tiny muted">Set in the MSFS fuel &amp; payload menu</span>`),
     tile(time? (time.ok?'ok':'todo') : '', '🕙','3. Time of day', `<b>${hhmm(job.dep)} local</b><p class="tiny">${time?esc(time.t):'Set this time in MSFS before you load in.'}</p>`, time&&!time.ok&&time.act?`<button class="btn primary" data-act="${time.act}">${esc(time.actLabel)}</button>`:''),
     tile('rw','🛫','4. Runways', `${rwBig}<p class="tiny">Wind ${pad3(wx.dir)}° at ${wx.spd}${wx.gust?'G'+wx.gust:''} kt · ${R.arr&&R.dep&&!R.dep.water&&!R.arr.water&&R.arr.rw?`takeoff ${esc(R.dep.rw)}: ${esc(windTxt(R.dep))} · landing ${esc(R.arr.rw)}: ${esc(windTxt(R.arr))}`:esc(windTxt(R.dep))}${(R.dep&&R.dep.over)||(R.arr&&R.arr.over)?' · <b class="bad-t">over this aircraft\'s crosswind limit</b>':''}</p>${ils?`<p class="small" style="margin-top:6px"><b>Approach: ILS ${ils}</b>, RNAV ${ils} as backup</p>`:''}`, ''),
     tile(wxc&&wxc.ok?'ok':'', '☁','5. Weather', `<b>${esc(wx.n)}</b><p class="tiny">${wxc?esc(wxc.ok?wxc.t:'MSFS can\'t be changed by add-ons. Use Live weather in MSFS and the briefing matches it.'):'Generated for this flight.'}</p>`, wxc&&wxc.act?`<button class="btn" data-act="${wxc.act}">${esc(wxc.actLabel)}</button>`:'')
@@ -220,7 +220,7 @@ function briefingGrid(st, job, p, withBriefing, noTasks){
           <dt>Distance</dt><dd>${Number(p.dist).toLocaleString()} nm${job.local?' (suggested loop)':''}</dd>
           ${p.hdg!=null?`<dt>Course</dt><dd>${pad3(p.hdg)}° true</dd>`:''}
           <dt>Planned time</dt><dd>${durTxt(p.est)} block</dd>
-          <dt>Alternate</dt><dd>${p.altCode?`${esc(p.altCode)}, ${esc(AP[p.altCode].isl)} (${Number(p.altNm).toLocaleString()} nm)`:'—'}</dd>
+          <dt>Alternate</dt><dd>${p.altCode?`${esc(p.altCode)}, ${esc(placeName(p.altCode))} (${Number(p.altNm).toLocaleString()} nm)`:'—'}</dd>
           <dt>Rules</dt><dd>${p.ifr?'IFR':'VFR'}${isNight(job.dep)?' · night':''}</dd>
           <dt>Pay</dt><dd>${job.kind==='check'?'Checkride (no pay)':job.company?`${money(Math.round(job.pay*2.6))} revenue, ${money(a.op)}/h operating cost`:money(job.pay)+' (scaled by your grade)'}</dd>
         </dl>
@@ -231,7 +231,7 @@ function briefingGrid(st, job, p, withBriefing, noTasks){
         <p class="small mono">${esc(a.v)}</p>
         <p class="small muted">${a.pax} pax · ${a.cruise} kt · ${a.range.toLocaleString()} nm range · needs ${a.rwy.toLocaleString()} ft runway</p>
       </section>
-      ${job.local?'':`<section class="panel stack"><h3>${esc(to.n)}</h3><p class="small muted">${esc(to.isl)} · ${esc(COUNTRY[to.c])}</p><p class="small">${esc(to.note)}</p>${to.rw?`<p class="small mono">${to.rw.map(r=>`${r[0]} · ${r[1].toLocaleString()} ft`).join(' / ')}</p>`:''}</section>`}
+      ${job.local?'':`<section class="panel stack"><h3>${esc(to.n)}</h3><p class="small muted">${esc(placeName(job.to))} · ${esc(COUNTRY[to.c])}</p><p class="small">${esc(to.note)}</p>${to.rw?`<p class="small mono">${to.rw.map(r=>`${r[0]} · ${r[1].toLocaleString()} ft`).join(' / ')}</p>`:''}</section>`}
      </aside>
     </div>`;
 }

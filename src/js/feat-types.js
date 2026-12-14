@@ -124,7 +124,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 </style>`);
 /* a new plane in the next chapter gets a pointer to its guide */
 AFTER_RENDER.push(function guideOnStory(){ const st=S.st; if(!st || S.view!=='story' || (S.storyTab&&S.storyTab!=='chapter')) return; const m=document.querySelector('main'); if(!m || m.querySelector('.tg-story')) return; const nx=mainChapters().find(c=>!st.story.done[c.id]); const k=nx&&nx.ac&&nx.ac[0]; if(!k||!AC[k]||(st.log||[]).some(l=>l.ac===k)) return;
-  const go=m.querySelector('[data-act="story-go"], [data-act="accept-story"]'); const h=`<p class="tg-story small" style="margin:10px 0 0">New plane in this chapter. <button class="btn sm ghost" data-act="tg-open" data-k="${k}">How to fly the ${esc(AC[k].n)}</button></p>`; if(go) go.parentElement.insertAdjacentHTML('afterend',h); });
+  const go=m.querySelector(`[data-act="story-go"][data-id="${nx.id}"], [data-act="accept-story"][data-id="${nx.id}"]`); const h=`<p class="tg-story small" style="margin:10px 0 0">New plane in this chapter. <button class="btn sm ghost" data-act="tg-open" data-k="${k}">How to fly the ${esc(AC[k].n)}</button></p>`; if(go) go.parentElement.insertAdjacentHTML('afterend',h); });
 /* types that used to borrow a guide that didn't fit them (the A330 got the 747's four engines, the DC-3 got the DA62's diesels,
    the Goose got the little ICON A5) */
 Object.assign(TYPE_GUIDES, {

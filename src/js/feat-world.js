@@ -248,7 +248,7 @@ AFTER_RESULT.push(function worldAfterFlight(st, job, f, res, was){ if(job.practi
   if(res.crash) islBump(isl,-6);
   else { const g=res.grade; islBump(isl, g==='A'?3:g==='B'?2:g==='C'?1:g==='F'?-2:0); if(job.network) islBump(isl,-4);
     if(o && o.notes.some(n=>/^Customs searched|^BUSTED/.test(n))) islBump(isl,-12); }
-  const v=islRep(isl), before=v-(res.crash?-6:0); if(o && Math.abs(v)>=12 && !st._islSaid?.[isl]){ st._islSaid=st._islSaid||{}; st._islSaid[isl]=1; { const nm=String(isl).replace(/^.*\((.*)\)$/,'$1'); o.notes.push(v>0?`${nm} knows you now. Work there pays a little better.`:`People in ${nm} have started watching you. Work there pays less.`); } }
+  const v=islRep(isl), before=v-(res.crash?-6:0); if(o && Math.abs(v)>=12 && !st._islSaid?.[isl]){ st._islSaid=st._islSaid||{}; st._islSaid[isl]=1; { const nm=islSay(isl); o.notes.push(v>0?`${nm} knows you now. Work there pays a little better.`:`People in ${nm} have started watching you. Work there pays less.`); } }
   // contacts
   if(job.contact){ const w=twW(); w.contacts[job.contact]=(w.contacts[job.contact]||0)+1; const k=CONTACTS.find(x=>x.id===job.contact); if(k && o) o.notes.push(`${k.n} will remember this.`); }
   // the market
@@ -399,7 +399,7 @@ const BUSH_RUNS = {
 };
 function bushJob(st){ const acs=eligibleAircraft(st).filter(k=>['stol','bush'].includes(AC[k].cls)); if(!acs.length) return null; const acId=acs[Math.floor(Math.random()*acs.length)], a=AC[acId];
   const dests=BUSH_STRIPS.filter(k=>k!==st.loc && AP[k] && apOk(st,k,acId) && distNm(AP[st.loc],AP[k])<=Math.min(160,(a.range||300)*0.75)); if(!dests.length) return null;
-  const to=dests[Math.floor(Math.random()*dests.length)], len=Math.max(...AP[to].rw.map(r=>r[1])), R=BUSH_RUNS[to]||{t:`Supplies for ${AP[to].isl}`, c:`${(typeof shortPlace==='function'?shortPlace(to):AP[to].isl)} general store`, p:`Whatever the ferry couldn't take this week.`};
+  const to=dests[Math.floor(Math.random()*dests.length)], len=Math.max(...AP[to].rw.map(r=>r[1])), R=BUSH_RUNS[to]||{t:`Supplies for ${placeName(to)}`, c:`${(typeof shortPlace==='function'?shortPlace(to):AP[to].isl)} general store`, p:`Whatever the ferry couldn't take this week.`};
   const dep=Math.round((st.clock+20+Math.floor(Math.random()*180))/5)*5;
   const job={ id:uid(), kind:'gen', arch:'bush', label:'Bush run', cat:'cargo', bush:true, from:st.loc, to, local:false, tourNm:0, ac:acId, pax:0, cargo:200+Math.floor(Math.random()*5)*60, dep:Math.max(dep, isNight(dep)?st.clock+20:dep), wx:genWx(st,to,null,dep), urgent:false, vip:false, airline:false, company:false };
   let p=plan(job); if(p.over>0){ job.cargo=Math.max(60, job.cargo-p.over-20); p=plan(job); } if(p.over>0 || !p.range) return null;
