@@ -45,7 +45,7 @@ function mapView(){
       <aside class="panel stack">
         <p class="label">${esc(COUNTRY[s.c])} · ${esc(REGIONS[s.r].name)}</p>
         <h2>${esc(s.n)}</h2>
-        <p class="muted small">${esc(s.isl)} · ${esc(sel)}${s.water?'':` · ${s.el} ft`}${sel!==st.loc?` · ${Math.round(d)} nm from you`:' · you are here'}</p>
+        <p class="muted small">${esc(s.isl)} · ${esc(sel)}${s.water?'':` · ${Number(s.el).toLocaleString()} ft`}${sel!==st.loc?` · ${Number(Math.round(d)).toLocaleString()} nm from you`:' · you are here'}</p>
         <p class="small">${esc(s.note)}</p>
         ${s.rw?`<p class="small mono">${s.rw.map(r=>`${r[0]} · ${r[1].toLocaleString()} ft`).join(' / ')}</p>`:''}
         ${s.q?`<p class="small">${st.ratings[s.q]?'<span class="chip good">Qualified</span>':`<span class="chip warn">Needs ${esc(RATINGS[s.q].n)}</span>`}</p>`:''}
@@ -66,7 +66,7 @@ function mapLiveSvg(X,Y){ const L=liveFlightInfo(); if(!L) return '';
   const px=X(L.pos.lon), py=Y(L.pos.lat);
   return path+`<g class="liveplane" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${L.hdg||0})"><circle r="16" class="halo"/><path d="M0 -12 L3 -3 L12 2 L12 4 L3 2 L2 9 L5 11 L5 12 L0 11 L-5 12 L-5 11 L-2 9 L-3 2 L-12 4 L-12 2 L-3 -3Z"/></g>`; }
 function mapLiveBox(){ const L=liveFlightInfo(); if(!L) return '';
-  return `<div class="livebox"><span class="dot-live"></span><b>Live</b><span>${esc(L.job.from)} → ${esc(L.job.local?L.job.from:L.job.to)}</span><span class="mono">${Math.round(L.togo)} nm to go</span>${L.eta!=null?`<span class="mono">ETA ${L.eta} min</span>`:''}<span class="mono">${L.gs} kt · ${L.alt.toLocaleString()} ft</span></div>`; }
+  return `<div class="livebox"><span class="dot-live"></span><b>Live</b><span>${esc(L.job.from)} → ${esc(L.job.local?L.job.from:L.job.to)}</span><span class="mono">${Number(Math.round(L.togo)).toLocaleString()} nm to go</span>${L.eta!=null?`<span class="mono">ETA ${L.eta} min</span>`:''}<span class="mono">${L.gs} kt · ${L.alt.toLocaleString()} ft</span></div>`; }
 
 /* the story so far as dashed lines, and the next chapter in red */
 function mapStorySvg(st,X,Y){ const MC=mainChapters(); let g='<g class="story-lines">';

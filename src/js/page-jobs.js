@@ -12,14 +12,14 @@ function canAcceptJob(st, job){ return !st.active && !(dutyAfter(st, job) > DUTY
 function stripHTML(st, job, opts={}){
   const extra = opts.extra||'';
   const a=AC[job.ac]; const p=plan(job); const kd=jobKind(job);
-  const load = job.pax ? `${job.pax} pax${job.cargo?` · ${job.cargo} lb`:''}` : job.cargo ? `${job.cargo} lb cargo` : 'Ferry, empty';
+  const load = job.pax ? `${job.pax} pax${job.cargo?` · ${Number(job.cargo).toLocaleString()} lb`:''}` : job.cargo ? `${Number(job.cargo).toLocaleString()} lb cargo` : 'Ferry, empty';
   const payTxt = job.kind==='check' ? 'Checkride' : job.company ? money(Math.round(job.pay*2.6 - a.op*job.est/60)) : money(job.pay);
   const payLbl = job.kind==='check' ? '' : job.company ? 'est. profit' : 'pay';
   const btn = opts.btn!==undefined ? opts.btn : (st.active ? `<button class="btn sm" disabled>Flight booked</button>` : !canAcceptJob(st, job) ? (wxBlocked(st,job)?`<span class="chip warn" title="Expert: instrument weather needs an Instrument Rating">IFR, needs Instrument Rating</span>`:`<span class="chip warn">Over duty limit</span>`) : `<button class="btn primary jc-go" data-act="accept" data-id="${job.id}">Accept ${ICO_PLANE}</button>`);
   const from = AP[job.from], to = job.mystery ? null : AP[job.to];
   const toCode = job.mystery ? '????' : job.local ? job.from : job.to;
   const toName = job.mystery ? 'Sealed destination' : job.local ? 'Local flight' : to.isl.replace(/\s*\(.*\)/,'');
-  const dist = job.mystery ? '' : job.local ? `${p.dist} nm loop` : `${p.dist} nm`;
+  const dist = job.mystery ? '' : job.local ? `${Number(p.dist).toLocaleString()} nm loop` : `${Number(p.dist).toLocaleString()} nm`;
   const w = job.wx;
   const wxHTML = job.mystery
     ? `<span class="jc-wx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z"/></svg>${job.celeb?'Rumor: someone famous':job.aiGen?'A very odd booking':'Sealed until you accept'}</span>`
@@ -101,7 +101,7 @@ function boardView(){
     ${list}
     ${jobs.length>lim?`<button class="btn ghost calm-showmore" data-act="all-jobs">Show all ${jobs.length} jobs</button>`:''}
     <div class="b2-foot">
-      <details class="panel b2-more"><summary>Travel as a passenger</summary><div class="stack" style="margin-top:10px"><label class="field"><span class="sr">Destination</span><select id="travel-to">${dests.map(k=>`<option value="${k}" ${k===tv?'selected':''}>${r4().fav[k]?'★ ':''}${esc(placeName(k).replace(/, .*$/,''))}${dests.some(x=>x!==k && placeName(x).replace(/, .*$/,'')===placeName(k).replace(/, .*$/,''))?' ('+esc(AP[k].n)+')':''} · ${k} · ${Math.round(distNm(AP[st.loc],AP[k]))} nm</option>`).join('')}</select></label><button class="btn sm ghost" data-act="ap-fav" data-k="${tv||''}">${tv&&r4().fav[tv]?'★ Favorite':'☆ Make favorite'}</button>${dh?`<p class="small mono">${dh.d} nm · ${dh.cost?money(dh.cost):'free'} · ~${durTxt(dh.min)}</p>`:''}<button class="btn" data-act="deadhead" data-to="${tv||''}" ${st.active||!dh||st.cash<dh.cost?'disabled':''}>Book the seat</button></div></details>
+      <details class="panel b2-more"><summary>Travel as a passenger</summary><div class="stack" style="margin-top:10px"><label class="field"><span class="sr">Destination</span><select id="travel-to">${dests.map(k=>`<option value="${k}" ${k===tv?'selected':''}>${r4().fav[k]?'★ ':''}${esc(placeName(k).replace(/, .*$/,''))}${dests.some(x=>x!==k && placeName(x).replace(/, .*$/,'')===placeName(k).replace(/, .*$/,''))?' ('+esc(AP[k].n)+')':''} · ${k} · ${Number(Math.round(distNm(AP[st.loc],AP[k]))).toLocaleString()} nm</option>`).join('')}</select></label><button class="btn sm ghost" data-act="ap-fav" data-k="${tv||''}">${tv&&r4().fav[tv]?'★ Favorite':'☆ Make favorite'}</button>${dh?`<p class="small mono">${Number(dh.d).toLocaleString()} nm · ${dh.cost?money(dh.cost):'free'} · ~${durTxt(dh.min)}</p>`:''}<button class="btn" data-act="deadhead" data-to="${tv||''}" ${st.active||!dh||st.cash<dh.cost?'disabled':''}>Book the seat</button></div></details>
       <details class="panel b2-more"><summary>Practice and testing</summary><div class="stack" style="margin-top:10px"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm ${testing?'action':''}" data-act="test-session">${testing?'End test session · restore my real career':'Start a test session'}</button><span class="tiny muted">${testing?'Anything you do now is thrown away when you end the session.':''}</span></div><button class="btn sm" data-act="practice" ${st.active?'disabled':''}>Practice landing (no pay, just a grade)</button><label class="row"><input type="checkbox" data-act="calm-test" ${testMode()?'checked':''}> Calm test mode <span class="tiny muted">(no sealed orders or urgent jobs)</span></label></div></details>
     </div></main>`;
 }

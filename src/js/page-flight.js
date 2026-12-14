@@ -73,7 +73,7 @@ function boardingPass(st, job, p, a, started, mins, ai){
         <div><span>Departs</span><b class="mono">${job.kind==="story" ? ({dawn:"At dawn",day:"Daylight",dusk:"At dusk",sunset:"At sunset",night:"At night"}[(STORY.find(x=>x.id===job.story)||{}).time]||"When ready") : (job.dep<=(st.clock||0) ? "Now" : hhmm(job.dep))}</b></div>
         <div><span>Block</span><b class="mono">${durTxt(p.est)}</b></div>
         <div><span>Aircraft</span><b>${esc(a.n.replace(/^(Cessna|Beechcraft|Diamond|CubCrafters|Zlin|ICON|de Havilland Canada|Grumman|Pilatus|Daher|Douglas|Cirrus|Airbus|Boeing|Heart Aerospace)\s/,''))}</b></div>
-        <div><span>Distance</span><b class="mono">${p.dist} nm</b></div>
+        <div><span>Distance</span><b class="mono">${Number(p.dist).toLocaleString()} nm</b></div>
         <div><span>Pay</span><b class="mono">${job.kind==='check'?'—':money(job.pay)}</b></div>
       </div>
       <div class="row" style="margin-top:14px">
@@ -108,7 +108,7 @@ function preflightHTML(job){
   const rwBig = R.dep && !R.dep.water ? `<div class="su-rw"><span><small>Take off</small><b class="mono">${esc(R.dep.rw)}</b></span>${R.arr?`<i>→</i><span><small>Land</small><b class="mono">${landRw}</b></span>`:''}</div>` : `<div class="su-rw"><span><b>Into the wind</b></span></div>`;
   const tiles = [
     tile('', '🅿','1. Spawn here', `<b>${esc(park.spot?park.spot.name:((t=>t.charAt(0).toUpperCase()+t.slice(1))(park.text.split(' parking')[0]||'GA ramp')))}</b><p class="tiny">${esc(park.text)}</p>`, park.spot && live && S.sim.position && distNm({lat:S.sim.position.lat,lon:S.sim.position.lon},AP[job.from])<3 && S.sim.motion && S.sim.motion.gs<1 ? `<button class="btn" data-act="park-move">Move me there</button>`:''),
-    (AC[job.ac]&&AC[job.ac].fuel==='elec') ? tile('todo','🔋','2. Battery &amp; weight', `<b>Battery at 100%</b><p class="tiny">Charge to full before you load in. Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.</p>`, '') : tile(fuel&&fuel.ok?'ok':'todo','⛽','2. Fuel &amp; weight', `<b>${fuelGal} gal of fuel</b><p class="tiny">${fuel?esc(fuel.t):'At least '+p.gal+' gal: the trip plus a '+(p.reserveMin||30)+'-minute reserve'}. Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.</p>`, live?`<button class="btn primary" data-act="pf-load" ${S.loading?'disabled':''}>${S.loading?'Loading…':'Load into MSFS'}</button>`:`<span class="tiny muted">Set in the MSFS fuel &amp; payload menu</span>`),
+    (AC[job.ac]&&AC[job.ac].fuel==='elec') ? tile('todo','🔋','2. Battery &amp; weight', `<b>Battery at 100%</b><p class="tiny">Charge to full before you load in. Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.</p>`, '') : tile(fuel&&fuel.ok?'ok':'todo','⛽','2. Fuel &amp; weight', `<b>${Number(fuelGal).toLocaleString()} gal of fuel</b><p class="tiny">${fuel?esc(fuel.t):'At least '+p.gal+' gal: the trip plus a '+(p.reserveMin||30)+'-minute reserve'}. Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.</p>`, live?`<button class="btn primary" data-act="pf-load" ${S.loading?'disabled':''}>${S.loading?'Loading…':'Load into MSFS'}</button>`:`<span class="tiny muted">Set in the MSFS fuel &amp; payload menu</span>`),
     tile(time? (time.ok?'ok':'todo') : '', '🕙','3. Time of day', `<b>${hhmm(job.dep)} local</b><p class="tiny">${time?esc(time.t):'Set this time in MSFS before you load in.'}</p>`, time&&!time.ok&&time.act?`<button class="btn primary" data-act="${time.act}">${esc(time.actLabel)}</button>`:''),
     tile('rw','🛫','4. Runways', `${rwBig}<p class="tiny">Wind ${pad3(wx.dir)}° at ${wx.spd}${wx.gust?'G'+wx.gust:''} kt · ${R.arr&&R.dep&&!R.dep.water&&!R.arr.water&&R.arr.rw?`takeoff ${esc(R.dep.rw)}: ${esc(windTxt(R.dep))} · landing ${esc(R.arr.rw)}: ${esc(windTxt(R.arr))}`:esc(windTxt(R.dep))}${(R.dep&&R.dep.over)||(R.arr&&R.arr.over)?' · <b class="bad-t">over this aircraft\'s crosswind limit</b>':''}</p>${ils?`<p class="small" style="margin-top:6px"><b>Approach: ILS ${ils}</b>, RNAV ${ils} as backup</p>`:''}`, ''),
     tile(wxc&&wxc.ok?'ok':'', '☁','5. Weather', `<b>${esc(wx.n)}</b><p class="tiny">${wxc?esc(wxc.ok?wxc.t:'MSFS can\'t be changed by add-ons. Use Live weather in MSFS and the briefing matches it.'):'Generated for this flight.'}</p>`, wxc&&wxc.act?`<button class="btn" data-act="${wxc.act}">${esc(wxc.actLabel)}</button>`:'')
@@ -179,7 +179,7 @@ function briefingGrid(st, job, p, withBriefing, noTasks){
   ];
   const fuelRows = a.fuel==='elec' ? [['Energy', `Battery-electric with hybrid reserve. Leave with at least 20% battery for reserve.`]] : [
     ['Trip', `${p.tripLb.toLocaleString()} lb`],['Contingency 10%', `${p.contLb.toLocaleString()} lb`],[`Reserve (${p.reserveMin} min)`, `${p.resLb.toLocaleString()} lb`],
-    ...(p.altLb?[[`Alternate ${p.altCode} (${p.altNm} nm)`, `${p.altLb.toLocaleString()} lb`]]:[]),['Taxi', `${Math.round(a.burn*0.08).toLocaleString()} lb`],
+    ...(p.altLb?[[`Alternate ${p.altCode} (${Number(p.altNm).toLocaleString()} nm)`, `${p.altLb.toLocaleString()} lb`]]:[]),['Taxi', `${Math.round(a.burn*0.08).toLocaleString()} lb`],
     ['Minimum fuel', `<b>${p.fuelLb.toLocaleString()} lb</b> (${p.gal.toLocaleString()} US gal ${a.fuel==='avgas'?'avgas':'Jet-A'})${['airliner','widebody'].includes(a.cls)?` · ${Math.round(p.fuelLb/2.2046).toLocaleString()} kg`:''}`]];
   return `<div class="grid-2">
      <div class="stack">
@@ -209,7 +209,7 @@ function briefingGrid(st, job, p, withBriefing, noTasks){
           <div><p class="label">Load sheet</p><dl class="kv" style="margin-top:6px">${loadRows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div>
           <div><p class="label">Fuel plan</p><dl class="kv" style="margin-top:6px">${fuelRows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div>
         </div>
-        <p class="small">Takeoff weight check: payload ${a.fuel==='elec'?'':'+ fuel '}= ${p.total.toLocaleString()} lb of ${p.useful.toLocaleString()} lb useful load. ${p.over>0?`<b style="color:var(--bad)">Over by ${p.over} lb.</b>`:`<span style="color:var(--good)">Within limits.</span>`}</p>
+        <p class="small">Takeoff weight check: payload ${a.fuel==='elec'?'':'+ fuel '}= ${p.total.toLocaleString()} lb of ${p.useful.toLocaleString()} lb useful load. ${p.over>0?`<b style="color:var(--bad)">Over by ${Number(p.over).toLocaleString()} lb.</b>`:`<span style="color:var(--good)">Within limits.</span>`}</p>
       </section>
      </div>
      <aside class="stack">
@@ -217,10 +217,10 @@ function briefingGrid(st, job, p, withBriefing, noTasks){
       <section class="panel stack">
         <h3>Route</h3>
         <dl class="kv">
-          <dt>Distance</dt><dd>${p.dist} nm${job.local?' (suggested loop)':''}</dd>
+          <dt>Distance</dt><dd>${Number(p.dist).toLocaleString()} nm${job.local?' (suggested loop)':''}</dd>
           ${p.hdg!=null?`<dt>Course</dt><dd>${pad3(p.hdg)}° true</dd>`:''}
           <dt>Planned time</dt><dd>${durTxt(p.est)} block</dd>
-          <dt>Alternate</dt><dd>${p.altCode?`${esc(p.altCode)}, ${esc(AP[p.altCode].isl)} (${p.altNm} nm)`:'—'}</dd>
+          <dt>Alternate</dt><dd>${p.altCode?`${esc(p.altCode)}, ${esc(AP[p.altCode].isl)} (${Number(p.altNm).toLocaleString()} nm)`:'—'}</dd>
           <dt>Rules</dt><dd>${p.ifr?'IFR':'VFR'}${isNight(job.dep)?' · night':''}</dd>
           <dt>Pay</dt><dd>${job.kind==='check'?'Checkride (no pay)':job.company?`${money(Math.round(job.pay*2.6))} revenue, ${money(a.op)}/h operating cost`:money(job.pay)+' (scaled by your grade)'}</dd>
         </dl>

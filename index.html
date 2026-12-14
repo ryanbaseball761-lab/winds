@@ -1658,7 +1658,7 @@ function simPanelHTML(){
     <dl class="kv small">
       <dt>Speed</dt><dd class="mono">${m.ias} kt IAS · ${m.gs} kt GS</dd>
       <dt>Altitude</dt><dd class="mono">${pos.altFt.toLocaleString()} ft · ${m.vsFpm>0?'+':''}${m.vsFpm} fpm</dd>
-      <dt>Fuel</dt><dd class="mono">${sys.fuelLb.toLocaleString()} lb (${sys.fuelGal} gal)</dd>
+      <dt>Fuel</dt><dd class="mono">${sys.fuelLb.toLocaleString()} lb (${Number(sys.fuelGal).toLocaleString()} gal)</dd>
       ${distTo}
       ${s.simLocalTime?`<dt>Sim time</dt><dd class="mono">${(t=>hhmm(Number(t[0])*60+Number(t[1])))(s.simLocalTime.split(":"))}${job?` (planned ${hhmm(job.dep)})`:''}</dd>`:''}
     </dl>
@@ -1666,7 +1666,7 @@ function simPanelHTML(){
       ${rec.blockOut?`<li>Block out recorded${rec.blockMinutes!=null?` · ${durTxt(rec.blockMinutes)} so far`:''}</li>`:'<li>Waiting for you to start taxiing</li>'}
       ${rec.takeoff?`<li>Takeoff at ${rec.takeoff.ias} kt</li>`:''}
       ${rec.touchdown?`<li><b>Touchdown: ${rec.touchdown.fpm} fpm</b>, ${rec.touchdown.g} G${rec.bounces?` · ${rec.bounces} bounce${rec.bounces>1?'s':''}`:''}</li>`:''}
-      ${rec.blockIn?`<li>Block in: ${durTxt(rec.blockMinutes)} total, ${rec.fuelUsedLb} lb used</li>`:''}
+      ${rec.blockIn?`<li>Block in: ${durTxt(rec.blockMinutes)} total, ${Number(rec.fuelUsedLb).toLocaleString()} lb used</li>`:''}
     </ul></div>` : (a ? `<p class="small muted">${a.started?'Recorder not linked to this flight yet.':'Press Start flight and the recorder arms automatically.'}</p>` : '')}`;
 }
 function simHangarHTML(){
@@ -1683,7 +1683,7 @@ function simDebriefHTML(job){
   const a=S.st.active; const rec = simRecFor(a);
   if(!rec || !rec.touchdown){ return S.simState==='live' ? `<div class="notice small">MSFS is connected, but the recorder hasn't captured a landing for this flight yet. Fill in the form by hand, or land first.</div>` : ''; }
   const near = nearestAirport(rec.touchdown.lat, rec.touchdown.lon);
-  return `<div class="notice"><b>From MSFS:</b> touchdown ${rec.touchdown.fpm} fpm (${rec.touchdown.g} G)${rec.bounces?`, ${rec.bounces} bounce${rec.bounces>1?'s':''}`:''} · landed ${near.d<6?`at ${esc(near.code)}`:`${near.d.toFixed(0)} nm from ${esc(near.code)}`} · fuel now ${rec.fuelNowLb} lb${rec.blockMinutes?` · block ${durTxt(rec.blockMinutes)}`:''}. These values are filled in below; adjust anything that's off.</div>`;
+  return `<div class="notice"><b>From MSFS:</b> touchdown ${rec.touchdown.fpm} fpm (${rec.touchdown.g} G)${rec.bounces?`, ${rec.bounces} bounce${rec.bounces>1?'s':''}`:''} · landed ${near.d<6?`at ${esc(near.code)}`:`${near.d.toFixed(0)} nm from ${esc(near.code)}`} · fuel now ${Number(rec.fuelNowLb).toLocaleString()} lb${rec.blockMinutes?` · block ${durTxt(rec.blockMinutes)}`:''}. These values are filled in below; adjust anything that's off.</div>`;
 }
 function simPrefill(form){
   const a=S.st.active; const rec=simRecFor(a); if(!rec || !rec.touchdown) return false;
@@ -2079,7 +2079,7 @@ Fixed facts:
 From: ${AP[base.from].n}, ${placeName(base.from)}
 To: ${base.local?'local flight returning to the same airport':`${AP[base.to].n}, ${placeName(base.to)}`}
 Aircraft: ${a.n}
-Passengers: ${base.pax}; cargo: ${base.cargo} lb
+Passengers: ${base.pax}; cargo: ${Number(base.cargo).toLocaleString()} lb
 Departure: ${hhmm(base.dep)} local; weather: ${base.wx.n}
 
 Reply with only JSON:
@@ -2213,7 +2213,7 @@ function autoTeach(st, job, p){
   if(job.wx.ifr) out.push(`Instrument conditions at the destination: file IFR, brief the approach and the missed approach before you start down, and know your alternate (${p.altCode||'n/a'}).`);
   if(isNight(job.dep) && !job.wx.ifr) out.push(`Night flight. Over water at night there's no horizon, so trust your attitude indicator and fly a stabilized approach to a lit runway.`);
   if(!st.types[job.ac]) out.push(`First flight in the ${a.n}. ${a.note} Speeds: ${a.v}.`);
-  if(p.over===0 && p.total > p.useful*0.92) out.push(`You're within ${Math.round(p.useful - p.total)} lb of max takeoff weight. Taking off heavy means a longer roll and a slower climb.`);
+  if(p.over===0 && p.total > p.useful*0.92) out.push(`You're within ${Number(Math.round(p.useful - p.total)).toLocaleString()} lb of max takeoff weight. Taking off heavy means a longer roll and a slower climb.`);
   out.push(`Read the METAR: wind ${pad3(job.wx.dir)}° at ${job.wx.spd} kt${job.wx.gust?`, gusting ${job.wx.gust}`:''}; visibility ${job.wx.vis>=10?'10+ miles':job.wx.vis+' miles'}; ${job.wx.cl.map(c=>({FEW:'few',SCT:'scattered',BKN:'broken',OVC:'overcast'}[c[0]])+' clouds at '+c[1].toLocaleString()+' ft'+(c[2]?' with cumulonimbus':'')).join(', ')}; ${job.wx.t} °C.`);
   return out.slice(0,6);
 }
@@ -2295,7 +2295,7 @@ Client: ${job.client||'n/a'}
 From: ${AP[job.from].n}, ${AP[job.from].isl} (${job.from})
 To: ${job.local?'local flight returning to the same airport':`${AP[job.to].n}, ${AP[job.to].isl} (${job.to})`}
 Aircraft: ${a.n}
-Passengers: ${job.pax}; cargo: ${job.cargo} lb${job.cargoLabel?` (${job.cargoLabel})`:''}
+Passengers: ${job.pax}; cargo: ${Number(job.cargo).toLocaleString()} lb${job.cargoLabel?` (${job.cargoLabel})`:''}
 Departure: ${hhmm(job.dep)} local (${timeLabel(job.dep)})
 Weather: ${job.wx.n}. ${job.wx.desc}
 Outline to build on: ${(job.paras||[]).join(' ')}
@@ -2789,12 +2789,12 @@ function cockpitPhasesBase(st, job){
   const diesel = TO[1]==='diesel', rotax = TO[1]==='rotax';
   const runup = diesel ? [`FADEC test: hold the ECU test button until the check is done (no magnetos or mixture on this diesel)`] : rotax ? [`Run-up: ignition check at about 4,000 RPM`] : (piston||job.ac==='DC3') && TO[1] ? [`Run-up at ${TO[1]}: check both magnetos${['C152','DC3','BEAVER','GOOSE'].includes(job.ac)?' and carb heat':''}`] : [];
   return [
-    {n:`Preflight`, items:[`Walk around the aircraft: control surfaces, tires, oil and fuel caps`, a.fuel==='elec'?`Battery charged to 100%`:`Fuel on board: at least ${p.gal} gal (${p.fuelLb.toLocaleString()} lb), the trip plus a ${p.reserveMin||30}-minute reserve`, `Load: ${Math.max(0,p.payload-170).toLocaleString()} lb of passengers, bags and cargo plus you, takeoff weight within limits`, `Weather: ${job.wx.n}, wind ${pad3(job.wx.dir)}° at ${job.wx.spd} kt`, ...(job.local||ZONE(AP[job.from].c)===ZONE(AP[job.to].c)?[]:[`International: flight plan filed, passports and paperwork aboard`]), job.pax?`Passenger briefing: belts, doors, exits, no phones in the cockpit`:`Cargo secured and tied down`]},
+    {n:`Preflight`, items:[`Walk around the aircraft: control surfaces, tires, oil and fuel caps`, a.fuel==='elec'?`Battery charged to 100%`:`Fuel on board: at least ${Number(p.gal).toLocaleString()} gal (${p.fuelLb.toLocaleString()} lb), the trip plus a ${p.reserveMin||30}-minute reserve`, `Load: ${Math.max(0,p.payload-170).toLocaleString()} lb of passengers, bags and cargo plus you, takeoff weight within limits`, `Weather: ${job.wx.n}, wind ${pad3(job.wx.dir)}° at ${job.wx.spd} kt`, ...(job.local||ZONE(AP[job.from].c)===ZONE(AP[job.to].c)?[]:[`International: flight plan filed, passports and paperwork aboard`]), job.pax?`Passenger briefing: belts, doors, exits, no phones in the cockpit`:`Cargo secured and tied down`]},
     {n:`Start`, items: diesel ? [`Fuel pump on, engine master ON`,`Wait for the glow light to go out, then start`,`Check the engine and FADEC lights are out, oil pressure in the green`,`Avionics on, set frequencies and transponder code`] : jet ? [`${['SF50','CJ4','ES30'].includes(job.ac)?'Battery on':'Battery and APU on'}, FMS route ${job.from}–${job.to} loaded`,`Takeoff speeds set: V1/Vr about ${vr} kt`,a.fuel==='elec'?`Motors armed: battery temperature and charge in the green`:`Engines start, monitor N2, ITT and oil pressure`,`After start: anti-ice as needed, flight controls checked`] : turbine ? [`Battery on, fuel pump on`,`Clear prop, starter engaged`,`Introduce fuel at light-off. Watch ITT and be ready to abort a hot start`,`Generator on, avionics on`] : [rotax?`Fuel pump on, throttle idle, beacon on`:`Mixture rich, throttle cracked, beacon on`,`"Clear prop!" Starter engaged`,`Oil pressure in the green within 30 seconds`,`Avionics on, set frequencies and transponder code`]},
     {n:`Taxi`, items:[`Taxi clearance to runway ${dep.water?'(water: taxi to open water into the wind)':dep.rw}`,`Brakes checked as you start moving`,jet?`Flight instruments: heading and attitude moving correctly`:`Flight instruments: heading and turn coordinator moving correctly`,`Hold short of the runway`]},
     {n:`Before takeoff`, items:[...runup,`Flight controls free and correct`,`Trim set for takeoff, ${TO[0]}`,`Transponder ALT, lights on`,`Takeoff brief: runway ${dep.water?'(water)':dep.rw}, ${Math.round(dep.head)} kt head, ${Math.round(dep.xw)} kt cross. Rotate at ${vr} kt`,`If anything goes wrong before rotation: abort`]},
     {n:`Takeoff & climb`, items:[jet?`Takeoff thrust set, engine instruments normal`:`Full power, check engine instruments in the green`,`Rotate at ${vr} kt`, retract?(vy!=='—'?`Positive rate: gear up, then climb at ${vy} kt`:`Positive rate: gear up`):`Climb at ${vy} kt`, `Flaps up at a safe altitude`, `Climb checklist: ${diesel||rotax?'climb power set (the engine computer manages the mixture)':piston?'lean the mixture above 3,000 ft (density altitude is high in the islands)':'climb power set'}`]},
-    {n:`Cruise`, items:[`${job.local||!p.dist?'Local flight: stay near the airport':`Course ${p.hdg!=null?pad3(p.hdg)+'° true':'around your tour loop'}, ${p.dist} nm`}, planned ${durTxt(p.est)} block`, piston&&!diesel&&!rotax?`Lean for cruise`:`Cruise power set`, `Halfway: compare fuel against the plan`, ...(job.request?[`Open the passenger request envelope (Flight tab)`]:[]), ...(sc?[`Sealed orders: ${sc.trigger}`]:[]), ...(job.bonus?[`Bonus objective: ${job.bonus.text}`]:[])]},
+    {n:`Cruise`, items:[`${job.local||!p.dist?'Local flight: stay near the airport':`Course ${p.hdg!=null?pad3(p.hdg)+'° true':'around your tour loop'}, ${Number(p.dist).toLocaleString()} nm`}, planned ${durTxt(p.est)} block`, piston&&!diesel&&!rotax?`Lean for cruise`:`Cruise power set`, `Halfway: compare fuel against the plan`, ...(job.request?[`Open the passenger request envelope (Flight tab)`]:[]), ...(sc?[`Sealed orders: ${sc.trigger}`]:[]), ...(job.bonus?[`Bonus objective: ${job.bonus.text}`]:[])]},
     {n:`Descent & approach`, items:[`Destination weather: ${job.wx.n}`, arr.water?`Water landing: into the wind (${pad3(job.wx.dir)}°), check for boats and swimmers`:`Expect runway ${arr.rw}: ${Math.round(arr.head)} kt head, ${Math.round(arr.xw)} kt cross${arr.over?' (over the crosswind limit, consider another runway or your alternate)':''}`, `Approach brief, including the go-around plan`, (retract&&jet)?`Before landing: gear down, three green, flaps set, speedbrake armed, seatbelt sign on`:(retract&&['KA350','TBM','PC12'].includes(job.ac))?`Before landing: fuel, gear down, props full forward, seatbelts`:(retract&&diesel)?`Before landing: fuel, gear down, three green, seatbelts (the FADEC handles mixture and props)`:retract?`GUMPS: gas, undercarriage down, mixture, props, seatbelts`:diesel?`Before landing: fuel, seatbelts, landing light`:(piston&&rotax?`Before landing: fuel pump on, seatbelts`:piston?`Before landing: fuel selector, mixture rich, seatbelts`:`Before landing: fuel, prop levers full forward, seatbelts`), `Approach speed about ${app} kt`]},
     {n:`Landing`, items:[`Stabilized by 500 ft above the runway: on speed, on path, configured. Otherwise go around`,`Aim for the touchdown zone`,`Hold the centerline. Crosswind: wing low into the wind`,`Smooth flare: let it settle`]},
     {n:`Shutdown`, items:[`Clear the runway, flaps up, transponder standby`,`Taxi to parking, parking brake set`,`Engine shutdown, avionics and master off`,`Note fuel remaining and block time, then press "Log the landing"`]}
@@ -2808,7 +2808,7 @@ function cockpitBase(){
   const P=ph[cur]; const doneN=P.items.filter((_,i)=>a0.ck.done[cur+'-'+i]).length;
   return `<main class="wrap stack fade cockpit">
     <div class="row between"><div><p class="label">${esc(job.from)} → ${esc(job.local?job.from:job.to)} · ${esc(a.n)}</p><h1 style="font-size:28px">Cockpit</h1></div>
-      ${live?`<div class="live-strip mono"><span>${live.motion.ias} KIAS</span><span>${live.position.altFt.toLocaleString()} ft</span><span>${live.motion.vsFpm>0?'+':''}${live.motion.vsFpm} fpm</span><span>${live.systems.fuelLb} lb</span></div>`:''}</div>
+      ${live?`<div class="live-strip mono"><span>${live.motion.ias} KIAS</span><span>${live.position.altFt.toLocaleString()} ft</span><span>${live.motion.vsFpm>0?'+':''}${live.motion.vsFpm} fpm</span><span>${Number(live.systems.fuelLb).toLocaleString()} lb</span></div>`:''}</div>
     <div class="phases" role="tablist">${ph.map((x,i)=>{ const all=x.items.every((_,j)=>a0.ck.done[i+'-'+j]); return `<button class="phase ${i===cur?'on':''} ${all?'done':''}" data-act="ck-phase" data-i="${i}" role="tab" aria-selected="${i===cur}">${all?'✓ ':''}${x.n}</button>`; }).join('')}</div>
     <section class="panel stack ck-panel">
       <div class="row between"><h2>${P.n}</h2><span class="mono small muted">${doneN}/${P.items.length}</span></div>
@@ -3204,7 +3204,7 @@ function byoSection(st){
       <label class="field"><span>Approach speed (kt)</span><input id="byo-vapp" type="number" min="40" max="180" placeholder="for live coaching"></label>
       <div class="field" style="justify-content:flex-end"><button class="btn primary" type="submit">Add to my hangar</button></div>
     </form>
-    ${list.length?`<div class="cards">${list.map(k=>{ const a=st.customAc[k]; return `<div class="cell stack" style="gap:6px"><b>${esc(a.n)}</b><span class="small muted">${esc(CLS[a.cls]?CLS[a.cls].name:a.cls)} · ${a.pax} seats · ${a.cruise} kt · ${a.range} nm · ${a.rwy.toLocaleString()} ft</span><div class="row" style="gap:4px">${a.req.map(r=>`<span class="chip ${st.ratings[r]?'good':''}">${RATINGS[r].code}</span>`).join('')}${st.types[k]?`<span class="chip sea">${st.types[k]} flown</span>`:''}<button class="btn sm ghost" data-act="byo-del" data-id="${k}" style="margin-left:auto">Remove</button></div></div>`; }).join('')}</div>`:''}
+    ${list.length?`<div class="cards">${list.map(k=>{ const a=st.customAc[k]; return `<div class="cell stack" style="gap:6px"><b>${esc(a.n)}</b><span class="small muted">${esc(CLS[a.cls]?CLS[a.cls].name:a.cls)} · ${a.pax} seats · ${a.cruise} kt · ${Number(a.range).toLocaleString()} nm · ${a.rwy.toLocaleString()} ft</span><div class="row" style="gap:4px">${a.req.map(r=>`<span class="chip ${st.ratings[r]?'good':''}">${RATINGS[r].code}</span>`).join('')}${st.types[k]?`<span class="chip sea">${st.types[k]} flown</span>`:''}<button class="btn sm ghost" data-act="byo-del" data-id="${k}" style="margin-left:auto">Remove</button></div></div>`; }).join('')}</div>`:''}
   </details>`;
 }
 document.addEventListener('submit', e=>{
@@ -3328,7 +3328,7 @@ function leagueHTML(st){ const rows=leagueRows(st);
 function recordsPanel(st){
   const R=st.records||{}; const row=(lbl,r,fmt)=>`<div class="rec"><span class="label">${lbl}</span><b class="mono">${r?fmt(r.v):'—'}</b><span class="tiny muted">${r&&r.at?esc(r.at)+' · day '+r.day:'Not set yet'}</span></div>`;
   return `<section><div class="section-title"><h2>Personal records</h2><span class="small muted">${st.weeksWon?`${st.weeksWon} weekly championship${st.weeksWon>1?'s':''}`:'Beat your best'}</span></div>
-    <div class="recs">${row('Softest landing',R.fpm,v=>`${v} fpm`)}${row('Best score',R.score,v=>`${v}/100`)}${row('Longest flight',R.long,v=>`${v} nm`)}${row('Happiest cabin',R.comfort,v=>`${v}/100`)}<div class="rec"><span class="label">Best A streak</span><b class="mono">${R.bestStreak||0}</b><span class="tiny muted">Grade A flights in a row</span></div></div></section>`;
+    <div class="recs">${row('Softest landing',R.fpm,v=>`${v} fpm`)}${row('Best score',R.score,v=>`${v}/100`)}${row('Longest flight',R.long,v=>`${Number(v).toLocaleString()} nm`)}${row('Happiest cabin',R.comfort,v=>`${v}/100`)}<div class="rec"><span class="label">Best A streak</span><b class="mono">${R.bestStreak||0}</b><span class="tiny muted">Grade A flights in a row</span></div></div></section>`;
 }
 /* ===================== THEME SWITCH & CAREER FILES ===================== */
 function themePref(){ try{ return localStorage.getItem('tw.theme') || (window.TW_STANDALONE ? 'dark' : 'auto'); }catch(e){ return window.TW_STANDALONE ? 'dark' : 'auto'; } }
@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.95';
+const TW_VERSION = '0.99.96';
 
 /* ---------- live map ---------- */
 
@@ -3977,7 +3977,7 @@ function preflightBase(job){
   const title=s.aircraft&&s.aircraft.title||''; const L=loadedAircraft(); const acOk = L.id===job.ac || acMatches(title, job.ac) || (AC[job.ac].custom && AC[job.ac].simTitle===title);
   out.push({k:'ac', ok:acOk, t:acOk?`Right aircraft: ${AC[job.ac].n}`:`MSFS has “${title||'unknown'}” loaded`, d:acOk?'':`This job is planned for the ${AC[job.ac].n}.`});
   const gal = s.systems && s.systems.fuelGal!=null ? s.systems.fuelGal : null; const fuelOk = gal!=null && gal >= p.gal*0.95;
-  out.push({k:'fuel', ok:fuelOk, t:gal==null?'Fuel unknown':`Fuel ${Math.round(gal)} gal (plan ${p.gal} gal)`, d:fuelOk?'':'Load the plane below, or set fuel in the MSFS fuel menu.', fix:true});
+  out.push({k:'fuel', ok:fuelOk, t:gal==null?'Fuel unknown':`Fuel ${Number(Math.round(gal)).toLocaleString()} gal (plan ${Number(p.gal).toLocaleString()} gal)`, d:fuelOk?'':'Load the plane below, or set fuel in the MSFS fuel menu.', fix:true});
   const parked = s.motion.onGround && s.motion.gs<1; out.push({k:'park', ok:parked, t:parked?'Parked on the ground':'Moving or airborne', d:parked?'':'Run the check while parked at the gate.'});
   return out;
 }
@@ -4326,13 +4326,13 @@ function scenarioPlan(a){
   const toDest = job.local ? distNm(pos,AP[job.from]) : distNm(pos,dest); const base={title:sc.n, text:sc.text, sim:sc.sim, target:job.local?job.from:job.to, divert:false};
   if(job.scen==='vip_change' && !job.local){ const o=divertOptions(job,pos,90).filter(x=>x.k!==job.from && x.d>=12); if(!o.length) return Object.assign(base,{text:`Your passenger asks about changing destination, then changes their mind. "No, keep going. Sorry."`, sim:`Continue to ${job.to} as planned.`});
     const t=o[Math.min(o.length-1, Math.floor(Math.random()*Math.min(3,o.length)))]; const isl=AP[t.k].isl.replace(/\s*\(.*\)/,'');
-    return Object.assign(base,{text:pick(VIP_REASONS).replace('{isl}',isl), sim:`Divert to ${AP[t.k].n} (${t.k}), ${Math.round(t.d)} nm from here. Replan: heading, fuel, runway ${rwyAnalysis(t.k,job.wx,job.ac).rw}, and customs if it's another country.`, target:t.k, divert:true}); }
+    return Object.assign(base,{text:pick(VIP_REASONS).replace('{isl}',isl), sim:`Divert to ${AP[t.k].n} (${t.k}), ${Number(Math.round(t.d)).toLocaleString()} nm from here. Replan: heading, fuel, runway ${rwyAnalysis(t.k,job.wx,job.ac).rw}, and customs if it's another country.`, target:t.k, divert:true}); }
   if(job.scen==='pax_medical' || job.scen==='electrical' || job.scen==='rough_engine'){
     const o=divertOptions(job,pos,job.scen==='pax_medical'?70:40).filter(x=> job.scen!=='pax_medical' || x.rw>=5000);
     const best=o[0]; const goDest = !best || toDest <= best.d + 5;
     if(goDest) return Object.assign(base,{sim: job.scen==='pax_medical' ? `${job.local?job.from:job.to} is still your closest hospital. Continue there: declare PAN-PAN, ask for priority and an ambulance to meet you.` : job.scen==='electrical' ? `Your destination is the nearest suitable airport. Shed electrical load and continue to ${job.local?job.from:job.to}.` : `Reduce power to about 65% and continue to ${job.local?job.from:job.to}, the nearest suitable airport. Declare PAN-PAN.`});
-    return Object.assign(base,{sim: job.scen==='pax_medical' ? `Divert to ${AP[best.k].n} (${best.k}) on ${AP[best.k].isl}, ${Math.round(best.d)} nm away: it has the nearest hospital. Declare PAN-PAN and ask for an ambulance.` : `Divert to ${AP[best.k].n} (${best.k}), ${Math.round(best.d)} nm away. ${job.scen==='electrical'?'Shed electrical load first.':'Reduce power to about 65% and declare PAN-PAN.'}`, target:best.k, divert:true}); }
-  if(job.scen==='runway_closed'){ const o=divertOptions(job,pos,60); return Object.assign(base,{sim:`Hold near ${job.to} for about 20 minutes if fuel allows.${o[0]?` If not, your alternate is ${AP[o[0].k].n} (${o[0].k}), ${Math.round(o[0].d)} nm away.`:''}`, alt:o[0]?o[0].k:null}); }
+    return Object.assign(base,{sim: job.scen==='pax_medical' ? `Divert to ${AP[best.k].n} (${best.k}) on ${AP[best.k].isl}, ${Number(Math.round(best.d)).toLocaleString()} nm away: it has the nearest hospital. Declare PAN-PAN and ask for an ambulance.` : `Divert to ${AP[best.k].n} (${best.k}), ${Number(Math.round(best.d)).toLocaleString()} nm away. ${job.scen==='electrical'?'Shed electrical load first.':'Reduce power to about 65% and declare PAN-PAN.'}`, target:best.k, divert:true}); }
+  if(job.scen==='runway_closed'){ const o=divertOptions(job,pos,60); return Object.assign(base,{sim:`Hold near ${job.to} for about 20 minutes if fuel allows.${o[0]?` If not, your alternate is ${AP[o[0].k].n} (${o[0].k}), ${Number(Math.round(o[0].d)).toLocaleString()} nm away.`:''}`, alt:o[0]?o[0].k:null}); }
   return base;
 }
 function ordersHTML(a, pop){ const P=a.scenPlan; if(!P) return '';
@@ -5135,7 +5135,7 @@ async function loadIntoSim(job){ if(!S.mcp){ toast('MSFS isn\'t connected.'); re
   if(s && s.motion && (!s.motion.onGround || s.motion.gs>2) || (rec && rec.takeoff && S.st.active && S.st.active.started)){ toast('Fuel is locked once you\'re moving.'); return; }
   const p=plan(job); const fuelGal=Math.ceil(Math.max(p.gal*1.3, p.gal+5)); S.loading=true; renderPreflight();
   try{ const r=await S.mcp.callTool(SIM_SERVER,'load_aircraft',{fuelGal},{cache:false}); let o=r.payload; if(typeof o==='string'){ try{o=JSON.parse(o);}catch(_){} }
-    toast(o && o.ok ? `Loaded ${o.fuel!=null?o.fuel+' gal of fuel':'fuel'}. Set passengers and bags (${Math.max(0,p.payload-170)} lb) in the MSFS weight menu.` : `Couldn't load fuel${o&&o.error?': '+bridgeErr(o.error):''}.`); }
+    toast(o && o.ok ? `Loaded ${o.fuel!=null?o.fuel+' gal of fuel':'fuel'}. Set passengers and bags (${Number(Math.max(0,p.payload-170)).toLocaleString()} lb) in the MSFS weight menu.` : `Couldn't load fuel${o&&o.error?': '+bridgeErr(o.error):''}.`); }
   catch(e){ toast('Couldn\'t reach MSFS to load fuel.'); }
   S.loading=false; setTimeout(()=>simPoll(true), 800); renderPreflight();
   if(job.contraband) setTimeout(()=>toast(`Add ${job.contraband.toLocaleString()} lb for what's in the hold. It isn't on any manifest, but it weighs what it weighs.`), 2600); };
@@ -7032,6 +7032,7 @@ WHATS_NEW.unshift(['0.99.92','In-flight moments make sense: no wing-dip photo st
 WHATS_NEW.unshift(['0.99.93','The raid scene and going-broke scene follow the story: before chapter 9 the raid is led by an unnamed agent (you haven\'t met Reyes yet), and if Mari has left, the office covers your debts instead of her.']);
 WHATS_NEW.unshift(['0.99.94','The story\'s sense of time follows your calendar ("a few weeks ago", not "two years ago", if that\'s how fast you got there), and chapters no longer claim fixed months between flights. Type checkouts with Mari are always short training legs.']);
 WHATS_NEW.unshift(['0.99.95','The map\'s airport card says "free" for deadheads Coral Wing pays for and prints runway lengths properly (or "water landing area"). The desktop MSFS settings no longer show a "Coming soon" badge.']);
+WHATS_NEW.unshift(['0.99.96','Big numbers get thousands separators everywhere: cargo weights on the job board, fuel on the setup card and checklist, long distances, aircraft ranges and fuel on the flight page.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -8016,7 +8017,7 @@ function hangarSaveTab(st){
 function loadedNowCard(st){
   const live=S.simState==='live'; const L=live?loadedAircraft():{};
   if(!live) return '';   // the header already says the sim isn't connected
-  return `<section class="panel loaded-now"><p class="label">Loaded in MSFS</p>${live?(L.id?`<h3>${esc(AC[L.id].n)}</h3><p class="small muted">${esc(AC[L.id].cls)} · cruise ${AC[L.id].cruise} kt · range ${AC[L.id].range} nm${st.hangar&&st.hangar[L.id]?' · in your hangar list':' · <b>not ticked in your hangar list below</b>'}</p>`:`<h3>${esc(L.title||'Nothing loaded')}</h3><p class="small muted">This aircraft isn't one the game knows.</p>`):`<h3>MSFS isn't connected</h3><p class="small muted">Start MSFS and load an aircraft to see it here.</p>`}</section>`;
+  return `<section class="panel loaded-now"><p class="label">Loaded in MSFS</p>${live?(L.id?`<h3>${esc(AC[L.id].n)}</h3><p class="small muted">${esc(AC[L.id].cls)} · cruise ${AC[L.id].cruise} kt · range ${Number(AC[L.id].range).toLocaleString()} nm${st.hangar&&st.hangar[L.id]?' · in your hangar list':' · <b>not ticked in your hangar list below</b>'}</p>`:`<h3>${esc(L.title||'Nothing loaded')}</h3><p class="small muted">This aircraft isn't one the game knows.</p>`):`<h3>MSFS isn't connected</h3><p class="small muted">Start MSFS and load an aircraft to see it here.</p>`}</section>`;
 }
 /* Health of the aircraft you've flown, with a paid rush repair. */
 function airframeHealthSection(st){
@@ -8210,7 +8211,7 @@ function boardingPass(st, job, p, a, started, mins, ai){
         <div><span>Departs</span><b class="mono">${job.kind==="story" ? ({dawn:"At dawn",day:"Daylight",dusk:"At dusk",sunset:"At sunset",night:"At night"}[(STORY.find(x=>x.id===job.story)||{}).time]||"When ready") : (job.dep<=(st.clock||0) ? "Now" : hhmm(job.dep))}</b></div>
         <div><span>Block</span><b class="mono">${durTxt(p.est)}</b></div>
         <div><span>Aircraft</span><b>${esc(a.n.replace(/^(Cessna|Beechcraft|Diamond|CubCrafters|Zlin|ICON|de Havilland Canada|Grumman|Pilatus|Daher|Douglas|Cirrus|Airbus|Boeing|Heart Aerospace)\s/,''))}</b></div>
-        <div><span>Distance</span><b class="mono">${p.dist} nm</b></div>
+        <div><span>Distance</span><b class="mono">${Number(p.dist).toLocaleString()} nm</b></div>
         <div><span>Pay</span><b class="mono">${job.kind==='check'?'—':money(job.pay)}</b></div>
       </div>
       <div class="row" style="margin-top:14px">
@@ -8245,7 +8246,7 @@ function preflightHTML(job){
   const rwBig = R.dep && !R.dep.water ? `<div class="su-rw"><span><small>Take off</small><b class="mono">${esc(R.dep.rw)}</b></span>${R.arr?`<i>→</i><span><small>Land</small><b class="mono">${landRw}</b></span>`:''}</div>` : `<div class="su-rw"><span><b>Into the wind</b></span></div>`;
   const tiles = [
     tile('', '🅿','1. Spawn here', `<b>${esc(park.spot?park.spot.name:((t=>t.charAt(0).toUpperCase()+t.slice(1))(park.text.split(' parking')[0]||'GA ramp')))}</b><p class="tiny">${esc(park.text)}</p>`, park.spot && live && S.sim.position && distNm({lat:S.sim.position.lat,lon:S.sim.position.lon},AP[job.from])<3 && S.sim.motion && S.sim.motion.gs<1 ? `<button class="btn" data-act="park-move">Move me there</button>`:''),
-    (AC[job.ac]&&AC[job.ac].fuel==='elec') ? tile('todo','🔋','2. Battery &amp; weight', `<b>Battery at 100%</b><p class="tiny">Charge to full before you load in. Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.</p>`, '') : tile(fuel&&fuel.ok?'ok':'todo','⛽','2. Fuel &amp; weight', `<b>${fuelGal} gal of fuel</b><p class="tiny">${fuel?esc(fuel.t):'At least '+p.gal+' gal: the trip plus a '+(p.reserveMin||30)+'-minute reserve'}. Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.</p>`, live?`<button class="btn primary" data-act="pf-load" ${S.loading?'disabled':''}>${S.loading?'Loading…':'Load into MSFS'}</button>`:`<span class="tiny muted">Set in the MSFS fuel &amp; payload menu</span>`),
+    (AC[job.ac]&&AC[job.ac].fuel==='elec') ? tile('todo','🔋','2. Battery &amp; weight', `<b>Battery at 100%</b><p class="tiny">Charge to full before you load in. Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.</p>`, '') : tile(fuel&&fuel.ok?'ok':'todo','⛽','2. Fuel &amp; weight', `<b>${Number(fuelGal).toLocaleString()} gal of fuel</b><p class="tiny">${fuel?esc(fuel.t):'At least '+p.gal+' gal: the trip plus a '+(p.reserveMin||30)+'-minute reserve'}. Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.</p>`, live?`<button class="btn primary" data-act="pf-load" ${S.loading?'disabled':''}>${S.loading?'Loading…':'Load into MSFS'}</button>`:`<span class="tiny muted">Set in the MSFS fuel &amp; payload menu</span>`),
     tile(time? (time.ok?'ok':'todo') : '', '🕙','3. Time of day', `<b>${hhmm(job.dep)} local</b><p class="tiny">${time?esc(time.t):'Set this time in MSFS before you load in.'}</p>`, time&&!time.ok&&time.act?`<button class="btn primary" data-act="${time.act}">${esc(time.actLabel)}</button>`:''),
     tile('rw','🛫','4. Runways', `${rwBig}<p class="tiny">Wind ${pad3(wx.dir)}° at ${wx.spd}${wx.gust?'G'+wx.gust:''} kt · ${R.arr&&R.dep&&!R.dep.water&&!R.arr.water&&R.arr.rw?`takeoff ${esc(R.dep.rw)}: ${esc(windTxt(R.dep))} · landing ${esc(R.arr.rw)}: ${esc(windTxt(R.arr))}`:esc(windTxt(R.dep))}${(R.dep&&R.dep.over)||(R.arr&&R.arr.over)?' · <b class="bad-t">over this aircraft\'s crosswind limit</b>':''}</p>${ils?`<p class="small" style="margin-top:6px"><b>Approach: ILS ${ils}</b>, RNAV ${ils} as backup</p>`:''}`, ''),
     tile(wxc&&wxc.ok?'ok':'', '☁','5. Weather', `<b>${esc(wx.n)}</b><p class="tiny">${wxc?esc(wxc.ok?wxc.t:'MSFS can\'t be changed by add-ons. Use Live weather in MSFS and the briefing matches it.'):'Generated for this flight.'}</p>`, wxc&&wxc.act?`<button class="btn" data-act="${wxc.act}">${esc(wxc.actLabel)}</button>`:'')
@@ -8316,7 +8317,7 @@ function briefingGrid(st, job, p, withBriefing, noTasks){
   ];
   const fuelRows = a.fuel==='elec' ? [['Energy', `Battery-electric with hybrid reserve. Leave with at least 20% battery for reserve.`]] : [
     ['Trip', `${p.tripLb.toLocaleString()} lb`],['Contingency 10%', `${p.contLb.toLocaleString()} lb`],[`Reserve (${p.reserveMin} min)`, `${p.resLb.toLocaleString()} lb`],
-    ...(p.altLb?[[`Alternate ${p.altCode} (${p.altNm} nm)`, `${p.altLb.toLocaleString()} lb`]]:[]),['Taxi', `${Math.round(a.burn*0.08).toLocaleString()} lb`],
+    ...(p.altLb?[[`Alternate ${p.altCode} (${Number(p.altNm).toLocaleString()} nm)`, `${p.altLb.toLocaleString()} lb`]]:[]),['Taxi', `${Math.round(a.burn*0.08).toLocaleString()} lb`],
     ['Minimum fuel', `<b>${p.fuelLb.toLocaleString()} lb</b> (${p.gal.toLocaleString()} US gal ${a.fuel==='avgas'?'avgas':'Jet-A'})${['airliner','widebody'].includes(a.cls)?` · ${Math.round(p.fuelLb/2.2046).toLocaleString()} kg`:''}`]];
   return `<div class="grid-2">
      <div class="stack">
@@ -8346,7 +8347,7 @@ function briefingGrid(st, job, p, withBriefing, noTasks){
           <div><p class="label">Load sheet</p><dl class="kv" style="margin-top:6px">${loadRows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div>
           <div><p class="label">Fuel plan</p><dl class="kv" style="margin-top:6px">${fuelRows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div>
         </div>
-        <p class="small">Takeoff weight check: payload ${a.fuel==='elec'?'':'+ fuel '}= ${p.total.toLocaleString()} lb of ${p.useful.toLocaleString()} lb useful load. ${p.over>0?`<b style="color:var(--bad)">Over by ${p.over} lb.</b>`:`<span style="color:var(--good)">Within limits.</span>`}</p>
+        <p class="small">Takeoff weight check: payload ${a.fuel==='elec'?'':'+ fuel '}= ${p.total.toLocaleString()} lb of ${p.useful.toLocaleString()} lb useful load. ${p.over>0?`<b style="color:var(--bad)">Over by ${Number(p.over).toLocaleString()} lb.</b>`:`<span style="color:var(--good)">Within limits.</span>`}</p>
       </section>
      </div>
      <aside class="stack">
@@ -8354,10 +8355,10 @@ function briefingGrid(st, job, p, withBriefing, noTasks){
       <section class="panel stack">
         <h3>Route</h3>
         <dl class="kv">
-          <dt>Distance</dt><dd>${p.dist} nm${job.local?' (suggested loop)':''}</dd>
+          <dt>Distance</dt><dd>${Number(p.dist).toLocaleString()} nm${job.local?' (suggested loop)':''}</dd>
           ${p.hdg!=null?`<dt>Course</dt><dd>${pad3(p.hdg)}° true</dd>`:''}
           <dt>Planned time</dt><dd>${durTxt(p.est)} block</dd>
-          <dt>Alternate</dt><dd>${p.altCode?`${esc(p.altCode)}, ${esc(AP[p.altCode].isl)} (${p.altNm} nm)`:'—'}</dd>
+          <dt>Alternate</dt><dd>${p.altCode?`${esc(p.altCode)}, ${esc(AP[p.altCode].isl)} (${Number(p.altNm).toLocaleString()} nm)`:'—'}</dd>
           <dt>Rules</dt><dd>${p.ifr?'IFR':'VFR'}${isNight(job.dep)?' · night':''}</dd>
           <dt>Pay</dt><dd>${job.kind==='check'?'Checkride (no pay)':job.company?`${money(Math.round(job.pay*2.6))} revenue, ${money(a.op)}/h operating cost`:money(job.pay)+' (scaled by your grade)'}</dd>
         </dl>
@@ -8426,14 +8427,14 @@ function canAcceptJob(st, job){ return !st.active && !(dutyAfter(st, job) > DUTY
 function stripHTML(st, job, opts={}){
   const extra = opts.extra||'';
   const a=AC[job.ac]; const p=plan(job); const kd=jobKind(job);
-  const load = job.pax ? `${job.pax} pax${job.cargo?` · ${job.cargo} lb`:''}` : job.cargo ? `${job.cargo} lb cargo` : 'Ferry, empty';
+  const load = job.pax ? `${job.pax} pax${job.cargo?` · ${Number(job.cargo).toLocaleString()} lb`:''}` : job.cargo ? `${Number(job.cargo).toLocaleString()} lb cargo` : 'Ferry, empty';
   const payTxt = job.kind==='check' ? 'Checkride' : job.company ? money(Math.round(job.pay*2.6 - a.op*job.est/60)) : money(job.pay);
   const payLbl = job.kind==='check' ? '' : job.company ? 'est. profit' : 'pay';
   const btn = opts.btn!==undefined ? opts.btn : (st.active ? `<button class="btn sm" disabled>Flight booked</button>` : !canAcceptJob(st, job) ? (wxBlocked(st,job)?`<span class="chip warn" title="Expert: instrument weather needs an Instrument Rating">IFR, needs Instrument Rating</span>`:`<span class="chip warn">Over duty limit</span>`) : `<button class="btn primary jc-go" data-act="accept" data-id="${job.id}">Accept ${ICO_PLANE}</button>`);
   const from = AP[job.from], to = job.mystery ? null : AP[job.to];
   const toCode = job.mystery ? '????' : job.local ? job.from : job.to;
   const toName = job.mystery ? 'Sealed destination' : job.local ? 'Local flight' : to.isl.replace(/\s*\(.*\)/,'');
-  const dist = job.mystery ? '' : job.local ? `${p.dist} nm loop` : `${p.dist} nm`;
+  const dist = job.mystery ? '' : job.local ? `${Number(p.dist).toLocaleString()} nm loop` : `${Number(p.dist).toLocaleString()} nm`;
   const w = job.wx;
   const wxHTML = job.mystery
     ? `<span class="jc-wx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z"/></svg>${job.celeb?'Rumor: someone famous':job.aiGen?'A very odd booking':'Sealed until you accept'}</span>`
@@ -8515,7 +8516,7 @@ function boardView(){
     ${list}
     ${jobs.length>lim?`<button class="btn ghost calm-showmore" data-act="all-jobs">Show all ${jobs.length} jobs</button>`:''}
     <div class="b2-foot">
-      <details class="panel b2-more"><summary>Travel as a passenger</summary><div class="stack" style="margin-top:10px"><label class="field"><span class="sr">Destination</span><select id="travel-to">${dests.map(k=>`<option value="${k}" ${k===tv?'selected':''}>${r4().fav[k]?'★ ':''}${esc(placeName(k).replace(/, .*$/,''))}${dests.some(x=>x!==k && placeName(x).replace(/, .*$/,'')===placeName(k).replace(/, .*$/,''))?' ('+esc(AP[k].n)+')':''} · ${k} · ${Math.round(distNm(AP[st.loc],AP[k]))} nm</option>`).join('')}</select></label><button class="btn sm ghost" data-act="ap-fav" data-k="${tv||''}">${tv&&r4().fav[tv]?'★ Favorite':'☆ Make favorite'}</button>${dh?`<p class="small mono">${dh.d} nm · ${dh.cost?money(dh.cost):'free'} · ~${durTxt(dh.min)}</p>`:''}<button class="btn" data-act="deadhead" data-to="${tv||''}" ${st.active||!dh||st.cash<dh.cost?'disabled':''}>Book the seat</button></div></details>
+      <details class="panel b2-more"><summary>Travel as a passenger</summary><div class="stack" style="margin-top:10px"><label class="field"><span class="sr">Destination</span><select id="travel-to">${dests.map(k=>`<option value="${k}" ${k===tv?'selected':''}>${r4().fav[k]?'★ ':''}${esc(placeName(k).replace(/, .*$/,''))}${dests.some(x=>x!==k && placeName(x).replace(/, .*$/,'')===placeName(k).replace(/, .*$/,''))?' ('+esc(AP[k].n)+')':''} · ${k} · ${Number(Math.round(distNm(AP[st.loc],AP[k]))).toLocaleString()} nm</option>`).join('')}</select></label><button class="btn sm ghost" data-act="ap-fav" data-k="${tv||''}">${tv&&r4().fav[tv]?'★ Favorite':'☆ Make favorite'}</button>${dh?`<p class="small mono">${Number(dh.d).toLocaleString()} nm · ${dh.cost?money(dh.cost):'free'} · ~${durTxt(dh.min)}</p>`:''}<button class="btn" data-act="deadhead" data-to="${tv||''}" ${st.active||!dh||st.cash<dh.cost?'disabled':''}>Book the seat</button></div></details>
       <details class="panel b2-more"><summary>Practice and testing</summary><div class="stack" style="margin-top:10px"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm ${testing?'action':''}" data-act="test-session">${testing?'End test session · restore my real career':'Start a test session'}</button><span class="tiny muted">${testing?'Anything you do now is thrown away when you end the session.':''}</span></div><button class="btn sm" data-act="practice" ${st.active?'disabled':''}>Practice landing (no pay, just a grade)</button><label class="row"><input type="checkbox" data-act="calm-test" ${testMode()?'checked':''}> Calm test mode <span class="tiny muted">(no sealed orders or urgent jobs)</span></label></div></details>
     </div></main>`;
 }
@@ -8746,7 +8747,7 @@ function mapView(){
       <aside class="panel stack">
         <p class="label">${esc(COUNTRY[s.c])} · ${esc(REGIONS[s.r].name)}</p>
         <h2>${esc(s.n)}</h2>
-        <p class="muted small">${esc(s.isl)} · ${esc(sel)}${s.water?'':` · ${s.el} ft`}${sel!==st.loc?` · ${Math.round(d)} nm from you`:' · you are here'}</p>
+        <p class="muted small">${esc(s.isl)} · ${esc(sel)}${s.water?'':` · ${Number(s.el).toLocaleString()} ft`}${sel!==st.loc?` · ${Number(Math.round(d)).toLocaleString()} nm from you`:' · you are here'}</p>
         <p class="small">${esc(s.note)}</p>
         ${s.rw?`<p class="small mono">${s.rw.map(r=>`${r[0]} · ${r[1].toLocaleString()} ft`).join(' / ')}</p>`:''}
         ${s.q?`<p class="small">${st.ratings[s.q]?'<span class="chip good">Qualified</span>':`<span class="chip warn">Needs ${esc(RATINGS[s.q].n)}</span>`}</p>`:''}
@@ -8767,7 +8768,7 @@ function mapLiveSvg(X,Y){ const L=liveFlightInfo(); if(!L) return '';
   const px=X(L.pos.lon), py=Y(L.pos.lat);
   return path+`<g class="liveplane" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${L.hdg||0})"><circle r="16" class="halo"/><path d="M0 -12 L3 -3 L12 2 L12 4 L3 2 L2 9 L5 11 L5 12 L0 11 L-5 12 L-5 11 L-2 9 L-3 2 L-12 4 L-12 2 L-3 -3Z"/></g>`; }
 function mapLiveBox(){ const L=liveFlightInfo(); if(!L) return '';
-  return `<div class="livebox"><span class="dot-live"></span><b>Live</b><span>${esc(L.job.from)} → ${esc(L.job.local?L.job.from:L.job.to)}</span><span class="mono">${Math.round(L.togo)} nm to go</span>${L.eta!=null?`<span class="mono">ETA ${L.eta} min</span>`:''}<span class="mono">${L.gs} kt · ${L.alt.toLocaleString()} ft</span></div>`; }
+  return `<div class="livebox"><span class="dot-live"></span><b>Live</b><span>${esc(L.job.from)} → ${esc(L.job.local?L.job.from:L.job.to)}</span><span class="mono">${Number(Math.round(L.togo)).toLocaleString()} nm to go</span>${L.eta!=null?`<span class="mono">ETA ${L.eta} min</span>`:''}<span class="mono">${L.gs} kt · ${L.alt.toLocaleString()} ft</span></div>`; }
 
 /* the story so far as dashed lines, and the next chapter in red */
 function mapStorySvg(st,X,Y){ const MC=mainChapters(); let g='<g class="story-lines">';
@@ -9829,7 +9830,7 @@ function guideStep(a){ const s=S.sim; if(!s || S.simState!=='live' || !s.motion)
     if(m.gs<30) return {k:'taxi', t:`Line up on the runway centerline. When you're straight, push the throttle all the way in.`};
     return {k:'roll', t:`At ${vr} knots, ease back on the yoke and let it fly.`}; }
   if(!m.onGround && agl<1200 && (dist==null || dist>6)) return {k:'climb', t:`Climb at about ${Math.round(vapp*1.15)} knots. Keep the wings level.`};
-  if(dist!=null && dist>8) return {k:'cruise', t:`Level off at ${alt.toLocaleString()} feet and follow the magenta line to ${job.to}. ${Math.round(dist)} nm to go.`};
+  if(dist!=null && dist>8) return {k:'cruise', t:`Level off at ${alt.toLocaleString()} feet and follow the magenta line to ${job.to}. ${Number(Math.round(dist)).toLocaleString()} nm to go.`};
   if(dist!=null && agl>1200) return {k:'descend', t:`Start down now, about 500 feet per minute. Aim for 1,000 feet above the field about 3 miles out.`};
   return {k:'final', t:`Line up with the runway. Slow to ${vapp} knots and put the flaps down. Touch down gently on the main wheels.`}; }
 function guideHTML(a){ const g=guideStep(a); return `<section class="panel guide-card" aria-live="polite"><p class="label">Step by step <button class="btn ghost sm" data-act="guide-off" style="margin-left:10px">Turn off</button></p><p class="guide-t">${esc(g.t)}</p></section>`; }
@@ -9944,7 +9945,7 @@ function dispatchHTML(st, a){ const j=a.job; const p=plan(j); const s=S.sim; con
   const loadedGal = live && s.systems.fuelGal!=null ? Math.round(s.systems.fuelGal) : null;
   const shortNow = j.fuelLie && !a.fuelChecked;
   const slipGal = Math.ceil(Math.max(p.gal*1.3, p.gal+5));
-  const fuelLine = j.fuelLie ? (a.fuelChecked ? `<p class="small">Topped off. The fuel man wouldn't look at you.</p>` : a.slipRead ? `<p class="small">The slip says ${slipGal} gal. The truck's meter says ${Math.ceil(p.gal*0.68)}. Someone shorted you.</p><button class="btn sm" data-act="ui-topoff">Make them top it off</button>` : `<button class="btn sm" data-act="ui-slip">Read the fuel slip</button>`) : '';
+  const fuelLine = j.fuelLie ? (a.fuelChecked ? `<p class="small">Topped off. The fuel man wouldn't look at you.</p>` : a.slipRead ? `<p class="small">The slip says ${Number(slipGal).toLocaleString()} gal. The truck's meter says ${Math.ceil(p.gal*0.68)}. Someone shorted you.</p><button class="btn sm" data-act="ui-topoff">Make them top it off</button>` : `<button class="btn sm" data-act="ui-slip">Read the fuel slip</button>`) : '';
   const total=p.total+(j.contraband||0); const over=total-(AC[j.ac].useful||0);
   const openD = (j.fuelLie && !a.fuelChecked) || over>0 || !!S._dspOpen;
   return `<details class="panel dispatch" ${openD?'open':''}><summary class="section-title"><h2>Dispatch</h2><span class="small muted">${j.fuelLie&&!a.fuelChecked?'Check the fuel slip · ':''}Weights, fuel and NOTAMs</span></summary>
@@ -9954,7 +9955,7 @@ function dispatchHTML(st, a){ const j=a.job; const p=plan(j); const s=S.sim; con
         ${j.contraband?`<tr><td>Not on the manifest</td><td class="mono" style="color:var(--amb)">${lb(j.contraband)}</td></tr>`:''}
         <tr><td>Fuel</td><td class="mono">${lb(p.fuelLb)}</td></tr><tr><td><b>Total load</b></td><td class="mono"><b>${lb(total)}</b> of ${lb(AC[j.ac].useful)}</td></tr></tbody></table>
         ${over>0?`<p class="small" style="color:var(--bad)">${lb(over)} over. Something stays on the ground, or you take less fuel.</p>`:''}</div>
-      <div><h3>Fuel</h3><table class="w-tab"><tbody><tr><td>Trip</td><td class="mono">${lb(p.tripLb)}</td></tr>${p.contLb?`<tr><td>Contingency</td><td class="mono">${lb(p.contLb)}</td></tr>`:''}<tr><td>Reserve (${p.reserveMin} min)</td><td class="mono">${lb(p.resLb)}</td></tr>${p.altCode&&p.altLb?`<tr><td>Alternate ${esc(p.altCode)}</td><td class="mono">${lb(p.altLb||0)}</td></tr>`:''}${(()=>{ const x=p.fuelLb-p.tripLb-(p.contLb||0)-p.resLb-(p.altLb||0); return x>5?`<tr><td>Taxi, and rounding up</td><td class="mono">${lb(x)}</td></tr>`:''; })()}<tr><td><b>Planned</b></td><td class="mono"><b>${p.gal} gal</b></td></tr>${loadedGal!=null?`<tr><td>In the tanks now</td><td class="mono" style="${loadedGal<p.gal?'color:var(--bad)':''}">${loadedGal} gal</td></tr>`:''}</tbody></table>${fuelLine}</div>
+      <div><h3>Fuel</h3><table class="w-tab"><tbody><tr><td>Trip</td><td class="mono">${lb(p.tripLb)}</td></tr>${p.contLb?`<tr><td>Contingency</td><td class="mono">${lb(p.contLb)}</td></tr>`:''}<tr><td>Reserve (${p.reserveMin} min)</td><td class="mono">${lb(p.resLb)}</td></tr>${p.altCode&&p.altLb?`<tr><td>Alternate ${esc(p.altCode)}</td><td class="mono">${lb(p.altLb||0)}</td></tr>`:''}${(()=>{ const x=p.fuelLb-p.tripLb-(p.contLb||0)-p.resLb-(p.altLb||0); return x>5?`<tr><td>Taxi, and rounding up</td><td class="mono">${lb(x)}</td></tr>`:''; })()}<tr><td><b>Planned</b></td><td class="mono"><b>${Number(p.gal).toLocaleString()} gal</b></td></tr>${loadedGal!=null?`<tr><td>In the tanks now</td><td class="mono" style="${loadedGal<p.gal?'color:var(--bad)':''}">${Number(loadedGal).toLocaleString()} gal</td></tr>`:''}</tbody></table>${fuelLine}</div>
       <div><h3>NOTAMs</h3><ul class="dsp-notam">${notamsFor(j).map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>
     </div></details>`; }
 function dispatchUrgent(html){ return /^<details class="panel dispatch" open/.test(html); }
@@ -9971,7 +9972,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act]'); 
 function routeStripHTML(a){ const s=S.sim; if(S.simState!=='live'||!s||!s.position) return ''; const from=AP[a.job.from], to=AP[a.job.local?a.job.from:a.job.to]; if(!from||!to) return '';
   const tot=Math.max(1,distNm(from,to)), togo=distNm({lat:s.position.lat,lon:s.position.lon},to); const f=a.job.local?0.5:clamp(1-togo/tot,0,1);
   const gs=s.motion.gs||s.motion.ias||0; const eta=gs>40?Math.round(togo/gs*60):null;
-  return `<div class="rs"><b class="mono">${esc(a.job.from)}</b><div class="rs-line"><i style="width:${(f*100).toFixed(1)}%"></i><svg class="rs-plane" style="left:${(f*100).toFixed(1)}%" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5 13.5 11V5.5a1.5 1.5 0 0 0-3 0V11L3 15.5v2l7.5-2.3V19l-2 1.5V22l3.5-1 3.5 1v-1.5l-2-1.5v-3.8l7.5 2.3z" transform="rotate(90 12 12)"/></svg></div><b class="mono">${esc(a.job.local?a.job.from:a.job.to)}</b><span class="mono small">${Math.round(togo)} nm${eta!=null?` · ${eta} min · lands ${hhmm((S.st.clock+eta)%1440)}`:''}</span></div>`; }
+  return `<div class="rs"><b class="mono">${esc(a.job.from)}</b><div class="rs-line"><i style="width:${(f*100).toFixed(1)}%"></i><svg class="rs-plane" style="left:${(f*100).toFixed(1)}%" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5 13.5 11V5.5a1.5 1.5 0 0 0-3 0V11L3 15.5v2l7.5-2.3V19l-2 1.5V22l3.5-1 3.5 1v-1.5l-2-1.5v-3.8l7.5 2.3z" transform="rotate(90 12 12)"/></svg></div><b class="mono">${esc(a.job.local?a.job.from:a.job.to)}</b><span class="mono small">${Number(Math.round(togo)).toLocaleString()} nm${eta!=null?` · ${eta} min · lands ${hhmm((S.st.clock+eta)%1440)}`:''}</span></div>`; }
 function radarHTML(){ const s=S.sim; const w=(s&&s.ext&&s.ext.weather)||null; if(S.simState!=='live') return '';
   if(!w) return `<div class="radar" title="Weather radar"><svg viewBox="0 0 200 200" aria-label="Weather radar"><circle cx="100" cy="100" r="90" fill="none" stroke="#323a41"/><circle cx="100" cy="100" r="60" fill="none" stroke="#22282d"/><path d="M100 92 l5 12 h-10z" fill="#e8eaec"/></svg><small class="mono">No weather data</small></div>`;
   const rain=Number(w.precip||w.rain||0), vis=Number(w.visSm||w.vis||10), wind=Number(w.windKt||w.wind||0), dir=Number(w.windDir||0); const cells=[];
@@ -10719,7 +10720,7 @@ function forecastHTML(st){ const t=stormOn(st.day), m=stormOn(st.day+1);
 /* ---- 5. long legs: near the edge of the plane's range, the briefing names a fuel stop on the way ---- */
 GEN_JOB_STEPS.push(function longLegs(st, L){ if(!L) return; for(const j of L){ const a=AC[j.ac]; if(!a || j.local || j.fuelStop || !AP[j.from] || !AP[j.to]) continue; const d=distNm(AP[j.from],AP[j.to]); if(d < a.range*0.6) continue;
     const mid={lat:(AP[j.from].lat+AP[j.to].lat)/2, lon:(AP[j.from].lon+AP[j.to].lon)/2}; const c=Object.keys(AP).filter(k=>k!==j.from&&k!==j.to&&!AP[k].water&&longestRwy(AP[k])>=a.rwy).map(k=>({k,d:distNm(mid,AP[k])})).sort((x,y)=>x.d-y.d)[0];
-    if(!c) continue; j.fuelStop=c.k; j.pay=Math.round(j.pay*1.1/10)*10; j.paras=(j.paras||[]).concat([`It's a long leg for the ${a.n}: ${Math.round(d)} of its ${a.range} nm. Carry full fuel and reserves, and know that ${typeof placeName==='function'?placeName(c.k):AP[c.k].isl} (${c.k}) is on the way if you need it.`]); }
+    if(!c) continue; j.fuelStop=c.k; j.pay=Math.round(j.pay*1.1/10)*10; j.paras=(j.paras||[]).concat([`It's a long leg for the ${a.n}: ${Math.round(d)} of its ${Number(a.range).toLocaleString()} nm. Carry full fuel and reserves, and know that ${typeof placeName==='function'?placeName(c.k):AP[c.k].isl} (${c.k}) is on the way if you need it.`]); }
   return L; });
 
 /* ---- 6. night runs: customs is thinner after dark ---- */
@@ -11982,7 +11983,7 @@ setInterval(function holdWatch(){ const st=S.st, a=st&&st.active; if(!a||!a.star
   if(!live && !a.hold && a._lastAir && Date.now()-a._lastAir.t<30000 && !(a._landedAt && a._landedAt>=a._lastAir.t)){ a.hold=a._lastAir; save(); toast('MSFS stopped responding. Your flight is on hold.'); render(); } }, 2000);
 function nearestAp(lat,lon){ let best=null,bd=1e9; for(const k in AP){ const d=distNm({lat,lon},AP[k]); if(d<bd){ bd=d; best=k; } } return [best,bd]; }
 AFTER_RENDER.push(function holdBanner(){ const a=S.st&&S.st.active; if(S.view!=='flight'||!a||!a.hold||S.showResult) return; const m=document.querySelector('main'); if(!m||m.querySelector('.hold')) return; const h=a.hold; const [ap,d]=nearestAp(h.lat,h.lon);
-  m.insertAdjacentHTML('afterbegin', `<section class="panel hold"><p class="label">Flight on hold</p><h2>MSFS dropped out. Nothing is lost.</h2><p>Your last position: <b class="mono">${h.lat.toFixed(3)}, ${h.lon.toFixed(3)}</b>, about ${Math.round(d)} nm from ${esc(ap)}, at ${h.alt.toLocaleString()} ft, heading ${String(h.hdg).padStart(3,'0')}°, ${h.ias} kt.</p><p class="small muted">Restart MSFS, start a free flight at ${esc(ap)} (or set that position on the world map), take off and fly on to ${esc(a.job.local?a.job.from:a.job.to)}. The flight picks up again as soon as you're airborne.</p><div class="row" style="gap:8px"><button class="btn sm" data-act="hold-copy">Copy position</button><button class="btn sm ghost" data-act="hold-end">End this flight, no penalty</button></div></section>`); });
+  m.insertAdjacentHTML('afterbegin', `<section class="panel hold"><p class="label">Flight on hold</p><h2>MSFS dropped out. Nothing is lost.</h2><p>Your last position: <b class="mono">${h.lat.toFixed(3)}, ${h.lon.toFixed(3)}</b>, about ${Number(Math.round(d)).toLocaleString()} nm from ${esc(ap)}, at ${h.alt.toLocaleString()} ft, heading ${String(h.hdg).padStart(3,'0')}°, ${h.ias} kt.</p><p class="small muted">Restart MSFS, start a free flight at ${esc(ap)} (or set that position on the world map), take off and fly on to ${esc(a.job.local?a.job.from:a.job.to)}. The flight picks up again as soon as you're airborne.</p><div class="row" style="gap:8px"><button class="btn sm" data-act="hold-copy">Copy position</button><button class="btn sm ghost" data-act="hold-end">End this flight, no penalty</button></div></section>`); });
 document.addEventListener('click', async e=>{ const a=S.st&&S.st.active; if(!a||!a.hold) return; if(e.target.closest('[data-act="hold-copy"]')){ try{ await navigator.clipboard.writeText(`${a.hold.lat.toFixed(5)}, ${a.hold.lon.toFixed(5)}`); toast('Position copied.'); }catch(_){} }
   if(e.target.closest('[data-act="hold-end"]')){ const b=e.target.closest('[data-act="hold-end"]'); if(!b.dataset.ok){ b.dataset.ok=1; b.textContent='Click again to end it'; return; } S.st.active=null; save(); S.view=a.job.kind==='story'?'story':'board'; render(); toast('Flight ended. No pay, no penalty. You can fly it again any time.'); } });
 
@@ -12510,7 +12511,7 @@ function ownCharterSheet(){ const st=S.st; if(!st) return; if(st.active){ toast(
   twSheet('Pick your destination', `<p class="small muted">Once a day you can choose where you fly. Pick an airport ${esc(A.n||ac)} can reach from ${esc(st.loc)} and ${(typeof castGone==='function'&&castGone(st,'mari'))?'the office':'Mari'} finds a client going there. It pays a little less than the board.</p>
     ${left?'':'<p class="small" style="color:var(--amb)">You\'ve used today\'s charter. Sleep, and you can pick again tomorrow.</p>'}
     <div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap"><select id="own-ac" style="min-width:200px">${acs.map(k=>`<option value="${esc(k)}" ${k===ac?'selected':''}>${esc(AC[k].n||k)}</option>`).join('')}</select><input id="own-q" placeholder="Search airport or island" value="${esc(S._ownQ||'')}" style="flex:1;min-width:180px"></div>
-    <div class="own-list">${L.map(x=>`<button class="own-ap" data-act="own-go" data-to="${esc(x.k)}" ${left?'':'disabled'}><b class="mono">${esc(x.k)}</b><span>${esc(AP[x.k].n||'')}<small>${esc(islOf(x.k)||'')}</small></span><span class="mono small">${Math.round(x.d)} nm</span>${(st.visited||{})[x.k]?'':'<span class="chip new">New +15%</span>'}</button>`).join('')||'<p class="small muted">Nothing in range.</p>'}</div>`); }
+    <div class="own-list">${L.map(x=>`<button class="own-ap" data-act="own-go" data-to="${esc(x.k)}" ${left?'':'disabled'}><b class="mono">${esc(x.k)}</b><span>${esc(AP[x.k].n||'')}<small>${esc(islOf(x.k)||'')}</small></span><span class="mono small">${Number(Math.round(x.d)).toLocaleString()} nm</span>${(st.visited||{})[x.k]?'':'<span class="chip new">New +15%</span>'}</button>`).join('')||'<p class="small muted">Nothing in range.</p>'}</div>`); }
 function ownCharterMake(to){ const st=S.st; const ac=S._ownAc||(document.getElementById('own-ac')||{}).value; const arches=ARCH.filter(a=>!a.network && !a.local && !a.airline && a.id!=='festival' && a.id!=='starling' && a.id!=='special' && (a.w==null||a.w>0) && (!a.cls||a.cls.includes(AC[ac].cls)) && (typeof archOk!=='function'||archOk(st,a)));
   const order=arches.sort(()=>Math.random()-0.5); let job=null; const keep=S._forceDest; const ea=eligibleAircraft; S._forceDest=to; eligibleAircraft=()=>[ac];
   try{ for(const a of order){ for(let i=0;i<3 && !job;i++){ let j=makeJob(st, a, false); if(j && j.to===to){ const KEEP=['longLegs','placeWords','traineeDaylight','noScenicHubs','placeTowns','townsIn','daylightWork','townsIn2','sensibleRequests','netBriefFix','calmLabel','timeFits','goneInBriefs','departureFits','farAwayJobs','placeTidy','islandErrands']; for(const g of (typeof GEN_JOB_STEPS!=='undefined'?GEN_JOB_STEPS:[])){ if(!j) break; if(!KEEP.includes(g.name)) continue; try{ const r=g(st,[j]); if(Array.isArray(r)) j=r[0]||null; }catch(_){} } if(j) job=j; } } if(job) break; } }catch(_){} finally{ S._forceDest=keep; eligibleAircraft=ea; }

@@ -13,7 +13,7 @@ function preflightBase(job){
   const title=s.aircraft&&s.aircraft.title||''; const L=loadedAircraft(); const acOk = L.id===job.ac || acMatches(title, job.ac) || (AC[job.ac].custom && AC[job.ac].simTitle===title);
   out.push({k:'ac', ok:acOk, t:acOk?`Right aircraft: ${AC[job.ac].n}`:`MSFS has “${title||'unknown'}” loaded`, d:acOk?'':`This job is planned for the ${AC[job.ac].n}.`});
   const gal = s.systems && s.systems.fuelGal!=null ? s.systems.fuelGal : null; const fuelOk = gal!=null && gal >= p.gal*0.95;
-  out.push({k:'fuel', ok:fuelOk, t:gal==null?'Fuel unknown':`Fuel ${Math.round(gal)} gal (plan ${p.gal} gal)`, d:fuelOk?'':'Load the plane below, or set fuel in the MSFS fuel menu.', fix:true});
+  out.push({k:'fuel', ok:fuelOk, t:gal==null?'Fuel unknown':`Fuel ${Number(Math.round(gal)).toLocaleString()} gal (plan ${Number(p.gal).toLocaleString()} gal)`, d:fuelOk?'':'Load the plane below, or set fuel in the MSFS fuel menu.', fix:true});
   const parked = s.motion.onGround && s.motion.gs<1; out.push({k:'park', ok:parked, t:parked?'Parked on the ground':'Moving or airborne', d:parked?'':'Run the check while parked at the gate.'});
   return out;
 }

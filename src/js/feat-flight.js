@@ -131,7 +131,7 @@ function guideStep(a){ const s=S.sim; if(!s || S.simState!=='live' || !s.motion)
     if(m.gs<30) return {k:'taxi', t:`Line up on the runway centerline. When you're straight, push the throttle all the way in.`};
     return {k:'roll', t:`At ${vr} knots, ease back on the yoke and let it fly.`}; }
   if(!m.onGround && agl<1200 && (dist==null || dist>6)) return {k:'climb', t:`Climb at about ${Math.round(vapp*1.15)} knots. Keep the wings level.`};
-  if(dist!=null && dist>8) return {k:'cruise', t:`Level off at ${alt.toLocaleString()} feet and follow the magenta line to ${job.to}. ${Math.round(dist)} nm to go.`};
+  if(dist!=null && dist>8) return {k:'cruise', t:`Level off at ${alt.toLocaleString()} feet and follow the magenta line to ${job.to}. ${Number(Math.round(dist)).toLocaleString()} nm to go.`};
   if(dist!=null && agl>1200) return {k:'descend', t:`Start down now, about 500 feet per minute. Aim for 1,000 feet above the field about 3 miles out.`};
   return {k:'final', t:`Line up with the runway. Slow to ${vapp} knots and put the flaps down. Touch down gently on the main wheels.`}; }
 function guideHTML(a){ const g=guideStep(a); return `<section class="panel guide-card" aria-live="polite"><p class="label">Step by step <button class="btn ghost sm" data-act="guide-off" style="margin-left:10px">Turn off</button></p><p class="guide-t">${esc(g.t)}</p></section>`; }

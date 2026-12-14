@@ -56,7 +56,7 @@ function simPanelHTML(){
     <dl class="kv small">
       <dt>Speed</dt><dd class="mono">${m.ias} kt IAS · ${m.gs} kt GS</dd>
       <dt>Altitude</dt><dd class="mono">${pos.altFt.toLocaleString()} ft · ${m.vsFpm>0?'+':''}${m.vsFpm} fpm</dd>
-      <dt>Fuel</dt><dd class="mono">${sys.fuelLb.toLocaleString()} lb (${sys.fuelGal} gal)</dd>
+      <dt>Fuel</dt><dd class="mono">${sys.fuelLb.toLocaleString()} lb (${Number(sys.fuelGal).toLocaleString()} gal)</dd>
       ${distTo}
       ${s.simLocalTime?`<dt>Sim time</dt><dd class="mono">${(t=>hhmm(Number(t[0])*60+Number(t[1])))(s.simLocalTime.split(":"))}${job?` (planned ${hhmm(job.dep)})`:''}</dd>`:''}
     </dl>
@@ -64,7 +64,7 @@ function simPanelHTML(){
       ${rec.blockOut?`<li>Block out recorded${rec.blockMinutes!=null?` · ${durTxt(rec.blockMinutes)} so far`:''}</li>`:'<li>Waiting for you to start taxiing</li>'}
       ${rec.takeoff?`<li>Takeoff at ${rec.takeoff.ias} kt</li>`:''}
       ${rec.touchdown?`<li><b>Touchdown: ${rec.touchdown.fpm} fpm</b>, ${rec.touchdown.g} G${rec.bounces?` · ${rec.bounces} bounce${rec.bounces>1?'s':''}`:''}</li>`:''}
-      ${rec.blockIn?`<li>Block in: ${durTxt(rec.blockMinutes)} total, ${rec.fuelUsedLb} lb used</li>`:''}
+      ${rec.blockIn?`<li>Block in: ${durTxt(rec.blockMinutes)} total, ${Number(rec.fuelUsedLb).toLocaleString()} lb used</li>`:''}
     </ul></div>` : (a ? `<p class="small muted">${a.started?'Recorder not linked to this flight yet.':'Press Start flight and the recorder arms automatically.'}</p>` : '')}`;
 }
 function simHangarHTML(){
@@ -81,7 +81,7 @@ function simDebriefHTML(job){
   const a=S.st.active; const rec = simRecFor(a);
   if(!rec || !rec.touchdown){ return S.simState==='live' ? `<div class="notice small">MSFS is connected, but the recorder hasn't captured a landing for this flight yet. Fill in the form by hand, or land first.</div>` : ''; }
   const near = nearestAirport(rec.touchdown.lat, rec.touchdown.lon);
-  return `<div class="notice"><b>From MSFS:</b> touchdown ${rec.touchdown.fpm} fpm (${rec.touchdown.g} G)${rec.bounces?`, ${rec.bounces} bounce${rec.bounces>1?'s':''}`:''} · landed ${near.d<6?`at ${esc(near.code)}`:`${near.d.toFixed(0)} nm from ${esc(near.code)}`} · fuel now ${rec.fuelNowLb} lb${rec.blockMinutes?` · block ${durTxt(rec.blockMinutes)}`:''}. These values are filled in below; adjust anything that's off.</div>`;
+  return `<div class="notice"><b>From MSFS:</b> touchdown ${rec.touchdown.fpm} fpm (${rec.touchdown.g} G)${rec.bounces?`, ${rec.bounces} bounce${rec.bounces>1?'s':''}`:''} · landed ${near.d<6?`at ${esc(near.code)}`:`${near.d.toFixed(0)} nm from ${esc(near.code)}`} · fuel now ${Number(rec.fuelNowLb).toLocaleString()} lb${rec.blockMinutes?` · block ${durTxt(rec.blockMinutes)}`:''}. These values are filled in below; adjust anything that's off.</div>`;
 }
 function simPrefill(form){
   const a=S.st.active; const rec=simRecFor(a); if(!rec || !rec.touchdown) return false;

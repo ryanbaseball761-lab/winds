@@ -93,7 +93,7 @@ function autoTeach(st, job, p){
   if(job.wx.ifr) out.push(`Instrument conditions at the destination: file IFR, brief the approach and the missed approach before you start down, and know your alternate (${p.altCode||'n/a'}).`);
   if(isNight(job.dep) && !job.wx.ifr) out.push(`Night flight. Over water at night there's no horizon, so trust your attitude indicator and fly a stabilized approach to a lit runway.`);
   if(!st.types[job.ac]) out.push(`First flight in the ${a.n}. ${a.note} Speeds: ${a.v}.`);
-  if(p.over===0 && p.total > p.useful*0.92) out.push(`You're within ${Math.round(p.useful - p.total)} lb of max takeoff weight. Taking off heavy means a longer roll and a slower climb.`);
+  if(p.over===0 && p.total > p.useful*0.92) out.push(`You're within ${Number(Math.round(p.useful - p.total)).toLocaleString()} lb of max takeoff weight. Taking off heavy means a longer roll and a slower climb.`);
   out.push(`Read the METAR: wind ${pad3(job.wx.dir)}° at ${job.wx.spd} kt${job.wx.gust?`, gusting ${job.wx.gust}`:''}; visibility ${job.wx.vis>=10?'10+ miles':job.wx.vis+' miles'}; ${job.wx.cl.map(c=>({FEW:'few',SCT:'scattered',BKN:'broken',OVC:'overcast'}[c[0]])+' clouds at '+c[1].toLocaleString()+' ft'+(c[2]?' with cumulonimbus':'')).join(', ')}; ${job.wx.t} °C.`);
   return out.slice(0,6);
 }
@@ -175,7 +175,7 @@ Client: ${job.client||'n/a'}
 From: ${AP[job.from].n}, ${AP[job.from].isl} (${job.from})
 To: ${job.local?'local flight returning to the same airport':`${AP[job.to].n}, ${AP[job.to].isl} (${job.to})`}
 Aircraft: ${a.n}
-Passengers: ${job.pax}; cargo: ${job.cargo} lb${job.cargoLabel?` (${job.cargoLabel})`:''}
+Passengers: ${job.pax}; cargo: ${Number(job.cargo).toLocaleString()} lb${job.cargoLabel?` (${job.cargoLabel})`:''}
 Departure: ${hhmm(job.dep)} local (${timeLabel(job.dep)})
 Weather: ${job.wx.n}. ${job.wx.desc}
 Outline to build on: ${(job.paras||[]).join(' ')}

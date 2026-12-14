@@ -168,7 +168,7 @@ Fixed facts:
 From: ${AP[base.from].n}, ${placeName(base.from)}
 To: ${base.local?'local flight returning to the same airport':`${AP[base.to].n}, ${placeName(base.to)}`}
 Aircraft: ${a.n}
-Passengers: ${base.pax}; cargo: ${base.cargo} lb
+Passengers: ${base.pax}; cargo: ${Number(base.cargo).toLocaleString()} lb
 Departure: ${hhmm(base.dep)} local; weather: ${base.wx.n}
 
 Reply with only JSON:

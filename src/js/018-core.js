@@ -42,5 +42,5 @@ function leagueHTML(st){ const rows=leagueRows(st);
 function recordsPanel(st){
   const R=st.records||{}; const row=(lbl,r,fmt)=>`<div class="rec"><span class="label">${lbl}</span><b class="mono">${r?fmt(r.v):'—'}</b><span class="tiny muted">${r&&r.at?esc(r.at)+' · day '+r.day:'Not set yet'}</span></div>`;
   return `<section><div class="section-title"><h2>Personal records</h2><span class="small muted">${st.weeksWon?`${st.weeksWon} weekly championship${st.weeksWon>1?'s':''}`:'Beat your best'}</span></div>
-    <div class="recs">${row('Softest landing',R.fpm,v=>`${v} fpm`)}${row('Best score',R.score,v=>`${v}/100`)}${row('Longest flight',R.long,v=>`${v} nm`)}${row('Happiest cabin',R.comfort,v=>`${v}/100`)}<div class="rec"><span class="label">Best A streak</span><b class="mono">${R.bestStreak||0}</b><span class="tiny muted">Grade A flights in a row</span></div></div></section>`;
+    <div class="recs">${row('Softest landing',R.fpm,v=>`${v} fpm`)}${row('Best score',R.score,v=>`${v}/100`)}${row('Longest flight',R.long,v=>`${Number(v).toLocaleString()} nm`)}${row('Happiest cabin',R.comfort,v=>`${v}/100`)}<div class="rec"><span class="label">Best A streak</span><b class="mono">${R.bestStreak||0}</b><span class="tiny muted">Grade A flights in a row</span></div></div></section>`;
 }
