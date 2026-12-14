@@ -120,7 +120,7 @@ AFTER_RENDER.push(function r8Panels(){ const st=S.st; if(!st) return; const m=do
 document.head.insertAdjacentHTML('beforeend', `<style>
 main.r8-night{background:linear-gradient(180deg,rgba(14,20,36,.55),transparent 420px)}main.r8-night .res-head h1,main.r8-night .res-head h2{text-shadow:0 0 18px rgba(120,150,255,.35)}
 .r8-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line)}.r8-b0{background:var(--accent,#c8962a)}.r8-b1{background:#8a6d3b}.r8-b2{background:#6b6b6b}.r8-b3{background:#4c4c4c}.r8-b4{background:#3a3a3a}
-.r8-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.r8-grid figure{margin:0}.r8-grid img{width:100%;border-radius:8px;display:block}
+.r8-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:10px}.r8-grid figure{margin:0}.r8-grid img{width:100%;border-radius:8px;display:block}
 .r8-scene{width:100%;height:100%}
 </style>`);
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="ph-tab"]'); if(b) S.phTab=b.dataset.v; }, true);

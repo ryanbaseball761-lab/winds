@@ -89,7 +89,7 @@ AFTER_RESULT.push(function loadResult(st, job, f, res){ if(!job.load) return; le
   save(); });
 
 document.head.insertAdjacentHTML('beforeend', `<style id="cargo">
-main .load-sheet .ls-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+main .load-sheet .ls-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin-top:12px}
 main .ls-opt{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 14px;border:1px solid rgba(255,255,255,.10);border-radius:6px;background:rgba(255,255,255,.02);color:inherit;font:inherit;cursor:pointer;position:relative}
 main .ls-opt span{font-size:13px;color:#a9a294;line-height:1.45}
 main .ls-opt em{position:absolute;top:10px;right:12px;font-style:normal;font-family:var(--f-mono,monospace);font-size:12px;color:var(--amb,#e0a43a)}

@@ -205,7 +205,7 @@ function briefingGrid(st, job, p, withBriefing, noTasks){
       </section>
       <section class="panel stack">
         <h2>Load & fuel</h2>
-        <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+        <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))">
           <div><p class="label">Load sheet</p><dl class="kv" style="margin-top:6px">${loadRows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div>
           <div><p class="label">Fuel plan</p><dl class="kv" style="margin-top:6px">${fuelRows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div>
         </div>

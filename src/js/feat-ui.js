@@ -170,7 +170,7 @@ function phoneLatest(){ try{ const w=S.st&&S.st.w; const m=w&&w.phone&&w.phone.m
 .radar-sweep{transform-origin:100px 100px;animation:sweep 4s linear infinite}@keyframes sweep{to{transform:rotate(360deg)}}
 .home-strip p:last-child{margin:4px 0 0;font-size:15px}
 .case-board{background:#14110d!important;border-color:#3a2f22!important}
-.cb-pins{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.cb-pins{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:10px}
 .cb-pins li{background:#ece6da;color:#1b1712;padding:10px 12px;transform:rotate(-.6deg);display:flex;flex-direction:column;gap:3px;font-size:13px;position:relative}
 .cb-pins li:nth-child(2n){transform:rotate(.8deg)}.cb-pins li::before{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;background:#c23a2b;border-radius:50%!important}
 .cb-pins li b{font-family:var(--f-mono);font-size:12px}.cb-pins li.hot{outline:2px solid #c23a2b}
