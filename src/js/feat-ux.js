@@ -49,7 +49,7 @@ document.head.insertAdjacentHTML('beforeend', `<style id="ux4">
   main .tiles{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
   main .tiles > *{min-width:0}
   .calm-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.calm-tabs button{flex:0 0 auto}
-  .fhud-cells{grid-template-columns:repeat(3,1fr)!important}
+  .fhud-cells{grid-template-columns:repeat(3,minmax(0,1fr))!important}
   .mk-grid{grid-template-columns:1fr!important}
 }
 </style>`);
