@@ -31,7 +31,7 @@ function pilotBaseHTML(){
         <section class="panel stack"><h3>Landings</h3>${['butter','smooth','firm','hard','crash'].map(k=>`<div><div class="row between small"><span>${LANDING[k].n}</span><span class="mono">${s[k]||0}</span></div><div class="meter ${k==='hard'?'warn':k==='crash'?'bad':''}"><i style="width:${(s[k]||0)/landTot*100}%"></i></div></div>`).join('')}
         <p class="small muted">Diversions: ${s.diverts} · Emergencies handled by the book: ${s.scen}</p></section>
         <section class="panel stack"><h3>Types flown</h3>${types.length?`<ul class="tight small">${types.map(k=>`<li>${esc(AC[k].n)} <span class="muted">· ${st.types[k]} flight${st.types[k]===1?'':'s'}</span></li>`).join('')}</ul>`:'<p class="small muted">None yet. Your first flight adds one.</p>'}
-        <p class="small muted">Airports visited: ${Object.keys(st.visited).length} of ${Object.keys(AP).filter(k=>!AP[k].water).length}</p></section>
+        <p class="small muted">Airports landed at: ${Object.keys(st.landedAt||{}).filter(k=>AP[k]&&!AP[k].water).length} of ${Object.keys(AP).filter(k=>!AP[k].water).length}</p></section>
       </aside></div></main>`;
 }
 

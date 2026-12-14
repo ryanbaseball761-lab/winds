@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.98';
+const TW_VERSION = '0.99.99';
 
 /* ---------- live map ---------- */
 
@@ -7035,6 +7035,7 @@ WHATS_NEW.unshift(['0.99.95','The map\'s airport card says "free" for deadheads 
 WHATS_NEW.unshift(['0.99.96','Big numbers get thousands separators everywhere: cargo weights on the job board, fuel on the setup card and checklist, long distances, aircraft ranges and fuel on the flight page.']);
 WHATS_NEW.unshift(['0.99.97','Bug fixes: place names read naturally everywhere (boarding pass, alternates, Starling trips, bush runs, island notes, the epilogue), home descriptions show for the apartment and condo, Vision Jet and CJ4 cruise speeds agree, network rows no longer repeat their tag, the new-plane guide link sits under the right chapter, the bank is Island Credit Union, the Cessna 152 is priced like one, and big numbers are formatted.']);
 WHATS_NEW.unshift(['0.99.98','Bug fixes: towns read as towns in job titles and the logbook (no more "Aguadilla, Puerto Rico" or "Roosevelt Roads"), no flights between two airports in the same town, "Sunday" keeps its capital, new guide pages for the Cessna 152, DA40, PC-6, PC-12, TBM and Beaver with their own speeds, the Gazette names the airliner you actually flew Hartwell in, and the Case file and People tab agree with the ending you got.']);
+WHATS_NEW.unshift(['0.99.99','Bug fixes: the load sheet adds up, checkouts and daytime network runs get the right flight banner, a regular client\'s first booking says "New client", the Pilot page and profile count airports the same way, weekly reports stop coming from Caribe Cargo after you leave, a negative flight total shows as −$ instead of +-$, and the island list uses normal place names.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -8115,7 +8116,7 @@ function resultView(){
         <p class="label">Flight complete · score ${res.score}/100</p>
         <h1 style="font-size:28px">${esc(job.title)}</h1>
         <p class="muted">${esc(job.from)} → ${esc(st.log[0]?.to||job.to)} · ${esc(AC[job.ac].n)} · ${durTxt(res.block)}</p>
-        <div class="row">${f && f.verified?(f.watched?`<span class="chip" title="The game flew this one for you">Watched · ${f.simFpm} fpm</span>`:`<span class="chip sea">Verified by MSFS · ${f.simFpm} fpm</span>`):''}${passFail}${out.pay?`<span class="chip good" title="Everything this flight paid">+${money(out.pay)}</span>${L.job&&L.job.pay&&out.pay-L.job.pay>=20?`<span class="small muted pay-split">${paySplit(L.job.pay, out.pay, out.gift||0)}</span>`:''}`:''}${out.costs?`<span class="chip bad">−${money(out.costs)}</span>`:''}<span class="chip">Reputation ${st.reputation}/100</span></div>
+        <div class="row">${f && f.verified?(f.watched?`<span class="chip" title="The game flew this one for you">Watched · ${f.simFpm} fpm</span>`:`<span class="chip sea">Verified by MSFS · ${f.simFpm} fpm</span>`):''}${passFail}${out.pay?`<span class="chip ${out.pay>0?'good':'bad'}" title="Everything this flight paid">${out.pay>0?'+'+money(out.pay):'−'+money(-out.pay)}</span>${L.job&&L.job.pay&&out.pay-L.job.pay>=20?`<span class="small muted pay-split">${paySplit(L.job.pay, out.pay, out.gift||0)}</span>`:''}`:''}${out.costs?`<span class="chip bad">−${money(out.costs)}</span>`:''}<span class="chip">Reputation ${st.reputation}/100</span></div>
       </div></div>${crimeChips?`<div class="row" style="gap: 6px; margin-top: 8px; flex-wrap: wrap;">${crimeChips}</div>`:''}</section>
     ${resultDeltas(st)}${resultHeatWarning(st)}${resultNextBar(st)}
     ${choice}${betaFeedbackHTML(st)}
@@ -8319,7 +8320,7 @@ function briefingGrid(st, job, p, withBriefing, noTasks){
   ];
   const fuelRows = a.fuel==='elec' ? [['Energy', `Battery-electric with hybrid reserve. Leave with at least 20% battery for reserve.`]] : [
     ['Trip', `${p.tripLb.toLocaleString()} lb`],['Contingency 10%', `${p.contLb.toLocaleString()} lb`],[`Reserve (${p.reserveMin} min)`, `${p.resLb.toLocaleString()} lb`],
-    ...(p.altLb?[[`Alternate ${p.altCode} (${Number(p.altNm).toLocaleString()} nm)`, `${p.altLb.toLocaleString()} lb`]]:[]),['Taxi', `${Math.round(a.burn*0.08).toLocaleString()} lb`],
+    ...(p.altLb?[[`Alternate ${p.altCode} (${Number(p.altNm).toLocaleString()} nm)`, `${p.altLb.toLocaleString()} lb`]]:[]),['Taxi, and rounding up', `${Math.max(0,Math.round(p.fuelLb-p.tripLb-(p.contLb||0)-p.resLb-(p.altLb||0))).toLocaleString()} lb`],
     ['Minimum fuel', `<b>${p.fuelLb.toLocaleString()} lb</b> (${p.gal.toLocaleString()} US gal ${a.fuel==='avgas'?'avgas':'Jet-A'})${['airliner','widebody'].includes(a.cls)?` · ${Math.round(p.fuelLb/2.2046).toLocaleString()} kg`:''}`]];
   return `<div class="grid-2">
      <div class="stack">
@@ -8817,7 +8818,7 @@ function pilotBaseHTML(){
         <section class="panel stack"><h3>Landings</h3>${['butter','smooth','firm','hard','crash'].map(k=>`<div><div class="row between small"><span>${LANDING[k].n}</span><span class="mono">${s[k]||0}</span></div><div class="meter ${k==='hard'?'warn':k==='crash'?'bad':''}"><i style="width:${(s[k]||0)/landTot*100}%"></i></div></div>`).join('')}
         <p class="small muted">Diversions: ${s.diverts} · Emergencies handled by the book: ${s.scen}</p></section>
         <section class="panel stack"><h3>Types flown</h3>${types.length?`<ul class="tight small">${types.map(k=>`<li>${esc(AC[k].n)} <span class="muted">· ${st.types[k]} flight${st.types[k]===1?'':'s'}</span></li>`).join('')}</ul>`:'<p class="small muted">None yet. Your first flight adds one.</p>'}
-        <p class="small muted">Airports visited: ${Object.keys(st.visited).length} of ${Object.keys(AP).filter(k=>!AP[k].water).length}</p></section>
+        <p class="small muted">Airports landed at: ${Object.keys(st.landedAt||{}).filter(k=>AP[k]&&!AP[k].water).length} of ${Object.keys(AP).filter(k=>!AP[k].water).length}</p></section>
       </aside></div></main>`;
 }
 
@@ -9541,7 +9542,7 @@ AFTER_RENDER.push(function boardWorld(){ if(S.view!=='board' || !S.st) return; c
 function islandsHTML(){ const w=twW(); const L=Object.entries(w.isl).filter(([,v])=>v!==0).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,8).sort((a,b)=>b[1]-a[1]);
   const met=contactsMet();
   return `<section class="panel w-isl"><div class="section-title"><h2>Islands</h2></div>
-    ${L.length?`<table class="w-tab"><tbody>${L.map(([k,v])=>`<tr><td>${esc(String(k).replace(/^(.*?)\s*\((.*)\)$/,(m,a,b)=>/Bahamas|Turks/.test(a)?b:b+', '+a))}</td><td><span class="w-bar"><i style="left:50%;width:${Math.abs(v)}%;${v<0?'transform:translateX(-100%);background:var(--bad)':''}"></i></span></td><td class="mono">${v>0?'+':''}${v}</td><td class="muted">${islWord(v)}</td></tr>`).join('')}</tbody></table>`:`<p class="muted">Nobody knows you anywhere yet.</p>`}
+    ${L.length?`<table class="w-tab"><tbody>${L.map(([k,v])=>`<tr><td>${esc(islSay(k))}</td><td><span class="w-bar"><i style="left:50%;width:${Math.abs(v)}%;${v<0?'transform:translateX(-100%);background:var(--bad)':''}"></i></span></td><td class="mono">${v>0?'+':''}${v}</td><td class="muted">${islWord(v)}</td></tr>`).join('')}</tbody></table>`:`<p class="muted">Nobody knows you anywhere yet.</p>`}
     <h3 style="margin-top:18px">Contacts</h3>
     ${met.length?`<ul class="w-contacts">${met.map(k=>`<li><b>${esc(k.n)}</b> <span class="muted">${esc(k.role)}. ${esc(placeName(k.ap))} (${k.ap}).</span> ${contactLevel(k.id)?`<span class="chip">${contactLevel(k.id)} job${contactLevel(k.id)>1?'s':''}</span>`:''}</li>`).join('')}</ul>`:`<p class="muted">Be good to an island and someone there will start sending you work.</p>`}</section>`; }
 
@@ -11025,7 +11026,7 @@ document.addEventListener('click', e=>{ if(e.target.closest('[data-act="help"]')
 DAY_HOOKS.push(function weekly(st){ const R=r6(); const c=crime(st); if(R.wkHeat==null) R.wkHeat=c.heat||0; if(st.day%7!==0 || R.wkDay===st.day) return; R.wkDay=st.day;
   const L=st.log.filter(l=>l.day>st.day-7); const earned=L.reduce((s,l)=>s+(l.pay||0),0), A=L.filter(l=>l.grade==='A').length; const dh=(c.heat||0)-R.wkHeat; R.wkHeat=c.heat||0;
   const t=L.length ? `Week ${Math.round(st.day/7)} report: ${L.length} flight${L.length>1?'s':''}, ${earned<0?money(-earned)+' lost':money(earned)+' earned'}, ${A} A grade${A===1?'':'s'}.${c.on&&(!c.ending||c.ending==='kingpin')?` Heat ${dh>0?'up '+dh:dh<0?'down '+(-dh):'unchanged'}.`:''}` : `Week ${Math.round(st.day/7)} report: no flights this week. The planes miss you.`;
-  try{ phonePush({from:'contact', fromName:(S.st.story&&S.st.story.done&&S.st.story.done.CR15)?'Caribe Cargo office':'Coral Wing office', text:t}); }catch(_){} });
+  try{ phonePush({from:'contact', fromName:(S.st.story&&S.st.story.done&&S.st.story.done.CR15&&(!c.ending||c.ending==='kingpin'))?'Caribe Cargo office':'Coral Wing office', text:t}); }catch(_){} });
 
 /* ---- 3. you vs Halcón ---- */
 function rivalHTML(st){ const w=twW(); const hw=(w.halcon&&w.halcon.w)||0, hl=(w.halcon&&w.halcon.l)||0, stolen=(w.r4&&w.r4.halN)||0; if(!(w.r5&&w.r5.halIntro) && !hw && !hl) return '';
@@ -11259,7 +11260,7 @@ const REGULARS=[['baptiste','Mrs. Baptiste','a retired schoolteacher who visits 
 GEN_JOB_STEPS.push(function regulars(st, L){ if(!L || st.flights<4) return L; const R=r8(); if(L.some(j=>j.regular)) return L; const pax=L.filter(j=>!j.network && j.kind!=='story' && (j.pax||0)>0 && !j.lesson && !j.side && !j.checkout && !j.urgent && !j.followup && !j.celeb && !['checkout','medevac_jet','airline','rig','crewswap','vet','doctor','school','cricket','team','band','film','surveyor','record','proposal','honeymoon','wedding','priest','sail','kite','divers','dive','chef','radio','turtle','vip_celeb','celebrity','missed_ship','festival'].includes(j.arch)); if(!pax.length) return L;
   const j=pax[hashStr('reg'+st.day)%pax.length]; let c=REGULARS[hashStr('who'+st.day)%REGULARS.length]; if(c[0]==='moreau' && (((AC[j.ac]&&AC[j.ac].pax)||0)<5 || (typeof plan==='function' && plan(Object.assign({},j,{pax:5,cargo:0})).over>0))) c=REGULARS[0]; const n=R.reg[c[0]]||0; j.regular=c[0]; j.client=c[1]; if(c[0]!=='moreau'){ j.pax=1; j.cargo=Math.min(j.cargo||0, 60); } else { j.pax=5; if(typeof plan==='function'){ let p=plan(j); if(p.over>0){ j.cargo=Math.max(0,(j.cargo||0)-p.over-20); } } } j.cat='pax'; j.pay=Math.round(j.pay*(1+Math.min(n,5)*0.03)/10)*10;
   /* a regular is the whole job, not a name pasted on top of someone else's story */
-  const isl=AP[j.to]?AP[j.to].isl:j.to; j.title=j.local?`A scenic hour for ${c[1]}`:`${c[1]} to ${isl}`; j.label='Regular client';
+  const isl=AP[j.to]?AP[j.to].isl:j.to; j.title=j.local?`A scenic hour for ${c[1]}`:`${c[1]} to ${isl}`; j.label=n?'Regular client':'New client';
   j.paras=[n?`${c[1]} asked for you by name${n>=3?', again':''}. ${n>=3?'"My favorite pilot."':'"The one with the smooth landings."'}`:`A new client: ${c[1]}, ${c[2]}. Fly well and they'll ask for you again.`, j.local?`A loop around the island and back. Keep it smooth.`:`They need to be on ${isl} today. Nothing fancy: on time, smooth, and a landing they won't spill their coffee on.`]; return L; });
 AFTER_RESULT.push(function regDone(st, job, f, res){ if(!job.regular || res.crash) return; const R=r8(); if(res.grade==='A'||res.grade==='B') R.reg[job.regular]=(R.reg[job.regular]||0)+1; });
 
@@ -12822,10 +12823,13 @@ const MISSION_THEMES={
   luxe:{n:'VIP charter', line:'Champagne in the back. Every bump is a review.', a:'#d8b46a', g:'rgba(216,180,106,.10)'},
   storm:{n:'Storm day', line:'Gray to the horizon. Storm money for anyone willing to fly.', a:'#9aa7b3', g:'rgba(154,167,179,.12)'},
   cargo:{n:'Freight', line:'Pallets, paperwork and a ramp agent who wants it yesterday.', a:'#d9a441', g:'rgba(217,164,65,.08)'},
-  trade:{n:'Island charter', line:'Another island, another job. Fly it well.', a:'#3fb0a0', g:'rgba(63,176,160,.09)'} };
+  trade:{n:'Island charter', line:'Another island, another job. Fly it well.', a:'#3fb0a0', g:'rgba(63,176,160,.09)'},
+  dayrun:{n:'Network run', line:'Dirty cargo in broad daylight. Look ordinary.', a:'#c94f4f', g:'rgba(201,79,79,.08)'},
+  training:{n:'Type checkout', line:'An instructor in the right seat. Fly it to their standard.', a:'#6aa0d8', g:'rgba(106,160,216,.09)'} };
 function missionTheme(job){ if(!job) return null; const st=S.st;
   if(job.kind==='story'||job.story){ const m=mainChapters().find(x=>x.id===job.story); const i=m?CRIME_ACTS.findIndex(a=>a.arc===m.arc):-1; return i>=0?'act'+(i+1):null; }
-  if(job.network) return 'night';
+  if(job.network) return (job.night===false || (job.dep!=null && !isNight(job.dep%1440))) ? 'dayrun' : 'night';
+  if(job.arch==='checkout' || job.checkride || job.lesson) return 'training';
   if(/medical|medevac|doctor|relief/.test(job.arch||'')) return 'medical';
   if(job.vip || /vip|celeb|honeymoon|wedding|proposal|band|film/.test(job.arch||'')) return 'luxe';
   if((job.wx&&job.wx.ifr) || (typeof stormOn==='function' && st && stormOn(st.day||0))) return 'storm';

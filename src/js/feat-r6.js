@@ -20,7 +20,7 @@ document.addEventListener('click', e=>{ if(e.target.closest('[data-act="help"]')
 DAY_HOOKS.push(function weekly(st){ const R=r6(); const c=crime(st); if(R.wkHeat==null) R.wkHeat=c.heat||0; if(st.day%7!==0 || R.wkDay===st.day) return; R.wkDay=st.day;
   const L=st.log.filter(l=>l.day>st.day-7); const earned=L.reduce((s,l)=>s+(l.pay||0),0), A=L.filter(l=>l.grade==='A').length; const dh=(c.heat||0)-R.wkHeat; R.wkHeat=c.heat||0;
   const t=L.length ? `Week ${Math.round(st.day/7)} report: ${L.length} flight${L.length>1?'s':''}, ${earned<0?money(-earned)+' lost':money(earned)+' earned'}, ${A} A grade${A===1?'':'s'}.${c.on&&(!c.ending||c.ending==='kingpin')?` Heat ${dh>0?'up '+dh:dh<0?'down '+(-dh):'unchanged'}.`:''}` : `Week ${Math.round(st.day/7)} report: no flights this week. The planes miss you.`;
-  try{ phonePush({from:'contact', fromName:(S.st.story&&S.st.story.done&&S.st.story.done.CR15)?'Caribe Cargo office':'Coral Wing office', text:t}); }catch(_){} });
+  try{ phonePush({from:'contact', fromName:(S.st.story&&S.st.story.done&&S.st.story.done.CR15&&(!c.ending||c.ending==='kingpin'))?'Caribe Cargo office':'Coral Wing office', text:t}); }catch(_){} });
 
 /* ---- 3. you vs Halcón ---- */
 function rivalHTML(st){ const w=twW(); const hw=(w.halcon&&w.halcon.w)||0, hl=(w.halcon&&w.halcon.l)||0, stolen=(w.r4&&w.r4.halN)||0; if(!(w.r5&&w.r5.halIntro) && !hw && !hl) return '';

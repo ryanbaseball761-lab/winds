@@ -286,7 +286,7 @@ AFTER_RENDER.push(function boardWorld(){ if(S.view!=='board' || !S.st) return; c
 function islandsHTML(){ const w=twW(); const L=Object.entries(w.isl).filter(([,v])=>v!==0).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,8).sort((a,b)=>b[1]-a[1]);
   const met=contactsMet();
   return `<section class="panel w-isl"><div class="section-title"><h2>Islands</h2></div>
-    ${L.length?`<table class="w-tab"><tbody>${L.map(([k,v])=>`<tr><td>${esc(String(k).replace(/^(.*?)\s*\((.*)\)$/,(m,a,b)=>/Bahamas|Turks/.test(a)?b:b+', '+a))}</td><td><span class="w-bar"><i style="left:50%;width:${Math.abs(v)}%;${v<0?'transform:translateX(-100%);background:var(--bad)':''}"></i></span></td><td class="mono">${v>0?'+':''}${v}</td><td class="muted">${islWord(v)}</td></tr>`).join('')}</tbody></table>`:`<p class="muted">Nobody knows you anywhere yet.</p>`}
+    ${L.length?`<table class="w-tab"><tbody>${L.map(([k,v])=>`<tr><td>${esc(islSay(k))}</td><td><span class="w-bar"><i style="left:50%;width:${Math.abs(v)}%;${v<0?'transform:translateX(-100%);background:var(--bad)':''}"></i></span></td><td class="mono">${v>0?'+':''}${v}</td><td class="muted">${islWord(v)}</td></tr>`).join('')}</tbody></table>`:`<p class="muted">Nobody knows you anywhere yet.</p>`}
     <h3 style="margin-top:18px">Contacts</h3>
     ${met.length?`<ul class="w-contacts">${met.map(k=>`<li><b>${esc(k.n)}</b> <span class="muted">${esc(k.role)}. ${esc(placeName(k.ap))} (${k.ap}).</span> ${contactLevel(k.id)?`<span class="chip">${contactLevel(k.id)} job${contactLevel(k.id)>1?'s':''}</span>`:''}</li>`).join('')}</ul>`:`<p class="muted">Be good to an island and someone there will start sending you work.</p>`}</section>`; }
 

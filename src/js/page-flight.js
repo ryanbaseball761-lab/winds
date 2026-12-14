@@ -179,7 +179,7 @@ function briefingGrid(st, job, p, withBriefing, noTasks){
   ];
   const fuelRows = a.fuel==='elec' ? [['Energy', `Battery-electric with hybrid reserve. Leave with at least 20% battery for reserve.`]] : [
     ['Trip', `${p.tripLb.toLocaleString()} lb`],['Contingency 10%', `${p.contLb.toLocaleString()} lb`],[`Reserve (${p.reserveMin} min)`, `${p.resLb.toLocaleString()} lb`],
-    ...(p.altLb?[[`Alternate ${p.altCode} (${Number(p.altNm).toLocaleString()} nm)`, `${p.altLb.toLocaleString()} lb`]]:[]),['Taxi', `${Math.round(a.burn*0.08).toLocaleString()} lb`],
+    ...(p.altLb?[[`Alternate ${p.altCode} (${Number(p.altNm).toLocaleString()} nm)`, `${p.altLb.toLocaleString()} lb`]]:[]),['Taxi, and rounding up', `${Math.max(0,Math.round(p.fuelLb-p.tripLb-(p.contLb||0)-p.resLb-(p.altLb||0))).toLocaleString()} lb`],
     ['Minimum fuel', `<b>${p.fuelLb.toLocaleString()} lb</b> (${p.gal.toLocaleString()} US gal ${a.fuel==='avgas'?'avgas':'Jet-A'})${['airliner','widebody'].includes(a.cls)?` · ${Math.round(p.fuelLb/2.2046).toLocaleString()} kg`:''}`]];
   return `<div class="grid-2">
      <div class="stack">
