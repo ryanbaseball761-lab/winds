@@ -1,15 +1,15 @@
 /* Why each story choice changes Power or Heat, in plain words. Power = how much of the network listens to you (not how
    much Castillo likes you), so every gain or loss says what actually happened. Shown on the choice result everywhere. */
 const CHOICE_WHY = {
-  CW1:['Dez\'s friends hear you can keep a secret. That makes you useful to them.','You\'re in, but Dez now knows you ask questions.',null],
+  CW1:['Dez\'s friends hear you can keep a secret. That makes you useful to them.','You\'re in, but Dez now knows you ask questions.','You stay clean, and Dez learns you\'ll say no. He doesn\'t stop asking.'],
   CR2:['Word gets around: you carried $400,000 and didn\'t take a dollar. People with real money start asking for you.','Ten thousand richer, and the bag is ten thousand light. Someone may count it.','Dez likes that you checked in first. Careful pilots get more work.'],
   CR3:['You covered for Dez with Mari. He won\'t forget it.','Telling Mari some of it takes a little pressure off you.','You kept your mouth shut. Dez notices.'],
   CR4:['Taking his money makes you one of Castillo\'s people. The cash leaves a trail.','Asking for a cut tells Castillo you mean business. He likes that, and so do the police.','Castillo respects a polite no, and hires you anyway.'],
   CR6:['The ambulance brings police questions, and Castillo\'s people saw you ignore an order.','You did exactly what Castillo wanted. The network notices.','You kept the boy alive and the job mostly quiet. The clinic will remember your face.'],
-  CR7:['Castillo likes pilots who clean up after themselves.','The copy is insurance, as long as nobody finds out you made it.',null],
+  CR7:['Castillo likes pilots who clean up after themselves.','The copy is insurance, as long as nobody finds out you made it.','Whatever was on it is gone. Castillo\'s people are still looking for it.'],
   CR8:['Castillo pays more for a pilot he can\'t replace.','Castillo likes that you look after your crew.','Castillo owes you a favor now, and he keeps score.'],
   CR9:['Reyes calls off the search. You\'re her informant now.','Keeping quiet proves you to Castillo, and makes Reyes dig harder.','Castillo trusts you more than ever. Reyes will find out you lied.'],
-  CR10:[null,null,'More planes and crews answer to you now.'],
+  CR10:['Coral Wing is out of debt. Mari will never know it was you, and it cost you $20,000 of your own.','Money nobody can find, not Castillo and not the police. Yet.','More planes and crews answer to you now.'],
   CRM:['Castillo hears you turned his rival down.','Medina\'s money keeps a second door open, and doubles the risk.'],
   CR11:['Castillo\'s people know someone let Tico go, and they\'re asking who.','You did the ugly job. Everyone in the network knows it.','Hiding Tico costs you Castillo\'s trust, and the police wonder where he went.'],
   CR12:['The whole hangar sees you take care of your own.','Dez goes quietly, the case closes, and the police back off you.'],
@@ -247,7 +247,7 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function farAwayJobs(s
 /* city names take "in", and the long-haul airports read as their city ("in JFK" -> "in New York") */
 const PLACE_CITY=['Atlanta','Paris','Amsterdam','Madrid','Belize City','Panama City','New York','Chicago','London','Teterboro','Miami','Fort Lauderdale','West Palm Beach','Key West','Cancún','Liberia','San Juan','Santo Domingo','Kingston','Montego Bay','Punta Cana','Puerto Plata','La Romana','Castries','Vieux Fort','Nassau','Freeport'];
 const PLACE_ALIAS={"JFK":'New York',"O'Hare":'Chicago',"Gatwick":'London'};
-function placeTidyText(t){ if(typeof t!=='string') return t; t=t.replace(/\bTortola \(Beef Island\)/g,'Tortola').replace(/\bCeiba \(Roosevelt Roads\), Puerto Rico\b/g,'Ceiba').replace(/\b(New York|Chicago|London) \((JFK|O'Hare|Gatwick)\)/g,'$1').replace(/\b(?:Florida|New Jersey|Mexico|Costa Rica|Bahamas|Turks & Caicos|Dominican Republic|Jamaica|Puerto Rico|St Lucia) \(([^)]+)\)/g,'$1'); t=t.replace(/(^|[^(])\bBeef Island\b(?!\))/g,'$1Tortola').replace(/\bin Tortola\b/g,'on Tortola');
+function placeTidyText(t){ if(typeof t!=='string') return t; t=t.replace(/\bTortola \(Beef Island\)/g,'Tortola').replace(/\bCeiba \(Roosevelt Roads\), Puerto Rico\b/g,'Ceiba').replace(/\b(New York|Chicago|London) \((JFK|O'Hare|Gatwick)\)/g,'$1').replace(/\b(?:Florida|New Jersey|Mexico|Costa Rica|Bahamas|Turks & Caicos|Dominican Republic|Jamaica|Puerto Rico|St Lucia) \((?![A-Z0-9]{4}\))([^)]+)\)/g,'$1'); t=t.replace(/(^|[^(])\bBeef Island\b(?!\))/g,'$1Tortola').replace(/\bin Tortola\b/g,'on Tortola');
   t=t.replace(/\b(on|in) (JFK|O'Hare|Gatwick)\b/g,(m,p,a)=>'in '+PLACE_ALIAS[a]);
   for(const c of PLACE_CITY) t=t.replace(new RegExp('\\bon '+c.replace(/[.']/g,'\\$&')+'\\b','g'),'in '+c);
   t=t.replace(/\b(Arecibo|Aguadilla|Mayagüez|Ponce|Barahona|Samaná|Santiago|Ocho Rios|Port Antonio|Placencia|Roseau|Marie-Galante), (?:Puerto Rico|Dominican Republic|Jamaica|Belize|Dominica|Guadeloupe)\b/g,'$1');
@@ -360,3 +360,20 @@ function sameTownPair(a,b){ if(!AP[a]||!AP[b]||a===b) return false; const n=k=>p
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noCrossTown(st, L){ if(!L) return L; return L.filter(j=>!j || j.kind==='story' || j.local || j.special || j.followup || !sameTownPair(j.from, j.to)); });
 /* the Gazette names the airliner Hartwell boarded: the one you flew him in, not always a 737 */
 if(typeof GAZETTE!=='undefined' && GAZETTE.CR14){ const g14=GAZETTE.CR14; GAZETTE.CR14=f=>g14(f).map(t=>swap737('CR14',t)); }
+/* scenes that happen after a story landing wait until the landing scene, the choice and "Chapter complete" have played (they used to play first, so "the ramp is empty again" came before "you grease it onto runway 10") */
+function afterAftermath(job, res, fn){ const key=job.id+':'+(job.accepted||'')+':'+(res&&res.score); let clear=0, n=0;
+  const tick=()=>{ n++; try{ const st=S.st; const c=st&&crime(st); const seen=(S._aftPlayed&&S._aftPlayed[job.id]) || (c&&c.afterSeen&&c.afterSeen[key]); const busy=document.querySelector('.cut') || (st&&choicePending(st)); if(seen && !busy){ if(++clear>=1){ fn(); return; } } else clear=0; }catch(_){ fn(); return; } setTimeout(tick, n<900?400:3000); };
+  setTimeout(tick, 400); }
+/* the Miami landing said "every flight for two years" even when the story took a few weeks */
+try{ ['good','ok','bad'].forEach(k=>outDyn('CR17', k, (f,t)=>{ const d=(S.st&&S.st.day)||1; const w=d<50?'these last few weeks':d<120?'these last few months':d<365?'this past year':d<600?'for a year and more':'for two years'; return t.replace('Every flight for two years has been heading','Every flight '+w+' has been heading'); })); }catch(_){}
+/* Mari's drums held "a year of your cut" even a few weeks in */
+(function(){ const fix=P=>P.map(x=>Array.isArray(x)?x.map((y,i)=>i===2&&typeof y==='string'?y.replace('a year of your cut', (()=>{ const d=(S.st&&S.st.day)||1; return d<50?'weeks of your cut':d<120?'months of your cut':'a year of your cut'; })()):y):x);
+  try{ proDyn('CR13', (f,P)=>fix(P)); }catch(_){}
+  if(typeof proFor==='function'){ const base=proFor; proFor=function(id){ const P=base.apply(this, arguments); return (id==='CR13' && Array.isArray(P)) ? fix(P) : P; }; } })();
+/* no generated job right at the edge of the plane's range ("700 of its 700 nm"): leave a real margin */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function rangeMargin(st, L){ if(!L) return L; return L.filter(j=>{ if(!j || j.kind==='story' || j.local || j.special || j.followup) return true; const a=AC[j.ac]; if(!a||!a.range||!AP[j.from]||!AP[j.to]) return true; return distNm(AP[j.from],AP[j.to]) <= a.range*0.9; }); });
+/* the small-plane mail run is for small islands, not Santo Domingo, Fort-de-France or Curaçao */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function mailSmall(st, L){ if(!L) return L; return L.filter(j=>!(j && j.arch==='mail' && (CITY_HOSPITAL.has(j.to) || j.to==='TNCM' || (AP[j.to] && /^(USA|MEX|PAN|COL|VEN|CRI|HND|GTM|FRA|NLD|GBR|CAN|DEU|ESP)$/.test(AP[j.to].c||''))))); });
+
+(function(){ if(typeof playAftermath!=='function') return; const base=playAftermath; playAftermath=function(){ try{ const L=S.st&&S.st.last; if(L&&L.job){ S._aftPlayed=S._aftPlayed||{}; S._aftPlayed[L.job.id]=1; } }catch(_){} return base.apply(this, arguments); }; })();
+(function(){ const o=cutscene; cutscene=function(opts){ try{ const sh=opts&&opts.shots; const m=STORY.find(x=>x.id==='CR5'); if(S._halQ && sh && m){ const i=sh.findIndex(s=>s&&s.card&&s.kicker==='Chapter complete'&&s.title===m.title); if(i>=0){ const q=S._halQ; S._halQ=null; const firstNonOutcome=i; sh.splice(firstNonOutcome,0,...q); } } }catch(_){} return o.apply(this, arguments); }; })();

@@ -11,7 +11,7 @@ const log=await p.evaluate(async(PICK)=>{ const W=ms=>new Promise(r=>setTimeout(
   const _pp=window.phonePush; window.phonePush=function(m){ let before=null; try{ before=twW().phone.msgs[0]; }catch(_){} const r=_pp.apply(this,arguments); try{ const got=twW().phone.msgs[0]; if(got && got!==before) T.push('PHONE '+cur()+' | '+(got.fromName&&got.from==='contact'?got.fromName:(got.from||'?'))+': '+String(got.text||'').slice(0,300)); }catch(_){} return r; };
   const _tt=window.toast; window.toast=function(m){ T.push('TOAST '+String(m).slice(0,160)); return _tt.apply(this,arguments); };
   let lastLine='';
-  const clickCuts=async()=>{ for(let k=0;k<400;k++){ const c=document.querySelector('.cut'); if(!c) { await W(120); if(!document.querySelector('.cut')) return; continue; } await W(760);
+  const clickCuts=async()=>{ for(let k=0;k<400;k++){ const c=document.querySelector('.cut'); if(!c) { await W(700); if(!document.querySelector('.cut')) return; continue; } await W(760);
       const stg=c.querySelector('.cut-stage'); const tx=c.querySelector('.cut-text'); if(tx && stg.querySelector('.cut-text:not(.cut-q)')){ c.click(); await W(760); }
       const line=(stg.innerText||'').replace(/\s+/g,' ').trim(); if(line && line!==lastLine){ T.push('CUT '+cur()+' | '+line.slice(0,600)); lastLine=line; }
       const o=c.querySelectorAll('.cut-opt:not([disabled])'); if(o.length){ T.push('  PICK '+o[PICK%o.length].innerText.replace(/\s+/g,' ')); o[PICK%o.length].click(); await W(60); continue; } c.click(); await W(40); } };

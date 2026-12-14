@@ -219,8 +219,8 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="lan
 
 /* ---------- 8. the free story: sharper first chapters and a cliffhanger at the end of chapter 5 ---------- */
 /* chapter 1 ends with a decision, so the first thing the player does with the story is choose */
-(function(){ const m=STORY.find(x=>x.id==='CW1'); if(m && !m.choice) m.choice={ q:`Later, back at Juliana, Dez peels two hundred-dollar bills off a roll and folds them into your shirt pocket. "For your trouble. And maybe don't mention the box to Mari."`, opts:[
-  {t:'Keep the money, keep quiet', out:`"Good man." He pats the pocket twice. Walking back to the office, the two bills feel heavier than they should.`, cash:200, power:2, heat:1},
+(function(){ const m=STORY.find(x=>x.id==='CW1'); if(m && !m.choice) m.choice={ q:`Later, on the ramp at Wallblake, Dez peels two hundred-dollar bills off a roll and folds them into your shirt pocket. "For your trouble. And maybe don't mention the box to Mari."`, opts:[
+  {t:'Keep the money, keep quiet', out:`"Good man." He pats the pocket twice. Walking back to the plane, the two bills feel heavier than they should.`, cash:200, power:2, heat:1},
   {t:'Take it, but ask what was in the box', out:`Dez grins. "Rum. Mostly." He doesn't say what the rest was, and you notice you don't ask twice.`, cash:200, power:1, heat:1, flag:'askedBox'},
   {t:'Hand it back: "Put it on the manifest next time"', out:`Dez shrugs, but he doesn't put the money away. "Won't be a next time," he says. You both know there will be.`, flag:'cleanStart'}
 ]}; if(m && m.choice) m.choice.opts.forEach(o=>{ if(!/Bigger favor/.test(o.out)) o.out+=` That night your phone buzzes. Dez: "Same friend tomorrow. Bigger favor. Bigger tip."`; }); })();

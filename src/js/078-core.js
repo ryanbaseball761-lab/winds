@@ -3,7 +3,7 @@
 const PRO = {
  CW1:[[`Coral Wing Air · Juliana · 7:40 AM`,null,`The hangar smells like avgas and burnt coffee. A stack of unpaid invoices sits on Mari's desk, weighed down by a wrench.`],
       [`Mari's office`,'mari',`Fuel guy wants cash now. Up front. Cash. Twelve years I've paid that man on time.`],
-      [`The ramp`,'dez',`Mornin', rookie. Easy day. Anguilla and back, and I'm coming with you. Don't look at me like that.`],
+      [`The ramp`,'dez',`Mornin', rookie. Easy day. Over to Anguilla, and I'm coming with you. Don't look at me like that.`],
       [`The ramp`,null,`He's carrying a box wrapped in brown tape. He doesn't put it in the cargo log.`]],
  CR2:[[`Anguilla · 9:15 AM`,null,`Your phone buzzes before you've finished breakfast.`],
       [`Phone call`,'dez',`Same friend. One bag. Anguilla to Nevis, five hundred in your pocket. And rookie? Don't open it.`],

@@ -35,10 +35,10 @@ const CRIME = [
   recap:`You flew Dez's bag to Nevis and counted it before you handed it over: $400,000 in hundreds.`,
   brief:[`Dez calls before breakfast. "Same friend. One bag, Anguilla to Nevis. Five hundred for you this time."`,`The gym bag is padlocked, but the zipper is split. Somewhere over St. Kitts you look. Bundles of hundred-dollar bills, packed tight. Around four hundred thousand dollars. You fly the rest of the way with sweaty hands on the yoke.`],
   teach:[`Nevis has a short runway under a big mountain. Expect bumpy air on the west side and a little extra crosswind.`],
-  out:{good:`The yacht broker at Nevis counts it on the hood of his car. "Dez said you were clean," he says. "Good."`,ok:`The broker counts it twice. "Dez said you were clean."`,bad:`The broker counts it three times, sweating in the sun. "Rough ride," he says, not really asking.`},rep:{dez:4},
+  out:{good:`The yacht broker at Nevis is waiting by his car with the trunk open. "Dez said you were clean," he says. "Good."`,ok:`The broker is waiting by his car. "Dez said you were clean."`,bad:`The broker is pacing by his car, sweating in the sun. "Rough ride," he says, not really asking.`},rep:{dez:4},
   choice:{q:`Before you hand over the bag, you count it: $400,000. Nobody would ever notice one bundle missing.`,opts:[
-    {t:`Hand it over untouched`,out:`The broker counts it, smiles and gives you his card. "If you ever want real work," he says. The card just says CASTILLO LOGISTICS, with a Panama phone number. You put it in your wallet and fly home.`,power:5},
-    {t:`Keep one bundle for yourself`,out:`$10,000 rides home in your flight bag. The broker pauses at the count, looks at you for a long second, then lets it go.`,cash:10000,heat:6,power:2}]}},
+    {t:`Hand it over untouched`,out:`The broker counts it, smiles and gives you his card. "If you ever want real work," he says. The card just says CASTILLO LOGISTICS, with a Panama phone number. You put it in your wallet.`,power:5},
+    {t:`Keep one bundle for yourself`,out:`$10,000 goes into your flight bag. The broker pauses at the count, looks at you for a long second, then lets it go.`,cash:10000,heat:6,power:2}]}},
  {id:'CR3',arc:'Clean Hands',title:`The Ramp Check`,chars:['dez','mari'],req:{after:'CR2'},from:'TKPN',to:'TNCM',ac:['C172','DA40','C152','G36'],pax:0,cargo:60,cargoLabel:`two coolers "of fish"`,time:'day',dep:840,wx:'trades',
   hook:`Two coolers home to Juliana, and customs is waiting on the ramp.`,
   recap:`Customs met you at Juliana. Dez swapped the coolers before they reached the plane. Now you and Dez are in this together.`,
