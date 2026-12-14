@@ -1,0 +1,25 @@
+{
+ "journalDup": [
+  "Deadheaded to Sint Maarten|Rode in the back of an airliner t ×3"
+ ],
+ "notifDup": [
+  "$101,136 in dirty cash is drawing attention: Heat +3 a day u ×2"
+ ],
+ "ledgerDup": [],
+ "issues": [],
+ "ignored": [],
+ "steps": [
+  "checkride: Book checkride",
+  "ENDING witness"
+ ],
+ "cuts": 42,
+ "chapters": 20,
+ "total": 20,
+ "dups": [],
+ "stacked": 0,
+ "toastDup": [],
+ "flights": 35
+}
+ERRORS []
+PLAYTHROUGH OK
+playthrough choice 1 exit 0

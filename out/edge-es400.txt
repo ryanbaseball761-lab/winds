@@ -1,0 +1,19 @@
+no money: ok
+in debt: ok
+billions: ok
+max heat: ok
+day zero, end of day: ok
+empty hangar and records: ok
+damaged fields: ok
+very old save: ok
+html in names: ok
+weather missing temperature: ok
+watch mode held by a scene: ok
+pilot page, every mix of ratings: ok
+large text: ok
+zoomed in, large text: ok
+story finished: ok
+fresh start: ok
+unreadable save: ok
+EDGE OK
+edge-es400 exit 0

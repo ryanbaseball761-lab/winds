@@ -1,0 +1,13 @@
+{
+ "bad": [],
+ "day": 92,
+ "cash": 533702,
+ "heat": 0,
+ "msgs": 60,
+ "mkt": "{\"id\":\"fuel\",\"isl\":\"Marie-Galante, Guadeloupe\",\"reg\":null,\"until\":93,\"text\":\"Fuel workers are on strike in Marie-Galante, Guadeloupe. Anyone who flies there anyway gets paid 25% more.\"}",
+ "isl": 35,
+ "loan": "null",
+ "errlog": []
+}
+PAGE ERRORS []
+soak.js exit 0

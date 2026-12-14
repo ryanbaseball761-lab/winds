@@ -1,0 +1,14 @@
+step 0 parked f=0: started=true view=flight active=true cab=
+step 1 taxi f=0: started=true view=flight active=true cab=
+step 2 air f=0.02: started=true view=flight active=true cab=
+step 3 air f=0.3: started=true view=flight active=true cab=
+step 4 air f=0.6: started=true view=flight active=true cab=Your thoughts:Someone in the back starts clapping when the turbulence stops. A couple of others join in. | Copilot:Speed! 260 knots. Power back. | Mari:Easy on the bank. Past 45° the passengers start praying.
+step 5 air f=0.9: started=true view=flight active=true cab=Your thoughts:Someone in the back starts clapping when the turbulence stops. A couple of others join in. | Copilot:Speed! 260 knots. Power back. | Mari:Easy on the bank. Past 45° the passengers start praying.
+step 6 air f=0.98: started=true view=flight active=true cab=Copilot:Too fast for flaps. Slow down before you extend them. | Copilot:Five hundred. Sink rate! | Copilot:One thousand. | Mari:You're fast on final. Target 65 knots. Power back. | Mari:You're coming down like an elevator. Reduce the descent or go around. | Your thoughts:Someone in the back starts clapping when the turbulence stops. A couple of others join in. | Copilot:Speed! 260 knots. Power back. | Mari:Easy on the bank. Past 45° the passengers start praying.
+step 7 taxi f=1: started=true view=flight active=true cab=Copilot:Nice landing. | Copilot:Too fast for flaps. Slow down before you extend them. | Copilot:Five hundred. Sink rate! | Copilot:One thousand. | Mari:You're fast on final. Target 65 knots. Power back. | Mari:You're coming down like an elevator. Reduce the descent or go around. | Your thoughts:Someone in the back starts clapping when the turbulence stops. A couple of others join in. | Copilot:Speed! 260 knots. Power back. | Mari:Easy on the bank. Past 45° the passengers start praying.
+step 8 parked f=1: started=false view=flight active=false cab=
+RESULT {"grade":"A","score":90,"notes":["Client tip for an excellent flight: $50.","Recorded by MSFS: touchdown at 180 fpm.","First landing at Vance W. Amory, Nevis.","Passenger comfort: 94/100.","The passengers loved the ride: $40 comfort bonus.","Mari's notes: steep bank, sink rate on final, fast on final.","Cessna 172 Skyhawk G1000 airframe health: 99%.","Passenger tips: $20.","Landing league: you're #5 this week. Jack Calloway leads with 96 fpm."],"pay":731}
+TIPS [["Float",false,"You touched down 1,410 ft past the threshold, past the touchdown zone. Close the throttle earlier and let it settle."]]
+TOASTS Flight weather updated to match MSFS. || Engine running: flight started. || Mari: You're coming down like an elevator. Reduce the descent or go around. || Parked. Flight logged automatically from MSFS. || New: Butter Cup, on the Learn page: a landing contest. The softest landing at each airport wins.
+CASH 3625 REP 29
+simflight.js exit 0

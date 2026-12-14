@@ -1,0 +1,14 @@
+step 0 parked f=0: started=true view=flight active=true cab=
+step 1 taxi f=0: started=true view=flight active=true cab=
+step 2 air f=0.02: started=true view=flight active=true cab=
+step 3 air f=0.3: started=true view=flight active=true cab=Radio:Coral Wing 91, turn left heading 050, vectors for traffic. Maintain it for one and a half minutes.
+step 4 air f=0.6: started=true view=flight active=true cab=Radio:Coral Wing 91, I said heading 050. Traffic passed a mile off your nose. | Copilot:Speed! 260 knots. Power back. | Mari:That's a steep turn. Shallow it out, nobody's paying for aerobatics.
+step 5 air f=0.9: started=true view=flight active=true cab=Copilot:Speed! 260 knots. Power back. | Mari:That's a steep turn. Shallow it out, nobody's paying for aerobatics.
+step 6 air f=0.98: started=true view=flight active=true cab=Your thoughts:Maho Beach on short final. The crowd on the sand is filming you. Photo moment: hit your MSFS screenshot key now. | Copilot:Too fast for flaps. Slow down before you extend them. | Copilot:Five hundred. Sink rate! | Copilot:One thousand. | Mari:Too much speed for this runway. Get it down to 60 or go around. | Mari:You're coming down like an elevator. Reduce the descent or go around. | Copilot:Speed! 260 knots. Power back. | Mari:That's a steep turn. Shallow it out, nobody's paying for aerobatics.
+step 7 taxi f=1: started=true view=flight active=true cab=Copilot:Nice landing. | Your thoughts:Maho Beach on short final. The crowd on the sand is filming you. Photo moment: hit your MSFS screenshot key now. | Copilot:Too fast for flaps. Slow down before you extend them. | Copilot:Five hundred. Sink rate! | Copilot:One thousand. | Mari:Too much speed for this runway. Get it down to 60 or go around. | Mari:You're coming down like an elevator. Reduce the descent or go around. | Copilot:Speed! 260 knots. Power back. | Mari:That's a steep turn. Shallow it out, nobody's paying for aerobatics.
+step 8 parked f=1: started=false view=flight active=false cab=
+RESULT {"to":"TNCM","job":"TNCM","grade":"A","score":96,"notes":["The shipper adds a bonus for an excellent flight: $40.","Recorded by MSFS: touchdown at 180 fpm.","New type in your logbook: Cessna 152.","Mari's notes: steep bank, sink rate on final, fast on final.","Cessna 152 airframe health: 99%.","Landing league: you're #5 this week. Jack Calloway leads with 96 fpm.","ATC filed a note about you not following instructions."],"pay":500,"loc":"TNCM","active":false}
+TIPS []
+TOASTS Flight weather updated to match MSFS. || Engine running: flight started. || You: "Heading 050, Coral Wing 91." || Missed: ATC: fly heading 050 || Mari: You're coming down like an elevator. Reduce the descent or go around. || Parked. Flight logged automatically from MSFS. || New: Butter Cup, on the Learn page: a landing contest. The softest landing at each airport wins.
+CASH 3394 REP 29
+simscen.js exit 0

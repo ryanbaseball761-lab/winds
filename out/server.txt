@@ -1,0 +1,2 @@
+MARKET OK 36 checks
+server exit 0

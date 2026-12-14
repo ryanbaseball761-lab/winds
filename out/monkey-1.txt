@@ -1,0 +1,6 @@
+fixture: ok (day 7, 6 flights, ended on money)
+fresh: ok (day 3, 3 flights, ended on money)
+mid: ok (day 10, 7 flights, ended on money)
+late: ok (day 908, 5 flights, ended on map)
+MONKEY OK
+monkey 1 exit 0

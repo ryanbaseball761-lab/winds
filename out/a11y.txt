@@ -1,0 +1,4 @@
+moderate heading-order (1 on profile): Heading levels should only increase by one
+   e.g. .grid-2 > .panel.stack > h3 ::   Heading order invalid
+ACCESSIBILITY OK (no serious issues)
+a11y.js exit 0

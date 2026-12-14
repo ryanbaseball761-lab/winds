@@ -1,0 +1,15 @@
+d-03-coldopen: clipped=div.cut-sr "Sint Maarten · the Caribbean. Calm Hands" 
+d-04-coldopen-later: clipped=div.cut-sr "Captain Marisol "Mari" Vega: Morning. I'" 
+d-early-board: clipped=span.sr "Destination" 
+d-mid-story: faint=span.cashfx.up "+$57,106" contrast=1.00
+d-mid-board: clipped=span.sr "Destination" 
+d-ch5-story: faint=span.cashfx.up "+$77,106" contrast=1.00
+d-ch5-prologue: clipped=div.cut-sr "Act 2 of 5. Fast Money. A Vision Jet, a " 
+m-03-coldopen: clipped=div.cut-sr "Sint Maarten · the Caribbean. Calm Hands" 
+m-04-coldopen-later: clipped=div.cut-sr "Captain Marisol "Mari" Vega: Morning. I'" 
+m-early-board: clipped=span.sr "Destination" 
+m-mid-story: faint=span.cashfx.up "+$57,106" contrast=1.00
+m-mid-board: clipped=span.sr "Destination" 
+m-ch5-story: faint=span.cashfx.up "+$77,106" contrast=1.00
+m-ch5-prologue: clipped=div.cut-sr "Act 2 of 5. Fast Money. A Vision Jet, a " 
+94 screens captured in /home/runner/work/winds/winds/shots

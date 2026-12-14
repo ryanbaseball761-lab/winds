@@ -1,0 +1,31 @@
+{
+ "journalDup": [
+  "Deadheaded to Panama City|Rode in the back of an airliner to ×2",
+  "Deadheaded to Sint Maarten|Rode in the back of an airliner t ×3"
+ ],
+ "notifDup": [
+  "$101,192 in dirty cash is drawing attention: Heat +3 a day u ×2"
+ ],
+ "ledgerDup": [
+  "14|1396|Gifts & windfalls|Achievement reward|250 ×2"
+ ],
+ "issues": [],
+ "ignored": [],
+ "steps": [
+  "checkride: Book checkride",
+  "checkride: Book checkride",
+  "ENDING kingpin"
+ ],
+ "cuts": 42,
+ "chapters": 20,
+ "total": 20,
+ "dups": [],
+ "stacked": 0,
+ "toastDup": [
+  "Your phone buzzes: Dez. ×3"
+ ],
+ "flights": 35
+}
+ERRORS []
+PLAYTHROUGH OK
+playthrough.js exit 0

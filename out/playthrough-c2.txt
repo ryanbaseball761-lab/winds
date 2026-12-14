@@ -1,0 +1,31 @@
+{
+ "journalDup": [
+  "Deadheaded to Panama City|Rode in the back of an airliner to ×2",
+  "Deadheaded to Sint Maarten|Rode in the back of an airliner t ×4"
+ ],
+ "notifDup": [
+  "$100,210 in dirty cash is drawing attention: Heat +3 a day u ×2"
+ ],
+ "ledgerDup": [],
+ "issues": [],
+ "ignored": [],
+ "steps": [
+  "checkride: Book checkride",
+  "checkride: Book checkride · $3,000",
+  "checkride: Book checkride · $9,000",
+  "checkride: Book checkride",
+  "checkride: Book checkride",
+  "checkride: Book checkride",
+  "ENDING home"
+ ],
+ "cuts": 43,
+ "chapters": 20,
+ "total": 20,
+ "dups": [],
+ "stacked": 0,
+ "toastDup": [],
+ "flights": 40
+}
+ERRORS []
+PLAYTHROUGH OK
+playthrough choice 2 exit 0
