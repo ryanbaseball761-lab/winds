@@ -208,7 +208,10 @@ document.head.insertAdjacentHTML('beforeend', `<style id="tbfit">
 .topbar.tb5 .cb-hud .cb-time{display:none!important}
 .topbar.tb6 .cb-brand{display:none!important}
 .topbar.tb7 .cb-hud{flex:1 1 auto!important;min-width:0!important;overflow:hidden;justify-content:flex-end}.topbar.tb7 .cb-hud .cb-ro{padding:0 5px!important}
-.sh-stats>div{min-width:0;flex:1 1 140px!important;overflow-wrap:anywhere} .hud-c{min-width:0;overflow-wrap:anywhere}
+.sh-stats>div{min-width:0;flex:1 1 140px!important;overflow-wrap:anywhere} .b2-story>*{min-width:0;max-width:100%} .b2-story figure,.b2-story blockquote{overflow-wrap:anywhere} .lic-front{max-width:calc(100% - 32px);box-sizing:border-box}
+@media (max-width:420px){ .topbar .cb-hud .cb-time,.topbar .cb-brand{display:none!important} .topbar .cb-hud{flex:1 1 auto!important;min-width:0!important;overflow:hidden;justify-content:flex-end} }
+@media (max-width:560px){ html.tw-zoom .topbar .cb-hud .cb-time,html.bigtext .topbar .cb-hud .cb-time,html.tw-zoom .topbar .cb-brand,html.bigtext .topbar .cb-brand{display:none!important} html.tw-zoom .topbar .cb-hud,html.bigtext .topbar .cb-hud{flex:1 1 auto!important;min-width:0!important;overflow:hidden;justify-content:flex-end} }
+ .hud-c{min-width:0;overflow-wrap:anywhere}
 @media (max-width:560px){ .jgrid>*,.grid-2>*,.ladder>*,.rung>*,.su-grid>*,.big-grid>*{min-width:0} .jgrid .jcard,.rung,.su-tile{overflow-wrap:anywhere} main select{max-width:100%} html.ckp .su-grid{grid-template-columns:minmax(0,1fr)!important} .b2-tabs{overflow-x:auto;scrollbar-width:none;max-width:100%}.b2-tabs::-webkit-scrollbar{display:none}.b2-tabs button{flex:none} .bigmode{overflow:hidden} .rung .chip{white-space:normal} .sh-stats>div{min-width:0;flex:1 1 40%!important;overflow-wrap:anywhere} .set-grid>*,.ac-grid>*,.cup-grid>*{min-width:0} }
 </style>`);
 /* "click again to confirm" buttons survive a re-render: the armed state lives in S, not on the button */
