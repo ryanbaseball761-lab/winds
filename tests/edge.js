@@ -19,6 +19,7 @@ const CASES={
   'watch mode held by a scene': 'WATCH',   // a replay flight that starts while a scene is on screen: every page must still draw
   'pilot page, every mix of ratings': 'RATINGS',
   'large text': s=>{ s.ui=Object.assign({},s.ui,{bigText:true}); },
+  'zoomed in, large text': s=>{ s.ui=Object.assign({},s.ui,{bigText:true,zoom:1.25}); },
   'story finished': null,   // done in the page, using the game's own chapter list
   'fresh start': undefined, // no save at all
   'unreadable save': 'garbage{',
