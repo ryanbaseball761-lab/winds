@@ -161,9 +161,9 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="ng-
   st.ui=st.ui||{}; delete st.ui.cliffSeen; save(); }, 0); }, true);
 
 /* story results speak the story's language: Castillo pays and docks, not "the client" */
-AFTER_RESULT.push(function storyNoteWords(st, job){ if(job.kind!=='story' || !CRIME.some(m=>m.id===job.story)) return; const o=st.last&&st.last.out; if(!o||!o.notes) return; const crimeOn=crime(st).on;
-  o.notes=o.notes.map(n=>n.replace(/^The client docked your pay for a rough flight: you get (\d+)% of the fare\./, crimeOn?'Castillo docked your fee for a rough flight: you get $1% of it.':'Your fee was cut for a rough flight: you get $1% of it.')
-    .replace(/^Client tip for an excellent flight:/, crimeOn?'Castillo liked how you flew it:':'A bonus for an excellent flight:')
+AFTER_RESULT.push(function storyNoteWords(st, job){ if(job.kind!=='story' || !CRIME.some(m=>m.id===job.story)) return; const o=st.last&&st.last.out; if(!o||!o.notes) return; const crimeOn=crime(st).on; const who=(['CRT','CR17'].includes(job.story) || (job.story!=='CR16' && (crime(st).flags||{}).war)) ? 'The buyers' : 'Castillo';
+  o.notes=o.notes.map(n=>n.replace(/^The client docked your pay for a rough flight: you get (\d+)% of the fare\./, crimeOn?who+' docked your fee for a rough flight: you get $1% of it.':'Your fee was cut for a rough flight: you get $1% of it.')
+    .replace(/^Client tip for an excellent flight:/, crimeOn?(who==='Castillo'?'Castillo liked how you flew it:':'The buyers liked how you flew it:'):'A bonus for an excellent flight:')
     .replace(/^The passengers loved the ride: (\$[\d,]+) comfort bonus\./, 'A smooth ride, and somebody noticed: $1 extra.')); });
 
 /* ---------- continuity (1.0) ---------- */

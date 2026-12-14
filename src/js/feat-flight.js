@@ -31,7 +31,7 @@ function fevPlan(a){ if(a.fev) return a.fev; const j=a.job, c=crime(S.st), r=fev
   if(j.kind==='gen' && !j.practice){
     const failP = d==='casual'?0 : d==='expert'?0.12 : 0.05;
     if(j.network && c.on && c.heat>=50 && r<0.3) type='intercept';
-    else if(r<failP && ['ga','stol','hp','bush','amph'].includes((AC[j.ac]||{}).cls)) type='failure';   /* the oil-line / alternator failure is a single-piston story */
+    else if(r<failP && ['ga','stol','hp','bush','amph'].includes((AC[j.ac]||{}).cls) && j.ac!=='GOOSE') type='failure';   /* the oil-line / alternator failure is a single-piston story */
     else if(r<failP+0.35) type = fevHash(j.id+'|atc')<0.5 ? 'atc-hdg' : 'atc-alt';
   }
   a.fev={type, done:false}; return a.fev; }
@@ -62,7 +62,8 @@ SIM_TICK.push(function flightEvents(){ const a=S.st&&S.st.active; if(!a || !a.st
   const rec=s.recorder; if(rec && rec.takeoff && a.toMin==null){ a.toMin=simMinutes(); }
   if(a.job.fuelLie && !a.fuelChecked && !a.fuelLieSaid && rec && rec.takeoff && (Date.now()-rec.takeoff.t)>90000){ a.fuelLieSaid=1; save(); showBeat(a,{who:'self', text:`The fuel gauges read lower than the slip said. A lot lower.|Somebody shorted your fuel. Plan for it.`}, 'fuel'); return; }
   const f=fevPlan(a); if(!f.type || f.done) return; if(a.order && a.order.state==='active') return;
-  if(f.type==='intercept' && (!a.cgCall || Date.now()-a.cgCall<60000)) return;   // the radio warning comes first, then the HC-144 shows up if(document.querySelector('.beat, .cut')) return;
+  if(f.type==='intercept' && (!a.cgCall || Date.now()-a.cgCall<60000)) return;   // the radio warning comes first, then the HC-144 shows up
+  if(document.querySelector('.beat, .cut')) return;
   if(s.motion.onGround || (s.position.aglFt||0)<1500 || !rec || !rec.takeoff || (Date.now()-rec.takeoff.t)<4*60000) return;
   try{ if(window.speechSynthesis && speechSynthesis.speaking) return; }catch(_){}
   const ph=beatPhase(a); if(!ph || !ph.cruise || ph.descent) return;
@@ -90,7 +91,7 @@ AFTER_RESULT.push(function flightAftermath(st, job, f, res){ if(job.practice) re
   // ATC and failures
   if(a && a.order && a.order.label && /^Coast Guard|^Climb 3,000 ft and lose/.test(a.order.label)) o.notes.push(a.order.state==='ok' ? `Coast Guard intercept: ${a.order.label.startsWith('Coast')?'you complied, and they let you go':'you outran them'}.` : `Coast Guard intercept: it didn't go your way.`);
   if(a && a.order && a.order.atc){ if(a.order.state==='ok'){ st.reputation=Math.min(100,st.reputation+1); o.notes.push('You followed ATC to the letter. Reputation +1.'); } else if(a.order.state==='fail'){ o.notes.push('ATC filed a note about you not following instructions.'); } }
-  if(a && a.order && a.order.k==='landwithin'){ if(a.order.state==='ok'){ const b=R10(job.pay*0.3); txn(st,b,'Tips & bonuses','Handled an in-flight failure'); o.pay+=b; o.notes.push(`You handled the failure and got her down in time: ${money(b)} from the owner, who'd rather pay you than an insurer.`); }
+  if(a && a.order && a.order.k==='landwithin'){ const mine=!!(job.company || (st.owned && st.owned[job.ac])); if(a.order.state==='ok' && mine){ o.notes.push(`You handled the failure and got her down in time. It's your airplane, so nobody pays you for that, but the repair bill is a small one.`); } else if(a.order.state==='ok'){ const b=R10(job.pay*0.3); txn(st,b,'Tips & bonuses','Handled an in-flight failure'); o.pay+=b; o.notes.push(`You handled the failure and got her down in time: ${money(b)} from the owner, who'd rather pay you than an insurer.`); }
     else if(a.order.state==='fail'){ const cost=Math.max(800, R10(job.pay*0.5)); txn(st,-cost,'Repairs','Engine damage after a failure'); o.costs+=cost; o.notes.push(`You pushed a sick airplane too far. Repairs: ${money(cost)}.`); } }
   // fuel
   if(job.fuelLie){ if(a && a.fuelChecked){ if(c.on) crBump(c,'power',1); o.notes.push(`You caught the short fuel load before engine start. The loader swore it was a mistake. Power +1.`); }
@@ -105,7 +106,7 @@ AFTER_RESULT.push(function flightAftermath(st, job, f, res){ if(job.practice) re
 /* ---------- a customs search plays out as a scene ---------- */
 AFTER_RENDER.push(function customsScene(){ const st=S.st, L=st&&st.last; if(!S.showResult || !L || !L.out || document.querySelector('.cut') || crime(st).ending || (L.job && L.job.kind==='story')) return; const key=(L.job&&L.job.id)+'|cs'; st._csSeen=st._csSeen||{}; if(st._csSeen[key]) return; st._csDay=st._csDay||{}; const dayK=L.job.to+'|'+st.day;
   const n=L.out.notes||[]; const searched=n.find(x=>/^Customs searched/.test(x)), waved=n.find(x=>/^Customs came out to the plane/.test(x)), busted=n.find(x=>/^BUSTED/.test(x)); if(!searched && !waved && !busted) return;
-  st._csSeen[key]=1; const ks=Object.keys(st._csSeen); if(ks.length>30) delete st._csSeen[ks[0]]; if(st._csDay[dayK]){ save(); return; } st._csDay[dayK]=1; save(); const to=L.job.to;
+  st._csSeen[key]=1; const ks=Object.keys(st._csSeen); if(ks.length>30) delete st._csSeen[ks[0]]; if(st._csDay[dayK]){ save(); return; } st._csDay[dayK]=1; save(); const to=(typeof placeName==='function')?placeName(L.job.to):L.job.to;
   const shots = busted ? [[`Ramp, ${to}`,'radio',`${callsign()}, shut down where you are. Do not taxi.`],[`Ramp, ${to}`,null,`Four cars. Blue lights. Someone already has the cargo door open.`],[`Ramp, ${to}`,null,`A dog finds the panel behind the seats in under a minute.`]]
     : searched ? [[`Ramp, ${to}`,'radio',`${callsign()}, customs requests you hold position after landing.`],[`Ramp, ${to}`,null,`Two officers with a flashlight and a lot of time. One of them taps the cargo floor with his knuckles.`],[`Ramp, ${to}`,null,`A phone call later, they're gone. Your people paid. It won't be cheap.`]]
     : [[[`Ramp, ${to}`,null,`An officer walks out to the plane at ${to}, clipboard first.`],[`Ramp, ${to}`,null,`He reads every line of the paperwork. Then he looks at you for a long time.`],[`Ramp, ${to}`,null,`"Welcome back," he says, and walks away.`]],

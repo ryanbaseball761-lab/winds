@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.102';
+const TW_VERSION = '0.99.103';
 
 /* ---------- live map ---------- */
 
@@ -7039,6 +7039,7 @@ WHATS_NEW.unshift(['0.99.99','Bug fixes: the load sheet adds up, checkouts and d
 WHATS_NEW.unshift(['0.99.100','Story fixes: chapter 1 is a one-way trip to Anguilla (chapter 2 starts there), the Nevis broker no longer counts the money before you do, Halcón and the "somebody is watching" scene play after the Keys to the Jet landing instead of before it, every choice explains itself, and time-words follow how long you have actually played. Also: no jobs at the very edge of a plane\'s range, the mail run sticks to small islands, fuel-stop names read cleanly, and a few labels and plurals are fixed.']);
 WHATS_NEW.unshift(['0.99.101','Bug fixes: Ceiba is never called "Roosevelt Roads" in job titles, "Miami Intl in Miami" is gone, Keys to the Jet flown in the CJ4 names the Citation everywhere, The Rat in the Vision Jet has one engine, Vivienne\'s story adapts if Mari or Dez are gone, Dez stops texting once he\'s arrested, aircraft guides and a runway list are tidied, and a few lines that named the wrong plane or the wrong gender are fixed.']);
 WHATS_NEW.unshift(['0.99.102','Licensing: the Citation CJ4 has two engines, so it now needs the Multi-Engine rating like every other twin, and chapter 10 asks for that checkride first (the Pilot page explains the order). Also: no "rear seat" in the two-seat Cessna, and the vet\'s kit no longer takes a seat that isn\'t there.']);
+WHATS_NEW.unshift(['0.99.103','Bug fixes: in-flight events wait for an open scene or text again, the single-engine failure never hits the twin Goose, handling a failure in your own plane no longer pays you a bonus "from the owner", customs and seizure scenes name the place instead of a code, Castillo stops phoning about loads that are yours, and late-story results credit the buyers instead of Castillo.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9736,7 +9737,7 @@ function fevPlan(a){ if(a.fev) return a.fev; const j=a.job, c=crime(S.st), r=fev
   if(j.kind==='gen' && !j.practice){
     const failP = d==='casual'?0 : d==='expert'?0.12 : 0.05;
     if(j.network && c.on && c.heat>=50 && r<0.3) type='intercept';
-    else if(r<failP && ['ga','stol','hp','bush','amph'].includes((AC[j.ac]||{}).cls)) type='failure';   /* the oil-line / alternator failure is a single-piston story */
+    else if(r<failP && ['ga','stol','hp','bush','amph'].includes((AC[j.ac]||{}).cls) && j.ac!=='GOOSE') type='failure';   /* the oil-line / alternator failure is a single-piston story */
     else if(r<failP+0.35) type = fevHash(j.id+'|atc')<0.5 ? 'atc-hdg' : 'atc-alt';
   }
   a.fev={type, done:false}; return a.fev; }
@@ -9767,7 +9768,8 @@ SIM_TICK.push(function flightEvents(){ const a=S.st&&S.st.active; if(!a || !a.st
   const rec=s.recorder; if(rec && rec.takeoff && a.toMin==null){ a.toMin=simMinutes(); }
   if(a.job.fuelLie && !a.fuelChecked && !a.fuelLieSaid && rec && rec.takeoff && (Date.now()-rec.takeoff.t)>90000){ a.fuelLieSaid=1; save(); showBeat(a,{who:'self', text:`The fuel gauges read lower than the slip said. A lot lower.|Somebody shorted your fuel. Plan for it.`}, 'fuel'); return; }
   const f=fevPlan(a); if(!f.type || f.done) return; if(a.order && a.order.state==='active') return;
-  if(f.type==='intercept' && (!a.cgCall || Date.now()-a.cgCall<60000)) return;   // the radio warning comes first, then the HC-144 shows up if(document.querySelector('.beat, .cut')) return;
+  if(f.type==='intercept' && (!a.cgCall || Date.now()-a.cgCall<60000)) return;   // the radio warning comes first, then the HC-144 shows up
+  if(document.querySelector('.beat, .cut')) return;
   if(s.motion.onGround || (s.position.aglFt||0)<1500 || !rec || !rec.takeoff || (Date.now()-rec.takeoff.t)<4*60000) return;
   try{ if(window.speechSynthesis && speechSynthesis.speaking) return; }catch(_){}
   const ph=beatPhase(a); if(!ph || !ph.cruise || ph.descent) return;
@@ -9795,7 +9797,7 @@ AFTER_RESULT.push(function flightAftermath(st, job, f, res){ if(job.practice) re
   // ATC and failures
   if(a && a.order && a.order.label && /^Coast Guard|^Climb 3,000 ft and lose/.test(a.order.label)) o.notes.push(a.order.state==='ok' ? `Coast Guard intercept: ${a.order.label.startsWith('Coast')?'you complied, and they let you go':'you outran them'}.` : `Coast Guard intercept: it didn't go your way.`);
   if(a && a.order && a.order.atc){ if(a.order.state==='ok'){ st.reputation=Math.min(100,st.reputation+1); o.notes.push('You followed ATC to the letter. Reputation +1.'); } else if(a.order.state==='fail'){ o.notes.push('ATC filed a note about you not following instructions.'); } }
-  if(a && a.order && a.order.k==='landwithin'){ if(a.order.state==='ok'){ const b=R10(job.pay*0.3); txn(st,b,'Tips & bonuses','Handled an in-flight failure'); o.pay+=b; o.notes.push(`You handled the failure and got her down in time: ${money(b)} from the owner, who'd rather pay you than an insurer.`); }
+  if(a && a.order && a.order.k==='landwithin'){ const mine=!!(job.company || (st.owned && st.owned[job.ac])); if(a.order.state==='ok' && mine){ o.notes.push(`You handled the failure and got her down in time. It's your airplane, so nobody pays you for that, but the repair bill is a small one.`); } else if(a.order.state==='ok'){ const b=R10(job.pay*0.3); txn(st,b,'Tips & bonuses','Handled an in-flight failure'); o.pay+=b; o.notes.push(`You handled the failure and got her down in time: ${money(b)} from the owner, who'd rather pay you than an insurer.`); }
     else if(a.order.state==='fail'){ const cost=Math.max(800, R10(job.pay*0.5)); txn(st,-cost,'Repairs','Engine damage after a failure'); o.costs+=cost; o.notes.push(`You pushed a sick airplane too far. Repairs: ${money(cost)}.`); } }
   // fuel
   if(job.fuelLie){ if(a && a.fuelChecked){ if(c.on) crBump(c,'power',1); o.notes.push(`You caught the short fuel load before engine start. The loader swore it was a mistake. Power +1.`); }
@@ -9810,7 +9812,7 @@ AFTER_RESULT.push(function flightAftermath(st, job, f, res){ if(job.practice) re
 /* ---------- a customs search plays out as a scene ---------- */
 AFTER_RENDER.push(function customsScene(){ const st=S.st, L=st&&st.last; if(!S.showResult || !L || !L.out || document.querySelector('.cut') || crime(st).ending || (L.job && L.job.kind==='story')) return; const key=(L.job&&L.job.id)+'|cs'; st._csSeen=st._csSeen||{}; if(st._csSeen[key]) return; st._csDay=st._csDay||{}; const dayK=L.job.to+'|'+st.day;
   const n=L.out.notes||[]; const searched=n.find(x=>/^Customs searched/.test(x)), waved=n.find(x=>/^Customs came out to the plane/.test(x)), busted=n.find(x=>/^BUSTED/.test(x)); if(!searched && !waved && !busted) return;
-  st._csSeen[key]=1; const ks=Object.keys(st._csSeen); if(ks.length>30) delete st._csSeen[ks[0]]; if(st._csDay[dayK]){ save(); return; } st._csDay[dayK]=1; save(); const to=L.job.to;
+  st._csSeen[key]=1; const ks=Object.keys(st._csSeen); if(ks.length>30) delete st._csSeen[ks[0]]; if(st._csDay[dayK]){ save(); return; } st._csDay[dayK]=1; save(); const to=(typeof placeName==='function')?placeName(L.job.to):L.job.to;
   const shots = busted ? [[`Ramp, ${to}`,'radio',`${callsign()}, shut down where you are. Do not taxi.`],[`Ramp, ${to}`,null,`Four cars. Blue lights. Someone already has the cargo door open.`],[`Ramp, ${to}`,null,`A dog finds the panel behind the seats in under a minute.`]]
     : searched ? [[`Ramp, ${to}`,'radio',`${callsign()}, customs requests you hold position after landing.`],[`Ramp, ${to}`,null,`Two officers with a flashlight and a lot of time. One of them taps the cargo floor with his knuckles.`],[`Ramp, ${to}`,null,`A phone call later, they're gone. Your people paid. It won't be cheap.`]]
     : [[[`Ramp, ${to}`,null,`An officer walks out to the plane at ${to}, clipboard first.`],[`Ramp, ${to}`,null,`He reads every line of the paperwork. Then he looks at you for a long time.`],[`Ramp, ${to}`,null,`"Welcome back," he says, and walks away.`]],
@@ -10802,8 +10804,8 @@ AFTER_RENDER.push(function moneyTour(){ const st=S.st; if(!st || S.view!=='money
   twSheet('How money works', `<ol style="list-style:none;padding:0;margin:0">${crime(st).on ? step(1,'Clean money','What you earn from legit jobs. Banks, fuel and the bills are paid from here.')+step(2,'Dirty money','Pay from the network. You can\'t spend it openly: big buys with it raise Heat.')+step(3,'Cleaning it','Run dirty money through a business to make it clean. It costs a cut and takes days.')+step(4,'Daily costs','Rent and upkeep for your planes and crew come out every morning. The investments further down this page lower them.') : step(1,'Cash','What you earn from jobs. Fuel, rent and repairs are paid from here.')+step(2,'Daily costs','Rent and upkeep come out every morning when you sleep. Fly enough to stay ahead of them.')+step(3,'Savings and loans','Park spare cash in savings for interest, or borrow from the bank to buy a plane later.')+step(4,'Income statement','Everything you earn and spend shows up below, by week or by month.')}</ol><button class="btn primary" data-act="sheet-close" onclick="twSheetClose()">Got it</button>`); });
 
 /* ---- 12. a short scene when a load is seized ---- */
-AFTER_RESULT.push(function seizedScene(st, job){ const o=st.last&&st.last.out; if(!o||!job.network) return; if(!o.notes.some(n=>/They found the load/.test(n))) return; const to=job.to, isl=(AP[to]||{}).isl||to;
-  setTimeout(()=>{ try{ cutscene({col:'#a8432f', art:(typeof nightRampArt==='function'?nightRampArt(job.ac,false):''), shots:[{card:true,kicker:'Seized',title:`Customs at ${isl}`,auto:1800},[`Ramp · ${to}`, null, `Flashlights in the cabin. A dog in the cargo hold. Somebody pulls the panel behind the seats and goes quiet.`],[`Phone`, 'castillo', `You lost my load. I don't care why. Fly cleaner, or fly for someone else.`]], onEnd:()=>{} }); }catch(_){} }, 900); });
+AFTER_RESULT.push(function seizedScene(st, job){ const o=st.last&&st.last.out; if(!o||!job.network) return; if(!o.notes.some(n=>/They found the load/.test(n))) return; const to=(typeof placeName==='function')?placeName(job.to):job.to, isl=to;
+  setTimeout(()=>{ try{ cutscene({col:'#a8432f', art:(typeof nightRampArt==='function'?nightRampArt(job.ac,false):''), shots:[{card:true,kicker:'Seized',title:`Customs at ${isl}`,auto:1800},[`Ramp · ${to}`, null, `Flashlights in the cabin. A dog in the cargo hold. Somebody pulls the panel behind the seats and goes quiet.`],((crime(st).ending || (typeof castGone==='function' && castGone(st,'castillo')) || (crime(st).flags||{}).war) ? [`Ramp`, null, `It was your load. Nobody calls to shout at you. That's almost worse.`] : [`Phone`, 'castillo', `You lost my load. I don't care why. Fly cleaner, or fly for someone else.`])], onEnd:()=>{} }); }catch(_){} }, 900); });
 
 /* ---- 13. airport favourites and nearest first ---- */
 function apSortKey(st,k){ return (r4().fav[k]?-1e6:0) + distNm(AP[st.loc],AP[k]); }
@@ -12483,9 +12485,9 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="ng-
   st.ui=st.ui||{}; delete st.ui.cliffSeen; save(); }, 0); }, true);
 
 /* story results speak the story's language: Castillo pays and docks, not "the client" */
-AFTER_RESULT.push(function storyNoteWords(st, job){ if(job.kind!=='story' || !CRIME.some(m=>m.id===job.story)) return; const o=st.last&&st.last.out; if(!o||!o.notes) return; const crimeOn=crime(st).on;
-  o.notes=o.notes.map(n=>n.replace(/^The client docked your pay for a rough flight: you get (\d+)% of the fare\./, crimeOn?'Castillo docked your fee for a rough flight: you get $1% of it.':'Your fee was cut for a rough flight: you get $1% of it.')
-    .replace(/^Client tip for an excellent flight:/, crimeOn?'Castillo liked how you flew it:':'A bonus for an excellent flight:')
+AFTER_RESULT.push(function storyNoteWords(st, job){ if(job.kind!=='story' || !CRIME.some(m=>m.id===job.story)) return; const o=st.last&&st.last.out; if(!o||!o.notes) return; const crimeOn=crime(st).on; const who=(['CRT','CR17'].includes(job.story) || (job.story!=='CR16' && (crime(st).flags||{}).war)) ? 'The buyers' : 'Castillo';
+  o.notes=o.notes.map(n=>n.replace(/^The client docked your pay for a rough flight: you get (\d+)% of the fare\./, crimeOn?who+' docked your fee for a rough flight: you get $1% of it.':'Your fee was cut for a rough flight: you get $1% of it.')
+    .replace(/^Client tip for an excellent flight:/, crimeOn?(who==='Castillo'?'Castillo liked how you flew it:':'The buyers liked how you flew it:'):'A bonus for an excellent flight:')
     .replace(/^The passengers loved the ride: (\$[\d,]+) comfort bonus\./, 'A smooth ride, and somebody noticed: $1 extra.')); });
 
 /* ---------- continuity (1.0) ---------- */
