@@ -41,7 +41,7 @@ const AIR_MOMENTS = [
   {k:'radar2', net:true, heat:55, who:'radio', text:`Unidentified aircraft, squawk one-two-zero-zero and say intentions.|You don't answer. Nobody calls again.`},
   {k:'cast1', net:true, need:['CR4'], not:['CR17'], who:'castillo', text:`Just checking you're on time. I like people who are on time.`},
   {k:'cast2', net:true, need:['CR7'], not:['CRB'], who:'castillo', text:`When you land, don't call me. I'll know.`},
-  {k:'dez1', net:true, need:['CR2'], not:['CR12'], who:'dez', text:`Mari asked where you are. I said fuel stop. Don't make me a liar.`},
+  {k:'dez1', net:true, need:['CR2'], not:['CR11'], who:'dez', text:`Mari asked where you are. I said fuel stop. Don't make me a liar.`},
   {k:'med1', net:true, need:['CRM'], not:['CRT'], who:'radio', text:`Hola, Castillo's pilot. Nice route. Be a shame if something happened to it.|Static, then nothing. Medina's people.`},
   {k:'night', net:true, night:true, who:'self', text:`No moon, no lights, just the instruments and the hum of the airplane.|This is the part they pay you for.`},
   // legit flights

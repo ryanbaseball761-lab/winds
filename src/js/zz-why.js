@@ -72,7 +72,7 @@ try{ if(typeof briefDyn==='function'){
   if(typeof outDyn==='function') outDyn('VJ1','good',(f,t)=>{ const st=S.st; return (st && castGone(st,'mari')) ? t.replace('Vivienne is already texting Mari about "borrowing" you again.','Vivienne is already asking when she can "borrow" you again.') : t; });
 }catch(_){}
 /* "on Florida (Miami)" and "on Mayagüez, Puerto Rico" read badly: places that aren't small islands are "in" the town */
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeWords(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/[(,]/.test(isl)) continue; const town=/\(([^)]+)\)/.test(isl) ? isl.match(/\(([^)]+)\)/)[1] : isl.split(',')[0].trim(); const esc=isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); const rx=new RegExp('\\bon '+esc,'g'); if(Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(rx,(/Island|\bCay\b/.test(town)?'on ':'in ')+town):p); }
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeWords(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/[(,]/.test(isl)) continue; const town=islSay(isl); const esc=isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); const rx=new RegExp('\\bon '+esc,'g'); if(Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(rx,(/Island|\bCay\b/.test(town)?'on ':'in ')+town):p); }
     if(j.dep!=null && (j.dep%1440)<480 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/since this morning/g,'since last night'):p);
     if((j.dep||0)>=720 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/the morning mail/g,'the mail').replace(/at breakfast/g,'this morning'):p);
     if(((j.dep||0)>=1080 || (j.dep||0)+(j.est||0)>=1050) && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/The skipper wants them aboard by sunset\./,'The skipper wants them aboard tonight.').replace(/ and be back on the ground before dark\./,' and keep the turns gentle: it\'s dark out there.').replace(/this afternoon/g,'tonight'):p);
@@ -90,7 +90,7 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function traineeDaylig
 /* no "coastline and reefs" scenic tours or proposal flights over JFK or Gatwick */
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noScenicHubs(st, L){ if(!L) return L; return L.filter(j=>!(['sunset','proposal'].includes(j.arch) && AP[j.from] && AP[j.from].r==='LONG')); });
 /* "Jamaica (Montego Bay)" reads as a database label in a sentence: use the town ("over Montego Bay", "reefs of Nassau") */
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeTowns(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/\(([^)]+)\)/.test(isl)) continue; let town=isl.match(/\(([^)]+)\)/)[1]; if(/^[A-Z0-9]{3,4}$/.test(town)) town=isl.replace(/\s*\(.*\)/,''); const rx=new RegExp(isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'); const fix=s=>typeof s==='string'?s.replace(rx,town):s; if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); j.title=fix(j.title); if(j.blurb) j.blurb=fix(j.blurb); if(j.client) j.client=fix(j.client); } } return L; });
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeTowns(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/\(([^)]+)\)/.test(isl)) continue; let town=islSay(isl); const rx=new RegExp(isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'); const fix=s=>typeof s==='string'?s.replace(rx,town):s; if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); j.title=fix(j.title); if(j.blurb) j.blurb=fix(j.blurb); if(j.client) j.client=fix(j.client); } } return L; });
 /* special charters are leftovers of older stories: they must follow their own order (Celeste's guest after Celeste's champagne, Lost & Found in sequence),
    never feature someone who is gone (Dez in custody or prison, Mari after she left), and never refer to flights that don't exist in this story */
 const SPECIAL_NEVER=new Set();
@@ -250,6 +250,7 @@ const PLACE_ALIAS={"JFK":'New York',"O'Hare":'Chicago',"Gatwick":'London'};
 function placeTidyText(t){ if(typeof t!=='string') return t; t=t.replace(/\bTortola \(Beef Island\)/g,'Tortola').replace(/\bCeiba \(Roosevelt Roads\), Puerto Rico\b/g,'Ceiba').replace(/\b(New York|Chicago|London) \((JFK|O'Hare|Gatwick)\)/g,'$1').replace(/\b(?:Florida|New Jersey|Mexico|Costa Rica|Bahamas|Turks & Caicos|Dominican Republic|Jamaica|Puerto Rico|St Lucia) \((?![A-Z0-9]{4}\))([^)]+)\)/g,'$1'); t=t.replace(/(^|[^(])\bBeef Island\b(?!\))/g,'$1Tortola').replace(/\bin Tortola\b/g,'on Tortola');
   t=t.replace(/\b(on|in) (JFK|O'Hare|Gatwick)\b/g,(m,p,a)=>'in '+PLACE_ALIAS[a]);
   for(const c of PLACE_CITY) t=t.replace(new RegExp('\\bon '+c.replace(/[.']/g,'\\$&')+'\\b','g'),'in '+c);
+  t=t.replace(/([A-ZÀ-Þ][\wÀ-ÿ'’.–-]*(?: [A-ZÀ-Þ][\wÀ-ÿ'’.–-]*)*) (Intl|International|Airport) in ([A-ZÀ-Þ][\wÀ-ÿ'’-]*(?: [A-ZÀ-Þ][\wÀ-ÿ'’-]*)*)/g,(m,x,k,y)=>x.indexOf(y)===0?x+' '+k:m);
   t=t.replace(/\b(Arecibo|Aguadilla|Mayagüez|Ponce|Barahona|Samaná|Santiago|Ocho Rios|Port Antonio|Placencia|Roseau|Marie-Galante), (?:Puerto Rico|Dominican Republic|Jamaica|Belize|Dominica|Guadeloupe)\b/g,'$1');
   return t; }
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeTidy(st, L){ if(!L) return L; for(const j of L){ j.title=placeTidyText(j.title); j.client=placeTidyText(j.client); if(Array.isArray(j.paras)) j.paras=j.paras.map(placeTidyText); } return L; });
@@ -377,3 +378,23 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function mailSmall(st,
 
 (function(){ if(typeof playAftermath!=='function') return; const base=playAftermath; playAftermath=function(){ try{ const L=S.st&&S.st.last; if(L&&L.job){ S._aftPlayed=S._aftPlayed||{}; S._aftPlayed[L.job.id]=1; } }catch(_){} return base.apply(this, arguments); }; })();
 (function(){ const o=cutscene; cutscene=function(opts){ try{ const sh=opts&&opts.shots; const m=STORY.find(x=>x.id==='CR5'); if(S._halQ && sh && m){ const i=sh.findIndex(s=>s&&s.card&&s.kicker==='Chapter complete'&&s.title===m.title); if(i>=0){ const q=S._halQ; S._halQ=null; const firstNonOutcome=i; sh.splice(firstNonOutcome,0,...q); } } }catch(_){} return o.apply(this, arguments); }; })();
+/* Vivienne's side story can start after Mari or Dez are gone */
+try{ briefDyn('VJ1', (f,B)=>{ const st=S.st; if(!st || !castGone(st,'mari')) return B; return B.map(t=>typeof t==='string'?t.replace(`Mari says you're the one who doesn't show off.`, `Everyone on the ramp says you're the one who doesn't show off.`):t); }); }catch(_){}
+try{ briefDyn('VJ3', (f,B)=>{ const st=S.st; if(!st || !castGone(st,'dez')) return B; return B.map(t=>typeof t==='string'?t.replace(`"No photos, no tweets, no telling Dez," Vivienne says. "Especially no telling Dez."`, `"No photos, no tweets, no telling anyone," Vivienne says.`):t); }); }catch(_){}
+/* Keys to the Jet flown in the CJ4 (Vision Jet unticked in the hangar): the chapter, its recap and Castillo's promise name the jet you actually get */
+function swapJet(t){ if(typeof t!=='string' || storyAcNow('CR5')!=='CJ4') return t; return t.replace(/\ba Cirrus Vision Jet\b/g,'a Citation CJ4').replace(/\bCirrus Vision Jet\b/g,'Citation CJ4').replace(/\bA white Vision Jet\b/g,'A white Citation CJ4').replace(/\ba Vision Jet\b/g,'a Citation').replace(/\bVision Jet\b/g,'Citation').replace(/single-engine jet/g,'twin-engine jet'); }
+(function(){ try{
+  ['CR4','CR5'].forEach(id=>{ const m=STORY.find(x=>x.id===id); if(!m) return;
+    ['hook','recap'].forEach(k=>{ const d=Object.getOwnPropertyDescriptor(m,k); if(!d) return; const get=d.get?d.get.bind(m):()=>d.value; Object.defineProperty(m,k,{configurable:true, enumerable:true, get(){ return swapJet(get()); }, set(v){} }); });
+    try{ briefDyn(id,(f,B)=>B.map(swapJet)); }catch(_){}
+    ['good','ok','bad'].forEach(k=>{ try{ outDyn(id,k,(f,t)=>swapJet(t)); }catch(_){} });
+    try{ if(PRO[id]) proDyn(id,(f,P)=>P.map(x=>Array.isArray(x)?x.map((y,i)=>i===2&&typeof y==='string'?swapJet(y):y):x)); }catch(_){} });
+  if(typeof proFor==='function'){ const base=proFor; proFor=function(id){ const P=base.apply(this, arguments); return (['CR4','CR5'].includes(id) && Array.isArray(P)) ? P.map(x=>Array.isArray(x)?x.map((y,i)=>i===2&&typeof y==='string'?swapJet(y):y):x) : P; }; }
+  if(typeof CH_GOAL!=='undefined') ['CR5','CR6'].forEach(id=>{ const v=CH_GOAL[id]; if(!v) return; Object.defineProperty(CH_GOAL,id,{configurable:true, enumerable:true, get(){ return v.map(swapJet); }}); });
+}catch(_){} })();
+(function(){ try{ const a=CRIME_ACTS.find(x=>x.arc==='Fast Money'); if(!a) return; const v=a.tag; Object.defineProperty(a,'tag',{configurable:true, enumerable:true, get(){ return swapJet(v); }, set(_){}}); }catch(_){} })();
+/* The Rat flown in the Vision Jet: one engine, not two */
+(function(){ try{ const m=STORY.find(x=>x.id==='CR11'); if(!m||!m.choice) return; const fix=t=>typeof t==='string'&&storyAcNow('CR11')==='SF50' ? t.replace('before the engines spool down','before the engine spools down').replace('start the engines again','start the engine again') : t;
+  m.choice.opts.forEach(o=>{ let v=o.out; Object.defineProperty(o,'out',{configurable:true, enumerable:true, get(){ return fix(v); }, set(x){ v=x; }}); });
+  ['good','ok','bad'].forEach(k=>{ try{ outDyn('CR11',k,(f,t)=>fix(t)); }catch(_){} }); }catch(_){} })();
+try{ briefDyn('CR14',(f,B)=>B.map(swapJet)); }catch(_){}

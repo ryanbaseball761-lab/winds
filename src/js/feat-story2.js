@@ -106,7 +106,7 @@ addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers
    The free part, built to sell the rest
    ===================================================================== */
 /* Mari: one warm scene, so you know what you're risking */
-proDyn('CR4', (f,P)=>{ P.unshift(['Coral Wing Air · 7:10 AM','mari','Sit. I made you eggs. Don\'t tell anyone, I have a reputation.'], ['Mari\'s office',null,'On the wall behind her desk there\'s a photo: Mari at nineteen, grinning on the wing of the same Cessna you fly. "My father\'s airplane," she says. "I\'m not losing it to a bank."']); return P; });
+proDyn('CR4', (f,P)=>{ P.unshift(['Coral Wing Air · 7:10 AM','mari','Sit. I made you eggs. Don\'t tell anyone, I have a reputation.'], ['Mari\'s office',null,'On the wall behind her desk there\'s a photo: Mari at nineteen, grinning on the wing of the same old Cessna that\'s still in the hangar. "My father\'s airplane," she says. "I\'m not losing it to a bank."']); return P; });
 /* Castillo: polite, and you find out what polite costs */
 proDyn('CR5', (f,P)=>{ const i=P.findIndex(s=>s[1]==='castillo'); P.splice(i<0?P.length:i+1, 0, ['Phone call','castillo','Before you, I had a pilot called Ruben. Good hands, like yours. He counted the bags once. Just once.'], ['Phone call',null,'He lets the silence sit there. Then he asks whether you\'ve had breakfast.']); return P; });
 /* the cliffhanger closes on the cold open: you've already seen where this ends */

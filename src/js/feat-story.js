@@ -105,7 +105,7 @@ HALCON_MSGS.forEach(m=>PHONE_POOL.push(m));
 /* ---------- 7. Reyes's interview ---------- */
 function interviewQs(st){ const d=st.story.done; const qs=[];
   qs.push({q:`Were you in Punta Cana the night of the storm, when nothing else was flying?`, has:!!d.CR8, a:[[`Yes. It was a charter.`,'truth'],[`No. I was grounded that week.`,'lie'],[`I'd like a lawyer for that one.`,'silent']]});
-  qs.push({q:`Who owns the Vision Jet you fly?`, has:!!d.CR5, a:[[`Lionel Hartwell's foundation.`,'truth'],[`I just fly it. I don't ask.`,'silent'],[`My employer. A charter company.`,'lie']]});
+  qs.push({q:`Who owns the ${storyAcNow("CR5")==="CJ4"?"Citation":"Vision Jet"} you fly?`, has:!!d.CR5, a:[[`Lionel Hartwell's foundation.`,'truth'],[`I just fly it. I don't ask.`,'silent'],[`My employer. A charter company.`,'lie']]});
   qs.push({q:`Have you ever carried cash for Mateo Castillo?`, has:(crime(st).heat||0)>=50, a:[[`Yes.`,'truth'],[`I don't know anyone called Castillo.`,'lie'],[`Next question.`,'silent']]});
   return qs; }
 function interviewHTML(st){ const w=twW(); w.iv=w.iv||{i:0,res:{truth:0,lie:0,caught:0,heat:0}}; const iv=w.iv; const qs=interviewQs(st); if(iv.i>=qs.length){ const r=iv.res; const sum = r.lie>0&&r.caught>0 ? `"You lied to me ${r.caught===1?'once':r.caught+' times'}, and I could prove it. That goes in the file."` : r.truth===qs.length ? `"Thank you. That was either very brave or very stupid. Maybe both."` : `"We'll talk again."`;

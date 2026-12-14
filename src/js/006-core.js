@@ -10,7 +10,7 @@ const CELEBS = {
           `Rhys is back, and he's been practicing breathing exercises. "My therapist says I should look out the window," he says, and then does not look out the window for forty minutes.`,
           `Rhys asks to sit in the right seat. He watches every move you make, and on short final he says, "I think I get it now. It's not scary when somebody knows what they're doing." Then he hands you a long wrapped package.`]},
   kairo:{n:`DJ Kairo`,what:`superstar DJ`,col:'#7c3aed',gift:`a lifetime all-access pass to every festival he plays`,
-    meet:[`Your passenger brought more speaker cases than clothes. DJ Kairo, who has headlined every major festival on three continents, wants to record "the sound of the engine" for an intro track. He holds a microphone to the window for the whole flight.`,
+    meet:[`Your passenger brought more speaker cases than clothes. DJ Kairo, who has headlined every major festival on three continents, wants to record "the sound of the airplane" for an intro track. He holds a microphone to the window for the whole flight.`,
           `Kairo's new single opens with your engine. It's number one in eleven countries. He wants you to fly him to his next gig "for luck."`,
           `Kairo brings you on stage at sunrise, in front of twenty thousand people, and announces you as "the reason for the beat." It's mortifying and wonderful.`]},
   rex:{n:`Rex Tanaka`,what:`Formula 1 driver`,col:'#dc2626',gift:`his race-worn helmet visor`,

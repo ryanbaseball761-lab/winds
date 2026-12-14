@@ -61,7 +61,7 @@ const PHONE_POOL = [
   {id:'c2', from:'castillo', need:['CR10'], not:['CR11'], crime:true, text:`Tico loads too slowly. Make him faster or I'll find someone who is.`,
     opts:[{t:`I'll talk to him`, reply:`Do.`, rep:{castillo:2}}, {t:`He's fine. Leave him alone`, reply:`Careful.`, rep:{castillo:-3, tico:3}, power:-1}]},
   {id:'t2', from:'tico', need:['CR10'], not:['CR11'], text:`told my mom i work with planes now. she cried. good crying`},
-  {id:'d3', from:'dez', need:['CR10'], not:['CR12'], text:`rookie. that jet. those men. you sure about all this?`,
+  {id:'d3', from:'dez', need:['CR10'], not:['CR11'], text:`rookie. that jet. those men. you sure about all this?`,
     opts:[{t:`I'm sure`, reply:`ok. ok. just checking`, rep:{dez:-1}}, {t:`No`, reply:`me neither. lets get a beer sometime and not talk about it`, rep:{dez:3}}]},
   {id:'me1', from:'medina', need:['CRM'], not:['CR11'], crime:true, text:`You fly well for someone who works for a snake. My door is always open.`,
     opts:[{t:`Not interested`, reply:`Everybody is interested eventually.`, rep:{medina:-2, castillo:1}}, {t:`What's the offer?`, reply:`When you're ready, you'll know.`, rep:{medina:3}, heat:2, flag:'medinaCurious'}]},
