@@ -29,3 +29,6 @@ long random sessions, then fixes what turns up and adds a test that would have c
 ## Round 4 (Dec 14)
 - **Big-screen flight display showed raw headings** like "332.91448671618093°" (random-click test). Heading, speed, altitude and vertical speed are now rounded. Tests now flag any number with six or more decimals on screen.
 - **Phones and zoomed screens** (360 to 400px wide, with the zoom and large-text settings): card grids (30 of them), settings, Flight Academy and Cup cards, story stats, the story card on the job board, in-flight readouts, the licence card and the header no longer push the page sideways. Edge test adds a zoomed large-text case and a 360px pass. Below 320px of layout (a small phone zoomed in) is treated as unsupported by the width check.
+
+## Round 5 (Dec 14): nothing new found
+- 12 fresh random sessions (seeds 43 to 54; widths 360 to 2560; three in Spanish), each from four starts including a new late-career one (every chapter and rating done, Heat 99, cash below zero, day 900+), plus the full audit, playthroughs, soak and edge cases on desktop and phone: no errors, no stray values, nothing pushing the page sideways, screenshots unchanged.
