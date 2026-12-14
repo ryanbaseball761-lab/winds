@@ -2439,7 +2439,7 @@ function payFor(st, job){
 
 /* ---------- housing ---------- */
 const HOUSING = {
-  bunk:{n:`Crew bunk at the hangar`,rent:30,rep:0,get blurb(){ const st=S.st; const gone=st&&typeof castGone==='function'&&castGone(st,'dez'); const iggy=st&&typeof st_has==='function'&&st_has(st,'iguana'); return 'A cot behind the parts shelves. '+(gone?'It\'s too quiet without Dez snoring.':'Dez snores.')+(iggy?' Iggy the iguana watches you sleep.':''); }},
+  bunk:{n:`Crew bunk at the hangar`,rent:30,rep:0,get blurb(){ const st=S.st; const gone=st&&((typeof castGone==='function'&&castGone(st,'dez')) || (st.story.done.CR11 && !st.story.done.CR12)); const iggy=st&&typeof st_has==='function'&&st_has(st,'iguana'); return 'A cot behind the parts shelves. '+(gone?'It\'s too quiet without Dez snoring.':'Dez snores.')+(iggy?' Iggy the iguana watches you sleep.':''); }},
   apt:{n:`Apartment in Philipsburg`,rent:110,rep:1,blurb:`One bedroom above a roti shop, ten minutes from the field. Clients take you a bit more seriously.`},
   condo:{n:`Condo on Simpson Bay`,rent:340,rep:2,blurb:`Lagoon view, pool, and a doorman who knows your name. VIP clients notice.`},
   villa:{n:`Hillside villa above Maho`,rent:950,rep:4,blurb:`You can watch the jets cross Maho Beach from your terrace. Friends you didn't know you had start inviting themselves over.`}
@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.106';
+const TW_VERSION = '0.99.107';
 
 /* ---------- live map ---------- */
 
@@ -4177,7 +4177,7 @@ const CUP = [
   {id:'maho', ap:'TNCM', n:`Maho Beach`, rw:'10', ac:'Cessna 172 or anything bigger', blurb:`Over the beach, over the fence, onto runway 10 while the crowd films you.`, setup:`MSFS: Sint Maarten (TNCM), start on a 3–5 nm final to runway 10.`, par:[90,160,260]},
   {id:'sbh', ap:'TFFJ', n:`St. Barth dive`, rw:'10', ac:'Cessna 172, Twin Otter or Caravan', blurb:`Over the Col de la Tourmente, a steep dive, and a full stop before the beach.`, setup:`MSFS: St. Barthélemy (TFFJ), approach to runway 10 over the ridge.`, par:[110,180,280]},
   {id:'saba', ap:'TNCS', n:`Saba: the shortest`, rw:'12', ac:'Twin Otter, CubCrafters or a 172 if you dare', blurb:`1,312 feet of runway with cliffs at both ends.`, setup:`MSFS: Saba (TNCS), short final to runway 12.`, par:[120,200,300]},
-  {id:'axa', ap:'TQPF', n:`Anguilla crosswind`, rw:'11', ac:'Any light aircraft', blurb:`Set 15 knots of wind from the north and keep it on the centerline.`, setup:`MSFS: Anguilla (TQPF), runway 11, weather: wind 010° at 15 kt.`, par:[100,170,260]},
+  {id:'axa', ap:'TQPF', n:`Anguilla crosswind`, rw:'10', ac:'Any light aircraft', blurb:`Set 15 knots of wind from the north and keep it on the centerline.`, setup:`MSFS: Anguilla (TQPF), runway 10, weather: wind 010° at 15 kt.`, par:[100,170,260]},
   {id:'bequia', ap:'TVSB', n:`Bequia over the water`, rw:'12', ac:'Any light aircraft', blurb:`The runway starts at the sea wall. Don't land short.`, setup:`MSFS: Bequia (TVSB), final to runway 12.`, par:[100,170,260]},
   {id:'teb', ap:'TNCM', n:`Jet into Juliana`, rw:'10', ac:'Vision Jet or Citation CJ4', blurb:`Bring a jet in over Maho without floating halfway down the runway.`, setup:`MSFS: Sint Maarten (TNCM) in the Vision Jet or CJ4, 5 nm final to runway 10.`, par:[120,200,320]}
 ];
@@ -6129,7 +6129,7 @@ function streamStatusHTML(){ const P=streamP(); if(!P.on) return ''; if(!P.chann
   return TWITCH.state==='live'?`<span class="chip good">Reading #${esc(P.channel)}</span>`:TWITCH.state==='connecting'?'<span class="chip">Connecting…</span>':'<span class="chip bad">Not connected</span>'; }
 function streamerSettingsHTML(){ const u=uiP();
   return `<section class="panel stack"><div class="row between"><div><p class="label">Streaming</p><h3>Let Twitch chat vote</h3></div><span id="tw-status">${streamStatusHTML()}</span></div>
-    <p class="small">When a story choice comes up (after a chapter, or in flight), your chat votes by typing 1, 2 or 3. The winner is picked when the timer runs out; click an option yourself to overrule. Calm Hands only reads chat and never posts.</p>
+    <p class="small">When a story choice comes up (after a chapter, or in flight), your chat votes by typing the option's number (1, 2, 3 and so on). The winner is picked when the timer runs out; click an option yourself to overrule. Calm Hands only reads chat and never posts.</p>
     <label class="row"><input type="checkbox" data-act="ui-tog2" data-k="streamer" ${u.streamer?'checked':''}> Streamer mode</label>
     <div class="row" style="gap:8px;flex-wrap:wrap"><label class="field" style="flex:1 1 200px"><span>Twitch channel</span><input data-tw-chan value="${esc(u.twitchChannel||'')}" placeholder="yourchannel" maxlength="25" autocomplete="off"></label>
     <label class="field" style="flex:0 1 160px"><span>Vote time</span><select data-tw-sec>${[30,45,60,90].map(s=>`<option value="${s}" ${(Number(u.voteSec)||45)===s?'selected':''}>${s} seconds</option>`).join('')}</select></label></div></section>`; }
@@ -7043,6 +7043,7 @@ WHATS_NEW.unshift(['0.99.103','Bug fixes: in-flight events wait for an open scen
 WHATS_NEW.unshift(['0.99.104','Bug fixes: Starling II needs the multi-engine rating and flies only in the CJ4, The Offer\'s grade card no longer counts Castillo\'s training money as pay, epilogue lines about Mari fit every ending, butter landings use one threshold everywhere, the Coral Wing weekly report no longer mentions Heat, and smaller wording fixes.']);
 WHATS_NEW.unshift(['0.99.105','Bug fixes: checkrides never start from a runway too short for the aircraft, a seized load no longer says your pay was docked, island standing only changes clean work, the result page\'s pay split adds up, and chapter 10 knows how long it\'s been since St. Croix.']);
 WHATS_NEW.unshift(['0.99.106','Bug fixes: Castillo\'s deadline waits while a chapter is on hold, Calloway gets a proper introduction, the end credits list Hartwell, missing story achievements after an ending point to New Game+, older saves get their first journal entry and follow-up titles corrected, and "Coral Wing Air" is no longer renamed all over the screen after an ending.']);
+WHATS_NEW.unshift(['0.99.107','Bug fixes: chapter 10\'s opening knows how long it\'s been (now for every save), the crew bunk notices Dez is in custody, Butter Cup\'s Anguilla challenge uses runway 10, and the Twitch voting help matches how votes work.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9998,7 +9999,7 @@ SIM_TICK.push(function flightExtrasTick(){ const a=S.st&&S.st.active; const d=do
    ===================================================================== */
 function homeHTML(){ const st=S.st; const F=fin(st); const w=st.w||{}; const props=(typeof PROPS!=='undefined'?PROPS:[]).filter(p=>w.props&&w.props[p.id]);
   const H={bunk:'A cot behind the parts shelves. Dez snores.', apt:'An apartment above a bakery in Philipsburg. It always smells of bread.', condo:'A condo with a balcony over Simpson Bay lagoon. The neighbors think you fly for an airline.', villa:'A villa. The pool is the only thing that\'s quiet.'};
-  const dezGone=typeof castGone==='function'&&castGone(st,'dez'); const lines=[(F.housing==='bunk'||!F.housing)&&dezGone?'A cot behind the parts shelves. It\'s too quiet without Dez snoring.':(H[F.housing]||H.bunk)].concat(props.map(p=>p.home));
+  const dezGone=(typeof castGone==='function'&&castGone(st,'dez')) || (st.story.done.CR11 && !st.story.done.CR12); const lines=[(F.housing==='bunk'||!F.housing)&&dezGone?'A cot behind the parts shelves. It\'s too quiet without Dez snoring.':(H[F.housing]||H.bunk)].concat(props.map(p=>p.home));
   const c=crime(st); if(c.dirty>20000) lines.push('There is a gym bag of cash under the bed. You should do something about that.');
   if(st._loanCollected && st.day-st._loanCollected<7) lines.push('The dent in the hangar door is still there.');
   return `<section class="panel home-strip"><p class="label">Home</p><p>${lines.map(esc).join(' ')}</p></section>`; }
@@ -14327,6 +14328,9 @@ try{ proDyn('CR10', (f,P)=>{ const st=S.st; if(!st) return P; const e=(st.log||[
 /* careers started before the backstory rewrite still open the journal with "Fresh license, 62 hours in the logbook, and a trainee job",
    which contradicts the intro (250 hours, a junior pilot's job) */
 (function(){ if(typeof migrate!=='function') return; const base=migrate; migrate=function(st){ const r=base.apply(this, arguments); try{ const s=r||st; (s.journal||[]).forEach(e=>{ if(e && e.title==='Arrived in St. Martin' && /^Fresh license, 62 hours in the logbook, and a trainee job at Coral Wing Air\./.test(e.text||'')) e.text=e.text.replace(/^Fresh license, 62 hours in the logbook, and a trainee job at Coral Wing Air\./,'A fresh commercial license, 250 hours in the logbook, and a junior pilot\'s job at Coral Wing Air.'); }); }catch(_){} return r; }; })();
+/* (proFor can take its lines from PRO_DYN, which skips proDyn: apply the CR10 time-gap label on the final list too) */
+(function(){ if(typeof proFor!=='function') return; const base=proFor; proFor=function(id){ const P=base.apply(this, arguments); if(id!=='CR10' || !Array.isArray(P) || !S.st) return P; const st=S.st; const e=(st.log||[]).find(l=>l.story==='CR9'); const gap=e?(st.day||0)-(e.day||0):0; if(gap<1) return P;
+  const when=gap===1?'the next evening':gap<7?'a few days later':'weeks later'; return P.map(s=>Array.isArray(s)&&s[0]==='St. Croix · hotel terrace · that evening' ? [`St. Croix · hotel terrace · ${when}`].concat(s.slice(1)) : s); }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

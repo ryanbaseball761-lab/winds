@@ -84,7 +84,7 @@ SIM_TICK.push(function flightExtrasTick(){ const a=S.st&&S.st.active; const d=do
    ===================================================================== */
 function homeHTML(){ const st=S.st; const F=fin(st); const w=st.w||{}; const props=(typeof PROPS!=='undefined'?PROPS:[]).filter(p=>w.props&&w.props[p.id]);
   const H={bunk:'A cot behind the parts shelves. Dez snores.', apt:'An apartment above a bakery in Philipsburg. It always smells of bread.', condo:'A condo with a balcony over Simpson Bay lagoon. The neighbors think you fly for an airline.', villa:'A villa. The pool is the only thing that\'s quiet.'};
-  const dezGone=typeof castGone==='function'&&castGone(st,'dez'); const lines=[(F.housing==='bunk'||!F.housing)&&dezGone?'A cot behind the parts shelves. It\'s too quiet without Dez snoring.':(H[F.housing]||H.bunk)].concat(props.map(p=>p.home));
+  const dezGone=(typeof castGone==='function'&&castGone(st,'dez')) || (st.story.done.CR11 && !st.story.done.CR12); const lines=[(F.housing==='bunk'||!F.housing)&&dezGone?'A cot behind the parts shelves. It\'s too quiet without Dez snoring.':(H[F.housing]||H.bunk)].concat(props.map(p=>p.home));
   const c=crime(st); if(c.dirty>20000) lines.push('There is a gym bag of cash under the bed. You should do something about that.');
   if(st._loanCollected && st.day-st._loanCollected<7) lines.push('The dent in the hangar door is still there.');
   return `<section class="panel home-strip"><p class="label">Home</p><p>${lines.map(esc).join(' ')}</p></section>`; }

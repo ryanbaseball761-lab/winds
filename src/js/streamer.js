@@ -54,7 +54,7 @@ function streamStatusHTML(){ const P=streamP(); if(!P.on) return ''; if(!P.chann
   return TWITCH.state==='live'?`<span class="chip good">Reading #${esc(P.channel)}</span>`:TWITCH.state==='connecting'?'<span class="chip">Connecting…</span>':'<span class="chip bad">Not connected</span>'; }
 function streamerSettingsHTML(){ const u=uiP();
   return `<section class="panel stack"><div class="row between"><div><p class="label">Streaming</p><h3>Let Twitch chat vote</h3></div><span id="tw-status">${streamStatusHTML()}</span></div>
-    <p class="small">When a story choice comes up (after a chapter, or in flight), your chat votes by typing 1, 2 or 3. The winner is picked when the timer runs out; click an option yourself to overrule. Calm Hands only reads chat and never posts.</p>
+    <p class="small">When a story choice comes up (after a chapter, or in flight), your chat votes by typing the option's number (1, 2, 3 and so on). The winner is picked when the timer runs out; click an option yourself to overrule. Calm Hands only reads chat and never posts.</p>
     <label class="row"><input type="checkbox" data-act="ui-tog2" data-k="streamer" ${u.streamer?'checked':''}> Streamer mode</label>
     <div class="row" style="gap:8px;flex-wrap:wrap"><label class="field" style="flex:1 1 200px"><span>Twitch channel</span><input data-tw-chan value="${esc(u.twitchChannel||'')}" placeholder="yourchannel" maxlength="25" autocomplete="off"></label>
     <label class="field" style="flex:0 1 160px"><span>Vote time</span><select data-tw-sec>${[30,45,60,90].map(s=>`<option value="${s}" ${(Number(u.voteSec)||45)===s?'selected':''}>${s} seconds</option>`).join('')}</select></label></div></section>`; }
