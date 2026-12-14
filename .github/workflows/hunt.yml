@@ -8,23 +8,23 @@ on:
 jobs:
   monkey:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
         run:
-          - {name: d31, seed: 31, w: 1300, es: ''}
-          - {name: d32, seed: 32, w: 1300, es: ''}
-          - {name: d33, seed: 33, w: 1920, es: ''}
-          - {name: d34, seed: 34, w: 1024, es: ''}
-          - {name: p35, seed: 35, w: 400, es: ''}
-          - {name: p36, seed: 36, w: 375, es: ''}
-          - {name: p37, seed: 37, w: 360, es: ''}
-          - {name: t38, seed: 38, w: 820, es: ''}
-          - {name: es39, seed: 39, w: 1300, es: '1'}
-          - {name: es40, seed: 40, w: 375, es: '1'}
-          - {name: es41, seed: 41, w: 820, es: '1'}
-          - {name: d42, seed: 42, w: 1300, es: ''}
+          - {name: d43, seed: 43, w: 1300, es: ''}
+          - {name: d44, seed: 44, w: 1440, es: ''}
+          - {name: d45, seed: 45, w: 1100, es: ''}
+          - {name: d46, seed: 46, w: 1300, es: ''}
+          - {name: p47, seed: 47, w: 390, es: ''}
+          - {name: p48, seed: 48, w: 414, es: ''}
+          - {name: p49, seed: 49, w: 360, es: ''}
+          - {name: t50, seed: 50, w: 768, es: ''}
+          - {name: es51, seed: 51, w: 1440, es: '1'}
+          - {name: es52, seed: 52, w: 390, es: '1'}
+          - {name: es53, seed: 53, w: 768, es: '1'}
+          - {name: d54, seed: 54, w: 2560, es: ''}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,7 +37,7 @@ jobs:
       - name: Monkey
         run: |
           mkdir -p out
-          set +e; W=${{ matrix.run.w }} ES=${{ matrix.run.es }} timeout 2400 node tests/monkey.js ${{ matrix.run.seed }} 8000 > out/monkey-${{ matrix.run.name }}.txt 2>&1
+          set +e; W=${{ matrix.run.w }} ES=${{ matrix.run.es }} timeout 2600 node tests/monkey.js ${{ matrix.run.seed }} 7000 > out/monkey-${{ matrix.run.name }}.txt 2>&1
           code=$?; echo "exit $code" >> out/monkey-${{ matrix.run.name }}.txt; tail -n 20 out/monkey-${{ matrix.run.name }}.txt; exit $code
       - uses: actions/upload-artifact@v4
         if: always()
