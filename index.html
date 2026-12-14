@@ -1313,7 +1313,7 @@ const STORY = [
   teach:[`Saharan dust (the Saharan Air Layer) reduces visibility and makes distances over water hard to judge. Watch legal VFR minimums and keep an eye on your instruments.`,`Montserrat's runway slopes. Landing uphill shortens your roll, and you'll take off downhill.`],
   out:{good:`The hospital's lights are back on by dinnertime. A nurse sends Coral Wing a photo of the maternity ward with every light glowing.`,ok:`Part delivered, generator running. Montserrat says thank you the way small islands do: with a cooler of goat water stew for the hangar.`,bad:`You land long and stop with little runway to spare. The part makes it, and you resolve to fly that approach better next time.`},rep:{mari:4}},
  {id:'CL1',arc:`Calloway`,title:`VFR Into Cloud`,chars:['calloway','mari'],req:{ratings:['IR'],hours:14,after:'CW4'},from:'TNCM',to:'TFFR',ac:['G36','DA62','C208','PC12','TBM','KA350'],pax:2,cargo:40,cargoLabel:`two laptops and a sample case`,time:'day',dep:900,wx:'showers',scen:'calloway_mayday',
-  brief:[`It's a routine afternoon charter to Guadeloupe with two business travelers and their laptops. Calloway took off twenty minutes ahead of you, bound for Dominica in his Bonanza: VFR, as usual, and no flight plan.`,`The showers south of Montserrat are thicker than forecast. Keep an ear on 121.5 and the area frequency. Something feels off about this afternoon.`],
+  brief:[`It's a routine afternoon charter to Guadeloupe with two business travelers and their laptops. Jack Calloway, who runs Sunset Isle Charters out of the hangar next door, took off twenty minutes ahead of you, bound for Dominica in his Bonanza: VFR, as usual for him, and no flight plan.`,`The showers south of Montserrat are thicker than forecast. Keep an ear on 121.5 and the area frequency. Something feels off about this afternoon.`],
   teach:[`VFR flight into cloud is a leading cause of fatal general aviation accidents. The fix is a gentle 180° turn on instruments before the cloud closes in. Never press on hoping it clears.`,`If you hear a pilot in distress, you can relay for them, but fly your own airplane first and never follow them into weather you can't handle.`],
   out:{good:`Three days later Calloway walks into the Coral Wing hangar with a bottle of good rum and no jokes. "I owe you one," he says. "Maybe two."`,ok:`Thanks to your relay, Calloway gets down safely on Montserrat. He never mentions it, but he files flight plans now.`,bad:`Calloway gets down safely, but the frequency was chaos and you nearly lost track of your own flight. A hard lesson for both of you.`},rep:{calloway:15,mari:5}},
  {id:'AB1',arc:`Going Abroad`,title:`Ferry North`,chars:['dez'],req:{ratings:['TURB','IR']},from:'MBPV',to:'KFLL',ac:['DHC6','C208','PC12','KA350'],pax:0,cargo:0,cargoLabel:`aircraft logbooks`,ferry:true,time:'day',dep:540,wx:'trades',
@@ -2385,7 +2385,7 @@ function pilotExtras(st){
     <section class="panel stack"><p class="label">Rank</p><h2>${esc(r.name)}</h2>${r.next?`<div class="meter"><i style="width:${r.pct}%"></i></div><p class="small muted">${(st.minutes/60).toFixed(1)} of ${r.nextH} hours to ${esc(r.next)}</p>`:'<p class="small">The top of the ladder.</p>'}</section>
   </div>
   <section><div class="section-title"><h2>Achievements</h2><span class="small muted">${got.length} of ${ACH.length}</span></div>
-    <div class="achs">${ACH.map(a=>{ const on=st.ach&&st.ach[a.id]; const hid=!on && (a.secret || /^cx_/.test(a.id)); return `<div class="ach ${on?'on':''}" data-ach-id="${a.id}"><b>${hid?'???':esc(a.n)}</b><span class="small muted">${hid?(a.secret?'A secret. Keep flying.':'A story achievement. Keep playing the story.'):esc(a.d)}</span>${on?`<span class="tiny mono">Day ${on}</span>`:''}</div>`; }).join('')}</div></section>`;
+    <div class="achs">${ACH.map(a=>{ const on=st.ach&&st.ach[a.id]; const hid=!on && (a.secret || /^cx_/.test(a.id)); return `<div class="ach ${on?'on':''}" data-ach-id="${a.id}"><b>${hid?'???':esc(a.n)}</b><span class="small muted">${hid?(a.secret?'A secret. Keep flying.':(crime(st).ending?'A story achievement from another path. Try New Game+.':'A story achievement. Keep playing the story.')):esc(a.d)}</span>${on?`<span class="tiny mono">Day ${on}</span>`:''}</div>`; }).join('')}</div></section>`;
 }
 
 document.addEventListener('keydown', e=>{ if((e.key==='Enter'||e.key===' ') && e.target.matches && e.target.matches('g[data-act]')){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click',{bubbles:true})); } });
@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.105';
+const TW_VERSION = '0.99.106';
 
 /* ---------- live map ---------- */
 
@@ -5689,7 +5689,7 @@ function showBeatBase(a, b, idx){
 /* ================= 5. who you are: the sidebar and profile follow the story ================= */
 const TEXT_FIX = [[/Coral Wing ops board/g,'Island ops board'],[/Ana Reyes \(Winair\)/g,'Ana Ruiz (Winair)'],[/(Tip: )?Coral Wing's story has a chapter called[^.]*\./g,'Your own airline, Caribe Cargo, comes later in the main story.']];
 function fixText(root){ if(!root||!S.st) return; const role=storyRole(S.st); const w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
-  nodes.forEach(n=>{ let t=n.nodeValue, o=t; if(t.indexOf('Coral Wing Air')>=0 && role!=='Coral Wing Air' && role!=="Castillo's crew" && !(n.parentElement&&n.parentElement.closest('.story-body,.brief,.choice,.hq-prev,.sh-time'))) t=t.replace(/Coral Wing Air/g, role); TEXT_FIX.forEach(([re,r])=>{ t=t.replace(re,r); }); if(t!==o) n.nodeValue=t; }); }
+  nodes.forEach(n=>{ let t=n.nodeValue, o=t; if(t.indexOf('Coral Wing Air')>=0 && role!=='Coral Wing Air' && role!=="Castillo's crew" && n.parentElement && n.parentElement.closest('.pf-hero')) t=t.replace(/Coral Wing Air/g, role); TEXT_FIX.forEach(([re,r])=>{ t=t.replace(re,r); }); if(t!==o) n.nodeValue=t; }); }
 /* ================= 6. the story is the home screen ================= */
 const PEOPLE = ['dez','mari','castillo','hartwell','tico','reyes','medina'];
 function personStatus(st, k){ const f=flagsOf(st), c=crime(st), d=st.story.done;
@@ -7042,6 +7042,7 @@ WHATS_NEW.unshift(['0.99.102','Licensing: the Citation CJ4 has two engines, so i
 WHATS_NEW.unshift(['0.99.103','Bug fixes: in-flight events wait for an open scene or text again, the single-engine failure never hits the twin Goose, handling a failure in your own plane no longer pays you a bonus "from the owner", customs and seizure scenes name the place instead of a code, Castillo stops phoning about loads that are yours, and late-story results credit the buyers instead of Castillo.']);
 WHATS_NEW.unshift(['0.99.104','Bug fixes: Starling II needs the multi-engine rating and flies only in the CJ4, The Offer\'s grade card no longer counts Castillo\'s training money as pay, epilogue lines about Mari fit every ending, butter landings use one threshold everywhere, the Coral Wing weekly report no longer mentions Heat, and smaller wording fixes.']);
 WHATS_NEW.unshift(['0.99.105','Bug fixes: checkrides never start from a runway too short for the aircraft, a seized load no longer says your pay was docked, island standing only changes clean work, the result page\'s pay split adds up, and chapter 10 knows how long it\'s been since St. Croix.']);
+WHATS_NEW.unshift(['0.99.106','Bug fixes: Castillo\'s deadline waits while a chapter is on hold, Calloway gets a proper introduction, the end credits list Hartwell, missing story achievements after an ending point to New Game+, older saves get their first journal entry and follow-up titles corrected, and "Coral Wing Air" is no longer renamed all over the screen after an ending.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -10296,10 +10297,10 @@ const CASTILLO_JOBS=new Set(['CR5','CR6','CR7','CR8','CR10','CR11','CR15','CRB']
 function chDue(st, m){ const c=crime(st); if(!c.on || !st.story.done.CR4 || !CRIME_IDS.has(m.id) || st.story.done[m.id] || !CASTILLO_JOBS.has(m.id) || st.story.done.CRB) return null;
   c.due=c.due||{}; if(c.due[m.id]==null){ const k=chapterStatus(st,m).k; if(k!=='ready' && k!=='travel') return null; c.due[m.id]=st.day+(diff()==='casual'?5:diff()==='expert'?2:3); save(); } return c.due[m.id]; }   /* the clock starts only once you can actually fly it */
 DAY_HOOKS.push(function lateChapters(st){ const c=crime(st); if(!c.on || !c.due) return; c.late=c.late||{};
-  for(const id in c.due){ if(!st.story.done[id] && !c.late[id] && st.day>c.due[id]){ c.late[id]=1; crBump(c,'power',-4); const m=CRIME.find(x=>x.id===id);
+  for(const id in c.due){ if(!st.story.done[id] && !c.late[id] && st.day>c.due[id]){ { const mm=CRIME.find(x=>x.id===id); let k='ready'; try{ k=mm?chapterStatus(st,mm).k:'ready'; }catch(_){} if((k!=='ready' && k!=='travel') || (typeof fedsWatching==='function' && fedsWatching(st))){ c.due[id]=st.day; continue; } }   /* not late for a chapter you can't fly yet (Heat lock, a rating) */ c.late[id]=1; crBump(c,'power',-4); const m=CRIME.find(x=>x.id===id);
     phonePush({from:'castillo', text:`I asked for "${m?m.title:'it'}" by day ${c.due[id]}. I don't like asking twice.`}); } } });
 AFTER_RENDER.push(function dueChip(){ if(S.view!=='story' || !S.st || (S.storyTab && S.storyTab!=='chapter')) return; const main=document.querySelector('main'); if(!main || main.querySelector('.ch-due')) return;
-  const MC=mainChapters(); const next=MC.find(m=>!S.st.story.done[m.id]); if(!next) return; const due=chDue(S.st,next); if(due==null) return;
+  const MC=mainChapters(); const next=MC.find(m=>!S.st.story.done[m.id]); if(!next) return; if(typeof fedsWatching==='function' && crime(S.st).on && fedsWatching(S.st)) return; const due=chDue(S.st,next); if(due==null) return;
   const h=main.querySelector('h1, .sh-title, h2'); if(!h) return; const left=due-S.st.day;
   h.insertAdjacentHTML('afterend', `<p class="ch-due small" style="margin:6px 0 0;color:${left<=0?'var(--bad,#d0643a)':'var(--amb)'}">${left<0?`Late: Castillo wanted this by day ${due}`:left===0?`Castillo expects this today`:`Castillo expects this by day ${due} (${left} day${left>1?'s':''})`}</p>`); });
 
@@ -11167,7 +11168,7 @@ function rollCredits(){ const st=S.st; if(!st) return; const c=crime(st); const 
   const card=(k,t,s)=>({card:true,kicker:k,title:t,sub:s?`<p>${s}</p>`:'',auto:2600});
   cutscene({col:'#c8962a', shots:[ card('Calm Hands', END_N[c.ending]||'The end', `${esc((st.pilot&&st.pilot.name)||'Pilot')}, day ${st.day}`),
     card('Flown', plu(st.flights,'flight'), `${fmtH(st.minutes)} in the logbook · ${plu(A,'A grade')}`), card('Earned', money(earned), `${Object.keys(st.visited||{}).length} airports visited`),
-    card('Starring', 'Mari · Dez · Tico', 'Mateo Castillo · Agent Elena Reyes · Medina · Halcón'), card('Made with', 'Ryan', 'and a lot of Caribbean weather'), card('Thank you for flying', 'Coral Wing', 'The trade winds are still blowing. Keep flying.') ], onEnd:()=>{ r7().credits=1; save(); } }); }
+    card('Starring', 'Mari · Dez · Tico', `Mateo Castillo · Agent Elena Reyes · Lionel Hartwell · Rafael Medina · Halcón${st.story.done.VJ1?' · Vivienne & Abe':''}`), card('Made with', 'Ryan', 'and a lot of Caribbean weather'), card('Thank you for flying', 'Coral Wing', 'The trade winds are still blowing. Keep flying.') ], onEnd:()=>{ r7().credits=1; save(); } }); }
 AFTER_RENDER.push(function creditsBtn(){ const st=S.st; if(!st || S.view!=='story' || !crime(st).ending) return; const m=document.querySelector('main'); if(!m || m.querySelector('[data-act="r7-credits"]')) return; const h=`<p style="margin:10px 0"><button class="btn sm" data-act="r7-credits">▶ Roll the credits</button></p>`; const t=m.querySelector('.sh-tabs'); if(t) t.insertAdjacentHTML('afterend',h); else m.insertAdjacentHTML('afterbegin',h);
   if(!r7().credits && !r7().creditsAuto && !document.querySelector('.cut')){ r7().creditsAuto=1; save(); setTimeout(rollCredits, 1500); } });
 document.addEventListener('click', e=>{ if(e.target.closest('[data-act="r7-credits"]')) rollCredits(); });
@@ -14323,6 +14324,9 @@ try{ briefDyn('CR14',(f,B)=>B.map(swapJet)); }catch(_){}
 /* the CR10 prologue opened "St. Croix · hotel terrace · that evening" even when you came back for the Citation days after Reyes let you go */
 try{ proDyn('CR10', (f,P)=>{ const st=S.st; if(!st) return P; const e=(st.log||[]).find(l=>l.story==='CR9'); const gap=e?(st.day||0)-(e.day||0):0; if(gap<1) return P;
   const when=gap===1?'the next evening':gap<7?'a few days later':'weeks later'; return P.map(s=>Array.isArray(s)&&s[0]==='St. Croix · hotel terrace · that evening' ? [`St. Croix · hotel terrace · ${when}`].concat(s.slice(1)) : s); }); }catch(_){}
+/* careers started before the backstory rewrite still open the journal with "Fresh license, 62 hours in the logbook, and a trainee job",
+   which contradicts the intro (250 hours, a junior pilot's job) */
+(function(){ if(typeof migrate!=='function') return; const base=migrate; migrate=function(st){ const r=base.apply(this, arguments); try{ const s=r||st; (s.journal||[]).forEach(e=>{ if(e && e.title==='Arrived in St. Martin' && /^Fresh license, 62 hours in the logbook, and a trainee job at Coral Wing Air\./.test(e.text||'')) e.text=e.text.replace(/^Fresh license, 62 hours in the logbook, and a trainee job at Coral Wing Air\./,'A fresh commercial license, 250 hours in the logbook, and a junior pilot\'s job at Coral Wing Air.'); }); }catch(_){} return r; }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
