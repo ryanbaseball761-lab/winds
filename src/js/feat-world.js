@@ -248,7 +248,7 @@ AFTER_RESULT.push(function worldAfterFlight(st, job, f, res, was){ if(job.practi
   if(res.crash) islBump(isl,-6);
   else { const g=res.grade; islBump(isl, g==='A'?3:g==='B'?2:g==='C'?1:g==='F'?-2:0); if(job.network) islBump(isl,-4);
     if(o && o.notes.some(n=>/^Customs searched|^BUSTED/.test(n))) islBump(isl,-12); }
-  const v=islRep(isl), before=v-(res.crash?-6:0); if(o && Math.abs(v)>=12 && !st._islSaid?.[isl]){ st._islSaid=st._islSaid||{}; st._islSaid[isl]=1; { const nm=islSay(isl); o.notes.push(v>0?`${nm} knows you now. Work there pays a little better.`:`People in ${nm} have started watching you. Work there pays less.`); } }
+  const v=islRep(isl), before=v-(res.crash?-6:0); if(o && Math.abs(v)>=12 && !st._islSaid?.[isl]){ st._islSaid=st._islSaid||{}; st._islSaid[isl]=1; { const nm=islSay(isl); o.notes.push(v>0?`${nm} knows you now. Work there pays a little better.`:`People in ${nm} have started watching you. Clean work there pays less.`); } }
   // contacts
   if(job.contact){ const w=twW(); w.contacts[job.contact]=(w.contacts[job.contact]||0)+1; const k=CONTACTS.find(x=>x.id===job.contact); if(k && o) o.notes.push(`${k.n} will remember this.`); }
   // the market
@@ -265,7 +265,7 @@ AFTER_RESULT.push(function worldAfterFlight(st, job, f, res, was){ if(job.practi
 
 /* jobs: island pay, market events and contact work */
 GEN_JOB_STEPS.push(function worldJobs(st, L){ if(!L) return;
-  for(const j of L){ if(j.kind!=='gen') continue; const mul=islPayMul(j.to); const m=mktHit(j); let p=j.pay*mul*(m?m.mul:1); if(m){ j.mkt=m.n; } j.pay=Math.round(p/10)*10; }
+  for(const j of L){ if(j.kind!=='gen') continue; const mul=j.network?1:islPayMul(j.to); const m=mktHit(j); let p=j.pay*mul*(m?m.mul:1); if(m){ j.mkt=m.n; } j.pay=Math.round(p/10)*10; }
   const k=CONTACTS.find(x=>x.ap===st.loc); if(k && (islRep(islOf(k.ap))>=8 || contactLevel(k.id)>0)){ const j=contactJob(st,k); if(j) L.unshift(j); }
   return L; });
 /* the ace first officer helps the landing score a little */

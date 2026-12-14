@@ -1,5 +1,5 @@
 /* "$920 pay, $310 in bonuses and tips, $22,000 from the story" under the total */
-function paySplit(pay, total, gift){ const tips=total-pay-gift; const L=[`${money(pay)} pay`]; if(tips>=20) L.push(`${money(tips)} in bonuses and tips`); if(gift>0) L.push(`${money(gift)} in gifts and rewards`); return L.join(', '); }
+function paySplit(pay, total, gift){ pay=Math.round(pay); total=Math.round(total); gift=Math.round(gift||0); const tips=total-pay-gift; const L=[`${money(pay)} pay`]; if(tips>=20) L.push(`${money(tips)} in bonuses and tips`); if(gift>0) L.push(`${money(gift)} in gifts and rewards`); return L.join(', '); }
 /* ===================== RESULT PAGE =====================
    Shown on the Flight page right after a flight (S.showResult). From the top:
      the summary (grade, pay, Power and Heat), what changed, the next step, your decision if the

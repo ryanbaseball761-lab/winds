@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.104';
+const TW_VERSION = '0.99.105';
 
 /* ---------- live map ---------- */
 
@@ -7041,6 +7041,7 @@ WHATS_NEW.unshift(['0.99.101','Bug fixes: Ceiba is never called "Roosevelt Roads
 WHATS_NEW.unshift(['0.99.102','Licensing: the Citation CJ4 has two engines, so it now needs the Multi-Engine rating like every other twin, and chapter 10 asks for that checkride first (the Pilot page explains the order). Also: no "rear seat" in the two-seat Cessna, and the vet\'s kit no longer takes a seat that isn\'t there.']);
 WHATS_NEW.unshift(['0.99.103','Bug fixes: in-flight events wait for an open scene or text again, the single-engine failure never hits the twin Goose, handling a failure in your own plane no longer pays you a bonus "from the owner", customs and seizure scenes name the place instead of a code, Castillo stops phoning about loads that are yours, and late-story results credit the buyers instead of Castillo.']);
 WHATS_NEW.unshift(['0.99.104','Bug fixes: Starling II needs the multi-engine rating and flies only in the CJ4, The Offer\'s grade card no longer counts Castillo\'s training money as pay, epilogue lines about Mari fit every ending, butter landings use one threshold everywhere, the Coral Wing weekly report no longer mentions Heat, and smaller wording fixes.']);
+WHATS_NEW.unshift(['0.99.105','Bug fixes: checkrides never start from a runway too short for the aircraft, a seized load no longer says your pay was docked, island standing only changes clean work, the result page\'s pay split adds up, and chapter 10 knows how long it\'s been since St. Croix.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7307,8 +7308,8 @@ const AFTER_RESULT = [
       else if((job.network && typeof invNow==='function' && invNow(st) && invNow(st).ap===(f.landedAt||job.to)) || (c.heat>=customsFloor(c)+nightEdge(job) && Math.random() < Math.min(0.75, Math.max(0.15, (c.heat-(customsFloor(c)+nightEdge(job)-10))/45)))){   /* an airport under investigation always searches */ if(res.grade==='A' || (res.grade==='B' && c.heat<75)){ o.notes.push(`Customs came out to the plane, but a clean landing and calm answers got you waved through. Heat −5.`); crBump(c,'heat',-5); }
         else { const cost=Math.max(Math.round(c.heat*60/10)*10, Math.round(st.cash*0.03/100)*100); txn(st,-cost,'Payoffs',`Customs at ${job.to}`); crBump(c,'heat',-15);
           // a searched network run loses its load: the run's pay goes back to the network
-          if(job.network && o.pay>0){ txn(st,-o.pay,'Network',`Load seized at ${job.to}`); o.notes.push(`They found the load. It's gone, and so is the ${money(o.pay)} for this run.`); o.pay=0; }
-          o.notes.push(`Customs searched the plane at ${job.to}. ${job.network?`Your people kept your name off the report for ${money(cost)}.`:`Your people made it go away for ${money(cost)}.`} Heat −15. (${c.heat+15>=75?'Above 75 Heat, only an A landing gets you waved through.':'A cleaner landing gets you waved through.'})`); } } } },
+          o.notes.push(`Customs searched the plane at ${job.to}. ${job.network?`Your people kept your name off the report for ${money(cost)}.`:`Your people made it go away for ${money(cost)}.`} Heat −15. (${c.heat+15>=75?'Above 75 Heat, only an A landing gets you waved through.':'A cleaner landing gets you waved through.'})`);
+          if(job.network && o.pay>0){ o.notes=o.notes.filter(n=>!/ docked your pay for a rough flight/.test(n)); txn(st,-o.pay,'Network',`Load seized at ${job.to}`); o.notes.push(`They found the load. It's gone, and so is the ${money(o.pay)} for this run.`); o.pay=0; } } } } },
   /* the outcome text follows the choices you made earlier */
   function storyOutcomeText(st, job, f, res){ if(job.kind==='story' && CRIME_IDS.has(job.story) && !res.crash){ const o=st.last&&st.last.out; const m=CRIME.find(x=>x.id===job.story); const mm=dynM(st,m); const outs=job.out||mm.out;
     const tone=toneOf(res); if(o && outs && outs[tone]) o.story=outs[tone]; } },
@@ -8064,7 +8065,7 @@ function hangarView(){
   return `<main class="wrap stack fade">${tabs}${body}</main>`;
 }
 /* "$920 pay, $310 in bonuses and tips, $22,000 from the story" under the total */
-function paySplit(pay, total, gift){ const tips=total-pay-gift; const L=[`${money(pay)} pay`]; if(tips>=20) L.push(`${money(tips)} in bonuses and tips`); if(gift>0) L.push(`${money(gift)} in gifts and rewards`); return L.join(', '); }
+function paySplit(pay, total, gift){ pay=Math.round(pay); total=Math.round(total); gift=Math.round(gift||0); const tips=total-pay-gift; const L=[`${money(pay)} pay`]; if(tips>=20) L.push(`${money(tips)} in bonuses and tips`); if(gift>0) L.push(`${money(gift)} in gifts and rewards`); return L.join(', '); }
 /* ===================== RESULT PAGE =====================
    Shown on the Flight page right after a flight (S.showResult). From the top:
      the summary (grade, pay, Power and Heat), what changed, the next step, your decision if the
@@ -9509,7 +9510,7 @@ AFTER_RESULT.push(function worldAfterFlight(st, job, f, res, was){ if(job.practi
   if(res.crash) islBump(isl,-6);
   else { const g=res.grade; islBump(isl, g==='A'?3:g==='B'?2:g==='C'?1:g==='F'?-2:0); if(job.network) islBump(isl,-4);
     if(o && o.notes.some(n=>/^Customs searched|^BUSTED/.test(n))) islBump(isl,-12); }
-  const v=islRep(isl), before=v-(res.crash?-6:0); if(o && Math.abs(v)>=12 && !st._islSaid?.[isl]){ st._islSaid=st._islSaid||{}; st._islSaid[isl]=1; { const nm=islSay(isl); o.notes.push(v>0?`${nm} knows you now. Work there pays a little better.`:`People in ${nm} have started watching you. Work there pays less.`); } }
+  const v=islRep(isl), before=v-(res.crash?-6:0); if(o && Math.abs(v)>=12 && !st._islSaid?.[isl]){ st._islSaid=st._islSaid||{}; st._islSaid[isl]=1; { const nm=islSay(isl); o.notes.push(v>0?`${nm} knows you now. Work there pays a little better.`:`People in ${nm} have started watching you. Clean work there pays less.`); } }
   // contacts
   if(job.contact){ const w=twW(); w.contacts[job.contact]=(w.contacts[job.contact]||0)+1; const k=CONTACTS.find(x=>x.id===job.contact); if(k && o) o.notes.push(`${k.n} will remember this.`); }
   // the market
@@ -9526,7 +9527,7 @@ AFTER_RESULT.push(function worldAfterFlight(st, job, f, res, was){ if(job.practi
 
 /* jobs: island pay, market events and contact work */
 GEN_JOB_STEPS.push(function worldJobs(st, L){ if(!L) return;
-  for(const j of L){ if(j.kind!=='gen') continue; const mul=islPayMul(j.to); const m=mktHit(j); let p=j.pay*mul*(m?m.mul:1); if(m){ j.mkt=m.n; } j.pay=Math.round(p/10)*10; }
+  for(const j of L){ if(j.kind!=='gen') continue; const mul=j.network?1:islPayMul(j.to); const m=mktHit(j); let p=j.pay*mul*(m?m.mul:1); if(m){ j.mkt=m.n; } j.pay=Math.round(p/10)*10; }
   const k=CONTACTS.find(x=>x.ap===st.loc); if(k && (islRep(islOf(k.ap))>=8 || contactLevel(k.id)>0)){ const j=contactJob(st,k); if(j) L.unshift(j); }
   return L; });
 /* the ace first officer helps the landing score a little */
@@ -14312,6 +14313,16 @@ try{ briefDyn('CR14',(f,B)=>B.map(swapJet)); }catch(_){}
 (function(){ if(typeof WEEKLY==='undefined') return; const w=WEEKLY.find(x=>x.id==='butter'); if(!w) return; const T0=()=>{ const d=(typeof diff==='function')?diff():'standard'; return d==='expert'?80:d==='casual'?130:110; };
   Object.defineProperty(w,'d',{configurable:true, enumerable:true, get(){ return `Make 3 butter landings (under ${T0()} fpm).`; }});
   w.test=(c)=>!c.f.watched && (c.fpm!=null ? Math.abs(c.fpm)<T0() : c.f.landing==='butter'); })();
+/* a checkride started wherever you were standing: an A320 ATP checkride out of Grand Case's 3,900 ft strip.
+   If your airport's runway is too short for the checkride aircraft, you're flown to the nearest one that isn't, for free. */
+(function(){ if(typeof checkrideJob!=='function') return; const base=checkrideJob; checkrideJob=function(st, rid, acId){ const a=AC[acId], here=AP[st.loc];
+  const fits=k=>{ const p=AP[k]; return p && !p.water && (!p.q || hasRating(st,p.q)) && longestRwy(p)>=a.rwy; };
+  if(rid!=='SEA' && a && here && !fits(st.loc)){ let best=null, bd=1e9; for(const k in AP){ if(!fits(k)) continue; const d=distNm(here,AP[k]); if(d<bd){ bd=d; best=k; } }
+    if(best){ const from=st.loc; st.loc=best; const j=base.apply(this, [st, rid, acId]); try{ (j.paras=j.paras||[]).unshift(`The runway at ${AP[from].n} is too short for the ${a.n}, so the examiner had you flown over to ${placeName(best)} for the checkride, free of charge.`); }catch(_){} return j; } }
+  return base.apply(this, arguments); }; })();
+/* the CR10 prologue opened "St. Croix · hotel terrace · that evening" even when you came back for the Citation days after Reyes let you go */
+try{ proDyn('CR10', (f,P)=>{ const st=S.st; if(!st) return P; const e=(st.log||[]).find(l=>l.story==='CR9'); const gap=e?(st.day||0)-(e.day||0):0; if(gap<1) return P;
+  const when=gap===1?'the next evening':gap<7?'a few days later':'weeks later'; return P.map(s=>Array.isArray(s)&&s[0]==='St. Croix · hotel terrace · that evening' ? [`St. Croix · hotel terrace · ${when}`].concat(s.slice(1)) : s); }); }catch(_){}
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

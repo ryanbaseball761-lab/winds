@@ -414,3 +414,13 @@ try{ briefDyn('CR14',(f,B)=>B.map(swapJet)); }catch(_){}
 (function(){ if(typeof WEEKLY==='undefined') return; const w=WEEKLY.find(x=>x.id==='butter'); if(!w) return; const T0=()=>{ const d=(typeof diff==='function')?diff():'standard'; return d==='expert'?80:d==='casual'?130:110; };
   Object.defineProperty(w,'d',{configurable:true, enumerable:true, get(){ return `Make 3 butter landings (under ${T0()} fpm).`; }});
   w.test=(c)=>!c.f.watched && (c.fpm!=null ? Math.abs(c.fpm)<T0() : c.f.landing==='butter'); })();
+/* a checkride started wherever you were standing: an A320 ATP checkride out of Grand Case's 3,900 ft strip.
+   If your airport's runway is too short for the checkride aircraft, you're flown to the nearest one that isn't, for free. */
+(function(){ if(typeof checkrideJob!=='function') return; const base=checkrideJob; checkrideJob=function(st, rid, acId){ const a=AC[acId], here=AP[st.loc];
+  const fits=k=>{ const p=AP[k]; return p && !p.water && (!p.q || hasRating(st,p.q)) && longestRwy(p)>=a.rwy; };
+  if(rid!=='SEA' && a && here && !fits(st.loc)){ let best=null, bd=1e9; for(const k in AP){ if(!fits(k)) continue; const d=distNm(here,AP[k]); if(d<bd){ bd=d; best=k; } }
+    if(best){ const from=st.loc; st.loc=best; const j=base.apply(this, [st, rid, acId]); try{ (j.paras=j.paras||[]).unshift(`The runway at ${AP[from].n} is too short for the ${a.n}, so the examiner had you flown over to ${placeName(best)} for the checkride, free of charge.`); }catch(_){} return j; } }
+  return base.apply(this, arguments); }; })();
+/* the CR10 prologue opened "St. Croix · hotel terrace · that evening" even when you came back for the Citation days after Reyes let you go */
+try{ proDyn('CR10', (f,P)=>{ const st=S.st; if(!st) return P; const e=(st.log||[]).find(l=>l.story==='CR9'); const gap=e?(st.day||0)-(e.day||0):0; if(gap<1) return P;
+  const when=gap===1?'the next evening':gap<7?'a few days later':'weeks later'; return P.map(s=>Array.isArray(s)&&s[0]==='St. Croix · hotel terrace · that evening' ? [`St. Croix · hotel terrace · ${when}`].concat(s.slice(1)) : s); }); }catch(_){}
