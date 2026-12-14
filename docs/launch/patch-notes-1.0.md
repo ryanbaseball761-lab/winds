@@ -97,6 +97,8 @@
 - Watch mode: "Watch this flight" no longer crashes the flight page ("Turbulence in the code") when a scene or menu is open as the replay starts.
 - Pilot page: no longer falls to the "Turbulence in the code" screen for some mixes of earned and locked ratings.
 - Phones: the header steps its readouts aside until it fits, and job cards, the rating ladder, preflight tiles, the Spanish story and job tabs and long aircraft lists no longer push the page wider than the screen.
+- Big-screen flight display: heading, speed, altitude and climb rate show whole numbers instead of long decimals.
+- Small or zoomed phone screens: the job and aircraft cards, settings, lessons, Cup, story stats, in-flight readouts and licence card no longer push the page sideways.
 
 ## Under the hood
 - **Saves repair themselves.** A save with missing or broken parts (no story, an unknown airport, a missing cash value, a flight to an airport that no longer exists) is filled in when it loads instead of crashing pages. A save that can't be read at all is kept aside and the newest backup loads.

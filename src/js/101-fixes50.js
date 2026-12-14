@@ -244,3 +244,4 @@ WHATS_NEW.unshift(['0.99.95','The map\'s airport card says "free" for deadheads 
 WHATS_NEW.unshift(['0.99.96','The flight briefing no longer shows "undefined °C" after the weather syncs from the sim or after watching a replay flight, and saves that already had it are repaired when they load.']);
 WHATS_NEW.unshift(['0.99.97','"Watch this flight" no longer crashes the flight page when a scene or menu is open as the replay starts.']);
 WHATS_NEW.unshift(['0.99.98','The Pilot page no longer crashes for some mixes of earned ratings. On phones the header, job cards, rating ladder, preflight tiles and the Spanish tabs all fit the screen without sideways scrolling.']);
+WHATS_NEW.unshift(['0.99.99','The big-screen flight display shows whole numbers for heading, speed and altitude, and on small or zoomed phone screens the cards, settings, lessons, Cup, story stats, flight readouts and licence card no longer push the page sideways.']);
