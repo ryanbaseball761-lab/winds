@@ -138,7 +138,7 @@ function coachCalls(){
   if(final && vapp && pos.aglFt < 1000 && m.ias > vapp + 20) say('fast', pick(COACH.fast).replace('{v}', vapp), 30000, false);
   if(final && vapp && pos.aglFt < 600 && m.ias < vapp - 12) say('slow', pick(COACH.slow).replace('{v}', vapp), 30000, true);
   if(final && vapp && pos.aglFt < 600 && pos.aglFt > 300 && Math.abs(m.ias - vapp) <= 8 && m.vsFpm > -900 && m.vsFpm < -300) say('stableApp', pick(COACH.stableApp), 0, false, true);
-  if(rec.touchdown && rec.touchdown.fpm < 100) say('butter', pick(COACH.butter), 0, false, true);
+  if(rec.touchdown && landingClass(rec.touchdown.fpm)==='butter') say('butter', pick(COACH.butter), 0, false, true);
 }
 /* One instructor tick: the calls, then what the flight will be judged on (mistake tally, the weather you flew through). */
 function coachTickBody(){

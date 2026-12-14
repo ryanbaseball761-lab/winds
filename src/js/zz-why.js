@@ -121,7 +121,7 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noNetworkAfte
 /* no two identical jobs on one board ("Charter to Miami" twice): keep the better-paying one */
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noDupJobs(st, L){ if(!L) return L; const best={}; L.forEach(j=>{ if(j.kind==='story'||j.special) return; const k=j.title+'|'+j.to; if(!best[k] || (j.pay||0)>(best[k].pay||0)) best[k]=j; }); return L.filter(j=> j.kind==='story'||j.special || best[j.title+'|'+j.to]===j); });
 /* the closing card doesn't send you to a Starling story you've already finished */
-function afterStoryLine(st){ const d=(st&&st.story&&st.story.done)||{}; if(d.VJ8) return 'Side jobs are still out there, and so is Vivienne.'; if(d.VJ1) return 'Side jobs are still out there, and the Starling story isn’t finished yet.'; return 'Side jobs and the Starling story are still out there.'; }
+function afterStoryLine(st){ const d=(st&&st.story&&st.story.done)||{}; if(st && crime(st).ending==='ghost') return 'Side jobs are still out there, for a pilot nobody knows.'; if(d.VJ8) return 'Side jobs are still out there, and so is Vivienne.'; if(d.VJ1) return 'Side jobs are still out there, and the Starling story isn’t finished yet.'; return 'Side jobs and the Starling story are still out there.'; }
 /* towns take "in", not "on": "a restaurant in Kingston", not "on Kingston" (islands and cays keep "on") */
 if(typeof AP!=='undefined' && AP.MKKJ && /^Ken Jones/.test(AP.MKKJ.isl||'')) AP.MKKJ.isl='Port Antonio, Jamaica';
 const ISLAND_ON=new Set(['WJVD','WSTN','TFFM','MYEN','MYBC','MYAT','MYAB','MYLD','MYAN','MYAK','MYAF']);
@@ -405,3 +405,12 @@ try{ briefDyn('CR14',(f,B)=>B.map(swapJet)); }catch(_){}
   if(typeof LADDER!=='undefined'){ const j=LADDER.find(x=>x[0]==='JET'), e=LADDER.find(x=>x[0]==='ME'); if(j) j[1]='Act 2 · the Vision Jet'; if(e) e[1]='Before the Citation · two engines'; } }catch(_){} })();
 /* until the multi-engine checkride is done, "The Citation" still shows the Citation it's about, not the Vision Jet */
 (function(){ if(typeof storyAircraft!=='function') return; const base=storyAircraft; storyAircraft=function(st, m){ const L=base.apply(this, arguments); try{ if(m && m.id==='CR10' && st && !st.ratings.ME && st.hangar && st.hangar.CJ4 && L[0]!=='CJ4') return ['CJ4'].concat(L.filter(k=>k!=='CJ4')); }catch(_){} return L; }; })();
+/* "Starling II" is Vivienne's new CJ4: it waits for the multi-engine rating, and it's never flown in the Vision Jet she just sold */
+(function(){ try{ const m=STORY.find(x=>x.id==='VJ8'); if(m){ m.req=m.req||{}; m.req.ratings=[...new Set([...(m.req.ratings||[]),'JET','ME'])]; }
+  const base=storyAircraft; storyAircraft=function(st, mm){ const L=base.apply(this, arguments); return (mm && mm.id==='VJ8') ? L.filter(k=>k==='CJ4') : L; }; }catch(_){} })();
+/* follow-ups saved before the grammar fix still said "Declan & Owen Moreno wants you again" */
+(function(){ if(typeof migrate!=='function') return; const base=migrate; migrate=function(st){ const r=base.apply(this, arguments); try{ (st.jobs||[]).forEach(j=>{ if(j && typeof j.title==='string' && /( & | and ).* wants you again$/.test(j.title)) j.title=j.title.replace(/ wants you again$/,' want you again'); }); }catch(_){} return r; }; })();
+/* "Butter week" asked for under 100 fpm while a butter landing is graded under 110 on Standard (80 Expert, 130 Casual) */
+(function(){ if(typeof WEEKLY==='undefined') return; const w=WEEKLY.find(x=>x.id==='butter'); if(!w) return; const T0=()=>{ const d=(typeof diff==='function')?diff():'standard'; return d==='expert'?80:d==='casual'?130:110; };
+  Object.defineProperty(w,'d',{configurable:true, enumerable:true, get(){ return `Make 3 butter landings (under ${T0()} fpm).`; }});
+  w.test=(c)=>!c.f.watched && (c.fpm!=null ? Math.abs(c.fpm)<T0() : c.f.landing==='butter'); })();

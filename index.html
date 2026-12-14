@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.103';
+const TW_VERSION = '0.99.104';
 
 /* ---------- live map ---------- */
 
@@ -7040,6 +7040,7 @@ WHATS_NEW.unshift(['0.99.100','Story fixes: chapter 1 is a one-way trip to Angui
 WHATS_NEW.unshift(['0.99.101','Bug fixes: Ceiba is never called "Roosevelt Roads" in job titles, "Miami Intl in Miami" is gone, Keys to the Jet flown in the CJ4 names the Citation everywhere, The Rat in the Vision Jet has one engine, Vivienne\'s story adapts if Mari or Dez are gone, Dez stops texting once he\'s arrested, aircraft guides and a runway list are tidied, and a few lines that named the wrong plane or the wrong gender are fixed.']);
 WHATS_NEW.unshift(['0.99.102','Licensing: the Citation CJ4 has two engines, so it now needs the Multi-Engine rating like every other twin, and chapter 10 asks for that checkride first (the Pilot page explains the order). Also: no "rear seat" in the two-seat Cessna, and the vet\'s kit no longer takes a seat that isn\'t there.']);
 WHATS_NEW.unshift(['0.99.103','Bug fixes: in-flight events wait for an open scene or text again, the single-engine failure never hits the twin Goose, handling a failure in your own plane no longer pays you a bonus "from the owner", customs and seizure scenes name the place instead of a code, Castillo stops phoning about loads that are yours, and late-story results credit the buyers instead of Castillo.']);
+WHATS_NEW.unshift(['0.99.104','Bug fixes: Starling II needs the multi-engine rating and flies only in the CJ4, The Offer\'s grade card no longer counts Castillo\'s training money as pay, epilogue lines about Mari fit every ending, butter landings use one threshold everywhere, the Coral Wing weekly report no longer mentions Heat, and smaller wording fixes.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7556,7 +7557,7 @@ const GEN_JOB_STEPS = [
   /* network runs: rank pay, night drops at closed strips, low-level runs, hot airports */
   function networkVariety(st, L){ const c=crime(st); if(!c.on) return; c.hot=c.hot||{};
     L.forEach(j=>{ if(!j.network) return; j.pay=Math.round(j.pay*rankMul(c)/10)*10;
-      if(Math.random()<0.4){ const strips=DROP_STRIPS.filter(k=>AP[k] && k!==st.loc && apOk(st,k,j.ac) && distNm(AP[st.loc],AP[k])<Math.min(400,(AC[j.ac].range||500)*0.6)); if(strips.length){ const k=pick(strips); j.to=k; j.drop=true; j.dep=Math.max(j.dep, 1260); j.title=`Night drop at ${AP[k].isl}`; j.pay=Math.round(j.pay*1.3*(c.power>=28?1.15:1)/10)*10; j.paras=[`The ${/Intl|International|Airport/.test(AP[k].n)?'airport':'strip'} at ${AP[k].n} closes at sunset. Tonight it's open for you: two trucks, headlights on, engines running. Land, unload, leave.`]; try{ j.est=plan(j).est; }catch(_){} } }
+      if(Math.random()<0.4){ const strips=DROP_STRIPS.filter(k=>AP[k] && k!==st.loc && apOk(st,k,j.ac) && distNm(AP[st.loc],AP[k])<Math.min(400,(AC[j.ac].range||500)*0.6)); if(strips.length){ const k=pick(strips); j.to=k; j.drop=true; j.dep=Math.max(j.dep, 1260); j.title=`Night drop at ${AP[k].isl}`; j.pay=Math.round(j.pay*1.3*(c.power>=28?1.15:1)/10)*10; j.paras=[`${/Intl|International|Airport/.test(AP[k].n)?AP[k].n:'The strip at '+AP[k].n} closes at sunset. Tonight it's open for you: two trucks, headlights on, engines running. Land, unload, leave.`]; try{ j.est=plan(j).est; }catch(_){} } }
       if(Math.random()<0.35){ j.lowLevel=true; }   // the "Low level" tag on the row says it; the title stays clean
       if(c.hot[j.to]){ j.hot=true; j.pay=Math.round(j.pay*1.2/10)*10; } }); },
   /* crew, the private strip and New Game+ raise network pay */
@@ -7875,7 +7876,7 @@ function coachCalls(){
   if(final && vapp && pos.aglFt < 1000 && m.ias > vapp + 20) say('fast', pick(COACH.fast).replace('{v}', vapp), 30000, false);
   if(final && vapp && pos.aglFt < 600 && m.ias < vapp - 12) say('slow', pick(COACH.slow).replace('{v}', vapp), 30000, true);
   if(final && vapp && pos.aglFt < 600 && pos.aglFt > 300 && Math.abs(m.ias - vapp) <= 8 && m.vsFpm > -900 && m.vsFpm < -300) say('stableApp', pick(COACH.stableApp), 0, false, true);
-  if(rec.touchdown && rec.touchdown.fpm < 100) say('butter', pick(COACH.butter), 0, false, true);
+  if(rec.touchdown && landingClass(rec.touchdown.fpm)==='butter') say('butter', pick(COACH.butter), 0, false, true);
 }
 /* One instructor tick: the calls, then what the flight will be judged on (mistake tally, the weather you flew through). */
 function coachTickBody(){
@@ -9000,7 +9001,7 @@ function playAftermath(){
   /* a failed chapter: a phone call, then try again */
   if(L.failed){ const side=m.arc==='Starling'; const f0=(c.flags||{}); const boss=side?'vivienne':(c.on && st.story.done.CR4 && !f0.war && !st.story.done.CRB && !(typeof castGone==='function'&&castGone(st,'castillo')))?'castillo':((typeof castGone==='function'&&castGone(st,'dez'))?'mari':'dez'); cutscene({col:act.col, art:SCENES.ramp(), shots:[{card:true,kicker:m.title,title:'It went wrong',auto:1800},[`Phone call`, boss, boss==='castillo'?`I don't pay for wreckage. Pull yourself together and do it again. Properly this time.`:boss==='vivienne'?`Well. That wasn't the flight we planned. Abe says we go again when you're ready.`:boss==='mari'?`Are you hurt? Okay. Breathe. The airplane can be fixed. We'll try it again.`:`Rookie, what happened out there? Breathe. We'll try it again.`],{card:true,kicker:'Chapter failed',title:'Try again',sub:`<p>${(c.on&&!side)?'Power −5, Heat +8. ':''}Fly the chapter again from the Story page.</p>`}], onEnd:()=>render()}); return; }
   const here=AP[job.to]?(typeof placeName==='function'?placeName(job.to):AP[job.to].n):''; const hereAfter=here; const shots=[];
-  shots.push({card:true, kicker:`${m.title} · ${here}`, title:`Grade ${L.res.grade}`, sub:`<p>${esc(L.out.pay?`You earned ${money(L.out.pay)}`:'')}</p>`, auto:1800});
+  shots.push({card:true, kicker:`${m.title} · ${here}`, title:`Grade ${L.res.grade}`, sub:`<p>${esc((()=>{ const tr=(m.id==='CR4'&&st.jetPaid)?Math.min(st.jetPaid,L.out.pay):0, p=L.out.pay-tr; return p>0?`You earned ${money(p)}`:''; })())}</p>`, auto:1800});
   splitOut(L.out.story).forEach(t=>shots.push([here, null, t]));
   const nextCard=()=>{ const nx=MC.find(x=>!st.story.done[x.id]); const cc=crime(st); const out=[];
     if(cc.ending){ epilogue(st).forEach(t=>out.push(['Years later', null, t])); out.push({card:true, kicker:'The end', title:{kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',home:'Coming Home'}[cc.ending]||'The end', sub:`<p>Thank you for playing the main story. ${(typeof crime==='function'&&crime(S.st).ending==='witness')?'Years later your licenses came back, on probation. ':(typeof crime==='function'&&crime(S.st).ending==='ghost')?'Under your new name, you still fly. ':''}${(typeof afterStoryLine==='function')?afterStoryLine(S.st):'Side jobs and the Starling story are still out there.'}</p>`}); return out; }
@@ -11032,7 +11033,7 @@ document.addEventListener('click', e=>{ if(e.target.closest('[data-act="help"]')
 /* ---- 2. weekly report ---- */
 DAY_HOOKS.push(function weekly(st){ const R=r6(); const c=crime(st); if(R.wkHeat==null) R.wkHeat=c.heat||0; if(st.day%7!==0 || R.wkDay===st.day) return; R.wkDay=st.day;
   const L=st.log.filter(l=>l.day>st.day-7); const earned=L.reduce((s,l)=>s+(l.pay||0),0), A=L.filter(l=>l.grade==='A').length; const dh=(c.heat||0)-R.wkHeat; R.wkHeat=c.heat||0;
-  const t=L.length ? `Week ${Math.round(st.day/7)} report: ${L.length} flight${L.length>1?'s':''}, ${earned<0?money(-earned)+' lost':money(earned)+' earned'}, ${A} A grade${A===1?'':'s'}.${c.on&&(!c.ending||c.ending==='kingpin')?` Heat ${dh>0?'up '+dh:dh<0?'down '+(-dh):'unchanged'}.`:''}` : `Week ${Math.round(st.day/7)} report: no flights this week. The planes miss you.`;
+  const t=L.length ? `Week ${Math.round(st.day/7)} report: ${L.length} flight${L.length>1?'s':''}, ${earned<0?money(-earned)+' lost':money(earned)+' earned'}, ${A} A grade${A===1?'':'s'}.${c.on&&(!c.ending||c.ending==='kingpin')&&st.story&&st.story.done&&st.story.done.CR15?` Heat ${dh>0?'up '+dh:dh<0?'down '+(-dh):'unchanged'}.`:''}` : `Week ${Math.round(st.day/7)} report: no flights this week. The planes miss you.`;
   try{ phonePush({from:'contact', fromName:(S.st.story&&S.st.story.done&&S.st.story.done.CR15&&(!c.ending||c.ending==='kingpin'))?'Caribe Cargo office':'Coral Wing office', text:t}); }catch(_){} });
 
 /* ---- 3. you vs Halcón ---- */
@@ -12405,7 +12406,7 @@ addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers
 /* and the years-later lines for the new choices */
 (function(){ const base=epilogue; epilogue=function(st){ const L=base(st); const f=flagsOf(st);
   if(f.arnaudCopy) L.push(crime(st).ending==='witness' ? `You gave Reyes the copy of Arnaud's files too. She never told you who else was on it.` : `Arnaud's files are still in a fuel drum in hangar three. Some nights you think about who else is on it.`);
-  if(f.paidMari) L.push((f.mari||f.mariBooks) ? `Coral Wing Air still flies the 7 a.m. mail run. Mari never mentions the bank letter, and you never ask.` : `Mari's postcards never mention the bank letter. You never ask.`);
+  if(f.paidMari){ const e=crime(st).ending; L.push(!(f.mari||f.mariBooks) ? `Mari's postcards never mention the bank letter. You never ask.` : (e==='ghost'||e==='witness') ? `Nobody ever told Mari who paid off the bank. One day she stopped wondering.` : e==='walk' ? `Mari never mentions the bank letter, and you never ask.` : `Coral Wing Air still flies the 7 a.m. mail run. Mari never mentions the bank letter, and you never ask.`); }
   if(f.stash) L.push(`There's a safety deposit box in Curaçao that nobody else knows about. You've stopped counting what's in it.`);
   if(f.ticoSchool && f.ticoRan) L.push(`Tico got his license in Belize. His first logbook entry says: "For the boss."`);
   return L; }; })();
@@ -14018,7 +14019,7 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noNetworkAfte
 /* no two identical jobs on one board ("Charter to Miami" twice): keep the better-paying one */
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noDupJobs(st, L){ if(!L) return L; const best={}; L.forEach(j=>{ if(j.kind==='story'||j.special) return; const k=j.title+'|'+j.to; if(!best[k] || (j.pay||0)>(best[k].pay||0)) best[k]=j; }); return L.filter(j=> j.kind==='story'||j.special || best[j.title+'|'+j.to]===j); });
 /* the closing card doesn't send you to a Starling story you've already finished */
-function afterStoryLine(st){ const d=(st&&st.story&&st.story.done)||{}; if(d.VJ8) return 'Side jobs are still out there, and so is Vivienne.'; if(d.VJ1) return 'Side jobs are still out there, and the Starling story isn’t finished yet.'; return 'Side jobs and the Starling story are still out there.'; }
+function afterStoryLine(st){ const d=(st&&st.story&&st.story.done)||{}; if(st && crime(st).ending==='ghost') return 'Side jobs are still out there, for a pilot nobody knows.'; if(d.VJ8) return 'Side jobs are still out there, and so is Vivienne.'; if(d.VJ1) return 'Side jobs are still out there, and the Starling story isn’t finished yet.'; return 'Side jobs and the Starling story are still out there.'; }
 /* towns take "in", not "on": "a restaurant in Kingston", not "on Kingston" (islands and cays keep "on") */
 if(typeof AP!=='undefined' && AP.MKKJ && /^Ken Jones/.test(AP.MKKJ.isl||'')) AP.MKKJ.isl='Port Antonio, Jamaica';
 const ISLAND_ON=new Set(['WJVD','WSTN','TFFM','MYEN','MYBC','MYAT','MYAB','MYLD','MYAN','MYAK','MYAF']);
@@ -14302,6 +14303,15 @@ try{ briefDyn('CR14',(f,B)=>B.map(swapJet)); }catch(_){}
   if(typeof LADDER!=='undefined'){ const j=LADDER.find(x=>x[0]==='JET'), e=LADDER.find(x=>x[0]==='ME'); if(j) j[1]='Act 2 · the Vision Jet'; if(e) e[1]='Before the Citation · two engines'; } }catch(_){} })();
 /* until the multi-engine checkride is done, "The Citation" still shows the Citation it's about, not the Vision Jet */
 (function(){ if(typeof storyAircraft!=='function') return; const base=storyAircraft; storyAircraft=function(st, m){ const L=base.apply(this, arguments); try{ if(m && m.id==='CR10' && st && !st.ratings.ME && st.hangar && st.hangar.CJ4 && L[0]!=='CJ4') return ['CJ4'].concat(L.filter(k=>k!=='CJ4')); }catch(_){} return L; }; })();
+/* "Starling II" is Vivienne's new CJ4: it waits for the multi-engine rating, and it's never flown in the Vision Jet she just sold */
+(function(){ try{ const m=STORY.find(x=>x.id==='VJ8'); if(m){ m.req=m.req||{}; m.req.ratings=[...new Set([...(m.req.ratings||[]),'JET','ME'])]; }
+  const base=storyAircraft; storyAircraft=function(st, mm){ const L=base.apply(this, arguments); return (mm && mm.id==='VJ8') ? L.filter(k=>k==='CJ4') : L; }; }catch(_){} })();
+/* follow-ups saved before the grammar fix still said "Declan & Owen Moreno wants you again" */
+(function(){ if(typeof migrate!=='function') return; const base=migrate; migrate=function(st){ const r=base.apply(this, arguments); try{ (st.jobs||[]).forEach(j=>{ if(j && typeof j.title==='string' && /( & | and ).* wants you again$/.test(j.title)) j.title=j.title.replace(/ wants you again$/,' want you again'); }); }catch(_){} return r; }; })();
+/* "Butter week" asked for under 100 fpm while a butter landing is graded under 110 on Standard (80 Expert, 130 Casual) */
+(function(){ if(typeof WEEKLY==='undefined') return; const w=WEEKLY.find(x=>x.id==='butter'); if(!w) return; const T0=()=>{ const d=(typeof diff==='function')?diff():'standard'; return d==='expert'?80:d==='casual'?130:110; };
+  Object.defineProperty(w,'d',{configurable:true, enumerable:true, get(){ return `Make 3 butter landings (under ${T0()} fpm).`; }});
+  w.test=(c)=>!c.f.watched && (c.fpm!=null ? Math.abs(c.fpm)<T0() : c.f.landing==='butter'); })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
