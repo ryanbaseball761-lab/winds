@@ -167,3 +167,54 @@ TYPE_GUIDES.ES30={ k:'ES30', who:'Airline Transport Pilot', sum:`An experimental
   to:`Power up smoothly and rotate at about 110 kt.`, climb:`About 160 kt.`, cruise:`About 200 kt, low and short: watch the battery, not the fuel.`,
   desc:`Plan the descent early; it's a heavy airplane with long wings.`, land:`Flaps full, about 105 kt on final, a stable approach and a firm-but-gentle touchdown.`,
   oops:[`Running the batteries below the reserve on a long leg.`], check:`ATP standard: stable by 1,000 ft.`, lessons:[] };
+/* the 152 and the DA40 used to borrow the 172's page: wrong speeds for the 152, and a mixture lever the diesel DA40 doesn't have */
+Object.assign(TYPE_GUIDES, {
+ C152:{ k:'C152', who:'Chapter 1 onward', sum:`The two-seat trainer: lighter and slower than the 172, and it feels every gust.`,
+  setup:`Mixture rich, fuel shutoff valve ON, flaps up (or 10° for a short strip). Carb heat cold for takeoff.`,
+  to:`Full power, keep it straight with right rudder, rotate at about 50 kt.`, climb:`67 kt (best rate) until you're clear, then 75-80 kt to see over the nose.`,
+  cruise:`About 2,400 RPM for 90-95 kt. Lean the mixture above 3,000 ft.`, desc:`Start down 3 nm for every 1,000 ft you need to lose. Flaps only below 85 kt.`,
+  land:`Downwind 75-80 kt, base 65-70 kt with flaps 20, final 60-65 kt with flaps 30, about 55 kt over the fence. Carb heat on when you pull the power back.`,
+  oops:[`Fighting a gusty crosswind with too little rudder: the 152 gets pushed around.`,`Coming in 10 kt fast and floating halfway down the runway.`],
+  check:`Private Pilot standard (you passed it in flight school): hold altitude within 100 ft and land in the first third of the runway.`, lessons:['L3','L9','L10'] },
+ DA40:{ k:'DA40', who:'Chapter 1 onward', sum:`A diesel single with long glider-like wings. One power lever: the engine computer handles the rest.`,
+  setup:`No mixture or prop lever: the FADEC runs the engine. Fuel pump on, flaps T/O, and run the ECU test before you take the runway.`,
+  to:`Full power, keep it straight with right rudder, rotate at about 59 kt.`, climb:`72 kt (best rate), flaps up once you're climbing.`,
+  cruise:`Set about 75-90% load for 125-130 kt. Nothing to lean.`, desc:`Start down early: it's slippery and hard to slow. T/O flaps below 108 kt, landing flaps below 91 kt.`,
+  land:`Final about 73 kt with flaps LDG. Those long wings float in ground effect, so get the speed right and be patient in the flare.`,
+  oops:[`Arriving 5-10 kt fast and floating the length of the runway.`,`Reaching for a mixture lever that isn't there instead of flying the airplane.`],
+  check:`Private Pilot standard (you passed it in flight school): hold altitude within 100 ft and land in the first third of the runway.`, lessons:['L3','L9','L10'] },
+});
+/* the PC-6, PC-12 and TBM used to borrow the Caravan's page, with the Caravan's speeds (rotate at 70 kt, cruise at 165 kt) */
+Object.assign(TYPE_GUIDES, {
+ PC6:{ k:'PC6', who:'Turbine rating', sum:`A turbine taildragger built for strips nobody else can use. Huge flaps, a big prop and beta to stop.`,
+  setup:`Start on the condition lever per the checklist, then prop full forward. Flaps about 20° for a short strip. Stick back while you taxi to keep the tail down.`,
+  to:`Power up smoothly, watching torque and temperature, keep it straight with your feet, raise the tail and it lifts off near 50 kt.`, climb:`About 70-80 kt.`,
+  cruise:`About 110-120 kt. Set cruise torque and pull the prop back a little.`, desc:`It slows down quickly with power off. Plan to arrive slow.`,
+  land:`Full flaps, 55-60 kt on final, touch down on the first stripe, then pull the power lever into BETA and use your feet until it stops.`,
+  oops:[`Lazy feet after touchdown: a taildragger swaps ends.`,`Over-torquing because short strips make you want all of it.`],
+  check:`Turbine checkride: no limit exceedances and a short landing.`, lessons:['TC208'] },
+ PC12:{ k:'PC12', who:'Turbine and Instrument ratings', sum:`A pressurized single turboprop that flies like a small airliner. One engine, a lot of airplane.`,
+  setup:`Follow the start checklist on the condition lever, flaps 15° for takeoff, pressurization set for your cruise altitude.`,
+  to:`Bring the power up smoothly and watch torque. Lots of right rudder. Rotate at about 85-90 kt.`, climb:`About 120-130 kt in the climb. Check the cabin altitude as you go up.`,
+  cruise:`FL250-280 for about 270-280 kt.`, desc:`Plan it early: about 3 nm per 1,000 ft. Keep it under the barber pole.`,
+  land:`Flaps 40 on final at about 95-100 kt, about 85 kt over the fence. Power lever to BETA after touchdown.`,
+  oops:[`Forgetting the pressurization until the cabin altitude warning goes off.`,`Over-torquing on takeoff because the power lever feels like a throttle.`],
+  check:`Turbine checkride: no limit exceedances, stable by 500 ft and a landing in the zone.`, lessons:['TC208'] },
+ TBM:{ k:'TBM', who:'Turbine and Instrument ratings', sum:`The fastest single turboprop you'll fly. Very fast, very torquey, and it'll get ahead of you.`,
+  setup:`Start per the checklist, flaps T/O, trim set for takeoff, pressurization on.`,
+  to:`Bring the power up smoothly: the torque pulls hard left, so lead with right rudder. Rotate at about 90 kt.`, climb:`About 125 kt for best rate, 170 kt cruise climb once clear.`,
+  cruise:`FL280-310 for about 300-320 kt.`, desc:`It's slippery: start down early and slow down before the gear and flaps. Gear below 178 kt.`,
+  land:`Gear down, flaps LDG, final about 85-90 kt. Power lever to idle in the flare, then BETA on the ground.`,
+  oops:[`Running out of right rudder on the takeoff roll.`,`Arriving at pattern speed 50 kt too fast because it never wants to slow down.`],
+  check:`Turbine checkride: no limit exceedances, stable by 500 ft and a landing in the zone.`, lessons:['TC208'] },
+});
+/* the Beaver used to borrow the XCub's page (lifts off at 40 kt, "the NXCub has a nosewheel") */
+Object.assign(TYPE_GUIDES, {
+ BEAVER:{ k:'BEAVER', who:'Bush strips and floats', sum:`A radial-engine bush legend: six seats, a big round engine and a lot of torque. On floats it lands on water.`,
+  setup:`Mixture rich, prop full forward, fuel on the front tank, flaps to the takeoff setting (you pump them down by hand). On floats: water rudders up before the takeoff run.`,
+  to:`Ease the power up, lots of right rudder for the torque, let the tail come up and it lifts off near 55 kt.`, climb:`About 70-80 kt, then reduce to climb power and RPM.`,
+  cruise:`About 105-110 kt. Lean the mixture and keep an eye on the cylinder temperatures.`, desc:`Reduce power gradually so the radial cools slowly.`,
+  land:`Full flaps, about 60 kt on final. On land a three-point touchdown and busy feet; on water a nose-slightly-up attitude and a steady 100-200 fpm.`,
+  oops:[`Not enough right rudder on the takeoff roll.`,`Chopping the power and shock-cooling the radial.`],
+  check:`Short-field standard: touch down near your aim point and stop well within the strip.`, lessons:[] },
+});

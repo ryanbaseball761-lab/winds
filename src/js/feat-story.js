@@ -196,7 +196,7 @@ function chDue(st, m){ const c=crime(st); if(!c.on || !st.story.done.CR4 || !CRI
 DAY_HOOKS.push(function lateChapters(st){ const c=crime(st); if(!c.on || !c.due) return; c.late=c.late||{};
   for(const id in c.due){ if(!st.story.done[id] && !c.late[id] && st.day>c.due[id]){ c.late[id]=1; crBump(c,'power',-4); const m=CRIME.find(x=>x.id===id);
     phonePush({from:'castillo', text:`I asked for "${m?m.title:'it'}" by day ${c.due[id]}. I don't like asking twice.`}); } } });
-AFTER_RENDER.push(function dueChip(){ if(S.view!=='story' || !S.st) return; const main=document.querySelector('main'); if(!main || main.querySelector('.ch-due')) return;
+AFTER_RENDER.push(function dueChip(){ if(S.view!=='story' || !S.st || (S.storyTab && S.storyTab!=='chapter')) return; const main=document.querySelector('main'); if(!main || main.querySelector('.ch-due')) return;
   const MC=mainChapters(); const next=MC.find(m=>!S.st.story.done[m.id]); if(!next) return; const due=chDue(S.st,next); if(due==null) return;
   const h=main.querySelector('h1, .sh-title, h2'); if(!h) return; const left=due-S.st.day;
   h.insertAdjacentHTML('afterend', `<p class="ch-due small" style="margin:6px 0 0;color:${left<=0?'var(--bad,#d0643a)':'var(--amb)'}">${left<0?`Late: Castillo wanted this by day ${due}`:left===0?`Castillo expects this today`:`Castillo expects this by day ${due} (${left} day${left>1?'s':''})`}</p>`); });

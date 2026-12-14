@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.97';
+const TW_VERSION = '0.99.98';
 
 /* ---------- live map ---------- */
 
@@ -7034,6 +7034,7 @@ WHATS_NEW.unshift(['0.99.94','The story\'s sense of time follows your calendar (
 WHATS_NEW.unshift(['0.99.95','The map\'s airport card says "free" for deadheads Coral Wing pays for and prints runway lengths properly (or "water landing area"). The desktop MSFS settings no longer show a "Coming soon" badge.']);
 WHATS_NEW.unshift(['0.99.96','Big numbers get thousands separators everywhere: cargo weights on the job board, fuel on the setup card and checklist, long distances, aircraft ranges and fuel on the flight page.']);
 WHATS_NEW.unshift(['0.99.97','Bug fixes: place names read naturally everywhere (boarding pass, alternates, Starling trips, bush runs, island notes, the epilogue), home descriptions show for the apartment and condo, Vision Jet and CJ4 cruise speeds agree, network rows no longer repeat their tag, the new-plane guide link sits under the right chapter, the bank is Island Credit Union, the Cessna 152 is priced like one, and big numbers are formatted.']);
+WHATS_NEW.unshift(['0.99.98','Bug fixes: towns read as towns in job titles and the logbook (no more "Aguadilla, Puerto Rico" or "Roosevelt Roads"), no flights between two airports in the same town, "Sunday" keeps its capital, new guide pages for the Cessna 152, DA40, PC-6, PC-12, TBM and Beaver with their own speeds, the Gazette names the airliner you actually flew Hartwell in, and the Case file and People tab agree with the ending you got.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7233,7 +7234,7 @@ function settleFlight(st, job, f, res){
     if(!res.crash && m.reward){ if(m.reward.voucher){ st.voucher = m.reward.voucher; } if(m.reward.bonus){ txn(st, m.reward.bonus, 'Gifts & windfalls', m.title); out.pay += m.reward.bonus; out.gift=(out.gift||0)+m.reward.bonus; } if(m.reward.note) out.notes.push(m.reward.note); }
     addJournal(st, `${m.title}`, out.story, m.chars, 'story', res.grade);
   } else if(job.kind==='gen'){
-    const lab=String(job.label||'Flight').split(' · ')[0]; const line = res.crash ? `${lab} from ${typeof placeName==='function'?placeName(job.from):job.from}. It ended badly at ${typeof placeName==='function'?placeName(landedAt):landedAt}.` : `${job.client?job.client+': ':''}${job.client?lab.replace(/^[A-Z](?=[a-z])/,c=>/^Starling/.test(lab)?c:c.toLowerCase()):lab} ${(job.local && landedAt===job.from) ? 'around '+(typeof placeName==='function'?placeName(job.from):AP[job.from].isl) : 'from '+(typeof placeName==='function'?placeName(job.from):AP[job.from].isl)+' to '+(typeof placeName==='function'?placeName(landedAt):AP[landedAt].isl)}, grade ${res.grade}.`.replace(/^./,c=>c.toUpperCase());
+    const lab=String(job.label||'Flight').split(' · ')[0]; const line = res.crash ? `${lab} from ${typeof placeName==='function'?placeName(job.from):job.from}. It ended badly at ${typeof placeName==='function'?placeName(landedAt):landedAt}.` : `${job.client?job.client+': ':''}${job.client?lab.replace(/^[A-Z](?=[a-z])/,c=>/^(Starling|Sunday)\b/.test(lab)?c:c.toLowerCase()):lab} ${(job.local && landedAt===job.from) ? 'around '+(typeof placeName==='function'?placeName(job.from):AP[job.from].isl) : 'from '+(typeof placeName==='function'?placeName(job.from):AP[job.from].isl)+' to '+(typeof placeName==='function'?placeName(landedAt):AP[landedAt].isl)}, grade ${res.grade}.`.replace(/^./,c=>c.toUpperCase());
     const ar = ARCH.find(x=>x.id===job.arch); if(ar && ar.char && !res.crash){ st.rep[ar.char] = clamp((st.rep[ar.char]||10) + ({A:4,B:3,C:1,D:0,F:-2}[res.grade]), 0, 100); }
     addJournal(st, job.title, line, ar&&ar.char?[ar.char]:[], 'flight', res.grade);
   }
@@ -10289,7 +10290,7 @@ function chDue(st, m){ const c=crime(st); if(!c.on || !st.story.done.CR4 || !CRI
 DAY_HOOKS.push(function lateChapters(st){ const c=crime(st); if(!c.on || !c.due) return; c.late=c.late||{};
   for(const id in c.due){ if(!st.story.done[id] && !c.late[id] && st.day>c.due[id]){ c.late[id]=1; crBump(c,'power',-4); const m=CRIME.find(x=>x.id===id);
     phonePush({from:'castillo', text:`I asked for "${m?m.title:'it'}" by day ${c.due[id]}. I don't like asking twice.`}); } } });
-AFTER_RENDER.push(function dueChip(){ if(S.view!=='story' || !S.st) return; const main=document.querySelector('main'); if(!main || main.querySelector('.ch-due')) return;
+AFTER_RENDER.push(function dueChip(){ if(S.view!=='story' || !S.st || (S.storyTab && S.storyTab!=='chapter')) return; const main=document.querySelector('main'); if(!main || main.querySelector('.ch-due')) return;
   const MC=mainChapters(); const next=MC.find(m=>!S.st.story.done[m.id]); if(!next) return; const due=chDue(S.st,next); if(due==null) return;
   const h=main.querySelector('h1, .sh-title, h2'); if(!h) return; const left=due-S.st.day;
   h.insertAdjacentHTML('afterend', `<p class="ch-due small" style="margin:6px 0 0;color:${left<=0?'var(--bad,#d0643a)':'var(--amb)'}">${left<0?`Late: Castillo wanted this by day ${due}`:left===0?`Castillo expects this today`:`Castillo expects this by day ${due} (${left} day${left>1?'s':''})`}</p>`); });
@@ -11091,7 +11092,7 @@ GEN_JOB_STEPS.push(function dealsAndCarnival(st, L){ if(!L) return L; if(carniva
 (function(){ const o=forecastHTML; forecastHTML=function(st){ let h=o(st); if(carnivalOn(st.day)) h=h.replace('</p>',' <b>Carnival week on St. Martin:</b> passenger jobs there pay 30% more.</p>'); return h; }; })();
 
 /* ---- 17. Castillo's mood (Story, People tab) ---- */
-function castilloMood(st){ const c=crime(st), f=c.flags||{}; if(!st.story.done.CR4) return null; if(st.story.done.CR17) return ['Gone','Whatever happened in Miami, he isn\'t calling anymore.'];
+function castilloMood(st){ const c=crime(st), f=c.flags||{}; if(!st.story.done.CR4) return null; if(st.story.done.CR17) return ({witness:['In prison','You put him there. He has never sent you a single word.'], kingpin:['Retired','He handed you the network in Miami. Now he sends rum at Christmas.'], home:['Done with you','One message, the day you quit: "A waste."']})[c.ending]||['Gone','After Miami, he stopped calling.'];
   if(f.war) return ['At war','He knows. You know he knows.']; if(st.story.done.CRB) return f.patient ? ['Smug','He sold you out at Cancún and thinks you never noticed.'] : ['Cold','After Cancún, he only calls about business.']; if(f.defied) return ['Smiling too much','Since Caribe Cargo he\'s been very warm. That\'s the dangerous kind.']; if(f.warned) return ['Grateful','You warned him about Reyes. He hasn\'t forgotten.'];
   if(f.ticoRan||f.ticoHidden) return ['Suspicious','Somebody let Tico get away. He keeps asking who.']; if(f.boy && !st.story.done.CR8) return ['Annoyed','You called an ambulance against his orders. He hasn\'t let it go.'];
   if((c.heat||0)>=70) return ['Nervous','Your Heat is making him nervous. He\'s sending other pilots.']; if(f.skim) return ['Watching you','He counts your cash twice now.']; if((c.power||0)>=40) return ['Impressed','You\'re becoming important to him.']; return ['Pleased','You fly, you don\'t ask questions. He likes that.']; }
@@ -11394,7 +11395,7 @@ leaningHTML=function(){ return ''; };
 AFTER_RENDER.push(function leanTag(){ const st=S.st; if(!st || S.view!=='story') return; const box=document.querySelector('.sh-endings'); if(!box || box.querySelector('.calm-lean')) return; const c=crime(st), f=c.flags||{};
   const s={kingpin:(c.power||0)+(f.skim?10:0)+(f.war?15:0), witness:(f.informant?40:0)+(f.ledgers?30:0), ghost:20+((c.heat||0)<40?10:0), walk:(f.mari?15:0)+(f.clinic?10:0)+(f.politeNo?10:0), home:(f.mari?10:0)+((c.power||0)<25?20:0)};
   const rows=[...box.querySelectorAll('li')]; const names=rows.map(li=>(li.querySelector('b')||{}).textContent||''); const key=n=>Object.keys(END_N).find(k=>END_N[k]===n.trim());
-  const inReach=rows.filter(li=>li.classList.contains('ok')); const pool=(inReach.length?inReach:rows); const best=pool.slice().sort((a,b)=>(s[key(b.querySelector('b').textContent)]||0)-(s[key(a.querySelector('b').textContent)]||0))[0];
+  const inReach=rows.filter(li=>li.classList.contains('ok')); if(!inReach.length) return; const pool=inReach; const best=pool.slice().sort((a,b)=>(s[key(b.querySelector('b').textContent)]||0)-(s[key(a.querySelector('b').textContent)]||0))[0];
   const sp=best&&best.querySelector('span'); if(sp) sp.insertAdjacentHTML('beforeend', ' <em class="calm-lean">· you\'re leaning this way</em>'); });
 
 /* next achievements: no spoilers */
@@ -11595,6 +11596,57 @@ TYPE_GUIDES.ES30={ k:'ES30', who:'Airline Transport Pilot', sum:`An experimental
   to:`Power up smoothly and rotate at about 110 kt.`, climb:`About 160 kt.`, cruise:`About 200 kt, low and short: watch the battery, not the fuel.`,
   desc:`Plan the descent early; it's a heavy airplane with long wings.`, land:`Flaps full, about 105 kt on final, a stable approach and a firm-but-gentle touchdown.`,
   oops:[`Running the batteries below the reserve on a long leg.`], check:`ATP standard: stable by 1,000 ft.`, lessons:[] };
+/* the 152 and the DA40 used to borrow the 172's page: wrong speeds for the 152, and a mixture lever the diesel DA40 doesn't have */
+Object.assign(TYPE_GUIDES, {
+ C152:{ k:'C152', who:'Chapter 1 onward', sum:`The two-seat trainer: lighter and slower than the 172, and it feels every gust.`,
+  setup:`Mixture rich, fuel shutoff valve ON, flaps up (or 10° for a short strip). Carb heat cold for takeoff.`,
+  to:`Full power, keep it straight with right rudder, rotate at about 50 kt.`, climb:`67 kt (best rate) until you're clear, then 75-80 kt to see over the nose.`,
+  cruise:`About 2,400 RPM for 90-95 kt. Lean the mixture above 3,000 ft.`, desc:`Start down 3 nm for every 1,000 ft you need to lose. Flaps only below 85 kt.`,
+  land:`Downwind 75-80 kt, base 65-70 kt with flaps 20, final 60-65 kt with flaps 30, about 55 kt over the fence. Carb heat on when you pull the power back.`,
+  oops:[`Fighting a gusty crosswind with too little rudder: the 152 gets pushed around.`,`Coming in 10 kt fast and floating halfway down the runway.`],
+  check:`Private Pilot standard (you passed it in flight school): hold altitude within 100 ft and land in the first third of the runway.`, lessons:['L3','L9','L10'] },
+ DA40:{ k:'DA40', who:'Chapter 1 onward', sum:`A diesel single with long glider-like wings. One power lever: the engine computer handles the rest.`,
+  setup:`No mixture or prop lever: the FADEC runs the engine. Fuel pump on, flaps T/O, and run the ECU test before you take the runway.`,
+  to:`Full power, keep it straight with right rudder, rotate at about 59 kt.`, climb:`72 kt (best rate), flaps up once you're climbing.`,
+  cruise:`Set about 75-90% load for 125-130 kt. Nothing to lean.`, desc:`Start down early: it's slippery and hard to slow. T/O flaps below 108 kt, landing flaps below 91 kt.`,
+  land:`Final about 73 kt with flaps LDG. Those long wings float in ground effect, so get the speed right and be patient in the flare.`,
+  oops:[`Arriving 5-10 kt fast and floating the length of the runway.`,`Reaching for a mixture lever that isn't there instead of flying the airplane.`],
+  check:`Private Pilot standard (you passed it in flight school): hold altitude within 100 ft and land in the first third of the runway.`, lessons:['L3','L9','L10'] },
+});
+/* the PC-6, PC-12 and TBM used to borrow the Caravan's page, with the Caravan's speeds (rotate at 70 kt, cruise at 165 kt) */
+Object.assign(TYPE_GUIDES, {
+ PC6:{ k:'PC6', who:'Turbine rating', sum:`A turbine taildragger built for strips nobody else can use. Huge flaps, a big prop and beta to stop.`,
+  setup:`Start on the condition lever per the checklist, then prop full forward. Flaps about 20° for a short strip. Stick back while you taxi to keep the tail down.`,
+  to:`Power up smoothly, watching torque and temperature, keep it straight with your feet, raise the tail and it lifts off near 50 kt.`, climb:`About 70-80 kt.`,
+  cruise:`About 110-120 kt. Set cruise torque and pull the prop back a little.`, desc:`It slows down quickly with power off. Plan to arrive slow.`,
+  land:`Full flaps, 55-60 kt on final, touch down on the first stripe, then pull the power lever into BETA and use your feet until it stops.`,
+  oops:[`Lazy feet after touchdown: a taildragger swaps ends.`,`Over-torquing because short strips make you want all of it.`],
+  check:`Turbine checkride: no limit exceedances and a short landing.`, lessons:['TC208'] },
+ PC12:{ k:'PC12', who:'Turbine and Instrument ratings', sum:`A pressurized single turboprop that flies like a small airliner. One engine, a lot of airplane.`,
+  setup:`Follow the start checklist on the condition lever, flaps 15° for takeoff, pressurization set for your cruise altitude.`,
+  to:`Bring the power up smoothly and watch torque. Lots of right rudder. Rotate at about 85-90 kt.`, climb:`About 120-130 kt in the climb. Check the cabin altitude as you go up.`,
+  cruise:`FL250-280 for about 270-280 kt.`, desc:`Plan it early: about 3 nm per 1,000 ft. Keep it under the barber pole.`,
+  land:`Flaps 40 on final at about 95-100 kt, about 85 kt over the fence. Power lever to BETA after touchdown.`,
+  oops:[`Forgetting the pressurization until the cabin altitude warning goes off.`,`Over-torquing on takeoff because the power lever feels like a throttle.`],
+  check:`Turbine checkride: no limit exceedances, stable by 500 ft and a landing in the zone.`, lessons:['TC208'] },
+ TBM:{ k:'TBM', who:'Turbine and Instrument ratings', sum:`The fastest single turboprop you'll fly. Very fast, very torquey, and it'll get ahead of you.`,
+  setup:`Start per the checklist, flaps T/O, trim set for takeoff, pressurization on.`,
+  to:`Bring the power up smoothly: the torque pulls hard left, so lead with right rudder. Rotate at about 90 kt.`, climb:`About 125 kt for best rate, 170 kt cruise climb once clear.`,
+  cruise:`FL280-310 for about 300-320 kt.`, desc:`It's slippery: start down early and slow down before the gear and flaps. Gear below 178 kt.`,
+  land:`Gear down, flaps LDG, final about 85-90 kt. Power lever to idle in the flare, then BETA on the ground.`,
+  oops:[`Running out of right rudder on the takeoff roll.`,`Arriving at pattern speed 50 kt too fast because it never wants to slow down.`],
+  check:`Turbine checkride: no limit exceedances, stable by 500 ft and a landing in the zone.`, lessons:['TC208'] },
+});
+/* the Beaver used to borrow the XCub's page (lifts off at 40 kt, "the NXCub has a nosewheel") */
+Object.assign(TYPE_GUIDES, {
+ BEAVER:{ k:'BEAVER', who:'Bush strips and floats', sum:`A radial-engine bush legend: six seats, a big round engine and a lot of torque. On floats it lands on water.`,
+  setup:`Mixture rich, prop full forward, fuel on the front tank, flaps to the takeoff setting (you pump them down by hand). On floats: water rudders up before the takeoff run.`,
+  to:`Ease the power up, lots of right rudder for the torque, let the tail come up and it lifts off near 55 kt.`, climb:`About 70-80 kt, then reduce to climb power and RPM.`,
+  cruise:`About 105-110 kt. Lean the mixture and keep an eye on the cylinder temperatures.`, desc:`Reduce power gradually so the radial cools slowly.`,
+  land:`Full flaps, about 60 kt on final. On land a three-point touchdown and busy feet; on water a nose-slightly-up attitude and a steady 100-200 fpm.`,
+  oops:[`Not enough right rudder on the takeoff roll.`,`Chopping the power and shock-cooling the radial.`],
+  check:`Short-field standard: touch down near your aim point and stop well within the strip.`, lessons:[] },
+});
 /* =====================================================================
    THE FULL STORY: free trial and a one-time unlock (0.95)
    Free: the first five chapters (to the photo in San Juan), the first Starling chapter, side work, lessons.
@@ -14029,10 +14081,11 @@ AFTER_RENDER.push(function metricLast(){ try{ if(!uiP().metric || typeof toMetri
 (function(){ const base=personStatus; personStatus=function(st, k){ const s=base.apply(this, arguments); const c=crime(st), e=c.ending; if(!e) return s; const f=flagsOf(st), d=st.story.done||{};
   if(k==='mari'){ if(f.mari||f.mariBooks) return {kingpin:'Runs the logistics. No kids in the back, ever.', witness:'Testified too. Runs a flight school in Florida under another name.', ghost:'Found the books balanced and a note that said "Sorry."', home:'Runs Coral Wing again. You fly the Monday mail.', walk:'Back on the Juliana mail run. Never asks where you went.'}[e]||s;
     if(d.CR13) return e==='ghost'?'Wrote to the hangar for a year. Nobody read it.':'Sends a postcard once a year from somewhere cold.'; return s; }
+  if(k==='dez' && !f.dezFree && !f.dezJail) return 'Never left the hangar. Still won\'t let anyone else touch the coffee machine.';
   if(k==='dez' && f.dezFree) return (e==='kingpin'||e==='home')?'Runs your hangar. Still calls you "rookie".':e==='witness'?'Says he\'s never heard of you.':'Still fixes Coral Wing\'s Cessnas.';
   if(k==='tico'){ if(f.ticoRan) return 'Flies crop dusters in Belize now.'; if(f.ticoHidden) return 'Flies freight out of Cayman Brac under another name.'; return s; }
   if(k==='hartwell' && d.CR14) return f.hartwellSafe?'Dives the reefs off Mustique again.':'His foundation closed. Nobody has seen him since.';
-  if(k==='medina') return f.medinaBurned?'In a Florida prison. Says it was you.':f.medinaAlly?(e==='kingpin'?'Kept his half for a year. Then he wanted yours.':'Took the Caribbean after you left. Kept it a year.'):f.medinaDeal?'Never asked for his fifty thousand back.':'Moved to Panama.';
+  if(k==='medina') return f.medinaBurned?'In a Florida prison. Says it was you.':f.medinaAlly?(e==='kingpin'?'Kept his half for a year. Then he wanted yours.':'Took the Caribbean after you left. Kept it a year.'):f.medinaDeal?'Never asked for his fifty thousand back.':e==='kingpin'?'Works for you now. Neither of you says it out loud.':'Moved to Panama.';
   if(k==='castillo' && e==='walk') return 'Arrested two years later, for something else.';
   if(k==='reyes' && ['walk','ghost'].includes(e)) return 'Closed her file on you. Keeps a copy at home.';
   if(k==='reyes' && e==='home') return 'Still has your photo on a whiteboard, with a question mark.';
@@ -14083,12 +14136,13 @@ const PLACE_ALIAS={"JFK":'New York',"O'Hare":'Chicago',"Gatwick":'London'};
 function placeTidyText(t){ if(typeof t!=='string') return t; t=t.replace(/\bTortola \(Beef Island\)/g,'Tortola').replace(/\bCeiba \(Roosevelt Roads\), Puerto Rico\b/g,'Ceiba').replace(/\b(New York|Chicago|London) \((JFK|O'Hare|Gatwick)\)/g,'$1').replace(/\b(?:Florida|New Jersey|Mexico|Costa Rica|Bahamas|Turks & Caicos|Dominican Republic|Jamaica|Puerto Rico|St Lucia) \(([^)]+)\)/g,'$1'); t=t.replace(/(^|[^(])\bBeef Island\b(?!\))/g,'$1Tortola').replace(/\bin Tortola\b/g,'on Tortola');
   t=t.replace(/\b(on|in) (JFK|O'Hare|Gatwick)\b/g,(m,p,a)=>'in '+PLACE_ALIAS[a]);
   for(const c of PLACE_CITY) t=t.replace(new RegExp('\\bon '+c.replace(/[.']/g,'\\$&')+'\\b','g'),'in '+c);
+  t=t.replace(/\b(Arecibo|Aguadilla|Mayagüez|Ponce|Barahona|Samaná|Santiago|Ocho Rios|Port Antonio|Placencia|Roseau|Marie-Galante), (?:Puerto Rico|Dominican Republic|Jamaica|Belize|Dominica|Guadeloupe)\b/g,'$1');
   return t; }
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeTidy(st, L){ if(!L) return L; for(const j of L){ j.title=placeTidyText(j.title); j.client=placeTidyText(j.client); if(Array.isArray(j.paras)) j.paras=j.paras.map(placeTidyText); } return L; });
 /* island errands that only fit some places */
 const CRICKET_C=new Set(['SXM','AIA','KNA','ATG','MSR','DMA','LCA','BRB','VCT','GRD','TTO','VIR','VGB','JAM','CYM','TCA','BHS','GBR']);
 const CITY_HOSPITAL=new Set(['TJSJ','TJIG','MDSD','MDJB','MDST','MKJP','MKTP','MKJS','MYNN','MYGF','TTPP','TBPB','TFFR','TFFF','MWCR','MBPV','TNCC','TNCA','TLPC']);
-function shortPlace(code){ const s=String((AP[code]&&AP[code].isl)||code); const m=s.match(/\(([^)]+)\)/); return (m?m[1]:s.split(',')[0]).trim(); }
+function shortPlace(code){ const s=String((AP[code]&&AP[code].isl)||code); if(/^(Tortola|Ceiba) \(/.test(s)) return s.replace(/ \(.*$/,''); const m=s.match(/\(([^)]+)\)/); return (m?m[1]:s.split(',')[0]).trim(); }
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function islandErrands(st, L){ if(!L) return L; return L.filter(j=>{
   if(j.arch==='cricket'){ const ok=[j.from,j.to].every(k=>AP[k]&&CRICKET_C.has(AP[k].c)); if(!ok) return false;
     const raw=AP[j.from].isl, sh=shortPlace(j.from); if(raw!==sh){ const fix=t=>typeof t==='string'?t.split(raw+' cricket').join(sh+' cricket'):t; j.client=fix(j.client); if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); } }
@@ -14187,6 +14241,11 @@ try{ briefDyn('CR13', (f,B)=>B.map(t=>typeof t==='string'?t.replace(/^For a year
 /* an island-reputation key ("Florida (Miami)", "Aguadilla, Puerto Rico", "Tortola (Beef Island)") as a name you'd say, and "On" or "In" for it */
 function islSay(isl){ const s=String(isl||''); if(/^Tortola \(/.test(s)) return 'Tortola'; if(/^(New York|Chicago|London) \(/.test(s)) return s.replace(/ \(.*$/,''); return s.replace(/^([^(,]+) \([^)]*\), .*$/,'$1').replace(/^.*\((.*)\)$/,'$1').replace(/^([^,(]+), .*$/,'$1'); }
 function islPrep(isl){ const s=String(isl||''), n=islSay(s); if(typeof PLACE_CITY!=='undefined' && PLACE_CITY.includes(n)) return 'In'; if(/^Tortola \(|^(Bahamas|Turks & Caicos) \(|^(Marie-Galante|Cozumel)\b|\(Cozumel\)/.test(s)) return 'On'; return /[(,]/.test(s)?'In':'On'; }
+/* no jobs across town: San Juan to San Juan, Kingston to Kingston, Santo Domingo to Santo Domingo, Dominica to Roseau */
+function sameTownPair(a,b){ if(!AP[a]||!AP[b]||a===b) return false; const n=k=>placeName(k).replace(/, .*$/,''); return n(a)===n(b) || ['TDCF|TDPD','TDPD|TDCF'].includes(a+'|'+b); }
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noCrossTown(st, L){ if(!L) return L; return L.filter(j=>!j || j.kind==='story' || j.local || j.special || j.followup || !sameTownPair(j.from, j.to)); });
+/* the Gazette names the airliner Hartwell boarded: the one you flew him in, not always a 737 */
+if(typeof GAZETTE!=='undefined' && GAZETTE.CR14){ const g14=GAZETTE.CR14; GAZETTE.CR14=f=>g14(f).map(t=>swap737('CR14',t)); }
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

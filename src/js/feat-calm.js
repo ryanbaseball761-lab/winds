@@ -30,7 +30,7 @@ leaningHTML=function(){ return ''; };
 AFTER_RENDER.push(function leanTag(){ const st=S.st; if(!st || S.view!=='story') return; const box=document.querySelector('.sh-endings'); if(!box || box.querySelector('.calm-lean')) return; const c=crime(st), f=c.flags||{};
   const s={kingpin:(c.power||0)+(f.skim?10:0)+(f.war?15:0), witness:(f.informant?40:0)+(f.ledgers?30:0), ghost:20+((c.heat||0)<40?10:0), walk:(f.mari?15:0)+(f.clinic?10:0)+(f.politeNo?10:0), home:(f.mari?10:0)+((c.power||0)<25?20:0)};
   const rows=[...box.querySelectorAll('li')]; const names=rows.map(li=>(li.querySelector('b')||{}).textContent||''); const key=n=>Object.keys(END_N).find(k=>END_N[k]===n.trim());
-  const inReach=rows.filter(li=>li.classList.contains('ok')); const pool=(inReach.length?inReach:rows); const best=pool.slice().sort((a,b)=>(s[key(b.querySelector('b').textContent)]||0)-(s[key(a.querySelector('b').textContent)]||0))[0];
+  const inReach=rows.filter(li=>li.classList.contains('ok')); if(!inReach.length) return; const pool=inReach; const best=pool.slice().sort((a,b)=>(s[key(b.querySelector('b').textContent)]||0)-(s[key(a.querySelector('b').textContent)]||0))[0];
   const sp=best&&best.querySelector('span'); if(sp) sp.insertAdjacentHTML('beforeend', ' <em class="calm-lean">· you\'re leaning this way</em>'); });
 
 /* next achievements: no spoilers */

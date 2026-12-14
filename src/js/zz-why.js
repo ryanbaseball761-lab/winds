@@ -195,10 +195,11 @@ AFTER_RENDER.push(function metricLast(){ try{ if(!uiP().metric || typeof toMetri
 (function(){ const base=personStatus; personStatus=function(st, k){ const s=base.apply(this, arguments); const c=crime(st), e=c.ending; if(!e) return s; const f=flagsOf(st), d=st.story.done||{};
   if(k==='mari'){ if(f.mari||f.mariBooks) return {kingpin:'Runs the logistics. No kids in the back, ever.', witness:'Testified too. Runs a flight school in Florida under another name.', ghost:'Found the books balanced and a note that said "Sorry."', home:'Runs Coral Wing again. You fly the Monday mail.', walk:'Back on the Juliana mail run. Never asks where you went.'}[e]||s;
     if(d.CR13) return e==='ghost'?'Wrote to the hangar for a year. Nobody read it.':'Sends a postcard once a year from somewhere cold.'; return s; }
+  if(k==='dez' && !f.dezFree && !f.dezJail) return 'Never left the hangar. Still won\'t let anyone else touch the coffee machine.';
   if(k==='dez' && f.dezFree) return (e==='kingpin'||e==='home')?'Runs your hangar. Still calls you "rookie".':e==='witness'?'Says he\'s never heard of you.':'Still fixes Coral Wing\'s Cessnas.';
   if(k==='tico'){ if(f.ticoRan) return 'Flies crop dusters in Belize now.'; if(f.ticoHidden) return 'Flies freight out of Cayman Brac under another name.'; return s; }
   if(k==='hartwell' && d.CR14) return f.hartwellSafe?'Dives the reefs off Mustique again.':'His foundation closed. Nobody has seen him since.';
-  if(k==='medina') return f.medinaBurned?'In a Florida prison. Says it was you.':f.medinaAlly?(e==='kingpin'?'Kept his half for a year. Then he wanted yours.':'Took the Caribbean after you left. Kept it a year.'):f.medinaDeal?'Never asked for his fifty thousand back.':'Moved to Panama.';
+  if(k==='medina') return f.medinaBurned?'In a Florida prison. Says it was you.':f.medinaAlly?(e==='kingpin'?'Kept his half for a year. Then he wanted yours.':'Took the Caribbean after you left. Kept it a year.'):f.medinaDeal?'Never asked for his fifty thousand back.':e==='kingpin'?'Works for you now. Neither of you says it out loud.':'Moved to Panama.';
   if(k==='castillo' && e==='walk') return 'Arrested two years later, for something else.';
   if(k==='reyes' && ['walk','ghost'].includes(e)) return 'Closed her file on you. Keeps a copy at home.';
   if(k==='reyes' && e==='home') return 'Still has your photo on a whiteboard, with a question mark.';
@@ -249,12 +250,13 @@ const PLACE_ALIAS={"JFK":'New York',"O'Hare":'Chicago',"Gatwick":'London'};
 function placeTidyText(t){ if(typeof t!=='string') return t; t=t.replace(/\bTortola \(Beef Island\)/g,'Tortola').replace(/\bCeiba \(Roosevelt Roads\), Puerto Rico\b/g,'Ceiba').replace(/\b(New York|Chicago|London) \((JFK|O'Hare|Gatwick)\)/g,'$1').replace(/\b(?:Florida|New Jersey|Mexico|Costa Rica|Bahamas|Turks & Caicos|Dominican Republic|Jamaica|Puerto Rico|St Lucia) \(([^)]+)\)/g,'$1'); t=t.replace(/(^|[^(])\bBeef Island\b(?!\))/g,'$1Tortola').replace(/\bin Tortola\b/g,'on Tortola');
   t=t.replace(/\b(on|in) (JFK|O'Hare|Gatwick)\b/g,(m,p,a)=>'in '+PLACE_ALIAS[a]);
   for(const c of PLACE_CITY) t=t.replace(new RegExp('\\bon '+c.replace(/[.']/g,'\\$&')+'\\b','g'),'in '+c);
+  t=t.replace(/\b(Arecibo|Aguadilla|Mayagüez|Ponce|Barahona|Samaná|Santiago|Ocho Rios|Port Antonio|Placencia|Roseau|Marie-Galante), (?:Puerto Rico|Dominican Republic|Jamaica|Belize|Dominica|Guadeloupe)\b/g,'$1');
   return t; }
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeTidy(st, L){ if(!L) return L; for(const j of L){ j.title=placeTidyText(j.title); j.client=placeTidyText(j.client); if(Array.isArray(j.paras)) j.paras=j.paras.map(placeTidyText); } return L; });
 /* island errands that only fit some places */
 const CRICKET_C=new Set(['SXM','AIA','KNA','ATG','MSR','DMA','LCA','BRB','VCT','GRD','TTO','VIR','VGB','JAM','CYM','TCA','BHS','GBR']);
 const CITY_HOSPITAL=new Set(['TJSJ','TJIG','MDSD','MDJB','MDST','MKJP','MKTP','MKJS','MYNN','MYGF','TTPP','TBPB','TFFR','TFFF','MWCR','MBPV','TNCC','TNCA','TLPC']);
-function shortPlace(code){ const s=String((AP[code]&&AP[code].isl)||code); const m=s.match(/\(([^)]+)\)/); return (m?m[1]:s.split(',')[0]).trim(); }
+function shortPlace(code){ const s=String((AP[code]&&AP[code].isl)||code); if(/^(Tortola|Ceiba) \(/.test(s)) return s.replace(/ \(.*$/,''); const m=s.match(/\(([^)]+)\)/); return (m?m[1]:s.split(',')[0]).trim(); }
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function islandErrands(st, L){ if(!L) return L; return L.filter(j=>{
   if(j.arch==='cricket'){ const ok=[j.from,j.to].every(k=>AP[k]&&CRICKET_C.has(AP[k].c)); if(!ok) return false;
     const raw=AP[j.from].isl, sh=shortPlace(j.from); if(raw!==sh){ const fix=t=>typeof t==='string'?t.split(raw+' cricket').join(sh+' cricket'):t; j.client=fix(j.client); if(Array.isArray(j.paras)) j.paras=j.paras.map(fix); } }
@@ -353,3 +355,8 @@ try{ briefDyn('CR13', (f,B)=>B.map(t=>typeof t==='string'?t.replace(/^For a year
 /* an island-reputation key ("Florida (Miami)", "Aguadilla, Puerto Rico", "Tortola (Beef Island)") as a name you'd say, and "On" or "In" for it */
 function islSay(isl){ const s=String(isl||''); if(/^Tortola \(/.test(s)) return 'Tortola'; if(/^(New York|Chicago|London) \(/.test(s)) return s.replace(/ \(.*$/,''); return s.replace(/^([^(,]+) \([^)]*\), .*$/,'$1').replace(/^.*\((.*)\)$/,'$1').replace(/^([^,(]+), .*$/,'$1'); }
 function islPrep(isl){ const s=String(isl||''), n=islSay(s); if(typeof PLACE_CITY!=='undefined' && PLACE_CITY.includes(n)) return 'In'; if(/^Tortola \(|^(Bahamas|Turks & Caicos) \(|^(Marie-Galante|Cozumel)\b|\(Cozumel\)/.test(s)) return 'On'; return /[(,]/.test(s)?'In':'On'; }
+/* no jobs across town: San Juan to San Juan, Kingston to Kingston, Santo Domingo to Santo Domingo, Dominica to Roseau */
+function sameTownPair(a,b){ if(!AP[a]||!AP[b]||a===b) return false; const n=k=>placeName(k).replace(/, .*$/,''); return n(a)===n(b) || ['TDCF|TDPD','TDPD|TDCF'].includes(a+'|'+b); }
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function noCrossTown(st, L){ if(!L) return L; return L.filter(j=>!j || j.kind==='story' || j.local || j.special || j.followup || !sameTownPair(j.from, j.to)); });
+/* the Gazette names the airliner Hartwell boarded: the one you flew him in, not always a 737 */
+if(typeof GAZETTE!=='undefined' && GAZETTE.CR14){ const g14=GAZETTE.CR14; GAZETTE.CR14=f=>g14(f).map(t=>swap737('CR14',t)); }
