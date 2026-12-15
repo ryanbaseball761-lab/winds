@@ -9,7 +9,7 @@ const CHOICE_WHY = {
   CR7:['Castillo likes pilots who clean up after themselves.','The copy is insurance, as long as nobody finds out you made it.','Whatever was on it is gone. Castillo\'s people are still looking for it.'],
   CR8:['Castillo pays more for a pilot he can\'t replace.','Castillo likes that you look after your crew.','Castillo owes you a favor now, and he keeps score.'],
   CR9:['Reyes calls off the search. You\'re her informant now.','Keeping quiet proves you to Castillo, and makes Reyes dig harder.','Castillo trusts you more than ever. Reyes will find out you lied.'],
-  CR10:['Coral Wing is out of debt. Mari will never know it was you, and it cost you $20,000 of your own.','Money nobody can find, not Castillo and not the police. Yet.','More planes and crews answer to you now.'],
+  CR10:['Coral Wing is out of debt. The bank won\'t tell Mari who paid, and it cost you $20,000 of your own.','Money nobody can find, not Castillo and not the police. Yet.','More planes and crews answer to you now.'],
   CRM:['Castillo hears you turned his rival down.','Medina\'s money keeps a second door open, and doubles the risk.'],
   CR11:['Castillo\'s people know someone let Tico go, and they\'re asking who.','You did the ugly job. Everyone in the network knows it.','Hiding Tico costs you Castillo\'s trust, and the police wonder where he went.'],
   CR12:['The whole hangar sees you take care of your own.','Dez goes quietly, the case closes, and the police back off you.'],

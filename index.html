@@ -2028,7 +2028,7 @@ function surpriseDecorate(st, jobs){
   for(const j of jobs){
     if(j.kind!=='gen' || j.airline || j.company) continue;
     if(j.pax && Math.random()<0.2) j.request = pick(REQUESTS).id;
-    if(j.pax && Math.random()<0.12 && j.arch!=='vip_celeb'){ const c=nextCeleb(st); if(c) j.hiddenCeleb = c; }
+    if(j.pax && Math.random()<0.12 && !['vip_celeb','honeymoon','proposal','missed_ship','vet','radio','record','surveyor','vip_ceo','chef','priest','doctor','sail','kite','turtle','medevac_jet','rig','cricket','school','divers','band','checkout','lesson'].includes(j.arch)){ /* not when the passengers are named people from the booking (a honeymoon couple, the vet, the skipper) */ const c=nextCeleb(st); if(c) j.hiddenCeleb = c; }
     if(Math.random()<0.16){ j.mystery = true; j.pay = Math.round(j.pay*1.35/10)*10; }
   }
   // a dedicated celebrity charter, sometimes
@@ -3528,7 +3528,7 @@ const LESSONS = [
    {t:`Roll out on your original heading.`}],
   tips:[`Look outside at the horizon, not just the instruments. The nose should stay at the same spot on the horizon.`],
   real:`Steep turns are on the real private pilot checkride (45° of bank) and the commercial checkride (50°).`},
- {id:'L6', n:`Mixture: what the co-pilot keeps telling you`, lvl:'Beginner', min:8, icon:'⛽', setup:`Airborne in the 172 at 3,000 ft or higher, cruise power.`,
+ {id:'L6', n:`Mixture: that "Incorrect fuel mixture" warning`, lvl:'Beginner', min:8, icon:'⛽', setup:`Airborne in the 172 at 3,000 ft or higher, cruise power.`,
   why:`Air gets thinner as you climb. The mixture knob (the red one) sets how much fuel goes in with that air. Too rich at altitude and the engine loses power, which is exactly what that "Incorrect fuel mixture" warning means.`,
   steps:[
    {t:`Climb above 3,000 ft.`, check:s=>!s.motion.onGround && s.position.altFt>3000, live:`Above 3,000 ft`},
@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.114';
+const TW_VERSION = '0.99.115';
 
 /* ---------- live map ---------- */
 
@@ -7052,6 +7052,7 @@ WHATS_NEW.unshift(['0.99.111','Bug fixes: the landed panel after The Offer shows
 WHATS_NEW.unshift(['0.99.112','Bug fixes: a crashed story chapter no longer says you landed and to "continue the story", a crash doesn\'t earn a "first landing" note or a landing-league place, and the glossary describes cleaning money correctly.']);
 WHATS_NEW.unshift(['0.99.113','Bug fixes: a story chapter flown to the wrong airport no longer pays a partial fare (it pays when you fly it properly) and says "Try it again"; customs searches and seizures name the airport you actually landed at; network diversions talk about the buyers, not a client.']);
 WHATS_NEW.unshift(['0.99.114','The route planner names the aircraft you picked; on phones the cutscene Skip button no longer covers the text or the answers; the same after-landing surprise doesn\'t repeat days later; Dez sends his news in his own voice.']);
+WHATS_NEW.unshift(['0.99.115','Hidden celebrities only turn up on anonymous charters, not on the honeymoon couple\'s flight; lesson 7 has a clearer name; the beach bar listing and the bank-loan choice match what happens later; chapter 15 no longer says "two years ago" two weeks in.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9482,7 +9483,7 @@ DAY_HOOKS.push(st=>{ const w=twW(), L=w.loan; if(!L) return; const left=L.due-st
 const PROPS = [
   {id:'office', n:'Hangar office', price:18000, inc:60, launder:0, home:'A desk, a kettle and a window onto the ramp.', note:'Your own desk at the airport. +1 reputation a week.'},
   {id:'dive', n:'Dive shop on Saba', price:45000, inc:180, launder:3000, front:true, home:'Wetsuits drying on the rail outside.', note:'Pays a little. Washes up to $3,000 of dirty cash a day, for 8%.', cleanNote:'A small business that pays a little every day.'},
-  {id:'bar', n:'Beach bar, Anguilla', price:90000, inc:320, launder:7000, front:true, get home(){ const st=S.st; return (st && typeof castGone==='function' && castGone(st,'dez')) ? 'Your bar. There\'s a stool at the end nobody sits on. Dez\'s.' : 'Your bar. Dez drinks there for free, which costs you more than you think.'; }, note:'Washes up to $7,000 a day, for 8%. Busy bars draw a little attention.', cleanNote:'Good income, and Dez will want a stool.'},
+  {id:'bar', n:'Beach bar, Anguilla', price:90000, inc:320, launder:7000, front:true, get home(){ const st=S.st; return (st && typeof castGone==='function' && castGone(st,'dez')) ? 'Your bar. There\'s a stool at the end nobody sits on. Dez\'s.' : 'Your bar. Dez drinks there for free, which costs you more than you think.'; }, note:'Washes up to $7,000 a day, for 8%. Busy bars draw a little attention.', get cleanNote(){ const st=S.st; return (st && typeof castGone==='function' && (castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12))) ? 'Good income, and a quiet stool at the end of the bar.' : 'Good income, and Dez will want a stool.'; }},
   {id:'desk', n:'Charter desk at Juliana', price:140000, inc:520, launder:0, home:'Your name on a desk in the terminal, between a car rental and a rum shop.', note:'Steady income, and island work pays a little more: +1 reputation every week.'},
   {id:'fbo', n:'FBO lounge, St. Barth', price:250000, inc:900, launder:20000, front:true, home:'Leather sofas, espresso, a guestbook full of famous names.', note:'Real money, and washes up to $20,000 a day, for 8%.', cleanNote:'Real money, every day.'},
 ];
@@ -10873,7 +10874,7 @@ function r5(){ const w=twW(); w.r5=w.r5||{}; const R=w.r5; R.names=R.names||{}; 
 /* ---- 1. your backstory comes back in Acts 2 and 4 ---- */
 const BACK_ECHO = {
   CR5:{ bush:`The Vision Jet's glass cockpit is a long way from the Rupununi strips. You catch yourself looking for cattle on the runway.`, airline:`Castillo knows about Miami. He brings it up once, gently: "Airlines throw away good pilots. I don't."`, local:`Your aunt in Philipsburg has heard you fly "for a rich man now". She asks you to bring mangoes next time.`, school:`Your flight instructor back home would love this jet. You decide not to send him a photo.` },
-  CR14:{ bush:`Hartwell asks where you learned to fly. When you say Guyana, he laughs. "Then you know how to keep your mouth shut."`, airline:`Your old airline flies the same 737. Somewhere a captain who signed your dismissal is on this frequency.`, local:`Below you, the island you grew up on. Your mother thinks you fly freight. You do.`, school:`Two years ago you couldn't afford the fuel for a Cessna. Now you're carrying fifteen tons of somebody else's money.` },
+  CR14:{ bush:`Hartwell asks where you learned to fly. When you say Guyana, he laughs. "Then you know how to keep your mouth shut."`, airline:`Your old airline flies the same 737. Somewhere a captain who signed your dismissal is on this frequency.`, local:`Below you, the island you grew up on. Your mother thinks you fly freight. You do.`, school:`Not long ago you couldn't afford the fuel for a Cessna. Now you're carrying fifteen tons of somebody else's money.` },
 };
 (function(){ const o=echoFor; echoFor=function(st,id){ const e=o(st,id); const b=BACK_ECHO[id]&&BACK_ECHO[id][st.backstory||'school']; return b ? (e?e+' '+b:b) : e; }; })();
 
@@ -13920,7 +13921,7 @@ const CHOICE_WHY = {
   CR7:['Castillo likes pilots who clean up after themselves.','The copy is insurance, as long as nobody finds out you made it.','Whatever was on it is gone. Castillo\'s people are still looking for it.'],
   CR8:['Castillo pays more for a pilot he can\'t replace.','Castillo likes that you look after your crew.','Castillo owes you a favor now, and he keeps score.'],
   CR9:['Reyes calls off the search. You\'re her informant now.','Keeping quiet proves you to Castillo, and makes Reyes dig harder.','Castillo trusts you more than ever. Reyes will find out you lied.'],
-  CR10:['Coral Wing is out of debt. Mari will never know it was you, and it cost you $20,000 of your own.','Money nobody can find, not Castillo and not the police. Yet.','More planes and crews answer to you now.'],
+  CR10:['Coral Wing is out of debt. The bank won\'t tell Mari who paid, and it cost you $20,000 of your own.','Money nobody can find, not Castillo and not the police. Yet.','More planes and crews answer to you now.'],
   CRM:['Castillo hears you turned his rival down.','Medina\'s money keeps a second door open, and doubles the risk.'],
   CR11:['Castillo\'s people know someone let Tico go, and they\'re asking who.','You did the ugly job. Everyone in the network knows it.','Hiding Tico costs you Castillo\'s trust, and the police wonder where he went.'],
   CR12:['The whole hangar sees you take care of your own.','Dez goes quietly, the case closes, and the police back off you.'],

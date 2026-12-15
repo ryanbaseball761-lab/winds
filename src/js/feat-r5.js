@@ -11,7 +11,7 @@ function r5(){ const w=twW(); w.r5=w.r5||{}; const R=w.r5; R.names=R.names||{}; 
 /* ---- 1. your backstory comes back in Acts 2 and 4 ---- */
 const BACK_ECHO = {
   CR5:{ bush:`The Vision Jet's glass cockpit is a long way from the Rupununi strips. You catch yourself looking for cattle on the runway.`, airline:`Castillo knows about Miami. He brings it up once, gently: "Airlines throw away good pilots. I don't."`, local:`Your aunt in Philipsburg has heard you fly "for a rich man now". She asks you to bring mangoes next time.`, school:`Your flight instructor back home would love this jet. You decide not to send him a photo.` },
-  CR14:{ bush:`Hartwell asks where you learned to fly. When you say Guyana, he laughs. "Then you know how to keep your mouth shut."`, airline:`Your old airline flies the same 737. Somewhere a captain who signed your dismissal is on this frequency.`, local:`Below you, the island you grew up on. Your mother thinks you fly freight. You do.`, school:`Two years ago you couldn't afford the fuel for a Cessna. Now you're carrying fifteen tons of somebody else's money.` },
+  CR14:{ bush:`Hartwell asks where you learned to fly. When you say Guyana, he laughs. "Then you know how to keep your mouth shut."`, airline:`Your old airline flies the same 737. Somewhere a captain who signed your dismissal is on this frequency.`, local:`Below you, the island you grew up on. Your mother thinks you fly freight. You do.`, school:`Not long ago you couldn't afford the fuel for a Cessna. Now you're carrying fifteen tons of somebody else's money.` },
 };
 (function(){ const o=echoFor; echoFor=function(st,id){ const e=o(st,id); const b=BACK_ECHO[id]&&BACK_ECHO[id][st.backstory||'school']; return b ? (e?e+' '+b:b) : e; }; })();
 

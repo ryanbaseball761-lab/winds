@@ -47,7 +47,7 @@ const LESSONS = [
    {t:`Roll out on your original heading.`}],
   tips:[`Look outside at the horizon, not just the instruments. The nose should stay at the same spot on the horizon.`],
   real:`Steep turns are on the real private pilot checkride (45° of bank) and the commercial checkride (50°).`},
- {id:'L6', n:`Mixture: what the co-pilot keeps telling you`, lvl:'Beginner', min:8, icon:'⛽', setup:`Airborne in the 172 at 3,000 ft or higher, cruise power.`,
+ {id:'L6', n:`Mixture: that "Incorrect fuel mixture" warning`, lvl:'Beginner', min:8, icon:'⛽', setup:`Airborne in the 172 at 3,000 ft or higher, cruise power.`,
   why:`Air gets thinner as you climb. The mixture knob (the red one) sets how much fuel goes in with that air. Too rich at altitude and the engine loses power, which is exactly what that "Incorrect fuel mixture" warning means.`,
   steps:[
    {t:`Climb above 3,000 ft.`, check:s=>!s.motion.onGround && s.position.altFt>3000, live:`Above 3,000 ft`},

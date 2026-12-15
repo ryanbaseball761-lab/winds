@@ -117,7 +117,7 @@ function surpriseDecorate(st, jobs){
   for(const j of jobs){
     if(j.kind!=='gen' || j.airline || j.company) continue;
     if(j.pax && Math.random()<0.2) j.request = pick(REQUESTS).id;
-    if(j.pax && Math.random()<0.12 && j.arch!=='vip_celeb'){ const c=nextCeleb(st); if(c) j.hiddenCeleb = c; }
+    if(j.pax && Math.random()<0.12 && !['vip_celeb','honeymoon','proposal','missed_ship','vet','radio','record','surveyor','vip_ceo','chef','priest','doctor','sail','kite','turtle','medevac_jet','rig','cricket','school','divers','band','checkout','lesson'].includes(j.arch)){ /* not when the passengers are named people from the booking (a honeymoon couple, the vet, the skipper) */ const c=nextCeleb(st); if(c) j.hiddenCeleb = c; }
     if(Math.random()<0.16){ j.mystery = true; j.pay = Math.round(j.pay*1.35/10)*10; }
   }
   // a dedicated celebrity charter, sometimes
