@@ -2669,7 +2669,7 @@ document.addEventListener('click', e=>{
       txn(st,-down,'Aircraft purchases',`${AC[acId].n}${kind==='used'?' (used)':''}`);
       const f={ fid:uid(), ac:acId, reg:regFor(st), value, cond, loan: dp>=100?{bal:0,rate:0,daily:0}:{ bal:price-down, rate, daily:Math.round(amortDaily(price-down,rate,yrs)) }, hired:!canFly(st,acId), route:null, flights:0, bought:st.day };
       c.fleet.push(f); if(first){ c.bought=true; st.voucher=0; } if(kind==='used') F.market=F.market.filter(x=>x.id!==id);
-      st.jobsKey=''; addJournal(st, `Bought ${f.reg}`, `${c.name} takes delivery of a ${kind==='used'?'used ':''}${AC[acId].n}, ${f.reg}. ${money(down)} ${dp>=100?'in cash':'down, '+money(f.loan.daily)+' a day for '+yrs+' years at '+(rate*100).toFixed(1)+'%'}.`, ['mari'], 'milestone'); checkAch(st); done(); toast(`Welcome to the fleet, ${f.reg}.`); break; }
+      st.jobsKey=''; addJournal(st, `Bought ${f.reg}`, `${c.name} takes delivery of ${kind==='used'?'a used ':(/^[AEIOU]/i.test(AC[acId].n)?'an ':'a ')}${AC[acId].n}, ${f.reg}. ${money(down)} ${dp>=100?'in cash':'down, '+money(f.loan.daily)+' a day for '+yrs+' years at '+(rate*100).toFixed(1)+'%'}.`, ['mari'], 'milestone'); checkAch(st); done(); toast(`Welcome to the fleet, ${f.reg}.`); break; }
     case 'co-upg': { const u=CO_UPG.find(x=>x.id===b.dataset.v); const c=st.company; if(!u||coUpg(st,u.id)||st.cash<u.cost) return; txn(st,-u.cost,'Aircraft purchases',`${c.name}: ${u.n}`); c.upg=c.upg||{}; c.upg[u.id]=st.day; checkAch(st); addJournal(st,`${u.n} opens`,`${c.name} opens its ${u.n.toLowerCase()}. ${u.d}`,['mari'],'milestone'); done(); toast(`${u.n} built.`); break; }
     case 'co-base': { const c=st.company; const k=(document.getElementById('co-newbase')||{}).value; if(!k||!AP[k]||st.cash<BASE_COST) return; c.bases=c.bases||[]; if(c.bases.includes(k)||k===c.base) return; const kn=(typeof placeName==='function'?placeName(k):AP[k].n); txn(st,-BASE_COST,'Aircraft purchases',`${c.name}: base at ${kn}`); c.bases.push(k); checkAch(st); addJournal(st,`New base: ${kn}`,`${c.name} opens a base at ${AP[k].n||kn}. Station aircraft there from the fleet list.`,['mari'],'milestone'); done(); toast(`Base opened at ${kn}.`); break; }
     case 'co-refit': { const f=st.company.fleet.find(x=>x.fid===b.dataset.f); const cost=refitCost(f); if(!f||f.refit||st.cash<cost) return; txn(st,-cost,'Maintenance',`${f.reg} cabin refit`); f.refit=true; f.value=Math.round(f.value*1.03); done(); toast(`${f.reg} has a new cabin.`); break; }
@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.153';
+const TW_VERSION = '0.99.154';
 
 /* ---------- live map ---------- */
 
@@ -7103,6 +7103,7 @@ WHATS_NEW.unshift(['0.99.150','Passenger requests fit the flight, one passenger 
 WHATS_NEW.unshift(['0.99.151','School trips run on school days only, and a client you\'ve already flown is a returning client, not a "new client" every time.']);
 WHATS_NEW.unshift(['0.99.152','Team charters "for the weekend" fly Thursday to Saturday.']);
 WHATS_NEW.unshift(['0.99.153','One switch for urgent dispatch calls in Settings, instead of two that fought each other.']);
+WHATS_NEW.unshift(['0.99.154','Grammar: your company takes delivery of "an Airbus", not "a Airbus".']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:

@@ -299,3 +299,4 @@ WHATS_NEW.unshift(['0.99.150','Passenger requests fit the flight, one passenger 
 WHATS_NEW.unshift(['0.99.151','School trips run on school days only, and a client you\'ve already flown is a returning client, not a "new client" every time.']);
 WHATS_NEW.unshift(['0.99.152','Team charters "for the weekend" fly Thursday to Saturday.']);
 WHATS_NEW.unshift(['0.99.153','One switch for urgent dispatch calls in Settings, instead of two that fought each other.']);
+WHATS_NEW.unshift(['0.99.154','Grammar: your company takes delivery of "an Airbus", not "a Airbus".']);
