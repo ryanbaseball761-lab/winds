@@ -268,3 +268,4 @@ WHATS_NEW.unshift(['0.99.119','Endings: in Coming Home, Reyes remembers you as h
 WHATS_NEW.unshift(['0.99.120','Ending polish: Hartwell\'s epilogue fits endings where you no longer own planes, Tico gets one line instead of two, and Coming Home makes sense when Mari has left you the hangar.']);
 WHATS_NEW.unshift(['0.99.121','The Ghost ending no longer mentions a jet you couldn\'t have parked or money you don\'t get; Butter Cup lists only aircraft that can use the Saba and St. Barth runways.']);
 WHATS_NEW.unshift(['0.99.122','After the Ghost ending Vivienne no longer books you, and Mari\'s type checkouts stop once she has left; the Act 5 teaser matches the real landing time.']);
+WHATS_NEW.unshift(['0.99.123','Vivienne\'s Starling flies her trips as booked (no side freight on her jet), an empty repositioning run is no longer billed as a champagne VIP charter, and a chapter 12 line has the storm at the right time of day.']);

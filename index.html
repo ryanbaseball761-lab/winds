@@ -3737,7 +3737,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.122';
+const TW_VERSION = '0.99.123';
 
 /* ---------- live map ---------- */
 
@@ -5658,7 +5658,7 @@ const BEATS = {
   CR9:[['descent','self',`Easy run. You're already spending the money in your head.`]],
   CR10:[['cruise','self',`Fourteen hundred pounds a trip. A cargo jet takes forty tons. You run the numbers again. And again.`],['descent',f=>f.informant?'reyes':'self',f=>f.informant?`Nice jet. Text me every tail number on that ramp. Every one.`:`A text from an unknown number: "We know who you are." You delete it, and then you check your mirrors all the way down.`]],
   CRM:[{at:'cruise',who:'radio',text:`Traffic, two o'clock, same altitude, no transponder.|A dark jet is sliding in next to your wing.`,opts:[{t:'Climb and outrun them',reply:`You push the power up and climb. The other jet stays with you for a minute, then peels off toward the coast.`,power:2},{t:'Call Castillo',reply:`"Medinas," Castillo says. "Ignore them. Land and do your job."`}]}],
-  CR11:[['cruise','self',`Tico won't look at you. He loaded your bags the night of the storm. He wants to be a pilot.`]],
+  CR11:[['cruise','self',`Tico won't look at you. He loaded your bags the day of the storm. He wants to be a pilot.`]],
   CR12:[['climb','self',`Castillo's lawyer finally looks up from Dez's file. "How much is Dez worth to you?"`], f=>f.informant?{at:'climb',who:'reyes',text:`Dez won't talk. He's covering for someone. If it's you, this is your window.`}:null, ['cruise','castillo',`Thinking about Dez? Don't. Sentiment is expensive.`]],
   CR13:[['climb','self',`Mari hasn't said anything since takeoff. She's looking at the water.`]],
   CR14:[['climb','self',`Your first airliner. A hundred and fifty thousand pounds, and it does what you tell it.`],['cruise','hartwell',`My foundation has been laundering Mateo's money for years. I built it to save a reef, you know. A reef. I want out.|He sets a locked case on the console: the ledgers. Every account Castillo has.`]],
@@ -7062,6 +7062,7 @@ WHATS_NEW.unshift(['0.99.119','Endings: in Coming Home, Reyes remembers you as h
 WHATS_NEW.unshift(['0.99.120','Ending polish: Hartwell\'s epilogue fits endings where you no longer own planes, Tico gets one line instead of two, and Coming Home makes sense when Mari has left you the hangar.']);
 WHATS_NEW.unshift(['0.99.121','The Ghost ending no longer mentions a jet you couldn\'t have parked or money you don\'t get; Butter Cup lists only aircraft that can use the Saba and St. Barth runways.']);
 WHATS_NEW.unshift(['0.99.122','After the Ghost ending Vivienne no longer books you, and Mari\'s type checkouts stop once she has left; the Act 5 teaser matches the real landing time.']);
+WHATS_NEW.unshift(['0.99.123','Vivienne\'s Starling flies her trips as booked (no side freight on her jet), an empty repositioning run is no longer billed as a champagne VIP charter, and a chapter 12 line has the storm at the right time of day.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -12747,7 +12748,7 @@ const LOADS={
     {k:'extra', t:'Take the extra package', d:'A second bag nobody wrote down. 40% more cash, 6 more Heat, and customs is more likely to look.', pay:1.4, heat:6, edge:-6, label:'the extra package'},
     {k:'light', t:'Only what you saw packed', d:'You watch every bag go in and turn away the rest. 10% less money, 3 less Heat, and customs has less to find.', pay:0.9, heat:-3, edge:4, label:'a light load'} ] };
 function loadKind(job){ return job.network ? 'network' : (job.cat==='cargo' || (!job.pax && job.cargo)) ? 'cargo' : 'pax'; }
-function loadEligible(job){ return job && job.kind!=='story' && job.kind!=='check' && !job.practice && !job.company && !job.airline && !job.request && !job.scen && !job.lesson && job.arch!=='checkout'; }
+function loadEligible(job){ return job && job.kind!=='story' && job.kind!=='check' && !job.practice && !job.company && !job.airline && !job.request && !job.scen && !job.lesson && job.arch!=='checkout' && !job.lend; }   /* not on someone else's airplane: Vivienne's Starling flies her trips, not your side freight */
 function loadOpts(job){ const A=AC[job.ac]||{}; const L=LOADS[loadKind(job)]||[];
   return L.filter(o=>{ if(o.heavy){ const free=(A.useful||0)-(job.pax||0)*200-(job.cargoBase!=null?job.cargoBase:(job.cargo||0)); return free>350; } if(o.k==='fresh' && (job.local || ['catch','chef'].includes(job.arch))) return false; if(o.k==='premium' && ['medevac_jet','school','medical','relief','priest'].includes(job.arch)) return false; if(o.k==='mail' && job.arch==='mail') return false; if(o.k==='scenic' && (job.urgent || job.local || (job.dep!=null && typeof isNight==='function' && isNight(job.dep)))) return false; return true; }); }
 function loadOf(a){ const job=a&&a.job; if(!job||!job.load) return null; return (LOADS[loadKind(job)]||[]).find(o=>o.k===job.load)||null; }
@@ -12862,7 +12863,7 @@ function missionTheme(job){ if(!job) return null; const st=S.st;
   if(job.network) return (job.night===false || (job.dep!=null && !isNight(job.dep%1440))) ? 'dayrun' : 'night';
   if(job.arch==='checkout' || job.checkride || job.lesson) return 'training';
   if(/medical|medevac|doctor|relief/.test(job.arch||'')) return 'medical';
-  if(job.vip || /vip|celeb|honeymoon|wedding|proposal|band|film/.test(job.arch||'')) return 'luxe';
+  if((job.vip && (job.pax||0)>0) || /vip|celeb|honeymoon|wedding|proposal|band|film/.test(job.arch||'')) return 'luxe';   /* an empty repositioning leg has nobody to pour champagne for */
   if((job.wx&&job.wx.ifr) || (typeof stormOn==='function' && st && stormOn(st.day||0))) return 'storm';
   if(job.cat==='cargo' && /mail|freight|parts|cargo|catch|market|luggage|aog|bush|supply|supplies|generator|ferry/i.test((job.arch||'')+' '+(job.label||'')+' '+(job.title||''))) return 'cargo';
   return 'trade'; }

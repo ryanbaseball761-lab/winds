@@ -24,7 +24,7 @@ function missionTheme(job){ if(!job) return null; const st=S.st;
   if(job.network) return (job.night===false || (job.dep!=null && !isNight(job.dep%1440))) ? 'dayrun' : 'night';
   if(job.arch==='checkout' || job.checkride || job.lesson) return 'training';
   if(/medical|medevac|doctor|relief/.test(job.arch||'')) return 'medical';
-  if(job.vip || /vip|celeb|honeymoon|wedding|proposal|band|film/.test(job.arch||'')) return 'luxe';
+  if((job.vip && (job.pax||0)>0) || /vip|celeb|honeymoon|wedding|proposal|band|film/.test(job.arch||'')) return 'luxe';   /* an empty repositioning leg has nobody to pour champagne for */
   if((job.wx&&job.wx.ifr) || (typeof stormOn==='function' && st && stormOn(st.day||0))) return 'storm';
   if(job.cat==='cargo' && /mail|freight|parts|cargo|catch|market|luggage|aog|bush|supply|supplies|generator|ferry/i.test((job.arch||'')+' '+(job.label||'')+' '+(job.title||''))) return 'cargo';
   return 'trade'; }
