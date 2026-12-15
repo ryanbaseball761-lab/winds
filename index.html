@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.150';
+const TW_VERSION = '0.99.151';
 
 /* ---------- live map ---------- */
 
@@ -7100,6 +7100,7 @@ WHATS_NEW.unshift(['0.99.147','The Gazette and your backstory lines name the air
 WHATS_NEW.unshift(['0.99.148','Only real passengers leave reviews now, and warnings and tips that Dez or Mari can\'t send any more come from someone who can, instead of never arriving.']);
 WHATS_NEW.unshift(['0.99.149','The forgotten-passport twist makes sense now (you fly the passenger back to get it), and after the story ends nobody signs as Caribe Cargo or sends network tips unless Caribe Cargo is still yours.']);
 WHATS_NEW.unshift(['0.99.150','Passenger requests fit the flight, one passenger is "your passenger" (not "your passengers"), and Sunday service runs only show up at the weekend.']);
+WHATS_NEW.unshift(['0.99.151','School trips run on school days only, and a client you\'ve already flown is a returning client, not a "new client" every time.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -11337,9 +11338,9 @@ const REGULARS=[['baptiste','Mrs. Baptiste','a retired schoolteacher who visits 
 GEN_JOB_STEPS.push(function regulars(st, L){ if(!L || st.flights<4) return L; const R=r8(); if(L.some(j=>j.regular)) return L; const pax=L.filter(j=>!j.network && j.kind!=='story' && (j.pax||0)>0 && !j.lesson && !j.side && !j.checkout && !j.urgent && !j.followup && !j.celeb && !['checkout','medevac_jet','airline','rig','crewswap','vet','doctor','school','cricket','team','band','film','surveyor','record','proposal','honeymoon','wedding','priest','sail','kite','divers','dive','chef','radio','turtle','vip_celeb','celebrity','missed_ship','festival'].includes(j.arch)); if(!pax.length) return L;
   const j=pax[hashStr('reg'+st.day)%pax.length]; let c=REGULARS[hashStr('who'+st.day)%REGULARS.length]; if(c[0]==='moreau' && (((AC[j.ac]&&AC[j.ac].pax)||0)<5 || (typeof plan==='function' && plan(Object.assign({},j,{pax:5,cargo:0})).over>0))) c=REGULARS[0]; const n=R.reg[c[0]]||0; j.regular=c[0]; j.client=c[1]; if(c[0]!=='moreau'){ j.pax=1; j.cargo=Math.min(j.cargo||0, 60); } else { j.pax=5; if(typeof plan==='function'){ let p=plan(j); if(p.over>0){ j.cargo=Math.max(0,(j.cargo||0)-p.over-20); } } } j.cat='pax'; j.pay=Math.round(j.pay*(1+Math.min(n,5)*0.03)/10)*10;
   /* a regular is the whole job, not a name pasted on top of someone else's story */
-  const isl=AP[j.to]?AP[j.to].isl:j.to; j.title=j.local?`A scenic hour for ${String(c[1]).replace(/^The /,"the ")}`:`${c[1]} to ${placeName(j.to)}`; j.label=n?'Regular client':'New client';
-  j.paras=[n?`${c[1]} asked for you by name${n>=3?', again':''}. ${n>=3?'"My favorite pilot."':'"The one with the smooth landings."'}`:`A new client: ${c[1]}, ${c[2]}. Fly well and they'll ask for you again.`, j.local?`A loop around the island and back. Keep it smooth.`:`They need to be on ${isl} today. Nothing fancy: on time, smooth, and a landing they won't spill their coffee on.`]; return L; });
-AFTER_RESULT.push(function regDone(st, job, f, res){ if(!job.regular || res.crash) return; const R=r8(); if(res.grade==='A'||res.grade==='B') R.reg[job.regular]=(R.reg[job.regular]||0)+1; });
+  const isl=AP[j.to]?AP[j.to].isl:j.to; j.title=j.local?`A scenic hour for ${String(c[1]).replace(/^The /,"the ")}`:`${c[1]} to ${placeName(j.to)}`; const seen=(R.regSeen&&R.regSeen[c[0]])||0; j.label=n?'Regular client':seen?'Returning client':'New client';
+  j.paras=[n?`${c[1]} asked for you by name${n>=3?', again':''}. ${n>=3?'"My favorite pilot."':'"The one with the smooth landings."'}`:seen?`${c[1]} is flying with you again. Last time wasn't your best; this is your chance to change their mind.`:`A new client: ${c[1]}, ${c[2]}. Fly well and they'll ask for you again.`, j.local?`A loop around the island and back. Keep it smooth.`:`They need to be on ${isl} today. Nothing fancy: on time, smooth, and a landing they won't spill their coffee on.`]; return L; });
+AFTER_RESULT.push(function regDone(st, job, f, res){ if(!job.regular || res.crash) return; const R=r8(); R.regSeen=R.regSeen||{}; R.regSeen[job.regular]=(R.regSeen[job.regular]||0)+1; if(res.grade==='A'||res.grade==='B') R.reg[job.regular]=(R.reg[job.regular]||0)+1; });
 
 /* ---- 3. recurrent checks (Expert only) ---- */
 function recurrentDue(st){ if(st.difficulty!=='expert') return []; st.r8rc=st.r8rc||{}; const ks=Object.keys(st.ratings||{}).filter(k=>st.ratings[k] && !['PPL','CO'].includes(k) && RATINGS[k]);   /* the airline certificate isn't a pilot rating: no recurrent check for it */ ks.forEach(k=>{ if(st.r8rc[k]==null) st.r8rc[k]=st.day; }); return ks.filter(k=>st.day-st.r8rc[k]>=180); }
@@ -14451,7 +14452,7 @@ if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function keepStoryAc(st,
 /* older saves: drop the "public reviews" the story cast left on story flights */
 (function(){ if(typeof migrate!=='function') return; const base=migrate; migrate=function(st){ const r=base.apply(this, arguments); try{ if(st && Array.isArray(st.reviews) && typeof CAST!=='undefined'){ const names=new Set(['mari','dez','castillo','hartwell','tico','reyes','medina','devries','vivienne','abe'].map(k=>CAST[k]&&CAST[k].n).filter(Boolean)); st.reviews=st.reviews.filter(v=>!names.has(v.who)); } }catch(_){} return r; }; })();
 /* "Sunday service" runs only show up at the weekend: the top bar shows the weekday */
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function sundayService(st, L){ if(!L) return L; let wd=0; try{ wd=dateOf(st.day).getUTCDay(); }catch(_){ return L; } if(wd===6||wd===0) return L; return L.filter(j=>j.arch!=='priest'); });
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function sundayService(st, L){ if(!L) return L; let wd=0; try{ wd=dateOf(st.day).getUTCDay(); }catch(_){ return L; } const weekend=(wd===6||wd===0); return L.filter(j=>weekend ? j.arch!=='school' : j.arch!=='priest'); });   /* and school trips only on school days */
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
