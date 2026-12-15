@@ -302,3 +302,4 @@ WHATS_NEW.unshift(['0.99.153','One switch for urgent dispatch calls in Settings,
 WHATS_NEW.unshift(['0.99.154','Grammar: your company takes delivery of "an Airbus", not "a Airbus".']);
 WHATS_NEW.unshift(['0.99.155','After the story, only real clean jobs count toward your clean reputation, not practice landings or checkrides.']);
 WHATS_NEW.unshift(['0.99.156','Cruise-ship crew changes land before the ship sails at six, no regatta in inland Santiago, and Kingston is one place instead of two.']);
+WHATS_NEW.unshift(['0.99.157','Runway data: Santo Domingo has one runway (17/35), Arthur\'s Town and Inagua each list their one runway once, and La Isabela and Las Américas count as the same city.']);
