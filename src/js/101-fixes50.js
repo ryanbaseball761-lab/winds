@@ -313,3 +313,4 @@ WHATS_NEW.unshift(['0.99.164','"Type Rated" counts every type you\'ve flown, and
 WHATS_NEW.unshift(['0.99.165','Company: the maintenance hangar discount covers breakdown repairs too, and used-aircraft listings no longer call an overpriced plane a bargain.']);
 WHATS_NEW.unshift(['0.99.166','Job briefs that fit: team charters bring their fans, the carnival band has no game, no 30 °C hoodie in London, and the eye surgeon\'s brief doesn\'t name a time you\'ve already missed.']);
 WHATS_NEW.unshift(['0.99.167','Rosa\'s pastries explain how they left Culebra (no bare airport codes in the story), and the island priest flies in daylight.']);
+WHATS_NEW.unshift(['0.99.168','Story text names places instead of bare airport codes ("Starts at Panama City (MPTO)", "depart and return to Guadeloupe (TFFR)").']);
