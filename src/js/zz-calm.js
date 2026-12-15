@@ -210,7 +210,7 @@ AFTER_RENDER.push(function phPopKeep(){ if(document.querySelector('.lic-overlay,
 AFTER_RENDER.push(function landToStory(){ const k=afterKeyNow(); if(!k || S.view!=='flight') return; const c=crime(S.st); c.afterSeen=c.afterSeen||{}; if(c.afterSeen[k] || S._landedTo===k) return;
   S._landedTo=k; setTimeout(()=>{ if(S.view==='flight'){ S.view='story'; S.storyTab='chapter'; S.keepScroll=false; render(); try{ scrollTo(0,0); }catch(_){} } }, 0); });
 AFTER_RENDER.push(function storyLanded(){ if(S.view!=='story') return; const st=S.st, L=st&&st.last; const k=afterKeyNow(); if(!k) return; const m=document.querySelector('main'); if(!m || m.querySelector('.landed')) return;
-  const c=crime(st); const seen=c.afterSeen&&c.afterSeen[k]; const g=L.res&&L.res.grade, pay=L.out&&L.out.pay; const where=placeName(L.job.to);
+  const c=crime(st); const seen=c.afterSeen&&c.afterSeen[k]; const g=L.res&&L.res.grade, pay=L.out&&(L.out.pay-((L.job.story==='CR4'&&st.jetPaid)?Math.min(st.jetPaid,L.out.pay):0));   /* The Offer: Castillo's training money isn't flight pay */ const where=placeName(L.job.to);
   const line=`<b>${esc(L.job.title)}</b> · landed at ${esc(where)}${g?` · Grade ${esc(g)}`:''}${pay?` · ${money(pay)}`:''}`;
   m.insertAdjacentHTML('afterbegin', seen ? `<section class="panel landed done"><span class="small">Last flight: ${line}</span><button class="btn sm ghost" data-act="landed-details">Flight details</button></section>`
     : `<section class="panel landed"><p class="label">You're on the ground</p><p style="margin:2px 0 12px">${line}</p><div class="row" style="gap:10px"><button class="btn primary" data-act="after-go">Continue the story ▶</button><button class="btn sm ghost" data-act="landed-details">Flight details</button></div></section>`);
