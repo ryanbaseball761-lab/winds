@@ -297,3 +297,4 @@ WHATS_NEW.unshift(['0.99.148','Only real passengers leave reviews now, and warni
 WHATS_NEW.unshift(['0.99.149','The forgotten-passport twist makes sense now (you fly the passenger back to get it), and after the story ends nobody signs as Caribe Cargo or sends network tips unless Caribe Cargo is still yours.']);
 WHATS_NEW.unshift(['0.99.150','Passenger requests fit the flight, one passenger is "your passenger" (not "your passengers"), and Sunday service runs only show up at the weekend.']);
 WHATS_NEW.unshift(['0.99.151','School trips run on school days only, and a client you\'ve already flown is a returning client, not a "new client" every time.']);
+WHATS_NEW.unshift(['0.99.152','Team charters "for the weekend" fly Thursday to Saturday.']);

@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.151';
+const TW_VERSION = '0.99.152';
 
 /* ---------- live map ---------- */
 
@@ -7101,6 +7101,7 @@ WHATS_NEW.unshift(['0.99.148','Only real passengers leave reviews now, and warni
 WHATS_NEW.unshift(['0.99.149','The forgotten-passport twist makes sense now (you fly the passenger back to get it), and after the story ends nobody signs as Caribe Cargo or sends network tips unless Caribe Cargo is still yours.']);
 WHATS_NEW.unshift(['0.99.150','Passenger requests fit the flight, one passenger is "your passenger" (not "your passengers"), and Sunday service runs only show up at the weekend.']);
 WHATS_NEW.unshift(['0.99.151','School trips run on school days only, and a client you\'ve already flown is a returning client, not a "new client" every time.']);
+WHATS_NEW.unshift(['0.99.152','Team charters "for the weekend" fly Thursday to Saturday.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -14452,7 +14453,7 @@ if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function keepStoryAc(st,
 /* older saves: drop the "public reviews" the story cast left on story flights */
 (function(){ if(typeof migrate!=='function') return; const base=migrate; migrate=function(st){ const r=base.apply(this, arguments); try{ if(st && Array.isArray(st.reviews) && typeof CAST!=='undefined'){ const names=new Set(['mari','dez','castillo','hartwell','tico','reyes','medina','devries','vivienne','abe'].map(k=>CAST[k]&&CAST[k].n).filter(Boolean)); st.reviews=st.reviews.filter(v=>!names.has(v.who)); } }catch(_){} return r; }; })();
 /* "Sunday service" runs only show up at the weekend: the top bar shows the weekday */
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function sundayService(st, L){ if(!L) return L; let wd=0; try{ wd=dateOf(st.day).getUTCDay(); }catch(_){ return L; } const weekend=(wd===6||wd===0); return L.filter(j=>weekend ? j.arch!=='school' : j.arch!=='priest'); });   /* and school trips only on school days */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function sundayService(st, L){ if(!L) return L; let wd=0; try{ wd=dateOf(st.day).getUTCDay(); }catch(_){ return L; } const weekend=(wd===6||wd===0); const preWeekend=(wd===4||wd===5||wd===6); return L.filter(j=>(weekend ? j.arch!=='school' : j.arch!=='priest') && (j.arch!=='team' || preWeekend)); });   /* team charters fly in "for the weekend": Thursday to Saturday */   /* and school trips only on school days */
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
