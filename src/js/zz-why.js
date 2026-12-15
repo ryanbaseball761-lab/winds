@@ -565,3 +565,26 @@ document.head.insertAdjacentHTML('beforeend', `<style>main .landed:not(.done):no
 main .landed:not(.done):not(#q) .label{font-size:13px;letter-spacing:.12em;text-transform:uppercase}
 main .landed:not(.done):not(#q) p:not(.label){font-size:18px;margin:8px 0 22px!important}
 main .landed:not(.done):not(#q) .row{justify-content:center}</style>`);
+/* ===================== 1.0 SCOPE: features taken out of the release (the code stays, switched off) =====================
+   Spanish menus (half-translated), The Market (no server), premium AI voices (needed the player's own OpenAI key),
+   and businesses & investments (dive shop, beach bar, hangar, maintenance contract, booking office, flight school,
+   buying out Castillo). Housing and safehouses stay. A save that already owns any of these keeps it and can still sell it. */
+const CUT_10 = { spanish:true, market:true, voices:true, invest:true };
+/* Spanish */
+try{ if(CUT_10.spanish){ langES=function(){ return false; }; try{ if(localStorage.getItem('tw.lang')==='es'){ localStorage.removeItem('tw.lang'); document.documentElement.lang='en'; } }catch(_){}
+  AFTER_RENDER.push(function noLangRow(){ document.querySelectorAll('.lang-row').forEach(e=>e.remove()); }); } }catch(_){}
+/* The Market */
+try{ if(CUT_10.market){ mktBase=function(){ return ''; }; for(const g of NAV5){ if(g.tabs) g.tabs=g.tabs.filter(t=>t[0]!=='market'); }
+  AFTER_RENDER.push(function noMarketWords(){ document.querySelectorAll('.watch-row p').forEach(p=>{ if(/The Market/.test(p.textContent)) p.textContent=p.textContent.replace(/ in The Market or the landing league/,' in the landing league'); }); }); } }catch(_){}
+/* premium AI voices: Windows voices only */
+try{ if(CUT_10.voices){ Object.defineProperty(PV,'on',{configurable:true, get(){ return false; }, set(_){} }); premiumVoiceHTML=function(){ return ''; }; } }catch(_){}
+/* businesses & investments */
+try{ if(CUT_10.invest){
+  const ownedInv=()=>{ try{ const R=r4(); return Object.keys(R.inv||{}).filter(k=>R.inv[k]); }catch(_){ return []; } };
+  const baseInv=investHTML; investHTML=function(st){ return ownedInv().length ? baseInv.apply(this, arguments) : ''; };
+  if(typeof UNLOCK_TEXT!=='undefined' && UNLOCK_TEXT.props) UNLOCK_TEXT.props=function(){ return null; };
+  for(const id of ['r4_invest']){ const i=ACH.findIndex(a=>a.id===id); if(i>=0) ACH.splice(i,1); }
+  AFTER_RENDER.push(function noBusinesses(){ if(S.view!=='money') return; const rows=[...document.querySelectorAll('tr.w-biz:not(.w-pgroup)')]; rows.forEach(r=>{ if(!r.querySelector('.chip.good')) r.remove(); });
+    if(!document.querySelector('tr.w-biz:not(.w-pgroup)')) document.querySelectorAll('tr.w-pgroup.w-biz').forEach(r=>r.remove());
+    document.querySelectorAll('.r4-tour li, .tw-sheet li').forEach(li=>{ if(/The investments further down this page lower them\./.test(li.innerHTML)) li.innerHTML=li.innerHTML.replace(/ The investments further down this page lower them\./,''); }); });
+} }catch(_){}

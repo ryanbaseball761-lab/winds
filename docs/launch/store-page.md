@@ -39,7 +39,6 @@ flightsim.to only allows free uploads. A demo is fine as long as the page doesn'
 - Microsoft Flight Simulator 2024 (MSFS 2020 also works) on Windows.
 - The Calm Hands desktop app and its MSFS bridge (included).
 - Aircraft: the story uses the default Cessna 172, Cirrus Vision Jet, Citation CJ4, Boeing 737 MAX and Boeing 747-8F. Side jobs use any of 26 supported aircraft you own.
-- Optional: an OpenAI key for premium character voices (Windows voices work without it).
 
 ## FAQ
 **Do I need to fly every chapter by hand?** Yes. That's the point. There's a practice mode and a Casual difficulty if you want it gentler.

@@ -2,8 +2,8 @@
 // cutscenes, repeated toasts, broken text, overflow and script errors. Usage: node tests/playthrough.js [choice index]  (W=400 for phone)
 // Plays a fresh career through the whole story using only clicks, logging every cutscene and problem.
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:+(process.env.W||1300),height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n').slice(1,3).join(' ')));
-await p.goto('file://'+process.cwd()+'/index.html');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(1500);
-const log=await p.evaluate(async(PICK)=>{ const W=ms=>new Promise(r=>setTimeout(r,ms)); const L=[]; const cuts=[]; const seenToasts={};
+await p.goto('file://'+process.cwd()+'/index.html');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(1500);await p.evaluate(v=>{ window.__PREFER=v; }, process.env.PREFER||'');
+const log=await p.evaluate(async(PICK)=>{ const W=ms=>new Promise(r=>setTimeout(r,ms)); const __pick=arr=>{ const re=window.__PREFER?new RegExp(window.__PREFER,'i'):null; const i=re?[...arr].findIndex(x=>re.test(x.innerText)):-1; return arr[i>=0?i:PICK%arr.length]; }; const L=[]; const cuts=[]; const seenToasts={};
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{ if(n.classList&&n.classList.contains('cut')) cuts.push({t:Date.now(), sig:(n.dataset.sig||'').slice(0,70), view:S.view, stacked:document.querySelectorAll('.cut').length}); }))).observe(document.body,{childList:true});
   const calls=[]; const _c=window.cutscene; window.cutscene=function(o){ calls.push({sig:cutSig(o.shots).slice(0,60), shown:false, view:S.view, t:Date.now()}); const before=document.querySelectorAll('.cut').length; const r=_c.apply(this,arguments); if(document.querySelectorAll('.cut').length>before) calls[calls.length-1].shown=true; return r; };
   const _t=window.toast; window.toast=function(m){ seenToasts[m]=(seenToasts[m]||0)+1; return _t.apply(this,arguments); };
@@ -14,7 +14,7 @@ const log=await p.evaluate(async(PICK)=>{ const W=ms=>new Promise(r=>setTimeout(
   const clickCuts=async()=>{ for(let k=0;k<400;k++){ const c=document.querySelector('.cut'); if(!c) { await W(700); if(!document.querySelector('.cut')) return; continue; } await W(760);
       const stg=c.querySelector('.cut-stage'); const tx=c.querySelector('.cut-text'); if(tx && stg.querySelector('.cut-text:not(.cut-q)')){ c.click(); await W(760); }
       const line=(stg.innerText||'').replace(/\s+/g,' ').trim(); if(line && line!==lastLine){ T.push('CUT '+cur()+' | '+line.slice(0,600)); lastLine=line; }
-      const o=c.querySelectorAll('.cut-opt:not([disabled])'); if(o.length){ T.push('  PICK '+o[PICK%o.length].innerText.replace(/\s+/g,' ')); o[PICK%o.length].click(); await W(60); continue; } c.click(); await W(40); } };
+      const o=c.querySelectorAll('.cut-opt:not([disabled])'); if(o.length){ T.push('  PICK '+__pick(o).innerText.replace(/\s+/g,' ')); __pick(o).click(); await W(60); continue; } c.click(); await W(40); } };
   const snap=(w)=>{ const m=q('main'); T.push('PAGE '+w+' '+cur()+' view='+S.view+' | '+((m&&m.innerText)||'').replace(/\s+/g,' ').slice(0,700)); };
   const q=s=>document.querySelector(s);
   // start screen
@@ -31,7 +31,7 @@ const log=await p.evaluate(async(PICK)=>{ const W=ms=>new Promise(r=>setTimeout(
     await clickCuts();
     if(st.active){ S.view='flight'; render(); await W(100); const sk=q('[data-act="test-skip"]'); if(!sk){ L.push('no skip button at '+st.active.job.title+' started='+!!st.active.started); const sf=q('[data-act="start-flight"],[data-act="start"]'); if(sf){ sf.click(); await W(200); continue; } break; } sk.click(); await W(400); await clickCuts();
       snap('after-flight'); const ag=q('[data-act="after-go"]'); if(ag){ ag.click(); await W(500); await clickCuts(); snap('after-scene'); }
-      const ch=document.querySelectorAll('.choice [data-act="crime-choose"]'); if(ch.length){ T.push('  RESULT-PAGE CHOICE: '+[...ch].map(x=>x.innerText.replace(/\s+/g,' ')).join(' / ')); ch[PICK%ch.length].click(); await W(300); await clickCuts(); }
+      const ch=document.querySelectorAll('.choice [data-act="crime-choose"]'); if(ch.length){ T.push('  RESULT-PAGE CHOICE: '+[...ch].map(x=>x.innerText.replace(/\s+/g,' ')).join(' / ')); __pick(ch).click(); await W(300); await clickCuts(); }
       continue; }
     // not in a flight: use the main button of the story
     S.view='story'; render(); await W(100); snap('story');

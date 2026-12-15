@@ -334,3 +334,4 @@ WHATS_NEW.unshift(['0.99.185','Water landing spots go by their own names (Lac Ba
 WHATS_NEW.unshift(['0.99.186','The King Air 350 and DC-3 now need a type rating, as they do in real life (both are over 12,500 lb). Careers that already fly them keep flying them.']);
 WHATS_NEW.unshift(['0.99.187','Butter Cup rivals fly for invented airlines instead of real ones.']);
 WHATS_NEW.unshift(['0.99.188','A cleaner first screen and landing card, and the title screen no longer says "Free beta".']);
+WHATS_NEW.unshift(['0.99.189','Trimmed for 1.0: the Spanish menus, the multiplayer Market, premium AI voices and businesses & investments are switched off. Housing and safehouses stay.']);

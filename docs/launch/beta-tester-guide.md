@@ -33,5 +33,4 @@ Thanks for testing. This guide takes about five minutes to read.
 ## Known issues
 - MSFS can't be changed by add-ons for weather, so briefings follow MSFS live weather instead of the other way round.
 - The in-sim toolbar panel is coming in a later beta.
-- Premium voices need your own OpenAI key; without one, Windows voices are used.
 - The Seaplane Rating still exists for side jobs, but the main story never lands on water.
