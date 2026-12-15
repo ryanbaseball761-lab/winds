@@ -3094,7 +3094,7 @@ function flightCardBase(st){
   g.fillStyle='#fff'; g.font=`600 76px ${mono}`; g.fillText(job.from,76,232); const wF=g.measureText(job.from).width;
   g.fillStyle='#ff9470'; g.font=`700 44px ${body}`; g.fillText('→',76+wF+22,222);
   g.fillStyle='#fff'; g.font=`600 76px ${mono}`; g.fillText(job.local?job.from:to,76+wF+86,232);
-  g.fillStyle='rgba(255,255,255,.7)'; g.font=`500 19px ${body}`; g.fillText(`${placeName(job.from)} to ${placeName(to)}`.slice(0,52),78,266);
+  g.fillStyle='rgba(255,255,255,.7)'; g.font=`500 19px ${body}`; g.fillText(job.local?`A local flight around ${placeName(job.from)}`:`${placeName(job.from)} to ${placeName(to)}`,78,266);
   g.fillStyle='#fff'; g.font=`700 30px ${disp}`; wrapText(g, job.title, 76, 322, 590, 36, 2);
   // stats
   const fpm = f && f.verified ? `${f.simFpm} fpm` : f && f.landing==='crash' ? 'crash' : (()=>{ const L=f&&LANDING[f.landing]; const m=L&&/\(([^)]*)\)/.exec(L.n); return m ? m[1].replace(/^under /,'< ').replace(/^(\d+) fpm or more$/,'$1+ fpm') : '—'; })();   /* the same bands as the Pilot page, for this difficulty */
@@ -3102,7 +3102,7 @@ function flightCardBase(st){
   stats.forEach((s,i)=>{ const x=76+i*155, y=430; g.fillStyle='rgba(255,255,255,.08)'; roundRect(g,x,y,140,86,14); g.fill();
     g.fillStyle='rgba(255,255,255,.6)'; g.font=`700 12px ${body}`; g.fillText(s[0].toUpperCase(),x+14,y+28);
     g.fillStyle='#fff'; g.font=`600 ${s[1].length>9?18:22}px ${mono}`; g.fillText(s[1],x+14,y+62); });
-  g.fillStyle='rgba(255,255,255,.75)'; g.font=`500 17px ${body}`; g.fillText(`${st.pilot.name} · ${AC[job.ac].n} · ${dateTxt(st.day)}`.slice(0,64),76,560);
+  g.fillStyle='rgba(255,255,255,.75)'; g.font=`500 17px ${body}`; { const tail=` · ${AC[job.ac].n} · ${dateTxt(st.day)}`; let nm=String(st.pilot.name||''); while(nm.length>1 && g.measureText(nm+tail).width>590) nm=nm.slice(0,-1); if(nm!==String(st.pilot.name||'')) nm=nm.replace(/\s+$/,'')+'…'; g.fillText(nm+tail,76,560); }   /* shorten the name, never the date */
   // grade ring
   const cx=960, cy=190, r=110; g.lineWidth=18; g.strokeStyle='rgba(255,255,255,.18)'; g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.stroke();
   const gc={A:'#43d17f',B:'#43b8ad',C:'#f2b14a',D:'#ff7a55',F:'#ff5b4b'}[res.grade]||'#fff';
@@ -3737,7 +3737,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.135';
+const TW_VERSION = '0.99.136';
 
 /* ---------- live map ---------- */
 
@@ -7075,6 +7075,7 @@ WHATS_NEW.unshift(['0.99.132','When the feds are watching (Heat 80+), the result
 WHATS_NEW.unshift(['0.99.133','Castillo\'s deadlines restart properly once a blocked chapter opens up again, instead of giving you a single day.']);
 WHATS_NEW.unshift(['0.99.134','Owning both the hangar office and the charter desk gives the reputation each one promises, and the St. Martin carnival is called a season (it runs about three weeks).']);
 WHATS_NEW.unshift(['0.99.135','Share cards: long pilot names fit on the profile card, and the landing card uses the same touchdown bands as the Pilot page.']);
+WHATS_NEW.unshift(['0.99.136','Share cards: a long pilot name no longer pushes the date off the landing card, local flights say so, and side-story chapter cards name the story instead of a blank chapter number.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -10208,7 +10209,7 @@ function drawChapterCard(st){ const L=st.last, j=L.job, o=L.out; const cv=docume
   g.fillStyle='#0a0c0e'; g.fillRect(0,0,1200,630); g.strokeStyle='#f0a53a'; g.lineWidth=4; g.beginPath(); g.moveTo(0,2); g.lineTo(1200,2); g.stroke();
   for(let i=0;i<9000;i++){ g.fillStyle=`rgba(255,255,255,${Math.random()*0.03})`; g.fillRect(Math.random()*1200,Math.random()*630,1,1); }
   const m=STORY.find(x=>x.id===j.story)||{}; const n=mainChapters().findIndex(x=>x.id===j.story)+1;
-  g.fillStyle='#8f989f'; g.font='500 26px "IBM Plex Sans",sans-serif'; g.fillText(`Calm Hands · Chapter ${n||''}`, 60, 90);
+  g.fillStyle='#8f989f'; g.font='500 26px "IBM Plex Sans",sans-serif'; g.fillText(n ? `Calm Hands · Chapter ${n}` : `Calm Hands · ${m.arc?m.arc+' · side story':'Side story'}`, 60, 90);   /* side chapters (the Starling) have no main-story number */
   g.fillStyle='#e8eaec'; g.font='600 84px "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif'; g.fillText(m.title||j.title, 60, 190);
   g.fillStyle='#f0a53a'; g.font='500 40px "IBM Plex Mono",monospace'; g.fillText(`${j.from} → ${j.local?j.from:j.to}`, 60, 260);
   g.fillStyle='#e8eaec'; g.font='600 150px "IBM Plex Sans Condensed",sans-serif'; g.fillText(o.grade||L.res.grade||'', 1000, 220);

@@ -17,7 +17,7 @@ function flightCardBase(st){
   g.fillStyle='#fff'; g.font=`600 76px ${mono}`; g.fillText(job.from,76,232); const wF=g.measureText(job.from).width;
   g.fillStyle='#ff9470'; g.font=`700 44px ${body}`; g.fillText('→',76+wF+22,222);
   g.fillStyle='#fff'; g.font=`600 76px ${mono}`; g.fillText(job.local?job.from:to,76+wF+86,232);
-  g.fillStyle='rgba(255,255,255,.7)'; g.font=`500 19px ${body}`; g.fillText(`${placeName(job.from)} to ${placeName(to)}`.slice(0,52),78,266);
+  g.fillStyle='rgba(255,255,255,.7)'; g.font=`500 19px ${body}`; g.fillText(job.local?`A local flight around ${placeName(job.from)}`:`${placeName(job.from)} to ${placeName(to)}`,78,266);
   g.fillStyle='#fff'; g.font=`700 30px ${disp}`; wrapText(g, job.title, 76, 322, 590, 36, 2);
   // stats
   const fpm = f && f.verified ? `${f.simFpm} fpm` : f && f.landing==='crash' ? 'crash' : (()=>{ const L=f&&LANDING[f.landing]; const m=L&&/\(([^)]*)\)/.exec(L.n); return m ? m[1].replace(/^under /,'< ').replace(/^(\d+) fpm or more$/,'$1+ fpm') : '—'; })();   /* the same bands as the Pilot page, for this difficulty */
@@ -25,7 +25,7 @@ function flightCardBase(st){
   stats.forEach((s,i)=>{ const x=76+i*155, y=430; g.fillStyle='rgba(255,255,255,.08)'; roundRect(g,x,y,140,86,14); g.fill();
     g.fillStyle='rgba(255,255,255,.6)'; g.font=`700 12px ${body}`; g.fillText(s[0].toUpperCase(),x+14,y+28);
     g.fillStyle='#fff'; g.font=`600 ${s[1].length>9?18:22}px ${mono}`; g.fillText(s[1],x+14,y+62); });
-  g.fillStyle='rgba(255,255,255,.75)'; g.font=`500 17px ${body}`; g.fillText(`${st.pilot.name} · ${AC[job.ac].n} · ${dateTxt(st.day)}`.slice(0,64),76,560);
+  g.fillStyle='rgba(255,255,255,.75)'; g.font=`500 17px ${body}`; { const tail=` · ${AC[job.ac].n} · ${dateTxt(st.day)}`; let nm=String(st.pilot.name||''); while(nm.length>1 && g.measureText(nm+tail).width>590) nm=nm.slice(0,-1); if(nm!==String(st.pilot.name||'')) nm=nm.replace(/\s+$/,'')+'…'; g.fillText(nm+tail,76,560); }   /* shorten the name, never the date */
   // grade ring
   const cx=960, cy=190, r=110; g.lineWidth=18; g.strokeStyle='rgba(255,255,255,.18)'; g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.stroke();
   const gc={A:'#43d17f',B:'#43b8ad',C:'#f2b14a',D:'#ff7a55',F:'#ff5b4b'}[res.grade]||'#fff';

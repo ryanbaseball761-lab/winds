@@ -281,3 +281,4 @@ WHATS_NEW.unshift(['0.99.132','When the feds are watching (Heat 80+), the result
 WHATS_NEW.unshift(['0.99.133','Castillo\'s deadlines restart properly once a blocked chapter opens up again, instead of giving you a single day.']);
 WHATS_NEW.unshift(['0.99.134','Owning both the hangar office and the charter desk gives the reputation each one promises, and the St. Martin carnival is called a season (it runs about three weeks).']);
 WHATS_NEW.unshift(['0.99.135','Share cards: long pilot names fit on the profile card, and the landing card uses the same touchdown bands as the Pilot page.']);
+WHATS_NEW.unshift(['0.99.136','Share cards: a long pilot name no longer pushes the date off the landing card, local flights say so, and side-story chapter cards name the story instead of a blank chapter number.']);
