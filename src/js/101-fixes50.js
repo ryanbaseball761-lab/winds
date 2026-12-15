@@ -275,3 +275,4 @@ WHATS_NEW.unshift(['0.99.126','Expert recurrent checks work as the Pilot page sa
 WHATS_NEW.unshift(['0.99.127','A hard landing in your own plane reports one number, not two different ones; wear and tear only comes up when it\'s time for a repair.']);
 WHATS_NEW.unshift(['0.99.128','Island perks pay up to 10% as promised, and a sign-off after a failed checkride names the examiner who actually signed it.']);
 WHATS_NEW.unshift(['0.99.129','If you ride as a passenger into a region your licenses don\'t cover yet, the board there only offers flights back into your own regions.']);
+WHATS_NEW.unshift(['0.99.130','Place names read naturally in the journal, alerts and orders (no more "Puerto Rico (San Juan)"), and a customs bust after a diversion names the airport you actually landed at.']);

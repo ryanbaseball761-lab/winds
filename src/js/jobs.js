@@ -40,7 +40,7 @@ const GEN_JOB_STEPS = [
       const tgt=Math.max(25, 40*a.cruise/60); const to=pickDest(st, st.loc, acId, {id:'checkout'}, tgt); if(!to || distNm(AP[st.loc],AP[to])>Math.max(250, tgt*2)) continue;
       const dep=Math.round((st.clock+ri(30,150))/5)*5; const job={ id:uid(), kind:'gen', arch:'checkout', label:'Type checkout · with Mari', cat:'pax', from:st.loc, to, local:false, tourNm:0, ac:acId, pax:1, cargo:20, dep, wx:genWx(st,to,null,dep), checkout:true, company:false };
       const p=plan(job); if(p.over>0 || !p.range) continue;
-      job.title=`Checkout: ${a.n}`; job.client=CAST.mari.n; job.paras=[`A dealer has lent Coral Wing a ${a.n} for the season, and Mari wants you checked out in it before the busy months. Your license doesn't cover it on your own yet, so she'll ride in the right seat as your instructor. Fly it to ${AP[to].isl} to her standards, and she'll sign your logbook.`, CHECKOUT_TXT[a.cls]];
+      job.title=`Checkout: ${a.n}`; job.client=CAST.mari.n; job.paras=[`A dealer has lent Coral Wing a ${a.n} for the season, and Mari wants you checked out in it before the busy months. Your license doesn't cover it on your own yet, so she'll ride in the right seat as your instructor. Fly it to ${placeName(to)} to her standards, and she'll sign your logbook.`, CHECKOUT_TXT[a.cls]];
       job.pay=Math.round(payFor(st,job)*0.45/10)*10; job.est=p.est; L.push(job); n++; pool.splice(pool.indexOf(acId),1); } },
   /* cabin requests were removed from the game. These two random draws are kept so the same save still
      produces the same job list; remove them together with the next change to job generation. */
@@ -60,7 +60,7 @@ const GEN_JOB_STEPS = [
   /* network runs: rank pay, night drops at closed strips, low-level runs, hot airports */
   function networkVariety(st, L){ const c=crime(st); if(!c.on) return; c.hot=c.hot||{};
     L.forEach(j=>{ if(!j.network) return; j.pay=Math.round(j.pay*rankMul(c)/10)*10;
-      if(Math.random()<0.4){ const strips=DROP_STRIPS.filter(k=>AP[k] && k!==st.loc && apOk(st,k,j.ac) && distNm(AP[st.loc],AP[k])<Math.min(400,(AC[j.ac].range||500)*0.6)); if(strips.length){ const k=pick(strips); j.to=k; j.drop=true; j.dep=Math.max(j.dep, 1260); j.title=`Night drop at ${AP[k].isl}`; j.pay=Math.round(j.pay*1.3*(c.power>=28?1.15:1)/10)*10; j.paras=[`${/Intl|International|Airport/.test(AP[k].n)?AP[k].n:'The strip at '+AP[k].n} closes at sunset. Tonight it's open for you: two trucks, headlights on, engines running. Land, unload, leave.`]; try{ j.est=plan(j).est; }catch(_){} } }
+      if(Math.random()<0.4){ const strips=DROP_STRIPS.filter(k=>AP[k] && k!==st.loc && apOk(st,k,j.ac) && distNm(AP[st.loc],AP[k])<Math.min(400,(AC[j.ac].range||500)*0.6)); if(strips.length){ const k=pick(strips); j.to=k; j.drop=true; j.dep=Math.max(j.dep, 1260); j.title=`Night drop at ${placeName(k)}`; j.pay=Math.round(j.pay*1.3*(c.power>=28?1.15:1)/10)*10; j.paras=[`${/Intl|International|Airport/.test(AP[k].n)?AP[k].n:'The strip at '+AP[k].n} closes at sunset. Tonight it's open for you: two trucks, headlights on, engines running. Land, unload, leave.`]; try{ j.est=plan(j).est; }catch(_){} } }
       if(Math.random()<0.35){ j.lowLevel=true; }   // the "Low level" tag on the row says it; the title stays clean
       if(c.hot[j.to]){ j.hot=true; j.pay=Math.round(j.pay*1.2/10)*10; } }); },
   /* crew, the private strip and New Game+ raise network pay */
@@ -148,7 +148,7 @@ function spawnUrgent(force){
     const isl=AP[job.to].isl.replace(/\s*\(.*\)/,'');
     job.pay = Math.round(job.pay*2/10)*10; job.urgent=true; job.realtime=true; job.title=r.t.replace('{to}',isl); job.label='Urgent dispatch'; job.paras=[r.d.replace(/\{to\}/g,isl), ...(job.paras||[]).slice(0,1)];
     st.urgent = {job, expires: Date.now()+URG_ACCEPT_MIN*60000}; save(); notifyUrgent(job); render();
-    try{ takeover({kind:'urgent', kicker:'Urgent flight · 2× pay', title:job.title, text:`${AP[job.from].isl} to ${AP[job.to].isl}. Accept within 5 minutes; wheels up within 15.`, btn:'Show me', ms:7000}); }catch(_){}
+    try{ takeover({kind:'urgent', kicker:'Urgent flight · 2× pay', title:job.title, text:`${placeName(job.from)} to ${placeName(job.to)}. Accept within 5 minutes; wheels up within 15.`, btn:'Show me', ms:7000}); }catch(_){}
     return job; }
   return null;
 }

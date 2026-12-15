@@ -2321,7 +2321,7 @@ document.addEventListener('click', e=>{
     case 'map-zoom': S.mapZoom=b.dataset.z; S.keepScroll=true; render(); return;
     case 'accept': { const job = st.jobs.find(j=>j.id===b.dataset.id); if(!job) return; st.jobs = st.jobs.filter(j=>j.id!==job.id); st.followups=(st.followups||[]).filter(x=>x.id!==job.id); st.active={job, accepted:Date.now()}; save(); S.debrief=false; S.showResult=false; go('flight'); return; }
     case 'accept-story': { const m = STORY.find(x=>x.id===b.dataset.id); const sel = document.querySelector(`[data-story-ac="${m.id}"]`); const acs = storyAircraft(st,m); const acId = sel?sel.value:acs[0]; if(!acId) return; st.active={job:storyJob(st,m,acId), accepted:Date.now()}; save(); S.showResult=false; go('flight'); return; }
-    case 'deadhead': { const to=b.dataset.to; if(!to||!AP[to]) return; const d=deadheadCost(st,to); if(st.cash<d.cost) return; txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${AP[to].isl}`, `Rode in the back of ${longestRwy(AP[to])>=5000&&!AP[to].water?'an airliner':'a commuter plane'} to ${AP[to].n}. ${d.cost?money(d.cost)+' for the ticket and a window seat.':(typeof castGone==='function'&&castGone(st,'mari')?'The company paid for the ticket.':'Coral Wing paid for the ticket.')}`, [], 'travel'); save(); toast(`You're now at ${to}.`); render(); window.scrollTo(0,0); return; }
+    case 'deadhead': { const to=b.dataset.to; if(!to||!AP[to]) return; const d=deadheadCost(st,to); if(st.cash<d.cost) return; txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${placeName(to)}`, `Rode in the back of ${longestRwy(AP[to])>=5000&&!AP[to].water?'an airliner':'a commuter plane'} to ${AP[to].n}. ${d.cost?money(d.cost)+' for the ticket and a window seat.':(typeof castGone==='function'&&castGone(st,'mari')?'The company paid for the ticket.':'Coral Wing paid for the ticket.')}`, [], 'travel'); save(); toast(`You're now at ${to}.`); render(); window.scrollTo(0,0); return; }
     case 'rest': { const net = rest(st); save(); toast(net!=null ? `New day. Company net yesterday: ${money(net)}` : `New day. Fresh jobs are posted.`); render(); window.scrollTo(0,0); return; }
     case 'start': st.active.started = Date.now(); save(); S.keepScroll=true; render(); simArm(); return;
     case 'open': S.confirm='open'; S.keepScroll=true; render(); return;
@@ -3737,7 +3737,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.129';
+const TW_VERSION = '0.99.130';
 
 /* ---------- live map ---------- */
 
@@ -4333,7 +4333,7 @@ function scenarioPlan(a){
     const o=divertOptions(job,pos,job.scen==='pax_medical'?70:40).filter(x=> job.scen!=='pax_medical' || x.rw>=5000);
     const best=o[0]; const goDest = !best || toDest <= best.d + 5;
     if(goDest) return Object.assign(base,{sim: job.scen==='pax_medical' ? `${job.local?job.from:job.to} is still your closest hospital. Continue there: declare PAN-PAN, ask for priority and an ambulance to meet you.` : job.scen==='electrical' ? `Your destination is the nearest suitable airport. Shed electrical load and continue to ${job.local?job.from:job.to}.` : `Reduce power to about 65% and continue to ${job.local?job.from:job.to}, the nearest suitable airport. Declare PAN-PAN.`});
-    return Object.assign(base,{sim: job.scen==='pax_medical' ? `Divert to ${AP[best.k].n} (${best.k}) on ${AP[best.k].isl}, ${Number(Math.round(best.d)).toLocaleString()} nm away: it has the nearest hospital. Declare PAN-PAN and ask for an ambulance.` : `Divert to ${AP[best.k].n} (${best.k}), ${Number(Math.round(best.d)).toLocaleString()} nm away. ${job.scen==='electrical'?'Shed electrical load first.':'Reduce power to about 65% and declare PAN-PAN.'}`, target:best.k, divert:true}); }
+    return Object.assign(base,{sim: job.scen==='pax_medical' ? `Divert to ${AP[best.k].n} (${best.k}) in ${placeName(best.k)}, ${Number(Math.round(best.d)).toLocaleString()} nm away: it has the nearest hospital. Declare PAN-PAN and ask for an ambulance.` : `Divert to ${AP[best.k].n} (${best.k}), ${Number(Math.round(best.d)).toLocaleString()} nm away. ${job.scen==='electrical'?'Shed electrical load first.':'Reduce power to about 65% and declare PAN-PAN.'}`, target:best.k, divert:true}); }
   if(job.scen==='runway_closed'){ const o=divertOptions(job,pos,60); return Object.assign(base,{sim:`Hold near ${job.to} for about 20 minutes if fuel allows.${o[0]?` If not, your alternate is ${AP[o[0].k].n} (${o[0].k}), ${Number(Math.round(o[0].d)).toLocaleString()} nm away.`:''}`, alt:o[0]?o[0].k:null}); }
   return base;
 }
@@ -4921,7 +4921,7 @@ function chapterAction(st, m, availSet, small){
 
 /* deadhead to the start airport and open the chapter in one tap */
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="story-go"]'); if(!b||!S.st) return; e.stopImmediatePropagation(); const st=S.st; const m=STORY.find(x=>x.id===b.dataset.id); if(!m || st.active) return;
-  const to=m.from; if(st.loc!==to){ const d=deadheadCost(st,to); if(st.cash<d.cost){ toast(`You need ${money(d.cost)} for the ticket to ${to}.`); return; } txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${AP[to].isl}`, `Rode in the back of ${longestRwy(AP[to])>=5000&&!AP[to].water?'an airliner':'a commuter plane'} to ${AP[to].n} for "${m.title}".`, [], 'travel'); }
+  const to=m.from; if(st.loc!==to){ const d=deadheadCost(st,to); if(st.cash<d.cost){ toast(`You need ${money(d.cost)} for the ticket to ${to}.`); return; } txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${placeName(to)}`, `Rode in the back of ${longestRwy(AP[to])>=5000&&!AP[to].water?'an airliner':'a commuter plane'} to ${AP[to].n} for "${m.title}".`, [], 'travel'); }
   const acs=storyAircraft(st,m); if(!acs.length){ save(); toast(`You're at ${to}, but none of the aircraft for this chapter are in your Hangar.`); render(); return; }
   st.active={job:storyJob(st,m,acs[0]), accepted:Date.now()}; save(); S.showResult=false; go('flight'); toast(`You're at ${to}. "${m.title}" is ready.`); }, true);
 /* a failed checkride shouldn't stop the story */
@@ -7069,6 +7069,7 @@ WHATS_NEW.unshift(['0.99.126','Expert recurrent checks work as the Pilot page sa
 WHATS_NEW.unshift(['0.99.127','A hard landing in your own plane reports one number, not two different ones; wear and tear only comes up when it\'s time for a repair.']);
 WHATS_NEW.unshift(['0.99.128','Island perks pay up to 10% as promised, and a sign-off after a failed checkride names the examiner who actually signed it.']);
 WHATS_NEW.unshift(['0.99.129','If you ride as a passenger into a region your licenses don\'t cover yet, the board there only offers flights back into your own regions.']);
+WHATS_NEW.unshift(['0.99.130','Place names read naturally in the journal, alerts and orders (no more "Puerto Rico (San Juan)"), and a customs bust after a diversion names the airport you actually landed at.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7332,7 +7333,7 @@ const AFTER_RESULT = [
     if(job.network){ crBump(c,'heat',c.ng?18:12); crBump(c,'power',1); }   // (a network run is also a 'gen' job, so the −2 above already ran: net +5)
     const _lt=f.landedAt||job.to; const _intl=!(AP[job.from]&&AP[_lt]) || ZONE(AP[job.from].c)!==ZONE(AP[_lt].c);
     if((job.network || (job.kind==='story' && typeof CRIME_IDS!=='undefined' && CRIME_IDS.has(job.story))) && o && _intl){
-      if(c.heat>=90){ const law=Math.max(50000, Math.round(st.cash*0.12/1000)*1000); txn(st,-law,'Payoffs',`Lawyers, ${_lt}`); crBump(c,'power',-10); c.heat=50; o.notes.push(`BUSTED at ${_lt}. Customs found the hidden compartment. The network's lawyers got you out for ${money(law)}. Power −10, Heat down to 50.`); try{ setTimeout(()=>takeover({kind:'orders',kicker:'Busted',title:`Customs at ${placeName(job.to)}`,text:`They found the hidden compartment. The network's lawyers got you out, for ${money(law)}.`,ms:9000}),600); }catch(_){} }
+      if(c.heat>=90){ const law=Math.max(50000, Math.round(st.cash*0.12/1000)*1000); txn(st,-law,'Payoffs',`Lawyers, ${_lt}`); crBump(c,'power',-10); c.heat=50; o.notes.push(`BUSTED at ${_lt}. Customs found the hidden compartment. The network's lawyers got you out for ${money(law)}. Power −10, Heat down to 50.`); try{ setTimeout(()=>takeover({kind:'orders',kicker:'Busted',title:`Customs at ${placeName(_lt)}`,text:`They found the hidden compartment. The network's lawyers got you out, for ${money(law)}.`,ms:9000}),600); }catch(_){} }
       else if((job.network && typeof invNow==='function' && invNow(st) && invNow(st).ap===(f.landedAt||job.to)) || (c.heat>=customsFloor(c)+nightEdge(job) && Math.random() < Math.min(0.75, Math.max(0.15, (c.heat-(customsFloor(c)+nightEdge(job)-10))/45)))){   /* an airport under investigation always searches */ if(res.grade==='A' || (res.grade==='B' && c.heat<75)){ o.notes.push(`Customs came out to the plane, but a clean landing and calm answers got you waved through. Heat −5.`); crBump(c,'heat',-5); }
         else { const cost=Math.max(Math.round(c.heat*60/10)*10, Math.round(st.cash*0.03/100)*100); txn(st,-cost,'Payoffs',`Customs at ${_lt}`); crBump(c,'heat',-15);
           // a searched network run loses its load: the run's pay goes back to the network
@@ -7566,7 +7567,7 @@ const GEN_JOB_STEPS = [
       const tgt=Math.max(25, 40*a.cruise/60); const to=pickDest(st, st.loc, acId, {id:'checkout'}, tgt); if(!to || distNm(AP[st.loc],AP[to])>Math.max(250, tgt*2)) continue;
       const dep=Math.round((st.clock+ri(30,150))/5)*5; const job={ id:uid(), kind:'gen', arch:'checkout', label:'Type checkout · with Mari', cat:'pax', from:st.loc, to, local:false, tourNm:0, ac:acId, pax:1, cargo:20, dep, wx:genWx(st,to,null,dep), checkout:true, company:false };
       const p=plan(job); if(p.over>0 || !p.range) continue;
-      job.title=`Checkout: ${a.n}`; job.client=CAST.mari.n; job.paras=[`A dealer has lent Coral Wing a ${a.n} for the season, and Mari wants you checked out in it before the busy months. Your license doesn't cover it on your own yet, so she'll ride in the right seat as your instructor. Fly it to ${AP[to].isl} to her standards, and she'll sign your logbook.`, CHECKOUT_TXT[a.cls]];
+      job.title=`Checkout: ${a.n}`; job.client=CAST.mari.n; job.paras=[`A dealer has lent Coral Wing a ${a.n} for the season, and Mari wants you checked out in it before the busy months. Your license doesn't cover it on your own yet, so she'll ride in the right seat as your instructor. Fly it to ${placeName(to)} to her standards, and she'll sign your logbook.`, CHECKOUT_TXT[a.cls]];
       job.pay=Math.round(payFor(st,job)*0.45/10)*10; job.est=p.est; L.push(job); n++; pool.splice(pool.indexOf(acId),1); } },
   /* cabin requests were removed from the game. These two random draws are kept so the same save still
      produces the same job list; remove them together with the next change to job generation. */
@@ -7586,7 +7587,7 @@ const GEN_JOB_STEPS = [
   /* network runs: rank pay, night drops at closed strips, low-level runs, hot airports */
   function networkVariety(st, L){ const c=crime(st); if(!c.on) return; c.hot=c.hot||{};
     L.forEach(j=>{ if(!j.network) return; j.pay=Math.round(j.pay*rankMul(c)/10)*10;
-      if(Math.random()<0.4){ const strips=DROP_STRIPS.filter(k=>AP[k] && k!==st.loc && apOk(st,k,j.ac) && distNm(AP[st.loc],AP[k])<Math.min(400,(AC[j.ac].range||500)*0.6)); if(strips.length){ const k=pick(strips); j.to=k; j.drop=true; j.dep=Math.max(j.dep, 1260); j.title=`Night drop at ${AP[k].isl}`; j.pay=Math.round(j.pay*1.3*(c.power>=28?1.15:1)/10)*10; j.paras=[`${/Intl|International|Airport/.test(AP[k].n)?AP[k].n:'The strip at '+AP[k].n} closes at sunset. Tonight it's open for you: two trucks, headlights on, engines running. Land, unload, leave.`]; try{ j.est=plan(j).est; }catch(_){} } }
+      if(Math.random()<0.4){ const strips=DROP_STRIPS.filter(k=>AP[k] && k!==st.loc && apOk(st,k,j.ac) && distNm(AP[st.loc],AP[k])<Math.min(400,(AC[j.ac].range||500)*0.6)); if(strips.length){ const k=pick(strips); j.to=k; j.drop=true; j.dep=Math.max(j.dep, 1260); j.title=`Night drop at ${placeName(k)}`; j.pay=Math.round(j.pay*1.3*(c.power>=28?1.15:1)/10)*10; j.paras=[`${/Intl|International|Airport/.test(AP[k].n)?AP[k].n:'The strip at '+AP[k].n} closes at sunset. Tonight it's open for you: two trucks, headlights on, engines running. Land, unload, leave.`]; try{ j.est=plan(j).est; }catch(_){} } }
       if(Math.random()<0.35){ j.lowLevel=true; }   // the "Low level" tag on the row says it; the title stays clean
       if(c.hot[j.to]){ j.hot=true; j.pay=Math.round(j.pay*1.2/10)*10; } }); },
   /* crew, the private strip and New Game+ raise network pay */
@@ -7674,7 +7675,7 @@ function spawnUrgent(force){
     const isl=AP[job.to].isl.replace(/\s*\(.*\)/,'');
     job.pay = Math.round(job.pay*2/10)*10; job.urgent=true; job.realtime=true; job.title=r.t.replace('{to}',isl); job.label='Urgent dispatch'; job.paras=[r.d.replace(/\{to\}/g,isl), ...(job.paras||[]).slice(0,1)];
     st.urgent = {job, expires: Date.now()+URG_ACCEPT_MIN*60000}; save(); notifyUrgent(job); render();
-    try{ takeover({kind:'urgent', kicker:'Urgent flight · 2× pay', title:job.title, text:`${AP[job.from].isl} to ${AP[job.to].isl}. Accept within 5 minutes; wheels up within 15.`, btn:'Show me', ms:7000}); }catch(_){}
+    try{ takeover({kind:'urgent', kicker:'Urgent flight · 2× pay', title:job.title, text:`${placeName(job.from)} to ${placeName(job.to)}. Accept within 5 minutes; wheels up within 15.`, btn:'Show me', ms:7000}); }catch(_){}
     return job; }
   return null;
 }
@@ -10840,7 +10841,7 @@ AFTER_RESULT.push(function seizedScene(st, job){ const o=st.last&&st.last.out; i
 
 /* ---- 13. airport favourites and nearest first ---- */
 function apSortKey(st,k){ return (r4().fav[k]?-1e6:0) + distNm(AP[st.loc],AP[k]); }
-document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="ap-fav"]'); if(!b||!S.st) return; const sel=document.getElementById('travel-to'); const k=(sel&&sel.value)||b.dataset.k; if(!k) return; const F=r4().fav; if(F[k]) delete F[k]; else F[k]=1; S.travelTo=k; save(); render(); toast(F[k]?`${AP[k].isl} is a favorite.`:`Removed ${AP[k].isl} from favorites.`); });
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="ap-fav"]'); if(!b||!S.st) return; const sel=document.getElementById('travel-to'); const k=(sel&&sel.value)||b.dataset.k; if(!k) return; const F=r4().fav; if(F[k]) delete F[k]; else F[k]=1; S.travelTo=k; save(); render(); toast(F[k]?`${placeName(k)} is a favorite.`:`Removed ${placeName(k)} from favorites.`); });
 
 /* ---- 14. title screen: your plane and where you are ---- */
 function titleWhere(st){ if(!st||!AP[st.loc]) return ''; const l=st.log&&st.log[0]; return ` · ${esc(AP[st.loc].isl.replace(/\s*\(.*\)/,''))}${l&&AC[l.ac]?` · ${esc(AC[l.ac].n)}`:''}`; }
@@ -13967,7 +13968,7 @@ fxLine=function(o){ const s=fxSub(o); return s?`<p class="small muted fx-line" s
 })();
 /* once Mari has left, checkouts and lessons are with another instructor, not her */
 GEN_JOB_STEPS.push(function noMariCheckouts(st, L){ if(!L || typeof castGone!=='function' || !castGone(st,'mari')) return L;
-  L.forEach(j=>{ if(j.arch==='checkout'){ j.label='Type checkout · with an instructor'; j.client='Island Aero Training'; j.paras=[`Your insurer wants you checked out before you fly this type on your own. An instructor from Island Aero Training rides in the right seat. Fly it to ${AP[j.to].isl} to their standards, and they'll sign your logbook.`].concat((j.paras||[]).slice(1).map(t=>String(t).replace(/Mari's rule/g,'The rule').replace(/(^|[.!?]\s+)Mari\b/g,'$1The instructor').replace(/\bMari\b/g,'the instructor'))); } }); return L; });
+  L.forEach(j=>{ if(j.arch==='checkout'){ j.label='Type checkout · with an instructor'; j.client='Island Aero Training'; j.paras=[`Your insurer wants you checked out before you fly this type on your own. An instructor from Island Aero Training rides in the right seat. Fly it to ${placeName(j.to)} to their standards, and they'll sign your logbook.`].concat((j.paras||[]).slice(1).map(t=>String(t).replace(/Mari's rule/g,'The rule').replace(/(^|[.!?]\s+)Mari\b/g,'$1The instructor').replace(/\bMari\b/g,'the instructor'))); } }); return L; });
 AFTER_RENDER.push(function academyName(){ if(S.view!=='academy' || !S.st || typeof castGone!=='function' || !castGone(S.st,'mari')) return; const h=document.querySelector('main .ac-hero h1'); if(h && /Mari/.test(h.textContent)) h.textContent='Island Aero flight school'; document.querySelectorAll('main .ac-hero p').forEach(p=>{ if(/Mari pays you/.test(p.innerHTML)) p.innerHTML=p.innerHTML.replace(/Mari pays you/g,'The school pays you'); }); });
 /* promises the story remembers */
 (function(){ const r=CRIME.find(x=>x.id==='CR3'); if(!r || !r.choice || r.choice._pm) return; const base=Object.getOwnPropertyDescriptor(r.choice,'q'); const get=base&&base.get?base.get:(()=>base.value); r.choice._pm=1;
