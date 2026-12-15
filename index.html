@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.183';
+const TW_VERSION = '0.99.184';
 
 /* ---------- live map ---------- */
 
@@ -7133,6 +7133,7 @@ WHATS_NEW.unshift(['0.99.180','New company aircraft get the base country\'s regi
 WHATS_NEW.unshift(['0.99.181','Halcón and Castillo\'s King Air leave the map once the story says they\'re gone.']);
 WHATS_NEW.unshift(['0.99.182','"Last Entry" names Codrington\'s real runway length and the aircraft that can use it.']);
 WHATS_NEW.unshift(['0.99.183','The partial-runway emergency at Barbuda fits the 1,640 ft strip.']);
+WHATS_NEW.unshift(['0.99.184','"In the Exumas", "on Chub Cay" and other place wording fixes.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9603,7 +9604,7 @@ AFTER_RESULT.push(function worldAfterFlight(st, job, f, res, was){ if(job.practi
   if(res.crash) islBump(isl,-6);
   else { const g=res.grade; islBump(isl, g==='A'?3:g==='B'?2:g==='C'?1:g==='F'?-2:0); if(job.network) islBump(isl,-4);
     if(o && o.notes.some(n=>/^Customs searched|^BUSTED/.test(n))) islBump(isl,-12); }
-  const v=islRep(isl), before=v-(res.crash?-6:0); if(o && Math.abs(v)>=12 && !st._islSaid?.[isl]){ st._islSaid=st._islSaid||{}; st._islSaid[isl]=1; { const nm=islSay(isl); o.notes.push(v>0?`${nm} knows you now. Work there pays a little better.`:`People in ${nm} have started watching you. Clean work there pays less.`); } }
+  const v=islRep(isl), before=v-(res.crash?-6:0); if(o && Math.abs(v)>=12 && !st._islSaid?.[isl]){ st._islSaid=st._islSaid||{}; st._islSaid[isl]=1; { const nm=islSay(isl), Nm=nm.charAt(0).toUpperCase()+nm.slice(1); o.notes.push(v>0?`${Nm} ${/^the .*s$/.test(nm)?'know':'knows'} you now. Work there pays a little better.`:`People in ${nm} have started watching you. Clean work there pays less.`); } }
   // contacts
   if(job.contact && !res.crash){ const w=twW(); w.contacts[job.contact]=(w.contacts[job.contact]||0)+1; const k=CONTACTS.find(x=>x.id===job.contact); if(k && o) o.notes.push(`${k.n} will remember this.`); }
   // the market
@@ -9641,7 +9642,7 @@ AFTER_RENDER.push(function boardWorld(){ if(S.view!=='board' || !S.st) return; c
 function islandsHTML(){ const w=twW(); const L=Object.entries(w.isl).filter(([,v])=>v!==0).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,8).sort((a,b)=>b[1]-a[1]);
   const met=contactsMet();
   return `<section class="panel w-isl"><div class="section-title"><h2>Islands</h2></div>
-    ${L.length?`<table class="w-tab"><tbody>${L.map(([k,v])=>`<tr><td>${esc(islSay(k))}</td><td><span class="w-bar"><i style="left:50%;width:${Math.abs(v)}%;${v<0?'transform:translateX(-100%);background:var(--bad)':''}"></i></span></td><td class="mono">${v>0?'+':''}${v}</td><td class="muted">${islWord(v)}</td></tr>`).join('')}</tbody></table>`:`<p class="muted">Nobody knows you anywhere yet.</p>`}
+    ${L.length?`<table class="w-tab"><tbody>${L.map(([k,v])=>`<tr><td>${esc(islSay(k).replace(/^the /,'The '))}</td><td><span class="w-bar"><i style="left:50%;width:${Math.abs(v)}%;${v<0?'transform:translateX(-100%);background:var(--bad)':''}"></i></span></td><td class="mono">${v>0?'+':''}${v}</td><td class="muted">${islWord(v)}</td></tr>`).join('')}</tbody></table>`:`<p class="muted">Nobody knows you anywhere yet.</p>`}
     <h3 style="margin-top:18px">Contacts</h3>
     ${met.length?`<ul class="w-contacts">${met.map(k=>`<li><b>${esc(k.n)}</b> <span class="muted">${esc(k.role)}. ${esc(placeName(k.ap))} (${k.ap}).</span> ${contactLevel(k.id)?`<span class="chip">${contactLevel(k.id)} job${contactLevel(k.id)>1?'s':''}</span>`:''}</li>`).join('')}</ul>`:`<p class="muted">Be good to an island and someone there will start sending you work.</p>`}</section>`; }
 
@@ -14528,6 +14529,10 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function coastOnly(st,
 (function(){ if(typeof regFor!=='function') return; const base=regFor; regFor=function(st){ try{ const c=st.company; const cc=c&&AP[c.base]&&AP[c.base].c; const pre={PAN:'HP-',MEX:'XA-',BLZ:'V3-',CRI:'TI-',GBR:'G-',FRA:'F-',NLD:'PH-',ESP:'EC-'}[cc];
   if(pre){ const n=c.fleet.length+1; const letters=(c.name.replace(/[^A-Za-z]/g,'').toUpperCase()+'XXX').slice(0,2); const seq=String.fromCharCode(64+((n-1)%26)+1);
     return pre==='HP-' ? `HP-${1400+n*7}${letters}` : (pre==='G-'||pre==='F-') ? `${pre}${letters}${seq}${String.fromCharCode(65+((n*7)%26))}` : `${pre}${letters}${seq}`; } }catch(_){} return base.apply(this, arguments); }; })();
+/* "In the Exumas", not "In Exumas"; you're "on" a cay that's an island (Norman's Cay, Chub Cay, Great Harbour Cay) and
+   "in" a country (St Vincent & the Grenadines) */
+(function(){ const bs=islSay, bp=islPrep; islSay=function(isl){ const n=bs.apply(this, arguments); return n==='Exumas' ? 'the Exumas' : n; };
+  islPrep=function(isl){ const n=islSay(isl); if(n==='the Exumas' || n==='St Vincent & the Grenadines') return 'In'; if(/^(Norman's Cay|Chub Cay|Great Harbour Cay)$/.test(n)) return 'On'; return bp.apply(this, arguments); }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

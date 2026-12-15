@@ -329,3 +329,4 @@ WHATS_NEW.unshift(['0.99.180','New company aircraft get the base country\'s regi
 WHATS_NEW.unshift(['0.99.181','Halcón and Castillo\'s King Air leave the map once the story says they\'re gone.']);
 WHATS_NEW.unshift(['0.99.182','"Last Entry" names Codrington\'s real runway length and the aircraft that can use it.']);
 WHATS_NEW.unshift(['0.99.183','The partial-runway emergency at Barbuda fits the 1,640 ft strip.']);
+WHATS_NEW.unshift(['0.99.184','"In the Exumas", "on Chub Cay" and other place wording fixes.']);

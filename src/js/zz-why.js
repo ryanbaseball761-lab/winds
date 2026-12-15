@@ -526,3 +526,7 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function coastOnly(st,
 (function(){ if(typeof regFor!=='function') return; const base=regFor; regFor=function(st){ try{ const c=st.company; const cc=c&&AP[c.base]&&AP[c.base].c; const pre={PAN:'HP-',MEX:'XA-',BLZ:'V3-',CRI:'TI-',GBR:'G-',FRA:'F-',NLD:'PH-',ESP:'EC-'}[cc];
   if(pre){ const n=c.fleet.length+1; const letters=(c.name.replace(/[^A-Za-z]/g,'').toUpperCase()+'XXX').slice(0,2); const seq=String.fromCharCode(64+((n-1)%26)+1);
     return pre==='HP-' ? `HP-${1400+n*7}${letters}` : (pre==='G-'||pre==='F-') ? `${pre}${letters}${seq}${String.fromCharCode(65+((n*7)%26))}` : `${pre}${letters}${seq}`; } }catch(_){} return base.apply(this, arguments); }; })();
+/* "In the Exumas", not "In Exumas"; you're "on" a cay that's an island (Norman's Cay, Chub Cay, Great Harbour Cay) and
+   "in" a country (St Vincent & the Grenadines) */
+(function(){ const bs=islSay, bp=islPrep; islSay=function(isl){ const n=bs.apply(this, arguments); return n==='Exumas' ? 'the Exumas' : n; };
+  islPrep=function(isl){ const n=islSay(isl); if(n==='the Exumas' || n==='St Vincent & the Grenadines') return 'In'; if(/^(Norman's Cay|Chub Cay|Great Harbour Cay)$/.test(n)) return 'On'; return bp.apply(this, arguments); }; })();
