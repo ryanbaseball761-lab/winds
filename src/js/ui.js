@@ -29,7 +29,7 @@ setInterval(()=>{ if(TOAST_QUEUE.length && !document.querySelector('.cut,.title-
 /* Everything the search bar can jump to: pages, actions, checkrides, chapters, achievements, airports, people.
    Each item is {n: name, k: kind shown on the right, run()}. Things you used recently come first. */
 function cmdItems(){ const st=S.st; const L=[]; if(!st) return L; const pg=(n,v,k,run)=>L.push({n, k:k||'Page', run:run||(()=>go(v))});
-  pg('Main story','story'); pg('Jobs','board'); pg('Map','map'); pg('Flight','flight'); pg('Pilot & licenses','pilot'); pg('Money','money'); pg('Airline (buy aircraft)','company'); pg('Hangar','hangar'); pg('Butter Cup','cup'); pg('Academy','academy'); pg('Logbook','log'); pg('Settings','hangar','Page · Hangar → Settings', ()=>{ S.hangarTab='settings'; go('hangar'); });
+  pg('Main story','story'); pg('Jobs','board'); pg('Map','map'); pg('Flight','flight'); pg('Pilot & licenses','pilot'); pg('Money','money'); pg('Airline (buy aircraft)','company'); pg('Hangar','hangar','Page',()=>{ S.hangarTab='fleet'; go('hangar'); }); pg('Butter Cup','cup'); pg('Academy','academy'); pg('Logbook','log'); pg('Settings','hangar','Page · Hangar → Settings', ()=>{ S.hangarTab='settings'; go('hangar'); });
   const r=rightNow(st); if(r) L.push({n:`${r.b.replace('▶ ','')}: ${r.t}`, k:'Right now', run:()=>clickAct(r.act, r.v, r.id)});
   RATING_ORDER.filter(x=>!st.ratings[x] && checkrideReady(st,x).ok).forEach(x=>L.push({n:`Book checkride: ${RATINGS[x].n}`, k:'Pilot', run:()=>{ go('pilot'); setTimeout(()=>{ const b=document.querySelector(`[data-act="book-check"][data-r="${x}"]`); if(b) b.scrollIntoView({block:'center'}); },200); }}));
   if(crime(st).dirty) L.push({n:'Launder dirty cash', k:'Money', run:()=>go('money')});
@@ -43,9 +43,9 @@ function cmdItems(){ const st=S.st; const L=[]; if(!st) return L; const pg=(n,v,
     const k=rec.indexOf(it.n); if(k>=0){ it.k='Recent · '+it.k; it._rec=5-k; } else if(it.airport){ const a=AP[it.airport]; it.k=`Airport · ${a.isl} · ${longestRwy(a).toLocaleString()} ft`; } });
   try{ metPeople(st).forEach(k=>L.push({n:CAST[k].n, k:'Person · '+(CAST[k].role||''), run:()=>{ go('story'); setTimeout(()=>personCard(k),150); }})); }catch(_){}
   { const add=(n,k,run)=>L.push({n,k,run});
-  if(unlocked('phone')) add('Phone','Messages',()=>openPhone()); add('Property','Money',()=>{ go('money'); setTimeout(()=>{ const x=document.querySelector('.w-props'); x&&x.scrollIntoView({block:'start'}); },150); });
+  if(unlocked('phone')) add('Phone','Messages',()=>openPhone()); add('Property','Money',()=>{ S.moneyTab='property'; go('money'); setTimeout(()=>{ const x=document.querySelector('.w-props'); x&&x.scrollIntoView({block:'start'}); },150); });
   if(unlocked('islands')) add('Islands and contacts','Pilot',()=>{ go('profile'); setTimeout(()=>{ const x=document.querySelector('.w-isl'); x&&x.scrollIntoView({block:'start'}); },150); });
-  add('Aircraft logbooks','Hangar',()=>{ go('hangar'); setTimeout(()=>{ const x=document.querySelector('.w-achist'); if(x){ x.open=true; x.scrollIntoView({block:'start'}); } },150); });
+  add('Aircraft logbooks','Hangar',()=>{ S.hangarTab='fleet'; go('hangar'); setTimeout(()=>{ const x=document.querySelector('.w-achist'); if(x){ x.open=true; x.scrollIntoView({block:'start'}); } },150); });
   }
   return L; }
 

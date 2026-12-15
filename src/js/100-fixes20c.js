@@ -26,7 +26,8 @@ document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="cold-ag
 (function(){ const story=ACH.filter(a=>/^cx_/.test(a.id)); const rest=ACH.filter(a=>!/^cx_/.test(a.id)); ACH.splice(0, ACH.length, ...story, ...rest); })();
 
 /* 12. press ? for the list of shortcuts */
-document.addEventListener('keydown', e=>{ if(e.key!=='?' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || document.querySelector('.cut,.title-screen')) return; if(document.querySelector('.keys-wrap')){ document.querySelector('.keys-wrap').remove(); return; }
+document.addEventListener('keydown', e=>{ if(typeof helpSheet==='function') return;   /* the Help sheet (feat-r6) owns ? now: both used to open at once */
+  if(e.key!=='?' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || document.querySelector('.cut,.title-screen')) return; if(document.querySelector('.keys-wrap')){ document.querySelector('.keys-wrap').remove(); return; }
   const d=document.createElement('div'); d.className='pc-wrap keys-wrap'; d.innerHTML=`<div class="pc keys"><div class="pc-in"><p class="label">Keyboard</p><h2>Shortcuts</h2><dl>${[['1 – 7','Story, Jobs, Flight, Money, Pilot, Learn, Hangar'],['1 – 4','Pick an answer when a choice is on screen'],['Ctrl K or /','Search anything'],['F','Your current flight'],['M','Menu in flight mode'],['Space / →','Next line in a cutscene'],['←','Previous line in a cutscene'],['Esc','Skip a cutscene, close a popup'],['?','This list']].map(([k,v])=>`<dt><kbd>${k}</kbd></dt><dd>${v}</dd>`).join('')}</dl><button class="btn sm" data-act="pc-close">Close</button></div></div>`; document.body.appendChild(d); d.addEventListener('click', ev=>{ if(ev.target===d||ev.target.closest('[data-act="pc-close"]')) d.remove(); }); });
 
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="cut-size"]'); if(!b||!S.st) return; uiP().cutSize=b.dataset.v; save(); S.keepScroll=true; render(); });

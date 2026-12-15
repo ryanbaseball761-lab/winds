@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.109';
+const TW_VERSION = '0.99.110';
 
 /* ---------- live map ---------- */
 
@@ -5816,7 +5816,7 @@ const PRO_VOICE = { dez:[false,1.05,1], mari:[true,1,1.05], castillo:[false,0.92
 window.addEventListener('click', e=>{ const b=e.target.closest('[data-act="accept-story"],[data-act="story-go"]'); if(!b || b.disabled || !S.st) return; if(typeof fedsWatching==='function' && crime().on && fedsWatching(S.st)) return; const id=b.dataset.id; if(!CRIME_IDS.has(id)) return; const c=crime(); c.proSeen=c.proSeen||{};
   if(S._proPass){ S._proPass=false; return; } if(c.proSeen[id]) return; const m=CRIME.find(x=>x.id===id); if(!m || !proFor(id)) return;
   e.stopImmediatePropagation(); e.preventDefault(); c.proSeen[id]=1; save();
-  playPrologue(m, ()=>{ S._proPass=true; const again=document.querySelector(`[data-act="${b.dataset.act}"][data-id="${id}"]`)||b; again.click(); S._proPass=false; S.keepScroll=false; try{ window.scrollTo(0,0); }catch(_){} }); }, true);
+  playPrologue(m, ()=>{ S._proPass=true; const again=document.querySelector(`[data-act="${b.dataset.act}"][data-id="${id}"]`)||b; if(!again.isConnected){ again.style.display='none'; document.body.appendChild(again); again.click(); again.remove(); } else again.click(); S._proPass=false; S.keepScroll=false; try{ window.scrollTo(0,0); }catch(_){} }); }, true);
 /* replay from the flight screen */
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="pro-replay"]')||!S.st||!S.st.active) return; const m=CRIME.find(x=>x.id===S.st.active.job.story); if(m){ S._cutReplay=true; playPrologue(m, ()=>{}); } });
 
@@ -6747,7 +6747,8 @@ document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="cold-ag
 (function(){ const story=ACH.filter(a=>/^cx_/.test(a.id)); const rest=ACH.filter(a=>!/^cx_/.test(a.id)); ACH.splice(0, ACH.length, ...story, ...rest); })();
 
 /* 12. press ? for the list of shortcuts */
-document.addEventListener('keydown', e=>{ if(e.key!=='?' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || document.querySelector('.cut,.title-screen')) return; if(document.querySelector('.keys-wrap')){ document.querySelector('.keys-wrap').remove(); return; }
+document.addEventListener('keydown', e=>{ if(typeof helpSheet==='function') return;   /* the Help sheet (feat-r6) owns ? now: both used to open at once */
+  if(e.key!=='?' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || document.querySelector('.cut,.title-screen')) return; if(document.querySelector('.keys-wrap')){ document.querySelector('.keys-wrap').remove(); return; }
   const d=document.createElement('div'); d.className='pc-wrap keys-wrap'; d.innerHTML=`<div class="pc keys"><div class="pc-in"><p class="label">Keyboard</p><h2>Shortcuts</h2><dl>${[['1 – 7','Story, Jobs, Flight, Money, Pilot, Learn, Hangar'],['1 – 4','Pick an answer when a choice is on screen'],['Ctrl K or /','Search anything'],['F','Your current flight'],['M','Menu in flight mode'],['Space / →','Next line in a cutscene'],['←','Previous line in a cutscene'],['Esc','Skip a cutscene, close a popup'],['?','This list']].map(([k,v])=>`<dt><kbd>${k}</kbd></dt><dd>${v}</dd>`).join('')}</dl><button class="btn sm" data-act="pc-close">Close</button></div></div>`; document.body.appendChild(d); d.addEventListener('click', ev=>{ if(ev.target===d||ev.target.closest('[data-act="pc-close"]')) d.remove(); }); });
 
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="cut-size"]'); if(!b||!S.st) return; uiP().cutSize=b.dataset.v; save(); S.keepScroll=true; render(); });
@@ -7046,6 +7047,7 @@ WHATS_NEW.unshift(['0.99.106','Bug fixes: Castillo\'s deadline waits while a cha
 WHATS_NEW.unshift(['0.99.107','Bug fixes: chapter 10\'s opening knows how long it\'s been (now for every save), the crew bunk notices Dez is in custody, Butter Cup\'s Anguilla challenge uses runway 10, and the Twitch voting help matches how votes work.']);
 WHATS_NEW.unshift(['0.99.108','Bug fixes: long job titles wrap on phones instead of hiding their Bonus tag, the waybill weight matches the load sheet, network runs get border-crossing advice that fits (and Dez on the radio instead of Mari), Dez no longer warns you off the airport your next chapter needs, light winds show in the METAR, net worth says it leaves out dirty cash, and smaller wording fixes.']);
 WHATS_NEW.unshift(['0.99.109','Bug fixes: the "New message" pop-up no longer covers notifications, achievements show at the top on phones, type-training speeds match each aircraft\'s card, aircraft guides list the right ratings (the CJ4 needs multi-engine), and Mari\'s texts remember what you told her and whether her debt is paid.']);
+WHATS_NEW.unshift(['0.99.110','Bug fixes: starting a chapter from the search bar now books the flight after the opening scene, search-bar shortcuts open the right tab, ? opens one Help sheet instead of two, number keys pick answers in story choices (all five in the finale), and the shortcut list matches what works.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9090,7 +9092,7 @@ setInterval(()=>{ if(TOAST_QUEUE.length && !document.querySelector('.cut,.title-
 /* Everything the search bar can jump to: pages, actions, checkrides, chapters, achievements, airports, people.
    Each item is {n: name, k: kind shown on the right, run()}. Things you used recently come first. */
 function cmdItems(){ const st=S.st; const L=[]; if(!st) return L; const pg=(n,v,k,run)=>L.push({n, k:k||'Page', run:run||(()=>go(v))});
-  pg('Main story','story'); pg('Jobs','board'); pg('Map','map'); pg('Flight','flight'); pg('Pilot & licenses','pilot'); pg('Money','money'); pg('Airline (buy aircraft)','company'); pg('Hangar','hangar'); pg('Butter Cup','cup'); pg('Academy','academy'); pg('Logbook','log'); pg('Settings','hangar','Page · Hangar → Settings', ()=>{ S.hangarTab='settings'; go('hangar'); });
+  pg('Main story','story'); pg('Jobs','board'); pg('Map','map'); pg('Flight','flight'); pg('Pilot & licenses','pilot'); pg('Money','money'); pg('Airline (buy aircraft)','company'); pg('Hangar','hangar','Page',()=>{ S.hangarTab='fleet'; go('hangar'); }); pg('Butter Cup','cup'); pg('Academy','academy'); pg('Logbook','log'); pg('Settings','hangar','Page · Hangar → Settings', ()=>{ S.hangarTab='settings'; go('hangar'); });
   const r=rightNow(st); if(r) L.push({n:`${r.b.replace('▶ ','')}: ${r.t}`, k:'Right now', run:()=>clickAct(r.act, r.v, r.id)});
   RATING_ORDER.filter(x=>!st.ratings[x] && checkrideReady(st,x).ok).forEach(x=>L.push({n:`Book checkride: ${RATINGS[x].n}`, k:'Pilot', run:()=>{ go('pilot'); setTimeout(()=>{ const b=document.querySelector(`[data-act="book-check"][data-r="${x}"]`); if(b) b.scrollIntoView({block:'center'}); },200); }}));
   if(crime(st).dirty) L.push({n:'Launder dirty cash', k:'Money', run:()=>go('money')});
@@ -9104,9 +9106,9 @@ function cmdItems(){ const st=S.st; const L=[]; if(!st) return L; const pg=(n,v,
     const k=rec.indexOf(it.n); if(k>=0){ it.k='Recent · '+it.k; it._rec=5-k; } else if(it.airport){ const a=AP[it.airport]; it.k=`Airport · ${a.isl} · ${longestRwy(a).toLocaleString()} ft`; } });
   try{ metPeople(st).forEach(k=>L.push({n:CAST[k].n, k:'Person · '+(CAST[k].role||''), run:()=>{ go('story'); setTimeout(()=>personCard(k),150); }})); }catch(_){}
   { const add=(n,k,run)=>L.push({n,k,run});
-  if(unlocked('phone')) add('Phone','Messages',()=>openPhone()); add('Property','Money',()=>{ go('money'); setTimeout(()=>{ const x=document.querySelector('.w-props'); x&&x.scrollIntoView({block:'start'}); },150); });
+  if(unlocked('phone')) add('Phone','Messages',()=>openPhone()); add('Property','Money',()=>{ S.moneyTab='property'; go('money'); setTimeout(()=>{ const x=document.querySelector('.w-props'); x&&x.scrollIntoView({block:'start'}); },150); });
   if(unlocked('islands')) add('Islands and contacts','Pilot',()=>{ go('profile'); setTimeout(()=>{ const x=document.querySelector('.w-isl'); x&&x.scrollIntoView({block:'start'}); },150); });
-  add('Aircraft logbooks','Hangar',()=>{ go('hangar'); setTimeout(()=>{ const x=document.querySelector('.w-achist'); if(x){ x.open=true; x.scrollIntoView({block:'start'}); } },150); });
+  add('Aircraft logbooks','Hangar',()=>{ S.hangarTab='fleet'; go('hangar'); setTimeout(()=>{ const x=document.querySelector('.w-achist'); if(x){ x.open=true; x.scrollIntoView({block:'start'}); } },150); });
   }
   return L; }
 
@@ -10031,10 +10033,10 @@ AFTER_RENDER.push(function ambience(){ ambSync(); });
 /* =====================================================================
    KEYBOARD: 1–4 answer what's on screen
    ===================================================================== */
-document.addEventListener('keydown', e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; const t=e.target; if(t && /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return; const n=Number(e.key); if(!(n>=1&&n<=4)) return;
-  const scope = document.querySelector('.beat .bt-o') || document.querySelector('.tw-sheet .ph-opts') || document.querySelector('.choice-btns'); if(!scope) return;
+document.addEventListener('keydown', e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; const t=e.target; if(t && /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return; const n=Number(e.key); if(!(n>=1&&n<=9)) return;
+  const scope = document.querySelector('.cut .cut-opts') || document.querySelector('.beat .bt-o') || document.querySelector('.tw-sheet .ph-opts') || document.querySelector('.choice-btns'); if(!scope) return;
   const b=scope.querySelectorAll('button')[n-1]; if(b){ e.preventDefault(); e.stopPropagation(); twSfx('switch'); b.click(); } }, true);
-AFTER_RENDER.push(function keyHints(){ document.querySelectorAll('.choice-btns button, .beat .bt-o button').forEach((b,i)=>{ if(!b.querySelector('kbd')) b.insertAdjacentHTML('afterbegin',`<kbd class="kh">${(i%4)+1}</kbd>`); }); });
+AFTER_RENDER.push(function keyHints(){ document.querySelectorAll('.choice-btns, .beat .bt-o').forEach(sc=>sc.querySelectorAll('button').forEach((b,i)=>{ if(!b.querySelector('kbd') && i<9) b.insertAdjacentHTML('afterbegin',`<kbd class="kh">${i+1}</kbd>`); })); });
 new MutationObserver(()=>{ document.querySelectorAll('.beat .bt-o button, .ph-opts button').forEach(b=>{ if(b.querySelector('kbd')) return; const i=[...b.parentElement.children].indexOf(b); b.insertAdjacentHTML('afterbegin',`<kbd class="kh">${i+1}</kbd>`); }); }).observe(document.body,{childList:true,subtree:true});
 
 /* =====================================================================
@@ -11031,7 +11033,7 @@ const END_N={kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',
 
 /* ---- 1 + 18. glossary and keys ---- */
 const GLOSSARY=[['Heat','How much attention you\'re getting from customs and police. Network runs raise it; legit flying lowers it.'],['Power','Your standing in the network. High Power opens the Kingpin ending.'],['Dirty money','Network pay. Holding a lot of it raises Heat every day until you clean it on the Money page.'],['Cleaning','Moving dirty money through a business so it\'s safe to spend. Costs a cut and takes days.'],['The network','Castillo\'s smuggling operation, and the runs it offers you.'],['Checkride','The flight test for a new rating. Pass it and the rating is yours.'],['Rating','A license to fly a type of aircraft or in a type of weather (IR = instruments, JET, ATP for airliners).'],['FBO','The private terminal at an airport, where charter passengers board.'],['Deadhead','Flying or riding somewhere with no paying job, just to reposition.'],['fpm','Feet per minute: how hard you touched down. On Standard, under 110 is a butter landing, under 220 is smooth, and 450 or more is hard.'],['Butter Cup','A landing contest at six famous approaches, Maho Beach to Saba. Softest touchdown wins.'],['Upkeep','Daily cost of planes you own or lease and the people who keep them flying.'],['Investigation','A customs operation at one airport for a few days. Expect searches there.'],['Grade','A to F for each flight: landing, tasks, timing and checklist.']];
-const KEYS=[['?','This help'],['1 – 7','Jump to Story, Jobs, Flight, Money, Pilot, Learn or Hangar'],['/ or Ctrl+K','Search pages, people and actions'],['F','Back to your booked flight'],['M','Flight menu, while you\'re flying'],['Esc','Close a sheet or skip a scene'],['A','Auto-play in cutscenes'],['Enter / Space','Press the focused button'],['Tab','Move between buttons']];
+const KEYS=[['?','This help'],['1 – 7','Jump to Story, Jobs, Flight, Money, Pilot, Learn or Hangar'],['/ or Ctrl+K','Search pages, people and actions'],['F','Back to your booked flight'],['M','Flight menu, while you\'re flying'],['Esc','Close a sheet or skip a scene'],['1 – 5','Pick an answer when a choice is on screen'],['Space / →','Next line in a cutscene'],['←','Previous line in a cutscene'],['Enter / Space','Press the focused button'],['Tab','Move between buttons']];
 function helpSheet(){ twSheet('Help', `<h3 style="margin:0 0 8px">Words you'll see</h3><dl class="r6-gl">${GLOSSARY.filter(([t])=>(S.st&&crime(S.st).on) || !['Heat','Power','Dirty money','Cleaning','The network','Investigation'].includes(t)).map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl><h3 style="margin:16px 0 8px">Keys</h3><dl class="r6-gl">${KEYS.map(([k,d])=>`<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(d)}</dd>`).join('')}</dl>`); }
 document.addEventListener('keydown', e=>{ if(e.key!=='?' || /INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'') || document.querySelector('.cut')) return; e.preventDefault(); helpSheet(); });
 document.addEventListener('click', e=>{ if(e.target.closest('[data-act="help"]')) helpSheet(); });

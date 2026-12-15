@@ -113,10 +113,10 @@ AFTER_RENDER.push(function ambience(){ ambSync(); });
 /* =====================================================================
    KEYBOARD: 1–4 answer what's on screen
    ===================================================================== */
-document.addEventListener('keydown', e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; const t=e.target; if(t && /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return; const n=Number(e.key); if(!(n>=1&&n<=4)) return;
-  const scope = document.querySelector('.beat .bt-o') || document.querySelector('.tw-sheet .ph-opts') || document.querySelector('.choice-btns'); if(!scope) return;
+document.addEventListener('keydown', e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; const t=e.target; if(t && /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return; const n=Number(e.key); if(!(n>=1&&n<=9)) return;
+  const scope = document.querySelector('.cut .cut-opts') || document.querySelector('.beat .bt-o') || document.querySelector('.tw-sheet .ph-opts') || document.querySelector('.choice-btns'); if(!scope) return;
   const b=scope.querySelectorAll('button')[n-1]; if(b){ e.preventDefault(); e.stopPropagation(); twSfx('switch'); b.click(); } }, true);
-AFTER_RENDER.push(function keyHints(){ document.querySelectorAll('.choice-btns button, .beat .bt-o button').forEach((b,i)=>{ if(!b.querySelector('kbd')) b.insertAdjacentHTML('afterbegin',`<kbd class="kh">${(i%4)+1}</kbd>`); }); });
+AFTER_RENDER.push(function keyHints(){ document.querySelectorAll('.choice-btns, .beat .bt-o').forEach(sc=>sc.querySelectorAll('button').forEach((b,i)=>{ if(!b.querySelector('kbd') && i<9) b.insertAdjacentHTML('afterbegin',`<kbd class="kh">${i+1}</kbd>`); })); });
 new MutationObserver(()=>{ document.querySelectorAll('.beat .bt-o button, .ph-opts button').forEach(b=>{ if(b.querySelector('kbd')) return; const i=[...b.parentElement.children].indexOf(b); b.insertAdjacentHTML('afterbegin',`<kbd class="kh">${i+1}</kbd>`); }); }).observe(document.body,{childList:true,subtree:true});
 
 /* =====================================================================
