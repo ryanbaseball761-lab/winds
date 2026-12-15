@@ -327,3 +327,4 @@ WHATS_NEW.unshift(['0.99.178','Night-flight reviews, the transition-altitude tip
 WHATS_NEW.unshift(['0.99.179','Northern weather follows the season (hot Madrid summers, snow at O\'Hare), and big hubs no longer get "tower closes at 19:00" NOTAMs.']);
 WHATS_NEW.unshift(['0.99.180','New company aircraft get the base country\'s registration (HP- in Panama, XA- in Mexico), and a celebrity charter fix.']);
 WHATS_NEW.unshift(['0.99.181','Halcón and Castillo\'s King Air leave the map once the story says they\'re gone.']);
+WHATS_NEW.unshift(['0.99.182','"Last Entry" names Codrington\'s real runway length and the aircraft that can use it.']);
