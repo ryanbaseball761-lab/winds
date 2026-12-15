@@ -1,8 +1,8 @@
 /* ===================== THE BUTTER CUP: landing challenges at famous approaches ===================== */
 const CUP = [
   {id:'maho', ap:'TNCM', n:`Maho Beach`, rw:'10', ac:'Cessna 172 or anything bigger', blurb:`Over the beach, over the fence, onto runway 10 while the crowd films you.`, setup:`MSFS: Sint Maarten (TNCM), start on a 3–5 nm final to runway 10.`, par:[90,160,260]},
-  {id:'sbh', ap:'TFFJ', n:`St. Barth dive`, rw:'10', ac:'Cessna 172, Twin Otter or Caravan', blurb:`Over the Col de la Tourmente, a steep dive, and a full stop before the beach.`, setup:`MSFS: St. Barthélemy (TFFJ), approach to runway 10 over the ridge.`, par:[110,180,280]},
-  {id:'saba', ap:'TNCS', n:`Saba: the shortest`, rw:'12', ac:'Twin Otter, CubCrafters or a 172 if you dare', blurb:`1,312 feet of runway with cliffs at both ends.`, setup:`MSFS: Saba (TNCS), short final to runway 12.`, par:[120,200,300]},
+  {id:'sbh', ap:'TFFJ', n:`St. Barth dive`, rw:'10', ac:'Cessna 172, Twin Otter or Porter', blurb:`Over the Col de la Tourmente, a steep dive, and a full stop before the beach.`, setup:`MSFS: St. Barthélemy (TFFJ), approach to runway 10 over the ridge.`, par:[110,180,280]},
+  {id:'saba', ap:'TNCS', n:`Saba: the shortest`, rw:'12', ac:'Twin Otter, Porter or a backcountry Cub', blurb:`1,312 feet of runway with cliffs at both ends.`, setup:`MSFS: Saba (TNCS), short final to runway 12.`, par:[120,200,300]},
   {id:'axa', ap:'TQPF', n:`Anguilla crosswind`, rw:'10', ac:'Any light aircraft', blurb:`Set 15 knots of wind from the north and keep it on the centerline.`, setup:`MSFS: Anguilla (TQPF), runway 10, weather: wind 010° at 15 kt.`, par:[100,170,260]},
   {id:'bequia', ap:'TVSB', n:`Bequia over the water`, rw:'12', ac:'Any light aircraft', blurb:`The runway starts at the sea wall. Don't land short.`, setup:`MSFS: Bequia (TVSB), final to runway 12.`, par:[100,170,260]},
   {id:'teb', ap:'TNCM', n:`Jet into Juliana`, rw:'10', ac:'Vision Jet or Citation CJ4', blurb:`Bring a jet in over Maho without floating halfway down the runway.`, setup:`MSFS: Sint Maarten (TNCM) in the Vision Jet or CJ4, 5 nm final to runway 10.`, par:[120,200,320]}
@@ -28,7 +28,7 @@ function cupTick(){
   const c=CUP.find(x=>x.id===C.cur); const near=nearestAirport(r.touchdown.lat, r.touchdown.lon); const fpm=r.touchdown.fpm, b=r.bounces||0;
   C.cur=null; C.recId=null;
   if(near.code!==c.ap || near.d>3){ toast(`That landing was at ${near.code}, not ${c.ap}. Try again.`); save(); render(); return; }
-  { const allow={teb:['SF50','CJ4'], sbh:['C172','DHC6','C208'], saba:['DHC6','XCUB','NXCUB','C172']}[c.id]; const title=s.aircraft&&s.aircraft.title; if(allow && title && !allow.some(k=>AC[k] && acMatches(title,k))){ { const nm=allow.map(k=>AC[k].n); toast(`${c.n} only counts in a ${nm.length>1?nm.slice(0,-1).join(', ')+' or '+nm[nm.length-1]:nm[0]}. That landing doesn't go on the board.`); } save(); render(); return; } }   /* the card's aircraft rule is enforced, so a Cessna can't win the jet cup */
+  { const allow={teb:['SF50','CJ4'], sbh:['C172','DHC6','PC6'], saba:['DHC6','PC6','XCUB','NXCUB','SAVAGE']}[c.id]; const title=s.aircraft&&s.aircraft.title; if(allow && title && !allow.some(k=>AC[k] && acMatches(title,k))){ { const nm=allow.map(k=>AC[k].n); toast(`${c.n} only counts in a ${nm.length>1?nm.slice(0,-1).join(', ')+' or '+nm[nm.length-1]:nm[0]}. That landing doesn't go on the board.`); } save(); render(); return; } }   /* the card's aircraft rule is enforced, so a Cessna can't win the jet cup */
   const medal=medalFor(c,fpm,b); const prev=C.best[c.id]; const better=!prev || fpm<prev.fpm;
   if(better) C.best[c.id]={fpm, g:r.touchdown.g, bounces:b, medal, day:st.day};
   const firstMedal = medal && (!prev || !prev.medal || ['bronze','silver','gold'].indexOf(medal)>['bronze','silver','gold'].indexOf(prev.medal));

@@ -192,7 +192,7 @@ const CRIME = [
   choice:{q:`Engines off on the Miami cargo ramp. Castillo is unbuckling in the jump seat. What happens next is up to you.`,opts:[
     {t:`Take his place`,out:`You make one phone call. When the cargo door opens, it isn't Castillo's people on the ramp. It's yours. By morning, every route, every airline and every pilot in the Caribbean answers to you.`,power:100,ending:'kingpin'},
     {t:`Hand him to Reyes`,out:`Agents swarm the 747. Castillo looks at you once and smiles, as if he always knew. You testify, lose your licenses and your name, and start over on an island nobody has heard of.`,heat:-100,ending:'witness'},
-    {t:`Take the money and vanish`,out:`While they argue on the ramp, you walk to a Citation you parked there yesterday, fueled and paid in cash. By sunrise you're over South America with ten million dollars in the back. Nobody ever sees you again.`,cash:250000,ending:'ghost'}]}}
+    {t:`Take the money and vanish`,out:`While they argue on the ramp, you walk to a Citation you had waiting there, fueled and paid in cash. By sunrise you're over South America with as much cash as the Citation could carry. Nobody ever sees you again.`,cash:250000,ending:'ghost'}]}}
 
 ];
 const CRIME_IDS = new Set(CRIME.map(m=>m.id));

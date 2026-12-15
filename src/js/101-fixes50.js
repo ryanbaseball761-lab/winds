@@ -266,3 +266,4 @@ WHATS_NEW.unshift(['0.99.117','Achievement rewards in the ledger name the achiev
 WHATS_NEW.unshift(['0.99.118','In-flight failures match the aircraft: turboprops lose a generator, not an alternator, and the Porter\'s rough-engine checklist has turbine items instead of carb heat and magnetos.']);
 WHATS_NEW.unshift(['0.99.119','Endings: in Coming Home, Reyes remembers you as her source if you took her deal; in Ghost, Mari\'s postcards are read by Dez when he\'s still at the hangar.']);
 WHATS_NEW.unshift(['0.99.120','Ending polish: Hartwell\'s epilogue fits endings where you no longer own planes, Tico gets one line instead of two, and Coming Home makes sense when Mari has left you the hangar.']);
+WHATS_NEW.unshift(['0.99.121','The Ghost ending no longer mentions a jet you couldn\'t have parked or money you don\'t get; Butter Cup lists only aircraft that can use the Saba and St. Barth runways.']);
