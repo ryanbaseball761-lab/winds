@@ -25,11 +25,11 @@ GEN_JOB_STEPS.push(function regulars(st, L){ if(!L || st.flights<4) return L; co
 AFTER_RESULT.push(function regDone(st, job, f, res){ if(!job.regular || res.crash) return; const R=r8(); if(res.grade==='A'||res.grade==='B') R.reg[job.regular]=(R.reg[job.regular]||0)+1; });
 
 /* ---- 3. recurrent checks (Expert only) ---- */
-function recurrentDue(st){ if(st.difficulty!=='expert') return []; st.r8rc=st.r8rc||{}; const ks=Object.keys(st.ratings||{}).filter(k=>st.ratings[k] && k!=='PPL'); ks.forEach(k=>{ if(st.r8rc[k]==null) st.r8rc[k]=st.day; }); return ks.filter(k=>st.day-st.r8rc[k]>=180); }
+function recurrentDue(st){ if(st.difficulty!=='expert') return []; st.r8rc=st.r8rc||{}; const ks=Object.keys(st.ratings||{}).filter(k=>st.ratings[k] && !['PPL','CO'].includes(k) && RATINGS[k]);   /* the airline certificate isn't a pilot rating: no recurrent check for it */ ks.forEach(k=>{ if(st.r8rc[k]==null) st.r8rc[k]=st.day; }); return ks.filter(k=>st.day-st.r8rc[k]>=180); }
 AFTER_RENDER.push(function recurrentUI(){ const st=S.st; if(!st || S.view!=='pilot' || document.querySelector('.r8-rc')) return; const due=recurrentDue(st); if(!due.length) return; const m=document.querySelector('main section.panel'); if(!m) return;
   m.insertAdjacentHTML('afterend', `<section class="panel r8-rc"><p class="label">Expert: recurrent checks due</p>${due.map(k=>`<div class="row between" style="padding:6px 0"><span>${esc((RATINGS[k]||{}).n||k)} · jobs that need it pay 10% less</span><button class="btn sm" data-act="r8-rc" data-k="${k}">Recurrent · ${money(600)}</button></div>`).join('')}</section>`); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="r8-rc"]'); if(!b||!S.st) return; if(S.st.cash<600){ toast('Not enough cash.'); return; } txn(S.st,-600,'Training','Recurrent check'); S.st.r8rc[b.dataset.k]=S.st.day; S.st.jobsKey=''; save(); render(); toast('Recurrent check done. Good for another 180 days.'); });
-GEN_JOB_STEPS.push(function recurrentPay(st, L){ const due=recurrentDue(st); if(!L||!due.length) return L; for(const j of L){ const need=(AC[j.ac]||{}).req; if(need && due.includes(need) && !j.rc){ j.rc=1; j.pay=Math.round(j.pay*0.9/10)*10; } } return L; });
+GEN_JOB_STEPS.push(function recurrentPay(st, L){ const due=recurrentDue(st); if(!L||!due.length) return L; for(const j of L){ const need=(AC[j.ac]||{}).req; if(need && [].concat(need).some(r=>due.includes(r)) && !j.rc){ j.rc=1; j.pay=Math.round(j.pay*0.9/10)*10; } } return L; });
 
 /* ---- 4. a real crosswind from MSFS counts ---- */
 AFTER_RESULT.push(function xwind(st, job, f, res){ if(res.crash || job.local) return; const w=S.sim&&S.sim.ext&&S.sim.ext.weather; if(!w || !(w.windKt>=15)) return; const o=st.last&&st.last.out; if(!o) return;
