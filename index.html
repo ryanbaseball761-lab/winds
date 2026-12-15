@@ -1123,7 +1123,7 @@ const AC = {
   DA62:{n:`Diamond DA62`,cls:'twin',req:['COMM','ME'],pax:6,useful:1500,cruise:170,burn:96,fuel:'jeta',range:1200,rwy:2500,xw:25,price:1400000,op:380,v:`Vr 80 · Vmc 76 · Vyse 85 · Cruise 170 · Approach 85 KIAS`,note:`Modern diesel twin and your multi-engine classroom. Learn "dead foot, dead engine" here.`},
   DHC6:{n:`de Havilland Canada DHC-6 Twin Otter`,cls:'turbo',req:['COMM','TURB','ME'],pax:19,useful:4500,cruise:150,burn:600,fuel:'jeta',range:750,rwy:1300,xw:20,price:6500000,op:900,v:`Vr 75 · Cruise 150 · Approach 75 KIAS`,note:`STOL twin turboprop. Island airlines fly these into Saba and St. Barth every day.`},
   PC12:{n:`Pilatus PC-12 NGX`,cls:'turbo',req:['TURB','IR'],pax:8,useful:4000,cruise:270,burn:400,fuel:'jeta',range:1800,rwy:2700,xw:25,price:5200000,op:800,v:`Vr 87 · Vy 120 · Cruise 280 · Approach 100 KIAS`,note:`Pressurized single turboprop with jet-like comfort. The VIP island shuttle.`},
-  TBM:{n:`Daher TBM 930`,cls:'turbo',req:['TURB','IR'],pax:5,useful:2000,cruise:300,burn:400,fuel:'jeta',range:1700,rwy:2400,xw:25,price:4400000,op:850,v:`Vr 90 · Vy 124 · Cruise 320 · Approach 85 KIAS`,note:`One of the fastest single turboprops anywhere. Respect the torque on the takeoff roll.`},
+  TBM:{n:`Daher TBM 930`,cls:'turbo',req:['TURB','IR'],pax:5,useful:2700,cruise:300,burn:400,fuel:'jeta',range:1700,rwy:2400,xw:25,price:4400000,op:850,v:`Vr 90 · Vy 124 · Cruise 320 · Approach 85 KIAS`,note:`One of the fastest single turboprops anywhere. Respect the torque on the takeoff roll.`},
   KA350:{n:`Beechcraft King Air 350i`,cls:'turbo',req:['TURB','ME','IR'],pax:9,useful:5000,cruise:300,burn:650,fuel:'jeta',range:1800,rwy:3300,xw:25,price:8500000,op:1300,v:`Vr ~100 · Cruise 300 · Vref ~105 KIAS`,note:`Corporate twin turboprop, flown single-pilot with two-crew comfort.`},
   DC3:{n:`Douglas DC-3`,cls:'twin',req:['ME','IR'],pax:21,useful:7000,cruise:150,burn:600,fuel:'avgas',range:1000,rwy:3500,xw:15,price:1200000,op:2400,v:`Lift-off ~85 · Cruise 150 · Approach 85 KIAS`,note:`1930s airliner with a tailwheel and radial engines. Vintage charters love it.`},
   SF50:{n:`Cirrus Vision Jet G2`,cls:'jet',req:['JET'],pax:4,useful:2400,cruise:300,burn:400,fuel:'jeta',range:1200,rwy:3500,xw:16,price:3200000,op:900,v:`Vr ~85 · Cruise 305 · Approach ~90 KIAS`,note:`Single-engine personal jet with a whole-airframe parachute.`},
@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.158';
+const TW_VERSION = '0.99.159';
 
 /* ---------- live map ---------- */
 
@@ -7108,6 +7108,7 @@ WHATS_NEW.unshift(['0.99.155','After the story, only real clean jobs count towar
 WHATS_NEW.unshift(['0.99.156','Cruise-ship crew changes land before the ship sails at six, no regatta in inland Santiago, and Kingston is one place instead of two.']);
 WHATS_NEW.unshift(['0.99.157','Runway data: Santo Domingo has one runway (17/35), Arthur\'s Town and Inagua each list their one runway once, and La Isabela and Las Américas count as the same city.']);
 WHATS_NEW.unshift(['0.99.158','If Mari only keeps the books, checkouts and the Academy use an outside instructor instead of her.']);
+WHATS_NEW.unshift(['0.99.159','Aircraft data: the A330 can finally fly its Europe–Caribbean routes, and the A321LR and TBM 930 carry their real useful loads.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
