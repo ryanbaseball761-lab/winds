@@ -34,7 +34,7 @@ fxLine=function(o){ const s=fxSub(o); return s?`<p class="small muted fx-line" s
   const hw=A('hartwell'); if(hw){ hw.d='Finish Hartwell\'s Secret.'; hw.t=s=>!!(s.story&&s.story.done.CR14); }
   const my=A('mystery5'); if(my) my.n='Sealed Lips';
   const hv=A('cx_heavy'); if(hv) hv.n='Tons, Not Pounds';
-  const tr=A('r8_allac'); if(tr){ tr.d='Fly 18 different aircraft types.'; tr.t=s=>new Set((s.log||[]).map(l=>l.ac)).size>=18; }
+  const tr=A('r8_allac'); if(tr){ tr.d='Fly 18 different aircraft types.'; tr.t=s=>new Set([...(s.log||[]).filter(l=>!l.practice).map(l=>l.ac), ...Object.keys(s.types||{}).filter(k=>(s.types[k]||0)>0)]).size>=18; }   /* the logbook keeps the last 300 flights; st.types remembers every type ever flown */
   if(!A('starling')) ACH.push({id:'starling', n:'Starling Crew', d:'Finish the Starling side story.', t:s=>!!(s.story&&s.story.done.VJ8)});
 })();
 /* once Mari has left, checkouts and lessons are with another instructor, not her */
@@ -503,3 +503,10 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function ballotsStayHo
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function coastOnly(st, L){ if(!L) return L; const INLAND=new Set(['MDST','MRLB','KATL','KORD','LEMD','LFPG','EHAM']); const COAST=new Set(['film','proposal','sail','surveyor','dive','kite','catch','chef','divers','turtle','honeymoon','island']);
   const ROAD=new Set(['TJBQ','TJAB','TJRV','TJMZ','TJPS','MKBS','MKKJ','MDBH','MDLR','MDPC','MDPP','MDCY']);   /* towns on PR, Jamaica and the DR mainland: a road away from a city hospital and a dozen radio stations */
   return L.filter(j=>(!COAST.has(j.arch) || !(INLAND.has(j.to) || (j.local && INLAND.has(j.from)))) && !(['medical','radio'].includes(j.arch) && ROAD.has(j.to)) && !(['mail','doctor'].includes(j.arch) && (ROAD.has(j.to) || (typeof CITY_HOSPITAL!=='undefined' && CITY_HOSPITAL.has(j.to)) || (AP[j.to] && ['FL','CAM','LONG'].includes(AP[j.to].r))))); });
+/* a night flight's review doesn't praise the views or the island commentary */
+(function(){ const base=makeReview; makeReview=function(st, job, f, res){ const r=base.apply(this, arguments); try{ if(r && typeof isNight==='function' && (isNight(job.dep) || isNight((job.dep||0)+(job.est||0)))){
+  const N={'Our pilot narrated every island like a tour guide. Five stars, would fly again tomorrow.':'Our pilot named every island by its lights. Five stars, would fly again tomorrow.',
+           'My pilot narrated every island like a tour guide. Five stars, would fly again tomorrow.':'My pilot named every island by its lights. Five stars, would fly again tomorrow.',
+           'Great flight and great views. A little bumpy, but that\'s the islands.':'Great flight, and the island lights were beautiful. A little bumpy, but that\'s the islands.',
+           'Very good. Would have loved a bit more commentary on the sights.':'Very good. Quiet and smooth all the way through the dark.'};
+  if(N[r.text]) r.text=N[r.text]; } }catch(_){} return r; }; })();

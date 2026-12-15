@@ -323,3 +323,4 @@ WHATS_NEW.unshift(['0.99.174','The visiting eye surgeon only flies to smaller is
 WHATS_NEW.unshift(['0.99.175','Urgent dispatch calls follow the same place rules as the job board (no airliner stuck at Saba).']);
 WHATS_NEW.unshift(['0.99.176','The Anguilla Butter Cup uses runway 11, like the rest of the game, and the urgent blood-units call is paid by the hospital.']);
 WHATS_NEW.unshift(['0.99.177','Epilogue fixes for Tico, Halcón and Mari in the Ghost ending, and Oona no longer says you flew on Tuesday.']);
+WHATS_NEW.unshift(['0.99.178','Night-flight reviews, the transition-altitude tips, and "Legend: Type Rated" counts your whole career.']);

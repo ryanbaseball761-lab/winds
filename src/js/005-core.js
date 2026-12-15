@@ -49,7 +49,7 @@ const TIPS = [
   `MSFS tip: the VFR map (Views → VFR Map) is a great backup for situational awareness on island hops.`,
   `In a twin, "blue line" is Vyse, the best single-engine climb speed. Know it before every takeoff.`,
   `Turbine engines show ITT. A hot start can cook an engine in seconds, so keep a hand on the condition lever.`,
-  `Above FL180 everyone flies on 29.92 / 1013. Forgetting to reset on descent is a classic altitude bust.`
+  `Above the transition altitude everyone flies on 29.92 / 1013. That's 18,000 ft in US airspace but often much lower in the Eastern Caribbean (9,000 ft at Canefield, Dominica), so check the chart. Forgetting to reset on descent is a classic altitude bust.`
 ];
 const MSGS = {
   dez:[`Rookie, the coffee machine finally died. I've ordered a new one. Fly safe and bring pastries.`,`West Indies need 40 runs off 6 overs tonight. If you hear screaming from the hangar, that's me.`,`Fueled up the Skyhawk, checked the oil, found a lizard in the cowling. Released him. He's fine.`,`Someone landed a Caravan so hard last night the tower called to ask if we were okay. Wasn't you, so you're my favorite today.`,`Reminder: tie-downs are not optional. A gust flipped a Cub at Grand Case last year.`],

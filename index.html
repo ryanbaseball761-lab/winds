@@ -1754,7 +1754,7 @@ const TIPS = [
   `MSFS tip: the VFR map (Views → VFR Map) is a great backup for situational awareness on island hops.`,
   `In a twin, "blue line" is Vyse, the best single-engine climb speed. Know it before every takeoff.`,
   `Turbine engines show ITT. A hot start can cook an engine in seconds, so keep a hand on the condition lever.`,
-  `Above FL180 everyone flies on 29.92 / 1013. Forgetting to reset on descent is a classic altitude bust.`
+  `Above the transition altitude everyone flies on 29.92 / 1013. That's 18,000 ft in US airspace but often much lower in the Eastern Caribbean (9,000 ft at Canefield, Dominica), so check the chart. Forgetting to reset on descent is a classic altitude bust.`
 ];
 const MSGS = {
   dez:[`Rookie, the coffee machine finally died. I've ordered a new one. Fly safe and bring pastries.`,`West Indies need 40 runs off 6 overs tonight. If you hear screaming from the hangar, that's me.`,`Fueled up the Skyhawk, checked the oil, found a lizard in the cowling. Released him. He's fine.`,`Someone landed a Caravan so hard last night the tower called to ask if we were okay. Wasn't you, so you're my favorite today.`,`Reminder: tie-downs are not optional. A gust flipped a Cub at Grand Case last year.`],
@@ -2861,7 +2861,7 @@ STORY.push(
   out:{good:`Abe fills in "1 across" while you taxi in, which you'll later learn is the highest compliment he gives. Vivienne is already texting Mari about "borrowing" you again.`,ok:`A tidy first jet flight. Abe makes two notes on his kneeboard and shows you neither.`,bad:`Abe takes the controls for the last 500 ft without a word. Over lunch he explains the landing to you on a napkin, very kindly.`},rep:{vivienne:8,abe:6}},
  {id:'VJ2',arc:`Starling`,side:true,lend:true,fee:700,title:`Breakfast in Barbados`,chars:['vivienne','abe'],req:{after:'VJ1'},from:'TNCM',to:'TBPB',ac:['SF50'],pax:2,cargo:60,cargoLabel:`a trade-show booth in two cases`,time:'dawn',dep:375,wx:'calm',
   brief:[`Vivienne has a 9 a.m. meeting in Bridgetown with the island's biggest hotel group, which wants Saltwater in every room. "If I arrive by ferry I'll look like I need the deal," she says. "If I arrive by jet, I'll look like I don't."`,`It's 360 nm, a proper trip for the Vision Jet, and Abe wants it flown in the flight levels. Abe hands you a fuel log. "Cruise at FL250 or above, and you write down fuel every 20 minutes. Jets make you lazy if you let them."`],
-  teach:[`Above 18,000 ft, set the altimeter to standard (29.92 inHg or 1013 hPa) on the climb, and back to local pressure on the way down.`,`At FL250 the Vision Jet burns roughly half what it burns down low, so long legs are flown high.`,`Barbados sits alone about 100 nm east of the island chain. On the approach the trades usually favor runway 09.`],
+  teach:[`Climbing through the transition altitude, set the altimeter to standard (29.92 inHg or 1013 hPa), and back to local pressure on the way down. It's 18,000 ft in the US, but much lower in the Eastern Caribbean, so check the chart.`,`At FL250 the Vision Jet burns roughly half what it burns down low, so long legs are flown high.`,`Barbados sits alone about 100 nm east of the island chain. On the approach the trades usually favor runway 09.`],
   out:{good:`Vivienne walks into the meeting with ten minutes to spare and comes out with the contract. She orders mimosas for the ramp crew. Yours is orange juice, and you're flying anyway.`,ok:`On time, and the deal is signed. Abe says your fuel log "looks like an honest man wrote it."`,bad:`A rough descent leaves Vivienne's coffee on her blouse. She signs the deal in a borrowed hotel T-shirt and doesn't mention it again, though Abe does.`},rep:{vivienne:6,abe:4}},
  {id:'VJ3',arc:`Starling`,side:true,lend:true,fee:450,title:`Canouan, Quietly`,chars:['vivienne','abe'],req:{after:'VJ2'},from:'TBPB',to:'TVSC',ac:['SF50'],pax:3,cargo:80,cargoLabel:`luggage with no names on it`,time:'day',dep:690,wx:'showers',scen:'vip_change',
   brief:[`Vivienne has two guests for the hop to Canouan. One is a famous chef with three restaurants and a television show. The other wears sunglasses indoors and won't give a name. "No photos, no tweets, no telling Dez," Vivienne says. "Especially no telling Dez."`,`It's a short run down to the Grenadines, past Mustique, where the yachts are bigger than most of the houses. Showers are sliding through on the trades this afternoon.`],
@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.177';
+const TW_VERSION = '0.99.178';
 
 /* ---------- live map ---------- */
 
@@ -7127,6 +7127,7 @@ WHATS_NEW.unshift(['0.99.174','The visiting eye surgeon only flies to smaller is
 WHATS_NEW.unshift(['0.99.175','Urgent dispatch calls follow the same place rules as the job board (no airliner stuck at Saba).']);
 WHATS_NEW.unshift(['0.99.176','The Anguilla Butter Cup uses runway 11, like the rest of the game, and the urgent blood-units call is paid by the hospital.']);
 WHATS_NEW.unshift(['0.99.177','Epilogue fixes for Tico, Halcón and Mari in the Ghost ending, and Oona no longer says you flew on Tuesday.']);
+WHATS_NEW.unshift(['0.99.178','Night-flight reviews, the transition-altitude tips, and "Legend: Type Rated" counts your whole career.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -14028,7 +14029,7 @@ fxLine=function(o){ const s=fxSub(o); return s?`<p class="small muted fx-line" s
   const hw=A('hartwell'); if(hw){ hw.d='Finish Hartwell\'s Secret.'; hw.t=s=>!!(s.story&&s.story.done.CR14); }
   const my=A('mystery5'); if(my) my.n='Sealed Lips';
   const hv=A('cx_heavy'); if(hv) hv.n='Tons, Not Pounds';
-  const tr=A('r8_allac'); if(tr){ tr.d='Fly 18 different aircraft types.'; tr.t=s=>new Set((s.log||[]).map(l=>l.ac)).size>=18; }
+  const tr=A('r8_allac'); if(tr){ tr.d='Fly 18 different aircraft types.'; tr.t=s=>new Set([...(s.log||[]).filter(l=>!l.practice).map(l=>l.ac), ...Object.keys(s.types||{}).filter(k=>(s.types[k]||0)>0)]).size>=18; }   /* the logbook keeps the last 300 flights; st.types remembers every type ever flown */
   if(!A('starling')) ACH.push({id:'starling', n:'Starling Crew', d:'Finish the Starling side story.', t:s=>!!(s.story&&s.story.done.VJ8)});
 })();
 /* once Mari has left, checkouts and lessons are with another instructor, not her */
@@ -14497,6 +14498,13 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function ballotsStayHo
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function coastOnly(st, L){ if(!L) return L; const INLAND=new Set(['MDST','MRLB','KATL','KORD','LEMD','LFPG','EHAM']); const COAST=new Set(['film','proposal','sail','surveyor','dive','kite','catch','chef','divers','turtle','honeymoon','island']);
   const ROAD=new Set(['TJBQ','TJAB','TJRV','TJMZ','TJPS','MKBS','MKKJ','MDBH','MDLR','MDPC','MDPP','MDCY']);   /* towns on PR, Jamaica and the DR mainland: a road away from a city hospital and a dozen radio stations */
   return L.filter(j=>(!COAST.has(j.arch) || !(INLAND.has(j.to) || (j.local && INLAND.has(j.from)))) && !(['medical','radio'].includes(j.arch) && ROAD.has(j.to)) && !(['mail','doctor'].includes(j.arch) && (ROAD.has(j.to) || (typeof CITY_HOSPITAL!=='undefined' && CITY_HOSPITAL.has(j.to)) || (AP[j.to] && ['FL','CAM','LONG'].includes(AP[j.to].r))))); });
+/* a night flight's review doesn't praise the views or the island commentary */
+(function(){ const base=makeReview; makeReview=function(st, job, f, res){ const r=base.apply(this, arguments); try{ if(r && typeof isNight==='function' && (isNight(job.dep) || isNight((job.dep||0)+(job.est||0)))){
+  const N={'Our pilot narrated every island like a tour guide. Five stars, would fly again tomorrow.':'Our pilot named every island by its lights. Five stars, would fly again tomorrow.',
+           'My pilot narrated every island like a tour guide. Five stars, would fly again tomorrow.':'My pilot named every island by its lights. Five stars, would fly again tomorrow.',
+           'Great flight and great views. A little bumpy, but that\'s the islands.':'Great flight, and the island lights were beautiful. A little bumpy, but that\'s the islands.',
+           'Very good. Would have loved a bit more commentary on the sights.':'Very good. Quiet and smooth all the way through the dark.'};
+  if(N[r.text]) r.text=N[r.text]; } }catch(_){} return r; }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
