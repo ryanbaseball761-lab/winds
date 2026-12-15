@@ -3737,7 +3737,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.137';
+const TW_VERSION = '0.99.138';
 
 /* ---------- live map ---------- */
 
@@ -7077,6 +7077,7 @@ WHATS_NEW.unshift(['0.99.134','Owning both the hangar office and the charter des
 WHATS_NEW.unshift(['0.99.135','Share cards: long pilot names fit on the profile card, and the landing card uses the same touchdown bands as the Pilot page.']);
 WHATS_NEW.unshift(['0.99.136','Share cards: a long pilot name no longer pushes the date off the landing card, local flights say so, and side-story chapter cards name the story instead of a blank chapter number.']);
 WHATS_NEW.unshift(['0.99.137','Sharing a Starling chapter names it; the seized-load scene names the airport you actually landed at; the first night run\'s scene names the island, not an airport code.']);
+WHATS_NEW.unshift(['0.99.138','The customs-search scene happens where you actually landed, if you diverted.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9853,7 +9854,7 @@ AFTER_RESULT.push(function flightAftermath(st, job, f, res){ if(job.practice) re
 /* ---------- a customs search plays out as a scene ---------- */
 AFTER_RENDER.push(function customsScene(){ const st=S.st, L=st&&st.last; if(!S.showResult || !L || !L.out || document.querySelector('.cut') || crime(st).ending || (L.job && L.job.kind==='story')) return; const key=(L.job&&L.job.id)+'|cs'; st._csSeen=st._csSeen||{}; if(st._csSeen[key]) return; st._csDay=st._csDay||{}; const dayK=L.job.to+'|'+st.day;
   const n=L.out.notes||[]; const searched=n.find(x=>/^Customs searched/.test(x)), waved=n.find(x=>/^Customs came out to the plane/.test(x)), busted=n.find(x=>/^BUSTED/.test(x)); if(!searched && !waved && !busted) return;
-  st._csSeen[key]=1; const ks=Object.keys(st._csSeen); if(ks.length>30) delete st._csSeen[ks[0]]; if(st._csDay[dayK]){ save(); return; } st._csDay[dayK]=1; save(); const to=(typeof placeName==='function')?placeName(L.job.to):L.job.to;
+  st._csSeen[key]=1; const ks=Object.keys(st._csSeen); if(ks.length>30) delete st._csSeen[ks[0]]; if(st._csDay[dayK]){ save(); return; } st._csDay[dayK]=1; save(); const lt=(L.f&&L.f.landedAt)||L.job.to; const to=(typeof placeName==='function')?placeName(lt):lt;   /* where you landed, if you diverted */
   const shots = busted ? [[`Ramp, ${to}`,'radio',`${callsign()}, shut down where you are. Do not taxi.`],[`Ramp, ${to}`,null,`Four cars. Blue lights. Someone already has the cargo door open.`],[`Ramp, ${to}`,null,`A dog finds the panel behind the seats in under a minute.`]]
     : searched ? [[`Ramp, ${to}`,'radio',`${callsign()}, customs requests you hold position after landing.`],[`Ramp, ${to}`,null,`Two officers with a flashlight and a lot of time. One of them taps the cargo floor with his knuckles.`],[`Ramp, ${to}`,null,`A phone call later, they're gone. Your people paid. It won't be cheap.`]]
     : [[[`Ramp, ${to}`,null,`An officer walks out to the plane at ${to}, clipboard first.`],[`Ramp, ${to}`,null,`He reads every line of the paperwork. Then he looks at you for a long time.`],[`Ramp, ${to}`,null,`"Welcome back," he says, and walks away.`]],
