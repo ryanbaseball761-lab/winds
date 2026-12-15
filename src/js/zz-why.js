@@ -142,7 +142,7 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function sensibleReque
   const p=j.pax||0; if(j.network || !p || NO_REQUEST_ARCH.has(j.arch) || j.urgent || j.regular || (['birthday','cockpit','propose'].includes(j.request) && p<2)) delete j.request; } return L; });
 /* once you've left the network (any ending but Kingpin), Castillo's jets, the leased 737, the 747 and the network crew are gone:
    no upkeep, no wages, and no "hire a loading crew" for runs that no longer exist */
-(function(){ const dc=dailyCosts; dailyCosts=function(st){ const L=dc(st); const e=crime(st).ending; return (e && e!=='kingpin') ? L.filter(x=>!/upkeep|wages/i.test(x[0])) : L; }; })();
+(function(){ const dc=dailyCosts; dailyCosts=function(st){ const L=dc(st); const e=crime(st).ending; return (e && e!=='kingpin') ? L.filter(x=>/^Your /.test(x[0]) || !/upkeep|wages/i.test(x[0])) : L; }; })();   /* Castillo's fleet and crew go away; planes you bought yourself still need a hangar */
 (function(){ const f=fleetCrewHTML; fleetCrewHTML=function(st){ const e=crime(st).ending; if(e && e!=='kingpin') return ''; return f.apply(this, arguments); }; })();
 /* the Ghost vanished: nobody can send them postcards, letters, rum or drawings, and nobody can call */
 (function(){ const base=epilogue; epilogue=function(st){ const L=base.apply(this, arguments)||[]; if(crime(st).ending!=='ghost') return L;

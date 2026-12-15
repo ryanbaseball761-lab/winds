@@ -284,3 +284,4 @@ WHATS_NEW.unshift(['0.99.135','Share cards: long pilot names fit on the profile 
 WHATS_NEW.unshift(['0.99.136','Share cards: a long pilot name no longer pushes the date off the landing card, local flights say so, and side-story chapter cards name the story instead of a blank chapter number.']);
 WHATS_NEW.unshift(['0.99.137','Sharing a Starling chapter names it; the seized-load scene names the airport you actually landed at; the first night run\'s scene names the island, not an airport code.']);
 WHATS_NEW.unshift(['0.99.138','The customs-search scene happens where you actually landed, if you diverted.']);
+WHATS_NEW.unshift(['0.99.139','After the story ends, planes you bought yourself still cost their hangar and upkeep (only Castillo\'s fleet goes away), and the daily-costs notice says what it\'s counting.']);
