@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.170';
+const TW_VERSION = '0.99.171';
 
 /* ---------- live map ---------- */
 
@@ -4435,7 +4435,7 @@ Object.assign(AC.CJ4, {burn:1050, cruise:430}); Object.assign(AC.DHC6, {burn:620
 const P_ = a => pick(a);
 ARCH.push(
  {id:'vet',label:`Flying vet`,kind:'pax',w:4,cls:['ga','stol','hp','bush','turbo'],need:'PPL',pax:[1,1],cargo:[60,180],
-  story:c=>{const v=`Dr. ${P_(NAMES.last)}`; const pet=P_([`a racehorse with colic`,`a herd of goats with a mystery cough`,`a donkey that ate a fishing net`,`a sea turtle tangled in line`,`a farm full of sheep due for vaccines`]);return{title:`Vet call: ${c.to.isl}`,client:`${v}, veterinarian`,paras:[`${v} is the only large-animal vet for three islands, and today it's ${pet} on ${c.to.isl}. The kit is wedged in wherever it fits and smells faintly of iodine.`,`"I'll be two hours," the vet says, which always means four. A farmer will run the vet back on the evening ferry, so it's one way for you.`]}}},
+  story:c=>{const v=`Dr. ${P_(NAMES.last)}`; const pet=P_([`a racehorse with colic`,`a herd of goats with a mystery cough`,`a donkey that ate a fishing net`,`a sea turtle tangled in line`,`a farm full of sheep due for vaccines`]);return{title:`Vet call: ${c.to.isl}`,client:`${v}, veterinarian`,paras:[`${v} is the only large-animal vet for three islands, and today it's ${pet} on ${c.to.isl}. The kit is wedged in wherever it fits and smells faintly of iodine.`,`"I'll be two hours," the vet says, which always means four. ${/turtle/.test(pet)?'A fisherman':/racehorse/.test(pet)?'The trainer':'A farmer'} will run the vet back on the evening ferry, so it's one way for you.`]}}},
  {id:'band',label:`Steel band gig`,kind:'pax',w:3,cls:['turbo','twin','bush'],need:'COMM',pax:[5,9],cargo:[300,700],
   story:c=>({title:`The band plays ${c.to.isl} tonight`,client:`The ${P_(['Silver Tide','Pan Royale','Harbour Lights','Moonsplash'])} Steel Orchestra`,paras:[`A steel orchestra has a festival slot on ${c.to.isl} tonight, and the ferry broke down with their pans already on the dock. The pans are big, light and fragile, and the players won't let them out of sight.`,`Weight is fine, but volume isn't: load carefully and keep the center of gravity in limits. The bandleader will tune the tenor pan the moment you're parked, whether you like it or not.`]})},
  {id:'surveyor',label:`Survey flight`,kind:'pax',w:3,cls:['ga','hp','stol','twin','turbo'],need:'COMM',pax:[1,2],cargo:[80,250],local:true,
@@ -7120,6 +7120,7 @@ WHATS_NEW.unshift(['0.99.167','Rosa\'s pastries explain how they left Culebra (n
 WHATS_NEW.unshift(['0.99.168','Story text names places instead of bare airport codes ("Starts at Panama City (MPTO)", "depart and return to Guadeloupe (TFFR)").']);
 WHATS_NEW.unshift(['0.99.169','Pop-ups name places instead of airport codes ("You\'re now at Sint Maarten").']);
 WHATS_NEW.unshift(['0.99.170','No Sunday mail runs, and weekend events like Carnival in Trinidad or Reggae Sumfest only happen in their real season.']);
+WHATS_NEW.unshift(['0.99.171','Vet calls get the right ride home, ballots stay in their own country, and missed-ship passengers only chase cruise ships to real port towns.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -14486,6 +14487,8 @@ if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function countA(st, job,
 /* weekend events keep to their real season, like the festival calendar: no "Carnival in Trinidad" in October, no Sumfest in March */
 (function(){ if(typeof WEEKEND==='undefined' || typeof weekendEvent!=='function') return; const MO={regatta:[3,4], jazz:[4], carnival:[0,1,2], reggae:[6]}; WEEKEND.forEach(e=>{ if(MO[e.id]) e.mo=MO[e.id]; });
   weekendEvent=function(st){ const d=dateOf(st.day); const wd=d.getUTCDay(); if(wd!==5 && wd!==6 && wd!==0) return null; const sat = wd===0 ? st.day-1 : wd===5 ? st.day+1 : st.day; const m=dateOf(sat).getUTCMonth(); const pool=WEEKEND.filter(e=>!e.mo || e.mo.includes(m)); if(!pool.length) return null; return pool[Math.floor(sat/7) % pool.length]; }; })();
+/* ballots are counted in their own country: no "ballot boxes from Sint Maarten to the counting center on Anguilla" */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function ballotsStayHome(st, L){ if(!L) return L; return L.filter(j=>(j.arch!=='election' || (AP[j.from] && AP[j.to] && AP[j.from].c===AP[j.to].c && j.from!==j.to)) && (j.arch!=='missed_ship' || (AP[j.to] && AP[j.to].r!=='LONG' && !['MDST','MRLB'].includes(j.to)))); });   /* and a cruise ship only "reaches" a port town */
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
