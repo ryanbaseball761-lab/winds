@@ -269,3 +269,4 @@ WHATS_NEW.unshift(['0.99.120','Ending polish: Hartwell\'s epilogue fits endings 
 WHATS_NEW.unshift(['0.99.121','The Ghost ending no longer mentions a jet you couldn\'t have parked or money you don\'t get; Butter Cup lists only aircraft that can use the Saba and St. Barth runways.']);
 WHATS_NEW.unshift(['0.99.122','After the Ghost ending Vivienne no longer books you, and Mari\'s type checkouts stop once she has left; the Act 5 teaser matches the real landing time.']);
 WHATS_NEW.unshift(['0.99.123','Vivienne\'s Starling flies her trips as booked (no side freight on her jet), an empty repositioning run is no longer billed as a champagne VIP charter, and a chapter 12 line has the storm at the right time of day.']);
+WHATS_NEW.unshift(['0.99.124','The load sheet fits the job: no side freight on ferry flights, no fish beside rescued turtles, no champagne for offshore rig crews, no mail sack on the air ambulance.']);
