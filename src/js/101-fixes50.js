@@ -305,3 +305,4 @@ WHATS_NEW.unshift(['0.99.156','Cruise-ship crew changes land before the ship sai
 WHATS_NEW.unshift(['0.99.157','Runway data: Santo Domingo has one runway (17/35), Arthur\'s Town and Inagua each list their one runway once, and La Isabela and Las Américas count as the same city.']);
 WHATS_NEW.unshift(['0.99.158','If Mari only keeps the books, checkouts and the Academy use an outside instructor instead of her.']);
 WHATS_NEW.unshift(['0.99.159','Aircraft data: the A330 can finally fly its Europe–Caribbean routes, and the A321LR and TBM 930 carry their real useful loads.']);
+WHATS_NEW.unshift(['0.99.160','Abe rides along on his proficiency check (no stranger manifest), and small strips no longer get NOTAMs about taxiways, PAPIs, lights or towers they don\'t have.']);

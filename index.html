@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.159';
+const TW_VERSION = '0.99.160';
 
 /* ---------- live map ---------- */
 
@@ -7109,6 +7109,7 @@ WHATS_NEW.unshift(['0.99.156','Cruise-ship crew changes land before the ship sai
 WHATS_NEW.unshift(['0.99.157','Runway data: Santo Domingo has one runway (17/35), Arthur\'s Town and Inagua each list their one runway once, and La Isabela and Las Américas count as the same city.']);
 WHATS_NEW.unshift(['0.99.158','If Mari only keeps the books, checkouts and the Academy use an outside instructor instead of her.']);
 WHATS_NEW.unshift(['0.99.159','Aircraft data: the A330 can finally fly its Europe–Caribbean routes, and the A321LR and TBM 930 carry their real useful loads.']);
+WHATS_NEW.unshift(['0.99.160','Abe rides along on his proficiency check (no stranger manifest), and small strips no longer get NOTAMs about taxiways, PAPIs, lights or towers they don\'t have.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -10019,6 +10020,7 @@ document.addEventListener('visibilitychange', ambSync);
    ===================================================================== */
 function notamsFor(job){ const r=fevHash(job.id+'|notam'); const to=job.local?job.from:job.to; const c=crime(S.st); const L=[];
   const pool=[`${to}: bird activity reported near the runway at dawn and dusk.`,`${to}: taxiway B closed for resurfacing. Expect a long taxi.`,`${to}: PAPI out of service.`,`${to}: runway edge lights out of service after 22:00 local.`,`${job.from}: fuel available by phone only. Allow 30 minutes.`,`${to}: tower closes at 19:00. Uncontrolled after.`,`${to}: goats on the airfield perimeter. Really.`,`${to}: military exercise in the area 14:00–16:00. Expect vectors.`];
+  { const ap=AP[to]; const longest=ap&&ap.rw&&ap.rw.length?Math.max(...ap.rw.map(x=>x[1])):0; if(ap && (ap.water || longest<4500)){ for(let i=pool.length-1;i>=0;i--) if(/taxiway B|PAPI|edge lights|tower closes/.test(pool[i])) pool.splice(i,1); } }   /* small strips and water have no taxiway B, PAPI, lights or tower to report */
   L.push(pool[Math.floor(r*pool.length)]); L.push(pool[Math.floor(fevHash(job.id+'n2')*pool.length)]);
   if(c.on && (job.network||job.kind==='story')){ const hot=c.hot&&c.hot[to]; const hints=[`${to}: customs staffing reduced this week.`,`${to}: increased customs presence. Ramp checks likely.`,`${to}: DEA liaison visiting the airport.`,`${to}: customs computer system down until further notice.`];
     L.push(hot||c.heat>=60 ? hints[Math.random()<0.5?1:2] : hints[fevHash(job.id+'h')<0.5?0:3]); }
@@ -14466,6 +14468,9 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function sundayService
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function crewBeforeSix(st, L){ if(!L) return L; return L.filter(j=>{ if(j.arch!=='crewswap' || j.dep==null) return true; const d=j.dep%1440; const arr=d+(j.est||0); return d>=300 && arr<=1080; }); });
 /* Tinson Pen and Norman Manley are both Kingston: one island reputation, not two */
 (function(){ if(typeof migrate!=='function') return; const base=migrate; migrate=function(st){ const r=base.apply(this, arguments); try{ const w=st&&st.w; for(const [o,n] of [['Kingston, Jamaica','Jamaica (Kingston)'],['La Isabela (Santo Domingo)','Dominican Republic (Santo Domingo)']]) if(w&&w.isl&&w.isl[o]!=null){ w.isl[n]=Math.max(-50,Math.min(50,(w.isl[n]||0)+w.isl[o])); delete w.isl[o]; } }catch(_){} return r; }; })();
+/* Abe's proficiency check carries Abe, in the right seat, not Vivienne as a nervous passenger */
+(function(){ if(typeof makeManifest!=='function') return; const base=makeManifest; makeManifest=function(job){ if(job && job.arch==='starling' && /^Abe's Proficiency Check/.test(job.title||'')) return null; return base.apply(this, arguments); }; })();
+AFTER_RENDER.push(function abeAboard(){ const a=S.st&&S.st.active; if(!a||!a.job||a.job.arch!=='starling'||!/^Abe's Proficiency Check/.test(a.job.title||'')) return; document.querySelectorAll('main p.tiny.muted').forEach(p=>{ if(/ is on the radio today\.$/.test(p.textContent)) p.textContent=p.textContent.replace(/ is on the radio today\.$/,' is riding along today.'); }); });
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
