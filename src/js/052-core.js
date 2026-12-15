@@ -19,7 +19,7 @@ function chapterAction(st, m, availSet, small){
 
 /* deadhead to the start airport and open the chapter in one tap */
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="story-go"]'); if(!b||!S.st) return; e.stopImmediatePropagation(); const st=S.st; const m=STORY.find(x=>x.id===b.dataset.id); if(!m || st.active) return;
-  const to=m.from; if(st.loc!==to){ const d=deadheadCost(st,to); if(st.cash<d.cost){ toast(`You need ${money(d.cost)} for the ticket to ${to}.`); return; } txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${placeName(to)}`, `Rode in the back of ${longestRwy(AP[to])>=5000&&!AP[to].water?'an airliner':'a commuter plane'} to ${AP[to].n} for "${m.title}".`, [], 'travel'); }
+  const to=m.from; if(st.loc!==to){ const d=deadheadCost(st,to); if(st.cash<d.cost){ toast(`You need ${money(d.cost)} for the ticket to ${placeName(to)}.`); return; } txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${placeName(to)}`, `Rode in the back of ${longestRwy(AP[to])>=5000&&!AP[to].water?'an airliner':'a commuter plane'} to ${AP[to].n} for "${m.title}".`, [], 'travel'); }
   const acs=storyAircraft(st,m); if(!acs.length){ save(); toast(`You're at ${placeName(to)}, but none of the aircraft for this chapter are in your Hangar.`); render(); return; }
   st.active={job:storyJob(st,m,acs[0]), accepted:Date.now()}; save(); S.showResult=false; go('flight'); toast(`You're at ${placeName(to)}. "${m.title}" is ready.`); }, true);
 /* a failed checkride shouldn't stop the story */

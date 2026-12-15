@@ -2331,7 +2331,7 @@ document.addEventListener('click', e=>{
     case 'map-zoom': S.mapZoom=b.dataset.z; S.keepScroll=true; render(); return;
     case 'accept': { const job = st.jobs.find(j=>j.id===b.dataset.id); if(!job) return; st.jobs = st.jobs.filter(j=>j.id!==job.id); st.followups=(st.followups||[]).filter(x=>x.id!==job.id); st.active={job, accepted:Date.now()}; save(); S.debrief=false; S.showResult=false; go('flight'); return; }
     case 'accept-story': { const m = STORY.find(x=>x.id===b.dataset.id); const sel = document.querySelector(`[data-story-ac="${m.id}"]`); const acs = storyAircraft(st,m); const acId = sel?sel.value:acs[0]; if(!acId) return; st.active={job:storyJob(st,m,acId), accepted:Date.now()}; save(); S.showResult=false; go('flight'); return; }
-    case 'deadhead': { const to=b.dataset.to; if(!to||!AP[to]) return; const d=deadheadCost(st,to); if(st.cash<d.cost) return; txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${placeName(to)}`, `Rode in the back of ${longestRwy(AP[to])>=5000&&!AP[to].water?'an airliner':'a commuter plane'} to ${AP[to].n}. ${d.cost?money(d.cost)+' for the ticket and a window seat.':(typeof castGone==='function'&&castGone(st,'mari')?'The company paid for the ticket.':'Coral Wing paid for the ticket.')}`, [], 'travel'); save(); toast(`You're now at ${to}.`); render(); window.scrollTo(0,0); return; }
+    case 'deadhead': { const to=b.dataset.to; if(!to||!AP[to]) return; const d=deadheadCost(st,to); if(st.cash<d.cost) return; txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${placeName(to)}`, `Rode in the back of ${longestRwy(AP[to])>=5000&&!AP[to].water?'an airliner':'a commuter plane'} to ${AP[to].n}. ${d.cost?money(d.cost)+' for the ticket and a window seat.':(typeof castGone==='function'&&castGone(st,'mari')?'The company paid for the ticket.':'Coral Wing paid for the ticket.')}`, [], 'travel'); save(); toast(`You're now at ${placeName(to)}.`); render(); window.scrollTo(0,0); return; }
     case 'rest': { const net = rest(st); save(); toast(net!=null ? `New day. Company net yesterday: ${money(net)}` : `New day. Fresh jobs are posted.`); render(); window.scrollTo(0,0); return; }
     case 'start': st.active.started = Date.now(); save(); S.keepScroll=true; render(); simArm(); return;
     case 'open': S.confirm='open'; S.keepScroll=true; render(); return;
@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.168';
+const TW_VERSION = '0.99.169';
 
 /* ---------- live map ---------- */
 
@@ -4931,7 +4931,7 @@ function chapterAction(st, m, availSet, small){
 
 /* deadhead to the start airport and open the chapter in one tap */
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="story-go"]'); if(!b||!S.st) return; e.stopImmediatePropagation(); const st=S.st; const m=STORY.find(x=>x.id===b.dataset.id); if(!m || st.active) return;
-  const to=m.from; if(st.loc!==to){ const d=deadheadCost(st,to); if(st.cash<d.cost){ toast(`You need ${money(d.cost)} for the ticket to ${to}.`); return; } txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${placeName(to)}`, `Rode in the back of ${longestRwy(AP[to])>=5000&&!AP[to].water?'an airliner':'a commuter plane'} to ${AP[to].n} for "${m.title}".`, [], 'travel'); }
+  const to=m.from; if(st.loc!==to){ const d=deadheadCost(st,to); if(st.cash<d.cost){ toast(`You need ${money(d.cost)} for the ticket to ${placeName(to)}.`); return; } txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${placeName(to)}`, `Rode in the back of ${longestRwy(AP[to])>=5000&&!AP[to].water?'an airliner':'a commuter plane'} to ${AP[to].n} for "${m.title}".`, [], 'travel'); }
   const acs=storyAircraft(st,m); if(!acs.length){ save(); toast(`You're at ${placeName(to)}, but none of the aircraft for this chapter are in your Hangar.`); render(); return; }
   st.active={job:storyJob(st,m,acs[0]), accepted:Date.now()}; save(); S.showResult=false; go('flight'); toast(`You're at ${placeName(to)}. "${m.title}" is ready.`); }, true);
 /* a failed checkride shouldn't stop the story */
@@ -7118,6 +7118,7 @@ WHATS_NEW.unshift(['0.99.165','Company: the maintenance hangar discount covers b
 WHATS_NEW.unshift(['0.99.166','Job briefs that fit: team charters bring their fans, the carnival band has no game, no 30 °C hoodie in London, and the eye surgeon\'s brief doesn\'t name a time you\'ve already missed.']);
 WHATS_NEW.unshift(['0.99.167','Rosa\'s pastries explain how they left Culebra (no bare airport codes in the story), and the island priest flies in daylight.']);
 WHATS_NEW.unshift(['0.99.168','Story text names places instead of bare airport codes ("Starts at Panama City (MPTO)", "depart and return to Guadeloupe (TFFR)").']);
+WHATS_NEW.unshift(['0.99.169','Pop-ups name places instead of airport codes ("You\'re now at Sint Maarten").']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9209,7 +9210,7 @@ window.addEventListener('click', e=>{
 /* Fixes that run once per app start, on the first draw that has a career loaded, in this order. */
 const STARTUP_FIXES = [
   /* a booked ATP checkride that isn't flown yet is moved to the ILS route */
-  function moveATPCheckride(st){ try{ const a=st.active; if(a && !a.started && a.job.kind==='check' && a.job.rating==='ATP' && !a.job.ilsRwy){ const paid=a.job.paid; const ac=a.job.ac; st.loc=a.job.from; a.job=checkrideJob(st,'ATP',ac); if(paid) a.job.paid=paid; save(); setTimeout(()=>toast(`Your airline checkride now goes to ${a.job.to}: ILS runway ${a.job.ilsRwy}.`),900); } }catch(_){} },
+  function moveATPCheckride(st){ try{ const a=st.active; if(a && !a.started && a.job.kind==='check' && a.job.rating==='ATP' && !a.job.ilsRwy){ const paid=a.job.paid; const ac=a.job.ac; st.loc=a.job.from; a.job=checkrideJob(st,'ATP',ac); if(paid) a.job.paid=paid; save(); setTimeout(()=>toast(`Your airline checkride now goes to ${placeName(a.job.to)}: ILS runway ${a.job.ilsRwy}.`),900); } }catch(_){} },
   /* refund a checkride that was cancelled before refunds existed (the Airline Transport Pilot booking) */
   function refundCancelledATP(st){ try{ if(!st.ckRefund1){ st.ckRefund1=1; const F=fin(st); const a=st.active;
     ['ATP'].forEach(rid=>{ const R=RATINGS[rid]; if(st.ratings[rid] || (a && a.job.kind==='check' && a.job.rating===rid)) return; const paid=F.ledger.find(x=>x.m===`${R.n} checkride` && x.a<0); const refunded=F.ledger.some(x=>/^Refund: /.test(x.m||'') && x.m.includes(R.n));
@@ -12666,7 +12667,7 @@ function ownCharterMake(to){ const st=S.st; const ac=S._ownAc||(document.getElem
   try{ for(const a of order){ for(let i=0;i<3 && !job;i++){ let j=makeJob(st, a, false); if(j && j.to===to){ const KEEP=['longLegs','placeWords','traineeDaylight','noScenicHubs','placeTowns','townsIn','daylightWork','townsIn2','sensibleRequests','netBriefFix','calmLabel','timeFits','goneInBriefs','departureFits','farAwayJobs','placeTidy','islandErrands']; for(const g of (typeof GEN_JOB_STEPS!=='undefined'?GEN_JOB_STEPS:[])){ if(!j) break; if(!KEEP.includes(g.name)) continue; try{ const r=g(st,[j]); if(Array.isArray(r)) j=r[0]||null; }catch(_){} } if(j) job=j; } } if(job) break; } }catch(_){} finally{ S._forceDest=keep; eligibleAircraft=ea; }
   if(!job){ toast('Nobody is flying there today. Try another airport.'); return; }
   job.pay=Math.round(job.pay*0.9/10)*10; job.own=1; if(!(st.visited||{})[to] && !job.firstVisit){ job.firstVisit=1; job.pay=Math.round(job.pay*1.15/10)*10; }
-  st.jobs=(st.jobs||[]).filter(j=>!j.own); st.jobs.unshift(job); twW().ownDay=st.day; save(); twSheetClose(); S.view='board'; render(); toast(`${(typeof castGone==='function'&&castGone(S.st,'mari'))?'The office':'Mari'} found you a client to ${to}. It's at the top of the board.`); }
+  st.jobs=(st.jobs||[]).filter(j=>!j.own); st.jobs.unshift(job); twW().ownDay=st.day; save(); twSheetClose(); S.view='board'; render(); toast(`${(typeof castGone==='function'&&castGone(S.st,'mari'))?'The office':'Mari'} found you a client to ${placeName(to)}. It's at the top of the board.`); }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="own-open"],[data-act="own-go"]'); if(!b||!S.st) return; if(b.dataset.act==='own-open') ownCharterSheet(); else ownCharterMake(b.dataset.to); });
 document.addEventListener('input', e=>{ if(e.target&&e.target.id==='own-q'){ S._ownQ=e.target.value; clearTimeout(S._ownT); S._ownT=setTimeout(()=>{ const box=document.querySelector('.tw-sheet .own-list'); if(!box) return; const tmp=document.createElement('div'); const keep=twSheet; let html=''; twSheet=(t,h)=>{ html=h; }; try{ ownCharterSheet(); }finally{ twSheet=keep; } tmp.innerHTML=html; const nl=tmp.querySelector('.own-list'); if(nl) box.innerHTML=nl.innerHTML; }, 120); } });
 document.addEventListener('change', e=>{ if(e.target&&e.target.id==='own-ac'){ S._ownAc=e.target.value; twSheetClose(); ownCharterSheet(); } });

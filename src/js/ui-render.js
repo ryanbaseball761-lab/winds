@@ -11,7 +11,7 @@
 /* Fixes that run once per app start, on the first draw that has a career loaded, in this order. */
 const STARTUP_FIXES = [
   /* a booked ATP checkride that isn't flown yet is moved to the ILS route */
-  function moveATPCheckride(st){ try{ const a=st.active; if(a && !a.started && a.job.kind==='check' && a.job.rating==='ATP' && !a.job.ilsRwy){ const paid=a.job.paid; const ac=a.job.ac; st.loc=a.job.from; a.job=checkrideJob(st,'ATP',ac); if(paid) a.job.paid=paid; save(); setTimeout(()=>toast(`Your airline checkride now goes to ${a.job.to}: ILS runway ${a.job.ilsRwy}.`),900); } }catch(_){} },
+  function moveATPCheckride(st){ try{ const a=st.active; if(a && !a.started && a.job.kind==='check' && a.job.rating==='ATP' && !a.job.ilsRwy){ const paid=a.job.paid; const ac=a.job.ac; st.loc=a.job.from; a.job=checkrideJob(st,'ATP',ac); if(paid) a.job.paid=paid; save(); setTimeout(()=>toast(`Your airline checkride now goes to ${placeName(a.job.to)}: ILS runway ${a.job.ilsRwy}.`),900); } }catch(_){} },
   /* refund a checkride that was cancelled before refunds existed (the Airline Transport Pilot booking) */
   function refundCancelledATP(st){ try{ if(!st.ckRefund1){ st.ckRefund1=1; const F=fin(st); const a=st.active;
     ['ATP'].forEach(rid=>{ const R=RATINGS[rid]; if(st.ratings[rid] || (a && a.job.kind==='check' && a.job.rating===rid)) return; const paid=F.ledger.find(x=>x.m===`${R.n} checkride` && x.a<0); const refunded=F.ledger.some(x=>/^Refund: /.test(x.m||'') && x.m.includes(R.n));
