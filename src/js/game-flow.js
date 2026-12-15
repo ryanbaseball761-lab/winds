@@ -193,7 +193,7 @@ const AFTER_RESULT = [
   /* network runs add Heat; at Heat 60+ customs may search you, at 90+ you're busted */
   function customs(st, job, f, res){ const c=crime(st); const o=st.last&&st.last.out; if(!c.on || res.crash) return;
     if(typeof bribeCustoms==='function' && bribeCustoms(st, job, res)) return;   // a paid-off officer (feat-world.js)
-    if(job.network){ crBump(c,'heat',c.ng?18:12); crBump(c,'power',1); }   // (a network run is also a 'gen' job, so the −2 above already ran: net +5)
+    if(job.network){ crBump(c,'heat',12); crBump(c,'power',1); }   /* New Game+'s "Heat builds 50% faster" is applied once, to every Heat gain, by newGamePlusHeat below */   // (a network run is also a 'gen' job, so the −2 above already ran: net +5)
     const _lt=f.landedAt||job.to; const _intl=!(AP[job.from]&&AP[_lt]) || ZONE(AP[job.from].c)!==ZONE(AP[_lt].c);
     if((job.network || (job.kind==='story' && typeof CRIME_IDS!=='undefined' && CRIME_IDS.has(job.story))) && o && _intl){
       if(c.heat>=90){ const law=Math.max(50000, Math.round(st.cash*0.12/1000)*1000); txn(st,-law,'Payoffs',`Lawyers, ${_lt}`); crBump(c,'power',-10); c.heat=50; o.notes.push(`BUSTED at ${_lt}. Customs found the hidden compartment. The network's lawyers got you out for ${money(law)}. Power −10, Heat down to 50.`); try{ setTimeout(()=>takeover({kind:'orders',kicker:'Busted',title:`Customs at ${placeName(_lt)}`,text:`They found the hidden compartment. The network's lawyers got you out, for ${money(law)}.`,ms:9000}),600); }catch(_){} }

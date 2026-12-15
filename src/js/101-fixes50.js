@@ -276,3 +276,4 @@ WHATS_NEW.unshift(['0.99.127','A hard landing in your own plane reports one numb
 WHATS_NEW.unshift(['0.99.128','Island perks pay up to 10% as promised, and a sign-off after a failed checkride names the examiner who actually signed it.']);
 WHATS_NEW.unshift(['0.99.129','If you ride as a passenger into a region your licenses don\'t cover yet, the board there only offers flights back into your own regions.']);
 WHATS_NEW.unshift(['0.99.130','Place names read naturally in the journal, alerts and orders (no more "Puerto Rico (San Juan)"), and a customs bust after a diversion names the airport you actually landed at.']);
+WHATS_NEW.unshift(['0.99.131','New Game+ Heat builds 50% faster as promised (it was being counted twice), and "You\'re at…" messages use place names.']);

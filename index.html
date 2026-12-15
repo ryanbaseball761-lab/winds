@@ -3737,7 +3737,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.130';
+const TW_VERSION = '0.99.131';
 
 /* ---------- live map ---------- */
 
@@ -4922,8 +4922,8 @@ function chapterAction(st, m, availSet, small){
 /* deadhead to the start airport and open the chapter in one tap */
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="story-go"]'); if(!b||!S.st) return; e.stopImmediatePropagation(); const st=S.st; const m=STORY.find(x=>x.id===b.dataset.id); if(!m || st.active) return;
   const to=m.from; if(st.loc!==to){ const d=deadheadCost(st,to); if(st.cash<d.cost){ toast(`You need ${money(d.cost)} for the ticket to ${to}.`); return; } txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${placeName(to)}`, `Rode in the back of ${longestRwy(AP[to])>=5000&&!AP[to].water?'an airliner':'a commuter plane'} to ${AP[to].n} for "${m.title}".`, [], 'travel'); }
-  const acs=storyAircraft(st,m); if(!acs.length){ save(); toast(`You're at ${to}, but none of the aircraft for this chapter are in your Hangar.`); render(); return; }
-  st.active={job:storyJob(st,m,acs[0]), accepted:Date.now()}; save(); S.showResult=false; go('flight'); toast(`You're at ${to}. "${m.title}" is ready.`); }, true);
+  const acs=storyAircraft(st,m); if(!acs.length){ save(); toast(`You're at ${placeName(to)}, but none of the aircraft for this chapter are in your Hangar.`); render(); return; }
+  st.active={job:storyJob(st,m,acs[0]), accepted:Date.now()}; save(); S.showResult=false; go('flight'); toast(`You're at ${placeName(to)}. "${m.title}" is ready.`); }, true);
 /* a failed checkride shouldn't stop the story */
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="signoff"]'); if(!b||!S.st) return; const r=b.dataset.r, st=S.st; if(!RATINGS[r]) return;
   st.ratings[r]=true; if(st.cooldown) delete st.cooldown[r]; addJournal(st, `Signed off: ${RATINGS[r].n}`, `After a long talk and a few extra circuits, ${(CAST[RATINGS[r].examiner]||{}).n||'the examiner'} signs your ${RATINGS[r].n}. "Keep practicing," ${RATINGS[r].examiner==='devries'?'he':'she'} says. "The sky will test you again."`, [RATINGS[r].examiner||'wilkins'], 'milestone'); save(); toast(`${RATINGS[r].n} signed off.${storyAvailable(st).some(m=>CRIME_IDS.has(m.id))?' The story continues.':''}`); S.keepScroll=true; render(); });
@@ -7070,6 +7070,7 @@ WHATS_NEW.unshift(['0.99.127','A hard landing in your own plane reports one numb
 WHATS_NEW.unshift(['0.99.128','Island perks pay up to 10% as promised, and a sign-off after a failed checkride names the examiner who actually signed it.']);
 WHATS_NEW.unshift(['0.99.129','If you ride as a passenger into a region your licenses don\'t cover yet, the board there only offers flights back into your own regions.']);
 WHATS_NEW.unshift(['0.99.130','Place names read naturally in the journal, alerts and orders (no more "Puerto Rico (San Juan)"), and a customs bust after a diversion names the airport you actually landed at.']);
+WHATS_NEW.unshift(['0.99.131','New Game+ Heat builds 50% faster as promised (it was being counted twice), and "You\'re at…" messages use place names.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7330,7 +7331,7 @@ const AFTER_RESULT = [
   /* network runs add Heat; at Heat 60+ customs may search you, at 90+ you're busted */
   function customs(st, job, f, res){ const c=crime(st); const o=st.last&&st.last.out; if(!c.on || res.crash) return;
     if(typeof bribeCustoms==='function' && bribeCustoms(st, job, res)) return;   // a paid-off officer (feat-world.js)
-    if(job.network){ crBump(c,'heat',c.ng?18:12); crBump(c,'power',1); }   // (a network run is also a 'gen' job, so the −2 above already ran: net +5)
+    if(job.network){ crBump(c,'heat',12); crBump(c,'power',1); }   /* New Game+'s "Heat builds 50% faster" is applied once, to every Heat gain, by newGamePlusHeat below */   // (a network run is also a 'gen' job, so the −2 above already ran: net +5)
     const _lt=f.landedAt||job.to; const _intl=!(AP[job.from]&&AP[_lt]) || ZONE(AP[job.from].c)!==ZONE(AP[_lt].c);
     if((job.network || (job.kind==='story' && typeof CRIME_IDS!=='undefined' && CRIME_IDS.has(job.story))) && o && _intl){
       if(c.heat>=90){ const law=Math.max(50000, Math.round(st.cash*0.12/1000)*1000); txn(st,-law,'Payoffs',`Lawyers, ${_lt}`); crBump(c,'power',-10); c.heat=50; o.notes.push(`BUSTED at ${_lt}. Customs found the hidden compartment. The network's lawyers got you out for ${money(law)}. Power −10, Heat down to 50.`); try{ setTimeout(()=>takeover({kind:'orders',kicker:'Busted',title:`Customs at ${placeName(_lt)}`,text:`They found the hidden compartment. The network's lawyers got you out, for ${money(law)}.`,ms:9000}),600); }catch(_){} }
