@@ -46,7 +46,7 @@ AFTER_RENDER.push(function waybill(){ const st=S.st, a=st&&st.active; if(S.view!
   ls.insertAdjacentHTML('beforeend', `<div class="waybill${net?' wb-net':''}" aria-label="Waybill"><div class="wb-top"><span>${net?'NO PAPERWORK':'AIR WAYBILL'}</span><span class="mono">${net?'— — —':'CW '+no}</span></div>
     <div class="wb-row"><span>From</span><b class="mono">${esc(j.from)}</b><span>To</span><b class="mono">${esc(to)}</b></div>
     <div class="wb-row"><span>Contents</span><b>${contents.map(esc).join(' + ')}</b></div>
-    <div class="wb-row"><span>Weight</span><b class="mono">${Math.round(j.cargo||0).toLocaleString()} lb</b><span>Souls</span><b class="mono">${(j.pax||0)+1}</b></div>
+    <div class="wb-row"><span>Weight</span><b class="mono">${(()=>{ try{ return Math.max(0,plan(j).payload-170); }catch(_){ return Math.round(j.cargo||0); } })().toLocaleString()} lb</b><span>Souls</span><b class="mono">${(j.pax||0)+1}</b></div>
     <div class="wb-sign"><span>${net?'Nobody signs for this.':'Signed for by the pilot in command'}</span><i>${net?'':esc((st.pilot&&st.pilot.name)||'')}</i></div></div>`); });
 
 /* in the air: the load makes itself known */

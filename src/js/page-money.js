@@ -33,7 +33,7 @@ function moneyView(){
       <div class="tile"><span class="label">Cash</span><b class="mono">${money(st.cash)}</b><span class="tiny muted">${seasonName(st)} · charter demand ${demandIndex(st)>=1?'+':''}${Math.round((demandIndex(st)-1)*100)}%</span></div>
       <div class="tile"><span class="label">Savings</span><b class="mono">${money(F.savings)}</b><span class="tiny muted">4.5% APY</span></div>
       <div class="tile"><span class="label">Debt</span><b class="mono">${money(debtTotal(st))}</b><span class="tiny muted">Credit score ${Math.round(F.score)}</span></div>
-      <div class="tile"><span class="label">Net worth</span><b class="mono">${money(netWorth(st))}</b></div>
+      <div class="tile"><span class="label">Net worth</span><b class="mono">${money(netWorth(st))}</b>${crime(st).dirty>0?`<span class="small muted">Not counting ${money(crime(st).dirty)} dirty cash</span>`:""}</div>
     </div>
     <div class="grid-2">
       <section class="panel stack"><div class="row between"><h3>Net worth</h3><span class="small muted">${hist.length>=2?`Last ${hist.length} days`:""}</span></div>${nwChart}</section>

@@ -378,9 +378,10 @@ document.addEventListener('change', e=>{ const i=e.target.closest('.w-nick'); if
 function invNow(st){ const w=(st||S.st).w||{}; return (w.inv && w.inv.until>=(st||S.st).day) ? w.inv : null; }
 function invRoll(st){ const c=crime(st); if(!c.on || invNow(st)) return; if((c.heat||0)<70 || Math.random()>0.3) return;
   const n={}; (st.log||[]).slice(0,40).forEach(l=>{ if(l.net && l.to) n[l.to]=(n[l.to]||0)+1; });
-  const ap=Object.keys(n).sort((a,b)=>n[b]-n[a])[0] || st.loc; if(!AP[ap]) return;
+  const nx=(typeof mainChapters==='function'?mainChapters():[]).find(m=>!st.story.done[m.id]); const skip=new Set(nx?[nx.from,nx.to]:[]);   /* never warn you off the airport your next chapter needs */
+  const ap=Object.keys(n).filter(k=>!skip.has(k)).sort((a,b)=>n[b]-n[a])[0] || (skip.has(st.loc)?null:st.loc); if(!ap || !AP[ap]) return;
   const w=twW(); w.inv={ap, until:st.day+5, from:st.day};
-  phonePush({from:'dez', text:`stay away from ${placeName(ap)} for a few days. feds are sitting on the ramp. i mean it`}); }
+  phonePush({from:'dez', text: ap===st.loc ? `get out of ${placeName(ap)} for a few days. feds are sitting on the ramp. i mean it` : `stay away from ${placeName(ap)} for a few days. feds are sitting on the ramp. i mean it`}); }
 DAY_HOOKS.push(invRoll);
 GEN_JOB_STEPS.push(function invJobs(st, L){ if(!L) return; const v=invNow(st); if(!v) return L; return L.filter(j=>!(j.network && (j.to===v.ap || j.from===v.ap))); });
   const d=document.createElement('section'); d.className='panel w-inv'; d.style.borderLeft='3px solid var(--bad,#d0643a)';

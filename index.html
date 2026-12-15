@@ -1331,7 +1331,7 @@ const STORY = [
  {id:'OW1',arc:`Own Wings`,title:`Mari's Offer`,chars:['mari'],req:{ratings:['COMM'],hours:22},from:'TNCM',to:'TAPA',ac:['C208','G36','C172','DA40','DA62'],pax:1,cargo:20,cargoLabel:`a folder of bank forms`,time:'sunset',dep:1020,wx:'trades',
   brief:[`Mari asks you to fly her to Antigua for a meeting at the bank. She doesn't say what it's about until you're level at 4,500 ft with St. Kitts sliding past the right wing. "I'm going to sell Coral Wing someday, Rookie," she says. "Or give pieces of it to people I trust."`,`She wants you to start your own operation, under your own name, with Coral Wing as your first partner. Her offer: help with the paperwork, and a big discount on your first aircraft. "Just don't name it after Calloway."`],
   teach:[`Running a charter company takes an Air Operator Certificate from the country's civil aviation authority, plus insurance, a maintenance program and a lot of paperwork.`,`Buying the aircraft is the easy part. Insurance, hangar fees and loan payments arrive every day, whether you fly or not.`],
-  out:{good:`At the bank, Mari introduces you as "my partner." She means it, and the loan officer can tell.`,ok:`The meeting goes well. Mari's discount is real, and so are the forms.`,bad:`A rough landing in front of the bank's chief lending officer, who happened to be on the ramp. Mari laughs about it for a week.`},rep:{mari:10},reward:{voucher:.3,note:`Mari's partnership discount: 30% off your first company aircraft. Apply for your Air Operator Certificate on the Company tab.`}}
+  out:{good:`At the bank, Mari introduces you as "my partner." She means it, and the loan officer can tell.`,ok:`The meeting goes well. Mari's discount is real, and so are the forms.`,bad:`A rough landing in front of the bank's chief lending officer, who happened to be on the ramp. Mari laughs about it for a week.`},rep:{mari:10},reward:{voucher:.3,note:`Mari's partnership discount: 30% off your first company aircraft. Apply for your Air Operator Certificate on the Airline tab.`}}
 ];
 
 /* ===================== RANDOM JOB ARCHETYPES ===================== */
@@ -1451,7 +1451,7 @@ function genWx(st, code, force, depMin){
 function metar(code, wx, day, min){
   const d = dateOf(day).getUTCDate(); const zulu = (min + 240) % 1440; // islands are UTC-4
   const us = isUS(code) || AP[code].c==='BES' && false;
-  const wind = (wx.spd<3 ? '00000' : pad3(wx.dir)+pad(wx.spd)+(wx.gust?'G'+pad(wx.gust):'')) + 'KT';
+  const wind = (wx.spd<1 ? '00000' : pad3(wx.dir)+pad(wx.spd)+(wx.gust?'G'+pad(wx.gust):'')) + 'KT';
   const vis = us ? (wx.vis>=10?'10SM':wx.vis+'SM') : (wx.vis>=10?'9999':String(Math.min(9999,Math.round(wx.vis*1609/100)*100)).padStart(4,'0'));
   const cl = wx.cl.map(c=>c[0]+pad3(Math.round(c[1]/100))+(c[2]||'')).join(' ');
   const temps = `${tmp(wx.t)}/${tmp(wx.td)}`;
@@ -1645,7 +1645,7 @@ function simStatusLine(){
 function simPanelHTML(){
   const st=S.st; const a = st && st.active; const s=S.sim;
   if(!S.mcp || S.simState==='nobridge' || S.simState==='off'){
-    return `<div class="row between"><h3>Live from MSFS</h3>${simStatusLine()}</div><p class="small muted">Connect the MSFS Bridge to record your takeoff, touchdown rate, fuel and block time automatically. It works in the Calm Hands desktop app on the PC running MSFS. Setup is on the Hangar tab.</p>${S.mcp?`<button class="btn sm" data-act="sim-retry">Check again</button>`:''}`;
+    return `<div class="row between"><h3>Live from MSFS</h3>${simStatusLine()}</div><p class="small muted">Connect the MSFS Bridge to record your takeoff, touchdown rate, fuel and block time automatically. It works in the Calm Hands desktop app on the PC running MSFS. Setup is under Hangar → MSFS connection.</p>${S.mcp?`<button class="btn sm" data-act="sim-retry">Check again</button>`:''}`;
   }
   if(S.simState!=='live'){ return `<div class="row between"><h3>Live from MSFS</h3>${simStatusLine()}</div><p class="small muted">${esc(s && s.note || 'Start MSFS and load into a flight. The bridge connects automatically.')}</p><button class="btn sm" data-act="sim-retry">Check again</button>`; }
   const job = a && a.job; const rec = simRecFor(a);
@@ -2208,7 +2208,7 @@ function autoTeach(st, job, p){
   if(r.water){ out.push(`Water landing: land into the wind (${pad3(job.wx.dir)}°). ${job.wx.spd<6 ? 'The water will be glassy, so use the glassy-water technique: hold landing attitude with a 100–150 fpm descent and let it touch.' : 'Some chop helps you judge height. Watch for swells and boats.'}`); }
   else out.push(`Expect runway ${r.rw} at ${job.to}: about ${Math.round(r.head)} kt of headwind and ${Math.round(r.xw)} kt of crosswind${r.gxw?` (${Math.round(r.gxw)} kt in gusts)`:''}. The ${a.n}'s demonstrated crosswind is around ${a.xw} kt.${r.over?' That\'s beyond it today, so consider another runway, waiting or an alternate.':''}`);
   const da = densityAlt(from.el, job.wx.t, job.wx.qnh); if(!from.water && da > from.el + 1200) out.push(`Density altitude at ${job.from} is about ${da.toLocaleString()} ft at ${job.wx.t} °C. The airplane performs as if the airport were that high, so expect a longer takeoff roll and a weaker climb.`);
-  if(!job.local && ZONE(from.c)!==ZONE(to.c)) out.push(`International flight: ${COUNTRY[from.c]} to ${COUNTRY[to.c]}. File a flight plan, carry your passport and the passengers' details, and clear customs and immigration on arrival.`);
+  if(!job.local && ZONE(from.c)!==ZONE(to.c)) out.push(job.network ? `Crossing a border: ${COUNTRY[from.c]} to ${COUNTRY[to.c]}. On a run like this you don't file a flight plan, and you hope customs doesn't walk out to meet you.` : `International flight: ${COUNTRY[from.c]} to ${COUNTRY[to.c]}. File a flight plan, carry your passport${job.pax>0?` and the passengers' details`:` and the cargo paperwork`}, and clear customs and immigration on arrival.`);
   if(isUS(job.to) && !isUS(job.from)) out.push(`Arriving in US airspace: altimeter settings are in inches of mercury and visibility in statute miles. ${job.to==='KFLL'||job.to==='KMIA'||job.to==='KPBI'?'File eAPIS and enter the Florida ADIZ on a flight plan with a transponder code.':''}`);
   if(job.wx.ifr) out.push(`Instrument conditions at the destination: file IFR, brief the approach and the missed approach before you start down, and know your alternate (${p.altCode||'n/a'}).`);
   if(isNight(job.dep) && !job.wx.ifr) out.push(`Night flight. Over water at night there's no horizon, so trust your attitude indicator and fly a stabilized approach to a lit runway.`);
@@ -2789,7 +2789,7 @@ function cockpitPhasesBase(st, job){
   const diesel = TO[1]==='diesel', rotax = TO[1]==='rotax';
   const runup = diesel ? [`FADEC test: hold the ECU test button until the check is done (no magnetos or mixture on this diesel)`] : rotax ? [`Run-up: ignition check at about 4,000 RPM`] : (piston||job.ac==='DC3') && TO[1] ? [`Run-up at ${TO[1]}: check both magnetos${['C152','DC3','BEAVER','GOOSE'].includes(job.ac)?' and carb heat':''}`] : [];
   return [
-    {n:`Preflight`, items:[`Walk around the aircraft: control surfaces, tires, oil and fuel caps`, a.fuel==='elec'?`Battery charged to 100%`:`Fuel on board: at least ${Number(p.gal).toLocaleString()} gal (${p.fuelLb.toLocaleString()} lb), the trip plus a ${p.reserveMin||30}-minute reserve`, `Load: ${Math.max(0,p.payload-170).toLocaleString()} lb of passengers, bags and cargo plus you, takeoff weight within limits`, `Weather: ${job.wx.n}, wind ${pad3(job.wx.dir)}° at ${job.wx.spd} kt`, ...(job.local||ZONE(AP[job.from].c)===ZONE(AP[job.to].c)?[]:[`International: flight plan filed, passports and paperwork aboard`]), job.pax?`Passenger briefing: belts, doors, exits, no phones in the cockpit`:`Cargo secured and tied down`]},
+    {n:`Preflight`, items:[`Walk around the aircraft: control surfaces, tires, oil and fuel caps`, a.fuel==='elec'?`Battery charged to 100%`:`Fuel on board: at least ${Number(p.gal).toLocaleString()} gal (${p.fuelLb.toLocaleString()} lb), the trip plus a ${p.reserveMin||30}-minute reserve`, `Load: ${Math.max(0,p.payload-170).toLocaleString()} lb of passengers, bags and cargo plus you, takeoff weight within limits`, `Weather: ${job.wx.n}, wind ${pad3(job.wx.dir)}° at ${job.wx.spd} kt`, ...(job.local||ZONE(AP[job.from].c)===ZONE(AP[job.to].c)?[]:[job.network?`Border crossing: no flight plan, nothing aboard with your name on it`:`International: flight plan filed, passports and paperwork aboard`]), job.pax?`Passenger briefing: belts, doors, exits, no phones in the cockpit`:`Cargo secured and tied down`]},
     {n:`Start`, items: diesel ? [`Fuel pump on, engine master ON`,`Wait for the glow light to go out, then start`,`Check the engine and FADEC lights are out, oil pressure in the green`,`Avionics on, set frequencies and transponder code`] : jet ? [`${['SF50','CJ4','ES30'].includes(job.ac)?'Battery on':'Battery and APU on'}, FMS route ${job.from}–${job.to} loaded`,`Takeoff speeds set: V1/Vr about ${vr} kt`,a.fuel==='elec'?`Motors armed: battery temperature and charge in the green`:`Engines start, monitor N2, ITT and oil pressure`,`After start: anti-ice as needed, flight controls checked`] : turbine ? [`Battery on, fuel pump on`,`Clear prop, starter engaged`,`Introduce fuel at light-off. Watch ITT and be ready to abort a hot start`,`Generator on, avionics on`] : [rotax?`Fuel pump on, throttle idle, beacon on`:`Mixture rich, throttle cracked, beacon on`,`"Clear prop!" Starter engaged`,`Oil pressure in the green within 30 seconds`,`Avionics on, set frequencies and transponder code`]},
     {n:`Taxi`, items:[`Taxi clearance to runway ${dep.water?'(water: taxi to open water into the wind)':dep.rw}`,`Brakes checked as you start moving`,jet?`Flight instruments: heading and attitude moving correctly`:`Flight instruments: heading and turn coordinator moving correctly`,`Hold short of the runway`]},
     {n:`Before takeoff`, items:[...runup,`Flight controls free and correct`,`Trim set for takeoff, ${TO[0]}`,`Transponder ALT, lights on`,`Takeoff brief: runway ${dep.water?'(water)':dep.rw}, ${Math.round(dep.head)} kt head, ${Math.round(dep.xw)} kt cross. Rotate at ${vr} kt`,`If anything goes wrong before rotation: abort`]},
@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.107';
+const TW_VERSION = '0.99.108';
 
 /* ---------- live map ---------- */
 
@@ -7044,6 +7044,7 @@ WHATS_NEW.unshift(['0.99.104','Bug fixes: Starling II needs the multi-engine rat
 WHATS_NEW.unshift(['0.99.105','Bug fixes: checkrides never start from a runway too short for the aircraft, a seized load no longer says your pay was docked, island standing only changes clean work, the result page\'s pay split adds up, and chapter 10 knows how long it\'s been since St. Croix.']);
 WHATS_NEW.unshift(['0.99.106','Bug fixes: Castillo\'s deadline waits while a chapter is on hold, Calloway gets a proper introduction, the end credits list Hartwell, missing story achievements after an ending point to New Game+, older saves get their first journal entry and follow-up titles corrected, and "Coral Wing Air" is no longer renamed all over the screen after an ending.']);
 WHATS_NEW.unshift(['0.99.107','Bug fixes: chapter 10\'s opening knows how long it\'s been (now for every save), the crew bunk notices Dez is in custody, Butter Cup\'s Anguilla challenge uses runway 10, and the Twitch voting help matches how votes work.']);
+WHATS_NEW.unshift(['0.99.108','Bug fixes: long job titles wrap on phones instead of hiding their Bonus tag, the waybill weight matches the load sheet, network runs get border-crossing advice that fits (and Dez on the radio instead of Mari), Dez no longer warns you off the airport your next chapter needs, light winds show in the METAR, net worth says it leaves out dirty cash, and smaller wording fixes.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -8684,7 +8685,7 @@ function moneyView(){
       <div class="tile"><span class="label">Cash</span><b class="mono">${money(st.cash)}</b><span class="tiny muted">${seasonName(st)} · charter demand ${demandIndex(st)>=1?'+':''}${Math.round((demandIndex(st)-1)*100)}%</span></div>
       <div class="tile"><span class="label">Savings</span><b class="mono">${money(F.savings)}</b><span class="tiny muted">4.5% APY</span></div>
       <div class="tile"><span class="label">Debt</span><b class="mono">${money(debtTotal(st))}</b><span class="tiny muted">Credit score ${Math.round(F.score)}</span></div>
-      <div class="tile"><span class="label">Net worth</span><b class="mono">${money(netWorth(st))}</b></div>
+      <div class="tile"><span class="label">Net worth</span><b class="mono">${money(netWorth(st))}</b>${crime(st).dirty>0?`<span class="small muted">Not counting ${money(crime(st).dirty)} dirty cash</span>`:""}</div>
     </div>
     <div class="grid-2">
       <section class="panel stack"><div class="row between"><h3>Net worth</h3><span class="small muted">${hist.length>=2?`Last ${hist.length} days`:""}</span></div>${nwChart}</section>
@@ -8803,7 +8804,7 @@ function pilotBaseHTML(){
     const R=RATINGS[rid]; const earned=!!st.ratings[rid]; const chk = checkrideReady(st, rid);
     let action='';
     if(earned) action = `<span class="chip good">Earned</span>`;
-    else if(rid==='CO') action = chk.ok ? `<button class="btn sm action" data-act="nav" data-v="company">Apply on the Company tab</button>` : '';
+    else if(rid==='CO') action = chk.ok ? `<button class="btn sm action" data-act="nav" data-v="company">Apply on the Airline tab</button>` : '';
     else if(chk.ok){ const acs = checkrideAircraft(st, rid); action = acs.length ? `<div class="row"><select id="cr-${rid}" style="width:auto;padding:6px 8px;font-size:13px" aria-label="Checkride aircraft">${acs.map(k=>`<option value="${k}">${esc(AC[k].n)}</option>`).join('')}</select>${feeSelect(st,rid)}<button class="btn sm action" data-act="book-check" data-r="${rid}" ${st.active?'disabled':''}>Book checkride</button></div>` : `<span class="chip warn">No suitable aircraft in your hangar</span>`; }
     const req = R.req||{}; const hrsPct = req.hours ? Math.min(100, st.minutes/60/req.hours*100) : 100;
     return `<div class="rung ${earned?'earned':chk.ok?'ready':''}">
@@ -9642,9 +9643,10 @@ document.addEventListener('change', e=>{ const i=e.target.closest('.w-nick'); if
 function invNow(st){ const w=(st||S.st).w||{}; return (w.inv && w.inv.until>=(st||S.st).day) ? w.inv : null; }
 function invRoll(st){ const c=crime(st); if(!c.on || invNow(st)) return; if((c.heat||0)<70 || Math.random()>0.3) return;
   const n={}; (st.log||[]).slice(0,40).forEach(l=>{ if(l.net && l.to) n[l.to]=(n[l.to]||0)+1; });
-  const ap=Object.keys(n).sort((a,b)=>n[b]-n[a])[0] || st.loc; if(!AP[ap]) return;
+  const nx=(typeof mainChapters==='function'?mainChapters():[]).find(m=>!st.story.done[m.id]); const skip=new Set(nx?[nx.from,nx.to]:[]);   /* never warn you off the airport your next chapter needs */
+  const ap=Object.keys(n).filter(k=>!skip.has(k)).sort((a,b)=>n[b]-n[a])[0] || (skip.has(st.loc)?null:st.loc); if(!ap || !AP[ap]) return;
   const w=twW(); w.inv={ap, until:st.day+5, from:st.day};
-  phonePush({from:'dez', text:`stay away from ${placeName(ap)} for a few days. feds are sitting on the ramp. i mean it`}); }
+  phonePush({from:'dez', text: ap===st.loc ? `get out of ${placeName(ap)} for a few days. feds are sitting on the ramp. i mean it` : `stay away from ${placeName(ap)} for a few days. feds are sitting on the ramp. i mean it`}); }
 DAY_HOOKS.push(invRoll);
 GEN_JOB_STEPS.push(function invJobs(st, L){ if(!L) return; const v=invNow(st); if(!v) return L; return L.filter(j=>!(j.network && (j.to===v.ap || j.from===v.ap))); });
   const d=document.createElement('section'); d.className='panel w-inv'; d.style.borderLeft='3px solid var(--bad,#d0643a)';
@@ -11193,7 +11195,7 @@ AFTER_RENDER.push(function mapTraffic(){ if(S.view!=='map') return; const svg=do
 /* ---- 12. island weather on the forecast ---- */
 function islWx(isl, day){ const h=hashStr('wx'+isl+day)%10; return h<5?'sunny':h<8?'scattered showers':'low cloud'; }
 (function(){ const o=forecastHTML; forecastHTML=function(st){ const h=o(st); const here=islOf(st.loc); const isls=[...new Set(Object.keys(AP).filter(k=>!AP[k].water && distNm(AP[st.loc],AP[k])<150).map(k=>islOf(k)))].filter(i=>i!==here && !(/^(Sint Maarten|Saint-Martin)$/.test(i) && /^(Sint Maarten|Saint-Martin)$/.test(here))).filter((i,n,A)=>!(i==='Saint-Martin' && A.includes('Sint Maarten'))).slice(0,window.innerWidth<560?1:3);
-  const line=[here].concat(isls).map(i=>`${esc(String(i).replace(/^(.+?) \((.+)\)$/,'$1'))}: ${stormOn(st.day)?'storms':islWx(i,st.day)}`).join(' · '); return stormOn(st.day) ? h : h.replace('Today: trade winds, scattered cloud. ','').replace('</p>', `<br><span class="muted">${line}</span></p>`); }; })();
+  const line=[here].concat(isls).map(i=>`${esc(String(i).replace(/^(.+?) \((.+)\)$/,'$1'))}: ${stormOn(st.day)?'storms':islWx(i,st.day)}`).join(' · '); return stormOn(st.day) ? h : h.replace('Today: trade winds, scattered cloud. ','').replace('</p>', `<br><span class="muted">Today · ${line}</span></p>`); }; })();
 
 /* ---- 13. more of the jobs you like ---- */
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="accept"]')) return; setTimeout(()=>{ const a=S.st&&S.st.active; if(!a||a.r7p) return; a.r7p=1; const k=a.job.arch; if(!k||a.job.network||a.job.kind==='story') return; const R=r7(); R.pick[k]=(R.pick[k]||0)+1; },300); });
@@ -11713,7 +11715,7 @@ document.addEventListener('click', e=>{ if(e.target.closest('[data-act="store-op
 
 /* the end of the free story (chapter 5): somebody is watching. Everyone sees the cliffhanger; players on the trial then get a look ahead and the offer (once). */
 const CLIFF_SHOTS=[
-  ['Princess Juliana · 11:52 AM',null,'The ramp is empty again. You sit in the jet a little longer than you need to, engine ticking as it cools. For once, nobody at Coral Wing has to worry about money.'],
+  ['Princess Juliana · 11:52 AM',null,'The ramp is empty again. You sit in the jet a little longer than you need to, engine ticking as it cools. For once, you don\'t have to worry about money. Mari still does.'],
   ['Cockpit',null,'Your phone buzzes. Unknown number. A photo.'],
   ['Unknown number',null,'It\'s you, this morning, in the San Juan hangar, passing the fourth leather bag up into the jet. Taken from the back of the hangar, close enough to read the tail number.'],
   ['Unknown number',null,'Then a second message. "Nice jet. Whose is it?"'],
@@ -12753,7 +12755,7 @@ AFTER_RENDER.push(function waybill(){ const st=S.st, a=st&&st.active; if(S.view!
   ls.insertAdjacentHTML('beforeend', `<div class="waybill${net?' wb-net':''}" aria-label="Waybill"><div class="wb-top"><span>${net?'NO PAPERWORK':'AIR WAYBILL'}</span><span class="mono">${net?'— — —':'CW '+no}</span></div>
     <div class="wb-row"><span>From</span><b class="mono">${esc(j.from)}</b><span>To</span><b class="mono">${esc(to)}</b></div>
     <div class="wb-row"><span>Contents</span><b>${contents.map(esc).join(' + ')}</b></div>
-    <div class="wb-row"><span>Weight</span><b class="mono">${Math.round(j.cargo||0).toLocaleString()} lb</b><span>Souls</span><b class="mono">${(j.pax||0)+1}</b></div>
+    <div class="wb-row"><span>Weight</span><b class="mono">${(()=>{ try{ return Math.max(0,plan(j).payload-170); }catch(_){ return Math.round(j.cargo||0); } })().toLocaleString()} lb</b><span>Souls</span><b class="mono">${(j.pax||0)+1}</b></div>
     <div class="wb-sign"><span>${net?'Nobody signs for this.':'Signed for by the pilot in command'}</span><i>${net?'':esc((st.pilot&&st.pilot.name)||'')}</i></div></div>`); });
 
 /* in the air: the load makes itself known */
@@ -14331,6 +14333,14 @@ try{ proDyn('CR10', (f,P)=>{ const st=S.st; if(!st) return P; const e=(st.log||[
 /* (proFor can take its lines from PRO_DYN, which skips proDyn: apply the CR10 time-gap label on the final list too) */
 (function(){ if(typeof proFor!=='function') return; const base=proFor; proFor=function(id){ const P=base.apply(this, arguments); if(id!=='CR10' || !Array.isArray(P) || !S.st) return P; const st=S.st; const e=(st.log||[]).find(l=>l.story==='CR9'); const gap=e?(st.day||0)-(e.day||0):0; if(gap<1) return P;
   const when=gap===1?'the next evening':gap<7?'a few days later':'weeks later'; return P.map(s=>Array.isArray(s)&&s[0]==='St. Croix · hotel terrace · that evening' ? [`St. Croix · hotel terrace · ${when}`].concat(s.slice(1)) : s); }; })();
+/* layout fixes (round 8) */
+(function(){ const s=document.createElement('style'); s.textContent=`
+/* on phones a long job title was cut off with "…" and took its Bonus tag with it: let it wrap to two lines */
+@media (max-width:560px){ html.ckp .jr-t>span{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical} }
+`; document.head.appendChild(s); })();
+/* Mari was "on the radio" coaching you through Castillo's network runs, which she isn't supposed to know about: Dez takes those, or Mari once she's in */
+(function(){ if(typeof coachFor!=='function') return; const base=coachFor; coachFor=function(job){ const k=base.apply(this, arguments); const st=S.st; if(!st||!job||!job.network||k!=='mari') return k; const f=flagsOf(st);
+  if(f.mari||f.mariBooks) return k; const dezAway=castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12); return dezAway ? k : 'dez'; }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

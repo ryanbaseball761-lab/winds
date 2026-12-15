@@ -52,7 +52,7 @@ document.addEventListener('click', e=>{ if(e.target.closest('[data-act="store-op
 
 /* the end of the free story (chapter 5): somebody is watching. Everyone sees the cliffhanger; players on the trial then get a look ahead and the offer (once). */
 const CLIFF_SHOTS=[
-  ['Princess Juliana · 11:52 AM',null,'The ramp is empty again. You sit in the jet a little longer than you need to, engine ticking as it cools. For once, nobody at Coral Wing has to worry about money.'],
+  ['Princess Juliana · 11:52 AM',null,'The ramp is empty again. You sit in the jet a little longer than you need to, engine ticking as it cools. For once, you don\'t have to worry about money. Mari still does.'],
   ['Cockpit',null,'Your phone buzzes. Unknown number. A photo.'],
   ['Unknown number',null,'It\'s you, this morning, in the San Juan hangar, passing the fourth leather bag up into the jet. Taken from the back of the hangar, close enough to read the tail number.'],
   ['Unknown number',null,'Then a second message. "Nice jet. Whose is it?"'],

@@ -43,7 +43,7 @@ function simStatusLine(){
 function simPanelHTML(){
   const st=S.st; const a = st && st.active; const s=S.sim;
   if(!S.mcp || S.simState==='nobridge' || S.simState==='off'){
-    return `<div class="row between"><h3>Live from MSFS</h3>${simStatusLine()}</div><p class="small muted">Connect the MSFS Bridge to record your takeoff, touchdown rate, fuel and block time automatically. It works in the Calm Hands desktop app on the PC running MSFS. Setup is on the Hangar tab.</p>${S.mcp?`<button class="btn sm" data-act="sim-retry">Check again</button>`:''}`;
+    return `<div class="row between"><h3>Live from MSFS</h3>${simStatusLine()}</div><p class="small muted">Connect the MSFS Bridge to record your takeoff, touchdown rate, fuel and block time automatically. It works in the Calm Hands desktop app on the PC running MSFS. Setup is under Hangar → MSFS connection.</p>${S.mcp?`<button class="btn sm" data-act="sim-retry">Check again</button>`:''}`;
   }
   if(S.simState!=='live'){ return `<div class="row between"><h3>Live from MSFS</h3>${simStatusLine()}</div><p class="small muted">${esc(s && s.note || 'Start MSFS and load into a flight. The bridge connects automatically.')}</p><button class="btn sm" data-act="sim-retry">Check again</button>`; }
   const job = a && a.job; const rec = simRecFor(a);

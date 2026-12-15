@@ -74,7 +74,7 @@ function genWx(st, code, force, depMin){
 function metar(code, wx, day, min){
   const d = dateOf(day).getUTCDate(); const zulu = (min + 240) % 1440; // islands are UTC-4
   const us = isUS(code) || AP[code].c==='BES' && false;
-  const wind = (wx.spd<3 ? '00000' : pad3(wx.dir)+pad(wx.spd)+(wx.gust?'G'+pad(wx.gust):'')) + 'KT';
+  const wind = (wx.spd<1 ? '00000' : pad3(wx.dir)+pad(wx.spd)+(wx.gust?'G'+pad(wx.gust):'')) + 'KT';
   const vis = us ? (wx.vis>=10?'10SM':wx.vis+'SM') : (wx.vis>=10?'9999':String(Math.min(9999,Math.round(wx.vis*1609/100)*100)).padStart(4,'0'));
   const cl = wx.cl.map(c=>c[0]+pad3(Math.round(c[1]/100))+(c[2]||'')).join(' ');
   const temps = `${tmp(wx.t)}/${tmp(wx.td)}`;
