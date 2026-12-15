@@ -83,7 +83,7 @@ addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers
   if(f.arnaudCopy) L.push(crime(st).ending==='witness' ? `You gave Reyes the copy of Arnaud's files too. She never told you who else was on it.` : `Arnaud's files are still in a fuel drum in hangar three. Some nights you think about who else is on it.`);
   if(f.paidMari){ const e=crime(st).ending; L.push(!(f.mari||f.mariBooks) ? `Mari's postcards never mention the bank letter. You never ask.` : (e==='ghost'||e==='witness') ? `Nobody ever told Mari who paid off the bank. One day she stopped wondering.` : (e==='walk'||e==='home') ? `Mari never mentions the bank letter, and you never ask.` : `Coral Wing Air still flies the 7 a.m. mail run. Mari never mentions the bank letter, and you never ask.`); }
   if(f.stash) L.push(`There's a safety deposit box in Curaçao that nobody else knows about. You've stopped counting what's in it.`);
-  if(f.ticoSchool && f.ticoRan) L.push(`Tico got his license in Belize. His first logbook entry says: "For the boss."`);
+  if(f.ticoSchool && f.ticoRan){ const i=L.findIndex(x=>/^Tico flies crop dusters in Belize now\./.test(x)); const t=`Tico got his license in Belize and flies crop dusters there now. His first logbook entry says: "For the boss."`; if(i>=0) L[i]=t; else L.push(t); }
   return L; }; })();
 
 /* "Previously" lines and a reaction from someone who matters, for every new decision */

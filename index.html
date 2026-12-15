@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.119';
+const TW_VERSION = '0.99.120';
 
 /* ---------- live map ---------- */
 
@@ -5629,7 +5629,7 @@ function epilogue(st){ const f=flagsOf(st), L=[]; const end=crime(st).ending;
   if(f.dezJail) L.push(`Dez is still in prison. He has never said your name.`);
   if(f.ticoRan) L.push(`Tico flies crop dusters in Belize now. He wrote once, to say thank you.`); else if(f.ticoHidden) L.push(`Tico flies freight out of Cayman Brac under another name. Every Christmas his daughter mails you a drawing of an airplane.`); else if(st.story.done.CR11) L.push(f.ticoSeat?`Sometimes you still see Tico in the right seat, grinning at the sky. Then you remember the car at Grand Cayman.`:`Nobody ever found out what happened to Tico. You stopped asking.`);
   if(f.boy||f.clinic) L.push(`Somewhere in Tortola, a boy who once couldn't breathe is learning to swim.`); else if(f.oxygen) L.push(`You never found out what happened to the boy from Tortola. You gave him oxygen. You tell yourself that counts.`);
-  if(f.hartwellSafe) L.push(['witness','ghost'].includes(end) ? `Lionel Hartwell dives the reefs off Mustique again. Every year a postcard of a sea turtle arrives, with no message.` : `Lionel Hartwell dives the reefs off Mustique again. He keeps a seat on every one of your planes, just in case.`); else if(st.story.done.CR14) L.push(`Hartwell's foundation closed the next year. Nobody has seen him on Mustique since.`);
+  if(f.hartwellSafe) L.push(['witness','ghost'].includes(end) ? `Lionel Hartwell dives the reefs off Mustique again. Every year a postcard of a sea turtle arrives, with no message.` : end==='kingpin' ? `Lionel Hartwell dives the reefs off Mustique again. He keeps a seat on every one of your planes, just in case.` : `Lionel Hartwell dives the reefs off Mustique again. Once a year he charters you for the day and talks about turtles the whole way.`); else if(st.story.done.CR14) L.push(`Hartwell's foundation closed the next year. Nobody has seen him on Mustique since.`);
   if(f.medinaBurned) L.push(`Rafael Medina is in a Florida prison. He tells anyone who'll listen that it was you.`); else if(f.medinaAlly) L.push(['home','walk','ghost','witness'].includes(end) ? `Medina took the whole Caribbean after you left. He kept it for exactly one year.` : `Medina kept his half of the Caribbean for exactly one year. Then he wanted yours.`); else if(f.medinaDeal) L.push(`Medina never asked for his fifty thousand back. He's patient like that.`);
   if(end==='kingpin') L.push(`Castillo lives in a small house in Panama now. Every Christmas he sends you a bottle of rum. You have it tested.`);
   if(end==='witness') L.push(`Castillo got thirty years. He has never sent you a single word. That worries you more than threats would.`);
@@ -7058,6 +7058,7 @@ WHATS_NEW.unshift(['0.99.116','Starling owner trips stay inside the regions your
 WHATS_NEW.unshift(['0.99.117','Achievement rewards in the ledger name the achievement, so two on the same day no longer look like a double payment.']);
 WHATS_NEW.unshift(['0.99.118','In-flight failures match the aircraft: turboprops lose a generator, not an alternator, and the Porter\'s rough-engine checklist has turbine items instead of carb heat and magnetos.']);
 WHATS_NEW.unshift(['0.99.119','Endings: in Coming Home, Reyes remembers you as her source if you took her deal; in Ghost, Mari\'s postcards are read by Dez when he\'s still at the hangar.']);
+WHATS_NEW.unshift(['0.99.120','Ending polish: Hartwell\'s epilogue fits endings where you no longer own planes, Tico gets one line instead of two, and Coming Home makes sense when Mari has left you the hangar.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -12427,7 +12428,7 @@ addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers
   if(f.arnaudCopy) L.push(crime(st).ending==='witness' ? `You gave Reyes the copy of Arnaud's files too. She never told you who else was on it.` : `Arnaud's files are still in a fuel drum in hangar three. Some nights you think about who else is on it.`);
   if(f.paidMari){ const e=crime(st).ending; L.push(!(f.mari||f.mariBooks) ? `Mari's postcards never mention the bank letter. You never ask.` : (e==='ghost'||e==='witness') ? `Nobody ever told Mari who paid off the bank. One day she stopped wondering.` : (e==='walk'||e==='home') ? `Mari never mentions the bank letter, and you never ask.` : `Coral Wing Air still flies the 7 a.m. mail run. Mari never mentions the bank letter, and you never ask.`); }
   if(f.stash) L.push(`There's a safety deposit box in Curaçao that nobody else knows about. You've stopped counting what's in it.`);
-  if(f.ticoSchool && f.ticoRan) L.push(`Tico got his license in Belize. His first logbook entry says: "For the boss."`);
+  if(f.ticoSchool && f.ticoRan){ const i=L.findIndex(x=>/^Tico flies crop dusters in Belize now\./.test(x)); const t=`Tico got his license in Belize and flies crop dusters there now. His first logbook entry says: "For the boss."`; if(i>=0) L[i]=t; else L.push(t); }
   return L; }; })();
 
 /* "Previously" lines and a reaction from someone who matters, for every new decision */
@@ -14111,7 +14112,7 @@ AFTER_RENDER.push(function metricLast(){ try{ if(!uiP().metric || typeof toMetri
 /* after an ending, the People list says what the epilogue says ("Your handler. You wear her wire." stops once it's over) */
 (function(){ const base=personStatus; personStatus=function(st, k){ const s=base.apply(this, arguments); const c=crime(st), e=c.ending; if(!e) return s; const f=flagsOf(st), d=st.story.done||{};
   if(k==='mari'){ if(f.mari||f.mariBooks) return {kingpin:'Runs the logistics. No kids in the back, ever.', witness:'Testified too. Runs a flight school in Florida under another name.', ghost:'Found the books balanced and a note that said "Sorry."', home:'Runs Coral Wing again. You fly the Monday mail.', walk:'Back on the Juliana mail run. Never asks where you went.'}[e]||s;
-    if(d.CR13) return e==='ghost'?'Wrote to the hangar for a year. Nobody read it.':'Sends a postcard once a year from somewhere cold.'; return s; }
+    if(d.CR13) return e==='ghost'?(f.dezFree?'Wrote to the hangar for a year. Dez kept the postcards.':'Wrote to the hangar for a year. Nobody read it.'):'Sends a postcard once a year from somewhere cold.'; return s; }
   if(k==='dez' && !f.dezFree && !f.dezJail) return 'Never left the hangar. Still won\'t let anyone else touch the coffee machine.';
   if(k==='dez' && f.dezFree) return (e==='kingpin'||e==='home')?'Runs your hangar. Still calls you "rookie".':e==='witness'?'Says he\'s never heard of you.':'Still fixes Coral Wing\'s Cessnas.';
   if(k==='tico'){ if(f.ticoRan) return 'Flies crop dusters in Belize now.'; if(f.ticoHidden) return 'Flies freight out of Cayman Brac under another name.'; return s; }
@@ -14373,6 +14374,9 @@ try{ proDyn('CR10', (f,P)=>{ const st=S.st; if(!st) return P; const e=(st.log||[
 (function(){ const R=SCEN.rough_engine; if(!R) return; const base=R.book.slice();
   const tur=()=>{ const st=S.st; const j=(st&&st.active&&st.active.job)||(st&&st.last&&st.last.job); return !!(j && j.ac==='PC6'); };
   Object.defineProperty(R,'book',{get:()=>tur()?base.map(s=>s.replace(/Run the rough-engine checklist: carb heat \(if fitted\), mixture, fuel selector, magnetos\./,'Run the checklist: watch ITT and torque, check fuel pressure and the fuel selector, and don\'t make big power changes.')):base, configurable:true}); })();
+/* Coming Home when Mari has left: the hangar was handed to you ("It's all yours now"), so there's no boss paying you a junior wage */
+(function(){ const m=CRIME.find(x=>x.id==='CR17'); const o=m&&m.choice&&m.choice.opts.find(x=>x.ending==='home'); if(!o) return; const base=o.out;
+  Object.defineProperty(o,'out',{get:()=>{ const st=S.st; if(st && castGone(st,'mari')) return base.replace(/again, on a junior pilot's wage\./, `again. Coral Wing is yours now, and you pay yourself a junior pilot's wage.`); return base; }, configurable:true}); })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

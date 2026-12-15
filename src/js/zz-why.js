@@ -194,7 +194,7 @@ AFTER_RENDER.push(function metricLast(){ try{ if(!uiP().metric || typeof toMetri
 /* after an ending, the People list says what the epilogue says ("Your handler. You wear her wire." stops once it's over) */
 (function(){ const base=personStatus; personStatus=function(st, k){ const s=base.apply(this, arguments); const c=crime(st), e=c.ending; if(!e) return s; const f=flagsOf(st), d=st.story.done||{};
   if(k==='mari'){ if(f.mari||f.mariBooks) return {kingpin:'Runs the logistics. No kids in the back, ever.', witness:'Testified too. Runs a flight school in Florida under another name.', ghost:'Found the books balanced and a note that said "Sorry."', home:'Runs Coral Wing again. You fly the Monday mail.', walk:'Back on the Juliana mail run. Never asks where you went.'}[e]||s;
-    if(d.CR13) return e==='ghost'?'Wrote to the hangar for a year. Nobody read it.':'Sends a postcard once a year from somewhere cold.'; return s; }
+    if(d.CR13) return e==='ghost'?(f.dezFree?'Wrote to the hangar for a year. Dez kept the postcards.':'Wrote to the hangar for a year. Nobody read it.'):'Sends a postcard once a year from somewhere cold.'; return s; }
   if(k==='dez' && !f.dezFree && !f.dezJail) return 'Never left the hangar. Still won\'t let anyone else touch the coffee machine.';
   if(k==='dez' && f.dezFree) return (e==='kingpin'||e==='home')?'Runs your hangar. Still calls you "rookie".':e==='witness'?'Says he\'s never heard of you.':'Still fixes Coral Wing\'s Cessnas.';
   if(k==='tico'){ if(f.ticoRan) return 'Flies crop dusters in Belize now.'; if(f.ticoHidden) return 'Flies freight out of Cayman Brac under another name.'; return s; }
@@ -456,3 +456,6 @@ try{ proDyn('CR10', (f,P)=>{ const st=S.st; if(!st) return P; const e=(st.log||[
 (function(){ const R=SCEN.rough_engine; if(!R) return; const base=R.book.slice();
   const tur=()=>{ const st=S.st; const j=(st&&st.active&&st.active.job)||(st&&st.last&&st.last.job); return !!(j && j.ac==='PC6'); };
   Object.defineProperty(R,'book',{get:()=>tur()?base.map(s=>s.replace(/Run the rough-engine checklist: carb heat \(if fitted\), mixture, fuel selector, magnetos\./,'Run the checklist: watch ITT and torque, check fuel pressure and the fuel selector, and don\'t make big power changes.')):base, configurable:true}); })();
+/* Coming Home when Mari has left: the hangar was handed to you ("It's all yours now"), so there's no boss paying you a junior wage */
+(function(){ const m=CRIME.find(x=>x.id==='CR17'); const o=m&&m.choice&&m.choice.opts.find(x=>x.ending==='home'); if(!o) return; const base=o.out;
+  Object.defineProperty(o,'out',{get:()=>{ const st=S.st; if(st && castGone(st,'mari')) return base.replace(/again, on a junior pilot's wage\./, `again. Coral Wing is yours now, and you pay yourself a junior pilot's wage.`); return base; }, configurable:true}); })();

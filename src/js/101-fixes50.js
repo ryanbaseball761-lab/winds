@@ -265,3 +265,4 @@ WHATS_NEW.unshift(['0.99.116','Starling owner trips stay inside the regions your
 WHATS_NEW.unshift(['0.99.117','Achievement rewards in the ledger name the achievement, so two on the same day no longer look like a double payment.']);
 WHATS_NEW.unshift(['0.99.118','In-flight failures match the aircraft: turboprops lose a generator, not an alternator, and the Porter\'s rough-engine checklist has turbine items instead of carb heat and magnetos.']);
 WHATS_NEW.unshift(['0.99.119','Endings: in Coming Home, Reyes remembers you as her source if you took her deal; in Ghost, Mari\'s postcards are read by Dez when he\'s still at the hangar.']);
+WHATS_NEW.unshift(['0.99.120','Ending polish: Hartwell\'s epilogue fits endings where you no longer own planes, Tico gets one line instead of two, and Coming Home makes sense when Mari has left you the hangar.']);
