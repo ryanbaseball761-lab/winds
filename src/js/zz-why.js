@@ -477,3 +477,7 @@ GEN_JOB_STEPS.push(function regionLock(st, L){ if(!Array.isArray(L) || !st || ty
 /* the logbook keeps only the last 300 flights: remember which aircraft each chapter was flown in, so the story keeps naming it */
 if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function keepStoryAc(st, job, f, res){ if(job && job.kind==='story' && job.story && job.ac && !(res&&res.crash)){ st.story.acUsed=st.story.acUsed||{}; st.story.acUsed[job.story]=job.ac; } });
 (function(){ if(typeof migrate!=='function') return; const base=migrate; migrate=function(st){ const r=base.apply(this, arguments); try{ if(st && st.story && Array.isArray(st.log)){ st.story.acUsed=st.story.acUsed||{}; for(let i=st.log.length-1;i>=0;i--){ const l=st.log[i]; if(l && l.kind==='story' && l.story && l.ac && st.story.done && st.story.done[l.story]) st.story.acUsed[l.story]=l.ac; } } }catch(_){} return r; }; })();
+/* the Gazette names the airliner you actually flew Hartwell in */
+(function(){ try{ const g=GAZETTE.CR14; if(typeof g!=='function') return; GAZETTE.CR14=f=>{ const r=g(f); return Array.isArray(r)?r.map(t=>swap737('CR14',t)):r; }; }catch(_){} })();
+/* backstory echoes name the aircraft you're actually flying in Keys to the Jet and Hartwell's Secret */
+(function(){ if(typeof echoFor!=='function') return; const base=echoFor; echoFor=function(st, id){ let t=base.apply(this, arguments); try{ if(typeof t==='string'){ if(id==='CR5') t=swapJet(t); if(id==='CR14') t=swap737('CR14', t); } }catch(_){} return t; }; })();
