@@ -15,7 +15,7 @@ function titleHTML(){ const st=S.st; const a=st&&st.active; let cont=''; if(st){
     ${st?'<button data-ts="settings"><b>Settings</b><span>Sound, units, cutscenes</span></button>':''}
     <button data-ts-credits="1"><b>Credits</b><span>Who made this</span></button>
     ${window.twNative?'<button data-ts="quit"><b>Quit</b></button>':''}</nav>
-  <button class="ts-new" data-ts-new="1">What's new in ${WHATS_NEW[0][0]}</button><p class="ts-foot"><b class="ts-beta">Free beta</b> v${typeof TW_VERSION!=='undefined'?TW_VERSION:''} · Found a bug? Hangar → Saves &amp; help → Report a problem<br>A story career for Microsoft Flight Simulator 2024 and 2020 · Not affiliated with Microsoft or Asobo</p></div>`; }
+  <button class="ts-new" data-ts-new="1">What's new in ${WHATS_NEW[0][0]}</button><p class="ts-foot">${(typeof BETA!=='undefined'&&BETA.on)?'<b class="ts-beta">Free beta</b> ':''}${(typeof DEMO!=='undefined')?'<b class="ts-beta">Free demo</b> ':''}v${typeof TW_VERSION!=='undefined'?TW_VERSION:''} · Found a bug? Hangar → Saves &amp; help → Report a problem<br>A story career for Microsoft Flight Simulator 2024 and 2020 · Not affiliated with Microsoft or Asobo</p></div>`; }
 function showTitle(){ if(document.querySelector('.title-screen')) return; const el=document.createElement('div'); el.className='title-screen'; el.innerHTML=titleHTML(); document.body.appendChild(el); requestAnimationFrame(()=>el.classList.add('on'));
   try{ MUSIC && MUSIC.play('title'); }catch(_){}
   const buttons=()=>[...el.querySelectorAll('.ts-menu button:not([disabled])')]; let idx=0;

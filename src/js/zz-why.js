@@ -552,3 +552,16 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function coastOnly(st,
   const flown=k=>(st.types&&st.types[k]>0) || (st.owned&&Object.keys(st.owned).some(x=>(st.owned[x]&&st.owned[x].ac)===k||x===k)) || (st.company&&(st.company.fleet||[]).some(f=>f.ac===k));
   if(flown('KA350')) st.ratings.TR_BE300=true; if(flown('DC3')) st.ratings.TR_DC3=true; } }catch(_){} return r; }; })();
 RATINGS.TURB.unlocks=`Turboprops (Caravan, Porter, PC-12, TBM, Twin Otter, and the King Air with its type rating) and Mexico & Central America.`;
+/* the new-career screen fills the window: no dark frame around the art, and the form sits on its own dark card so the
+   artwork doesn't show through the buttons */
+(function(){ const s=document.createElement('style'); s.textContent=`main.setup-wrap.setup2{padding:0!important;margin:0!important;width:100%!important;max-width:none!important}
+.setup2 .setup-hero{min-height:100vh!important;border-radius:0!important;margin:0!important;width:100%!important}
+main.setup2 section .setup-card:not(#q):not(#q){background:rgba(12,13,15,.86)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:14px!important;padding:24px 28px!important;backdrop-filter:blur(6px);box-shadow:0 20px 60px rgba(0,0,0,.45)!important}
+.setup2 .setup-diff .diff:not(#q){display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px!important;width:100%!important;border:0!important}
+.setup2 .setup-diff .diff:not(#q) label{justify-content:center!important;margin:0!important}`; document.head.appendChild(s); })();
+/* after landing a chapter, the "You're on the ground" card sits in the middle of the page instead of a thin strip at
+   the top of an empty screen */
+document.head.insertAdjacentHTML('beforeend', `<style>main .landed:not(.done):not(#q){max-width:620px;margin:14vh auto 0!important;padding:34px 36px!important;text-align:center;border-radius:14px!important;background:linear-gradient(180deg,rgba(232,115,90,.08),rgba(20,22,26,.95))!important;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+main .landed:not(.done):not(#q) .label{font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+main .landed:not(.done):not(#q) p:not(.label){font-size:18px;margin:8px 0 22px!important}
+main .landed:not(.done):not(#q) .row{justify-content:center}</style>`);

@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.187';
+const TW_VERSION = '0.99.188';
 
 /* ---------- live map ---------- */
 
@@ -6502,7 +6502,7 @@ function titleHTML(){ const st=S.st; const a=st&&st.active; let cont=''; if(st){
     ${st?'<button data-ts="settings"><b>Settings</b><span>Sound, units, cutscenes</span></button>':''}
     <button data-ts-credits="1"><b>Credits</b><span>Who made this</span></button>
     ${window.twNative?'<button data-ts="quit"><b>Quit</b></button>':''}</nav>
-  <button class="ts-new" data-ts-new="1">What's new in ${WHATS_NEW[0][0]}</button><p class="ts-foot"><b class="ts-beta">Free beta</b> v${typeof TW_VERSION!=='undefined'?TW_VERSION:''} · Found a bug? Hangar → Saves &amp; help → Report a problem<br>A story career for Microsoft Flight Simulator 2024 and 2020 · Not affiliated with Microsoft or Asobo</p></div>`; }
+  <button class="ts-new" data-ts-new="1">What's new in ${WHATS_NEW[0][0]}</button><p class="ts-foot">${(typeof BETA!=='undefined'&&BETA.on)?'<b class="ts-beta">Free beta</b> ':''}${(typeof DEMO!=='undefined')?'<b class="ts-beta">Free demo</b> ':''}v${typeof TW_VERSION!=='undefined'?TW_VERSION:''} · Found a bug? Hangar → Saves &amp; help → Report a problem<br>A story career for Microsoft Flight Simulator 2024 and 2020 · Not affiliated with Microsoft or Asobo</p></div>`; }
 function showTitle(){ if(document.querySelector('.title-screen')) return; const el=document.createElement('div'); el.className='title-screen'; el.innerHTML=titleHTML(); document.body.appendChild(el); requestAnimationFrame(()=>el.classList.add('on'));
   try{ MUSIC && MUSIC.play('title'); }catch(_){}
   const buttons=()=>[...el.querySelectorAll('.ts-menu button:not([disabled])')]; let idx=0;
@@ -7137,6 +7137,7 @@ WHATS_NEW.unshift(['0.99.184','"In the Exumas", "on Chub Cay" and other place wo
 WHATS_NEW.unshift(['0.99.185','Water landing spots go by their own names (Lac Bay, Big Major Cay, the Tobago Cays).']);
 WHATS_NEW.unshift(['0.99.186','The King Air 350 and DC-3 now need a type rating, as they do in real life (both are over 12,500 lb). Careers that already fly them keep flying them.']);
 WHATS_NEW.unshift(['0.99.187','Butter Cup rivals fly for invented airlines instead of real ones.']);
+WHATS_NEW.unshift(['0.99.188','A cleaner first screen and landing card, and the title screen no longer says "Free beta".']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -14558,6 +14559,19 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function coastOnly(st,
   const flown=k=>(st.types&&st.types[k]>0) || (st.owned&&Object.keys(st.owned).some(x=>(st.owned[x]&&st.owned[x].ac)===k||x===k)) || (st.company&&(st.company.fleet||[]).some(f=>f.ac===k));
   if(flown('KA350')) st.ratings.TR_BE300=true; if(flown('DC3')) st.ratings.TR_DC3=true; } }catch(_){} return r; }; })();
 RATINGS.TURB.unlocks=`Turboprops (Caravan, Porter, PC-12, TBM, Twin Otter, and the King Air with its type rating) and Mexico & Central America.`;
+/* the new-career screen fills the window: no dark frame around the art, and the form sits on its own dark card so the
+   artwork doesn't show through the buttons */
+(function(){ const s=document.createElement('style'); s.textContent=`main.setup-wrap.setup2{padding:0!important;margin:0!important;width:100%!important;max-width:none!important}
+.setup2 .setup-hero{min-height:100vh!important;border-radius:0!important;margin:0!important;width:100%!important}
+main.setup2 section .setup-card:not(#q):not(#q){background:rgba(12,13,15,.86)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:14px!important;padding:24px 28px!important;backdrop-filter:blur(6px);box-shadow:0 20px 60px rgba(0,0,0,.45)!important}
+.setup2 .setup-diff .diff:not(#q){display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px!important;width:100%!important;border:0!important}
+.setup2 .setup-diff .diff:not(#q) label{justify-content:center!important;margin:0!important}`; document.head.appendChild(s); })();
+/* after landing a chapter, the "You're on the ground" card sits in the middle of the page instead of a thin strip at
+   the top of an empty screen */
+document.head.insertAdjacentHTML('beforeend', `<style>main .landed:not(.done):not(#q){max-width:620px;margin:14vh auto 0!important;padding:34px 36px!important;text-align:center;border-radius:14px!important;background:linear-gradient(180deg,rgba(232,115,90,.08),rgba(20,22,26,.95))!important;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+main .landed:not(.done):not(#q) .label{font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+main .landed:not(.done):not(#q) p:not(.label){font-size:18px;margin:8px 0 22px!important}
+main .landed:not(.done):not(#q) .row{justify-content:center}</style>`);
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
