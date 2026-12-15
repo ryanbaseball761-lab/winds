@@ -287,3 +287,4 @@ WHATS_NEW.unshift(['0.99.138','The customs-search scene happens where you actual
 WHATS_NEW.unshift(['0.99.139','After the story ends, planes you bought yourself still cost their hangar and upkeep (only Castillo\'s fleet goes away), and the daily-costs notice says what it\'s counting.']);
 WHATS_NEW.unshift(['0.99.140','Hull insurance is charged once a day, not twice (it was also being billed inside "Fleet upkeep and crew wages").']);
 WHATS_NEW.unshift(['0.99.141','After an ending, the Story page leads with your ending instead of burying it under New Game+ and the after-story panels.']);
+WHATS_NEW.unshift(['0.99.142','On phones, the Money page\'s transactions fit the screen, so you can see every amount without scrolling sideways.']);

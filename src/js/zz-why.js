@@ -463,3 +463,6 @@ try{ proDyn('CR10', (f,P)=>{ const st=S.st; if(!st) return P; const e=(st.log||[
    the board there only offers work that takes you back into your own regions: no local loops or bush runs inside it */
 GEN_JOB_STEPS.push(function regionLock(st, L){ if(!Array.isArray(L) || !st || typeof allowedRegions!=='function') return L; const R=allowedRegions(st); if(!AP[st.loc] || R.includes(AP[st.loc].r)) return L;
   return L.filter(j=>{ if(!j || j.locked || j.kind==='story' || j.network || j.company || j.airline) return true; const to=j.local?j.from:j.to; return !AP[to] || R.includes(AP[to].r); }); });
+/* phones: the transactions table was wider than the screen, so the Amount column sat off to the right behind a sideways scroll.
+   Drop the Category column there (the details say what it was) and let the day wrap, so every amount is visible */
+(function(){ const s=document.createElement('style'); s.textContent=`@media (max-width:560px){ table.tx-table th:nth-child(2), table.tx-table td:nth-child(2){display:none} table.tx-table td:first-child{white-space:normal;min-width:4.5em} }`; document.head.appendChild(s); })();
