@@ -309,3 +309,4 @@ WHATS_NEW.unshift(['0.99.160','Abe rides along on his proficiency check (no stra
 WHATS_NEW.unshift(['0.99.161','Night drops get their own landing tip: no runway lights, just the trucks\' headlights.']);
 WHATS_NEW.unshift(['0.99.162','Dez only invites you to the old hangar when that chapter can actually unlock, and Halcón\'s goodbye texts match where the epilogue says he ends up.']);
 WHATS_NEW.unshift(['0.99.163','Career stats and the end credits count your whole career, not just the last 300 flights in the logbook.']);
+WHATS_NEW.unshift(['0.99.164','"Type Rated" counts every type you\'ve flown, and Mari\'s "first time into…" text follows ordinary flights only, naming the place.']);

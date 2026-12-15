@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.163';
+const TW_VERSION = '0.99.164';
 
 /* ---------- live map ---------- */
 
@@ -7113,6 +7113,7 @@ WHATS_NEW.unshift(['0.99.160','Abe rides along on his proficiency check (no stra
 WHATS_NEW.unshift(['0.99.161','Night drops get their own landing tip: no runway lights, just the trucks\' headlights.']);
 WHATS_NEW.unshift(['0.99.162','Dez only invites you to the old hangar when that chapter can actually unlock, and Halcón\'s goodbye texts match where the epilogue says he ends up.']);
 WHATS_NEW.unshift(['0.99.163','Career stats and the end credits count your whole career, not just the last 300 flights in the logbook.']);
+WHATS_NEW.unshift(['0.99.164','"Type Rated" counts every type you\'ve flown, and Mari\'s "first time into…" text follows ordinary flights only, naming the place.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9778,7 +9779,7 @@ AFTER_RESULT.push(function reactText(st, job, f, res){ if(!res || job.kind==='ch
   else if(fpm!=null && fpm>=15 && fpm<90) m={from:'mari', text:`Tower at ${(f&&f.landedAt)||job.to} says you put it on at ${fpm} fpm. Don't let it go to your head. (Nice.)`};
   else if(fpm!=null && fpm>450) m={from:'dez', text:`${fpm} fpm into ${isl}?? i'm going to be checking that gear all night`};
   else if(res.grade==='A' && job.network && crime_ && !wDone('CR15')) m={from:'castillo', text:`Clean work at ${isl}. I notice clean work.`};
-  else if(first && ap.n) m={from:'mari', text:`First time into ${ap.n}? Tell me how it was. Some of those approaches look easier on the chart.`};
+  else if(first && ap.n && !story && !job.practice) m={from:'mari', text:`First time into ${placeName((f&&f.landedAt)||job.to)}? Tell me how it was. Some of those approaches look easier on the chart.`};   /* not after a story chapter: those have their own texts (no "tell me how it was" after a DEA interrogation) */
   else if(job.wx && /storm|rain|squall/i.test(JSON.stringify(job.wx))) m={from:'dez', text:`flying in that weather to ${isl}. you're braver than me. or dumber. can't decide`};
   else if(res.grade==='D'||res.grade==='F') m={from:'mari', text:`That one to ${isl} wasn't your best. Happens to everyone. Once.`};
   if(!m) return; w._rtDay=st.day; setTimeout(()=>phonePush(m), 4000); });
@@ -11397,7 +11398,7 @@ document.addEventListener('change', e=>{ if(!e.target.closest('[data-act="r8-cov
 
 /* ---- 11. Legend goals ---- */
 ACH.push({id:'r8_allap', n:'Legend: Island Hopper', d:'Land at 65 different airports.', t:s=>Object.keys(s.landedAt||{}).length>=65});
-ACH.push({id:'r8_allac', n:'Legend: Type Rated', d:'Fly 12 different aircraft types.', t:s=>new Set((s.log||[]).map(l=>l.ac)).size>=12});
+ACH.push({id:'r8_allac', n:'Legend: Type Rated', d:'Fly 12 different aircraft types.', t:s=>new Set([...(s.log||[]).map(l=>l.ac), ...Object.keys(s.types||{}).filter(k=>(s.types[k]||0)>0)]).size>=12});
 ACH.push({id:'r8_aaa', n:'Legend: Perfect Month', d:'Earn 20 A grades within 30 days.', t:s=>(s.log||[]).filter(l=>l.grade==='A' && l.day>s.day-30).length>=20});
 
 /* ---- 12. passengers react to hard landings ---- */

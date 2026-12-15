@@ -67,7 +67,7 @@ document.addEventListener('change', e=>{ if(!e.target.closest('[data-act="r8-cov
 
 /* ---- 11. Legend goals ---- */
 ACH.push({id:'r8_allap', n:'Legend: Island Hopper', d:'Land at 65 different airports.', t:s=>Object.keys(s.landedAt||{}).length>=65});
-ACH.push({id:'r8_allac', n:'Legend: Type Rated', d:'Fly 12 different aircraft types.', t:s=>new Set((s.log||[]).map(l=>l.ac)).size>=12});
+ACH.push({id:'r8_allac', n:'Legend: Type Rated', d:'Fly 12 different aircraft types.', t:s=>new Set([...(s.log||[]).map(l=>l.ac), ...Object.keys(s.types||{}).filter(k=>(s.types[k]||0)>0)]).size>=12});
 ACH.push({id:'r8_aaa', n:'Legend: Perfect Month', d:'Earn 20 A grades within 30 days.', t:s=>(s.log||[]).filter(l=>l.grade==='A' && l.day>s.day-30).length>=20});
 
 /* ---- 12. passengers react to hard landings ---- */
