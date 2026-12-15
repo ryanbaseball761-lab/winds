@@ -263,3 +263,4 @@ WHATS_NEW.unshift(['0.99.114','The route planner names the aircraft you picked; 
 WHATS_NEW.unshift(['0.99.115','Hidden celebrities only turn up on anonymous charters, not on the honeymoon couple\'s flight; lesson 7 has a clearer name; the beach bar listing and the bank-loan choice match what happens later; chapter 15 no longer says "two years ago" two weeks in.']);
 WHATS_NEW.unshift(['0.99.116','Starling owner trips stay inside the regions your licenses cover; chapter 16 opens where your 737 actually is; Butter Cup approaches only count in the aircraft they list.']);
 WHATS_NEW.unshift(['0.99.117','Achievement rewards in the ledger name the achievement, so two on the same day no longer look like a double payment.']);
+WHATS_NEW.unshift(['0.99.118','In-flight failures match the aircraft: turboprops lose a generator, not an alternator, and the Porter\'s rough-engine checklist has turbine items instead of carb heat and magnetos.']);

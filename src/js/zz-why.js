@@ -445,3 +445,14 @@ try{ proDyn('CR10', (f,P)=>{ const st=S.st; if(!st) return P; const e=(st.log||[
 /* on phones the cutscene's Skip button and progress dots sat on top of the last line of text and on the answer buttons; decisions can't be skipped anyway, so they hide while you choose */
 (function(){ const s=document.createElement('style'); s.textContent=`.cut.choosing .cut-skip,.cut.choosing .cut-prog{display:none!important}
 @media (max-width:560px){ .cut:not(.choosing) .cut-stage{bottom:calc(11vh + 64px)!important} }`; document.head.appendChild(s); })();
+/* turboprops have a starter-generator, not an alternator, and no ammeter "discharge" needle: the electrical failure reads right for the type you're flying */
+(function(){ const E=SCEN.electrical; if(!E) return; const base={n:E.n, text:E.text, book:E.book.slice()};
+  const turbo=()=>{ const st=S.st; const j=(st&&st.active&&st.active.job)||(st&&st.last&&st.last.job); return !!(j && AC[j.ac] && (AC[j.ac].cls==='turbo' || j.ac==='PC6')); };
+  const g=s=>s.replace(/alternator warning comes on and the ammeter shows a discharge/,'GEN warning comes on and the load meter drops to zero').replace(/Alternator/g,'Generator').replace(/alternator/g,'generator');
+  Object.defineProperty(E,'n',{get:()=>turbo()?g(base.n):base.n, configurable:true});
+  Object.defineProperty(E,'text',{get:()=>turbo()?g(base.text):base.text, configurable:true});
+  Object.defineProperty(E,'book',{get:()=>turbo()?base.book.map(g):base.book, configurable:true}); })();
+/* the Porter is a turbine: no carb heat, mixture or magnetos on its rough-engine checklist */
+(function(){ const R=SCEN.rough_engine; if(!R) return; const base=R.book.slice();
+  const tur=()=>{ const st=S.st; const j=(st&&st.active&&st.active.job)||(st&&st.last&&st.last.job); return !!(j && j.ac==='PC6'); };
+  Object.defineProperty(R,'book',{get:()=>tur()?base.map(s=>s.replace(/Run the rough-engine checklist: carb heat \(if fitted\), mixture, fuel selector, magnetos\./,'Run the checklist: watch ITT and torque, check fuel pressure and the fuel selector, and don\'t make big power changes.')):base, configurable:true}); })();
