@@ -200,7 +200,7 @@ DAY_HOOKS.push(st=>{ const w=twW(), L=w.loan; if(!L) return; const left=L.due-st
   if(left===0 && L.warned<2){ L.warned=2; phonePush({from:'unknown', fromName:'Unknown number', text:`Mr. Castillo asked us to remind you. Nicely, this time.`}); }
   if(left<0){ const take=Math.min(Math.max(st.cash,0), Math.round(L.owe*1.5)); if(take>0){ const prin=Math.min(take, L.amt); st.cash-=prin; move(st,-prin,'Loan','Castillo\'s collector (the loan)'); if(take>prin) txn(st,-(take-prin),'Owed to Castillo','Castillo\'s collector (his "interest")'); } w.loan=null;
     if(c.on){ crBump(c,'power',-10); crBump(c,'heat',3); } wRep('castillo',-6);
-    phonePush({from:'unknown', fromName:'Unknown number', text:`We took ${money(take)} from your account. Mr. Castillo considers the matter closed. Your hangar door has a new dent.`});
+    phonePush({from:'unknown', fromName:'Unknown number', text:take>0?`We took ${money(take)} from your account. Mr. Castillo considers the matter closed. Your hangar door has a new dent.`:`Your account is empty, so we left a message on your hangar door instead. Mr. Castillo considers the matter closed. He won't forget it.`});
     st._loanCollected=st.day; } });
 
 /* =====================================================================
@@ -250,7 +250,7 @@ AFTER_RESULT.push(function worldAfterFlight(st, job, f, res, was){ if(job.practi
     if(o && o.notes.some(n=>/^Customs searched|^BUSTED/.test(n))) islBump(isl,-12); }
   const v=islRep(isl), before=v-(res.crash?-6:0); if(o && Math.abs(v)>=12 && !st._islSaid?.[isl]){ st._islSaid=st._islSaid||{}; st._islSaid[isl]=1; { const nm=islSay(isl); o.notes.push(v>0?`${nm} knows you now. Work there pays a little better.`:`People in ${nm} have started watching you. Clean work there pays less.`); } }
   // contacts
-  if(job.contact){ const w=twW(); w.contacts[job.contact]=(w.contacts[job.contact]||0)+1; const k=CONTACTS.find(x=>x.id===job.contact); if(k && o) o.notes.push(`${k.n} will remember this.`); }
+  if(job.contact && !res.crash){ const w=twW(); w.contacts[job.contact]=(w.contacts[job.contact]||0)+1; const k=CONTACTS.find(x=>x.id===job.contact); if(k && o) o.notes.push(`${k.n} will remember this.`); }
   // the market
   const m=mktHit(job); if(m && m.heat && job.network && c.on){ crBump(c,'heat',m.heat); if(o) o.notes.push(`Customs crackdown in ${isl}: Heat +${m.heat}.`); }
   // aircraft history
@@ -428,7 +428,7 @@ const CONTACT_STORY = {
   pere:   [`Père Léon: Every family on Marie-Galante now knows your name. Be careful with that.`, `Père Léon: A grandmother in Grand-Bourg has heard all about you and wants to meet you. I said you were busy. She said, so is God.`, `Père Léon: The parish wanted to thank you. It isn't much, and it comes with prayers you didn't ask for.`],
   vic:    [`vic at juliana dispatch. i hear everything on this ramp. you're starting to come up in conversations. good ones, mostly`, `vic: a guy in a linen suit asked who flies for Coral Wing. i said nobody special. you owe me`, `vic: dispatch put money together for the pilot who never misses a slot. that's you. don't tell the other guys`],
 };
-AFTER_RESULT.push(function contactStory(st, job){ if(!job.contact) return; const lv=(twW().contacts[job.contact]||0), lines=CONTACT_STORY[job.contact]; if(!lines) return;
+AFTER_RESULT.push(function contactStory(st, job, f, res){ if(!job.contact || job.practice || (res&&res.crash)) return; const lv=(twW().contacts[job.contact]||0), lines=CONTACT_STORY[job.contact]; if(!lines) return;
   const idx = lv===1?0 : lv===3?1 : lv===5?2 : -1; if(idx<0) return; const k=CONTACTS.find(x=>x.id===job.contact);
   setTimeout(()=>{ phonePush({from:'contact', fromName:k.n, text:lines[idx]}); if(idx===2){ const gift=1500; txn(st,gift,'Gifts & windfalls',`A thank-you from ${k.n}`); save(); } }, 2500); });
 

@@ -297,7 +297,7 @@ if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noComfortForMar
 (function(){ if(typeof phonePush!=='function') return; const base=phonePush; phonePush=function(m){ if(m && typeof m.text==='string') m=Object.assign({}, m, {text:placeTidyText(codeTidy(m.text))}); return base.apply(this, [m, ...[].slice.call(arguments,1)]); }; })();
 /* the airliner chapters say "737" and Keys to the Jet teaches the Vision Jet: when you fly them in an A320/A321 or the CJ4,
    the words follow the airplane you're actually in */
-function storyAcNow(id){ try{ const st=S.st; if(!st) return null; const flown=(st.log||[]).find(l=>l.story===id && l.kind==='story'); if(flown && flown.ac && !(st.active&&st.active.job&&st.active.job.story===id)) return flown.ac; const a=st.active&&st.active.job; if(a && a.story===id) return a.ac; const l=st.last&&st.last.job; if(l && l.story===id) return l.ac;
+function storyAcNow(id){ try{ const st=S.st; if(!st) return null; const kept=st.story&&st.story.acUsed&&st.story.acUsed[id]; const isDone=!!(st.story&&st.story.done&&st.story.done[id]); if(kept && isDone && !(st.active&&st.active.job&&st.active.job.story===id)) return kept; const flown=isDone && (st.log||[]).find(l=>l.story===id && l.kind==='story'); if(flown && flown.ac && !(st.active&&st.active.job&&st.active.job.story===id)) return flown.ac; const a=st.active&&st.active.job; if(a && a.story===id) return a.ac; const l=st.last&&st.last.job; if(l && l.story===id) return l.ac;
   const m=STORY.find(x=>x.id===id); const L=m&&typeof storyAircraft==='function'?storyAircraft(st,m):[]; return L[0]||null; }catch(_){ return null; } }
 const AIRBUS_SHORT={A320:'A320', A321:'A321'};
 function swap737(id, t){ if(typeof t!=='string') return t; const ac=storyAcNow(id), n=AIRBUS_SHORT[ac]; t=t.replace(/is twenty-two years old and smells/,'has had three owners in five years and smells'); return n ? t.replace(/\b737\b/g, n) : t; }
@@ -466,3 +466,14 @@ GEN_JOB_STEPS.push(function regionLock(st, L){ if(!Array.isArray(L) || !st || ty
 /* phones: the transactions table was wider than the screen, so the Amount column sat off to the right behind a sideways scroll.
    Drop the Category column there (the details say what it was) and let the day wrap, so every amount is visible */
 (function(){ const s=document.createElement('style'); s.textContent=`@media (max-width:560px){ table.tx-table th:nth-child(2), table.tx-table td:nth-child(2){display:none} table.tx-table td:first-child{white-space:normal;min-width:4.5em} }`; document.head.appendChild(s); })();
+/* Hartwell's charity owns whichever jet you flew in Keys to the Jet */
+(function(){ try{ briefDyn('CR14',(f,B)=>B.map(t=>typeof t==='string'&&storyAcNow('CR5')==='CJ4'?t.replace('owns the Vision Jet on paper','owns the Citation on paper'):t)); }catch(_){} })();
+/* the fleet card lists the jet and the airliner you actually flew in those chapters */
+(function(){ try{ const dyn=(id, names)=>{ const r=FLEET.find(x=>x[0]===id); if(!r) return; const ac0=r[1], n0=r[2];
+    Object.defineProperty(r,1,{configurable:true, enumerable:true, get(){ const a=storyAcNow(id); return names[a] ? a : ac0; }});
+    Object.defineProperty(r,2,{configurable:true, enumerable:true, get(){ const a=storyAcNow(id); return names[a] || n0; }}); };
+  if(UPKEEP.B38M){ UPKEEP.A320=UPKEEP.A320||UPKEEP.B38M; UPKEEP.A321=UPKEEP.A321||UPKEEP.B38M; }
+  dyn('CR5', {CJ4:'Citation CJ4'}); dyn('CR14', {A320:'Airbus A320neo', A321:'Airbus A321LR'}); }catch(_){} })();
+/* the logbook keeps only the last 300 flights: remember which aircraft each chapter was flown in, so the story keeps naming it */
+if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function keepStoryAc(st, job, f, res){ if(job && job.kind==='story' && job.story && job.ac && !(res&&res.crash)){ st.story.acUsed=st.story.acUsed||{}; st.story.acUsed[job.story]=job.ac; } });
+(function(){ if(typeof migrate!=='function') return; const base=migrate; migrate=function(st){ const r=base.apply(this, arguments); try{ if(st && st.story && Array.isArray(st.log)){ st.story.acUsed=st.story.acUsed||{}; for(let i=st.log.length-1;i>=0;i--){ const l=st.log[i]; if(l && l.kind==='story' && l.story && l.ac && st.story.done && st.story.done[l.story]) st.story.acUsed[l.story]=l.ac; } } }catch(_){} return r; }; })();
