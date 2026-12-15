@@ -2221,7 +2221,7 @@ function autoTeach(st, job, p){
   if(!job.local && ZONE(from.c)!==ZONE(to.c)) out.push(job.network ? `Crossing a border: ${COUNTRY[from.c]} to ${COUNTRY[to.c]}. On a run like this you don't file a flight plan, and you hope customs doesn't walk out to meet you.` : `International flight: ${COUNTRY[from.c]} to ${COUNTRY[to.c]}. File a flight plan, carry your passport${job.pax>0?` and the passengers' details`:` and the cargo paperwork`}, and clear customs and immigration on arrival.`);
   if(isUS(job.to) && !isUS(job.from)) out.push(`Arriving in US airspace: altimeter settings are in inches of mercury and visibility in statute miles. ${job.to==='KFLL'||job.to==='KMIA'||job.to==='KPBI'?'File eAPIS and enter the Florida ADIZ on a flight plan with a transponder code.':''}`);
   if(job.wx.ifr) out.push(`Instrument conditions at the destination: file IFR, brief the approach and the missed approach before you start down, and know your alternate (${p.altCode||'n/a'}).`);
-  if(isNight(job.dep) && !job.wx.ifr) out.push(`Night flight. Over water at night there's no horizon, so trust your attitude indicator and fly a stabilized approach to a lit runway.`);
+  if(isNight(job.dep) && !job.wx.ifr) out.push(job.drop ? `Night drop. The strip has no runway lights tonight, only two trucks' headlights at the far end. Over dark water there's no horizon: trust your attitude indicator, fly a long, stabilized final and use your landing light.` : `Night flight. Over water at night there's no horizon, so trust your attitude indicator and fly a stabilized approach to a lit runway.`);
   if(!st.types[job.ac]) out.push(`First flight in the ${a.n}. ${a.note} Speeds: ${a.v}.`);
   if(p.over===0 && p.total > p.useful*0.92) out.push(`You're within ${Number(Math.round(p.useful - p.total)).toLocaleString()} lb of max takeoff weight. Taking off heavy means a longer roll and a slower climb.`);
   out.push(`Read the METAR: wind ${pad3(job.wx.dir)}° at ${job.wx.spd} kt${job.wx.gust?`, gusting ${job.wx.gust}`:''}; visibility ${job.wx.vis>=10?'10+ miles':job.wx.vis+' miles'}; ${job.wx.cl.map(c=>({FEW:'few',SCT:'scattered',BKN:'broken',OVC:'overcast'}[c[0]])+' clouds at '+c[1].toLocaleString()+' ft'+(c[2]?' with cumulonimbus':'')).join(', ')}; ${job.wx.t} °C.`);
@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.160';
+const TW_VERSION = '0.99.161';
 
 /* ---------- live map ---------- */
 
@@ -7110,6 +7110,7 @@ WHATS_NEW.unshift(['0.99.157','Runway data: Santo Domingo has one runway (17/35)
 WHATS_NEW.unshift(['0.99.158','If Mari only keeps the books, checkouts and the Academy use an outside instructor instead of her.']);
 WHATS_NEW.unshift(['0.99.159','Aircraft data: the A330 can finally fly its Europe–Caribbean routes, and the A321LR and TBM 930 carry their real useful loads.']);
 WHATS_NEW.unshift(['0.99.160','Abe rides along on his proficiency check (no stranger manifest), and small strips no longer get NOTAMs about taxiways, PAPIs, lights or towers they don\'t have.']);
+WHATS_NEW.unshift(['0.99.161','Night drops get their own landing tip: no runway lights, just the trucks\' headlights.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
