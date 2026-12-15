@@ -73,7 +73,7 @@ const AP = {
   MYBS:{n:`South Bimini`,isl:`Bahamas (Bimini)`,c:'BHS',r:'BAH',lat:25.6999,lon:-79.2647,el:10,rw:[['09/27',5400]],note:`Only 50 nm from Florida. Hemingway fished here.`},
   MYES:{n:`Staniel Cay`,isl:`Bahamas (Staniel Cay)`,c:'BHS',r:'BAH',lat:24.1691,lon:-76.4391,el:5,rw:[['17/35',3030]],note:`A tiny Exuma strip. Pig Beach at Big Major Cay is a short boat ride away.`},
   MYCB:{n:`New Bight`,isl:`Bahamas (Cat Island)`,c:'BHS',r:'BAH',lat:24.3153,lon:-75.4523,el:5,rw:[['09/27',5000]],note:`Home of Mount Alvernia, the highest point in the Bahamas at just 206 ft.`},
-  MYLS:{n:`Stella Maris`,isl:`Bahamas (Long Island)`,c:'BHS',r:'BAH',lat:23.5823,lon:-75.2686,el:10,rw:[['13/31',4000]],note:`Near Dean's Blue Hole, one of the deepest blue holes in the world.`},
+  MYLS:{n:`Stella Maris`,isl:`Bahamas (Long Island)`,c:'BHS',r:'BAH',lat:23.5823,lon:-75.2686,el:10,rw:[['13/31',4000]],note:`At the quiet north end of Long Island. Dean's Blue Hole, one of the deepest blue holes in the world, is a drive down the island.`},
   KFLL:{n:`Fort Lauderdale–Hollywood Intl`,isl:`Florida (Fort Lauderdale)`,c:'USA',r:'FL',lat:26.0726,lon:-80.1527,el:9,rw:[['10L/28R',9000]],note:`Airport of entry with US Customs. Busy airspace under the Miami Class B.`},
   KMIA:{n:`Miami Intl`,isl:`Florida (Miami)`,c:'USA',r:'FL',lat:25.7932,lon:-80.2906,el:8,rw:[['09/27',13016],['08R/26L',10506]],note:`The gateway to the Caribbean. Heavy airline traffic, so expect vectors and speed control.`},
   KPBI:{n:`Palm Beach Intl`,isl:`Florida (West Palm Beach)`,c:'USA',r:'FL',lat:26.6832,lon:-80.0956,el:19,rw:[['10L/28R',10000]],note:`Private jet capital of Florida in winter.`},

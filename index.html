@@ -1081,7 +1081,7 @@ const AP = {
   MYBS:{n:`South Bimini`,isl:`Bahamas (Bimini)`,c:'BHS',r:'BAH',lat:25.6999,lon:-79.2647,el:10,rw:[['09/27',5400]],note:`Only 50 nm from Florida. Hemingway fished here.`},
   MYES:{n:`Staniel Cay`,isl:`Bahamas (Staniel Cay)`,c:'BHS',r:'BAH',lat:24.1691,lon:-76.4391,el:5,rw:[['17/35',3030]],note:`A tiny Exuma strip. Pig Beach at Big Major Cay is a short boat ride away.`},
   MYCB:{n:`New Bight`,isl:`Bahamas (Cat Island)`,c:'BHS',r:'BAH',lat:24.3153,lon:-75.4523,el:5,rw:[['09/27',5000]],note:`Home of Mount Alvernia, the highest point in the Bahamas at just 206 ft.`},
-  MYLS:{n:`Stella Maris`,isl:`Bahamas (Long Island)`,c:'BHS',r:'BAH',lat:23.5823,lon:-75.2686,el:10,rw:[['13/31',4000]],note:`Near Dean's Blue Hole, one of the deepest blue holes in the world.`},
+  MYLS:{n:`Stella Maris`,isl:`Bahamas (Long Island)`,c:'BHS',r:'BAH',lat:23.5823,lon:-75.2686,el:10,rw:[['13/31',4000]],note:`At the quiet north end of Long Island. Dean's Blue Hole, one of the deepest blue holes in the world, is a drive down the island.`},
   KFLL:{n:`Fort Lauderdale–Hollywood Intl`,isl:`Florida (Fort Lauderdale)`,c:'USA',r:'FL',lat:26.0726,lon:-80.1527,el:9,rw:[['10L/28R',9000]],note:`Airport of entry with US Customs. Busy airspace under the Miami Class B.`},
   KMIA:{n:`Miami Intl`,isl:`Florida (Miami)`,c:'USA',r:'FL',lat:25.7932,lon:-80.2906,el:8,rw:[['09/27',13016],['08R/26L',10506]],note:`The gateway to the Caribbean. Heavy airline traffic, so expect vectors and speed control.`},
   KPBI:{n:`Palm Beach Intl`,isl:`Florida (West Palm Beach)`,c:'USA',r:'FL',lat:26.6832,lon:-80.0956,el:19,rw:[['10L/28R',10000]],note:`Private jet capital of Florida in winter.`},
@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.176';
+const TW_VERSION = '0.99.177';
 
 /* ---------- live map ---------- */
 
@@ -5635,10 +5635,10 @@ function epilogue(st){ const f=flagsOf(st), L=[]; const end=crime(st).ending;
     : end==='ghost' ? `Mari found the airline's books balanced to the cent the morning you vanished, and a note that just said "Sorry."`
     : end==='home' ? `Mari runs Coral Wing again, and she makes you fly the mail run on Mondays.`
     : `Mari went back to flying the Juliana mail run. She never asks where you went that night.`);
-  else if(st.story.done.CR13) L.push(`Mari sends a postcard once a year from somewhere cold. It never has a return address.`);
+  else if(st.story.done.CR13) L.push(end==='ghost' ? `Mari wrote to the hangar for a year after you vanished. ${f.dezFree?'Dez kept the postcards.':'Nobody read them.'}` : `Mari sends a postcard once a year from somewhere cold. It never has a return address.`);
   if(f.dezFree) L.push(end==='kingpin'||end==='home' ? `Dez runs your hangar and still calls you "rookie".` : end==='witness' ? `Dez says he's never heard of you. When the agents leave, he raises a beer to the sky.` : `Dez still fixes Coral Wing's Cessnas. He keeps your old headset on a hook, in case.`);
   if(f.dezJail) L.push(`Dez is still in prison. He has never said your name.`);
-  if(f.ticoRan) L.push(`Tico flies crop dusters in Belize now. He wrote once, to say thank you.`); else if(f.ticoHidden) L.push(`Tico flies freight out of Cayman Brac under another name. Every Christmas his daughter mails you a drawing of an airplane.`); else if(st.story.done.CR11) L.push(f.ticoSeat?`Sometimes you still see Tico in the right seat, grinning at the sky. Then you remember the car at Grand Cayman.`:`Nobody ever found out what happened to Tico. You stopped asking.`);
+  if(f.ticoRan) L.push(`Tico flies crop dusters in Belize now. Now and then a photo turns up on your phone from a cockpit, with no message.`); else if(f.ticoHidden) L.push(`Tico flies freight out of Cayman Brac under another name. Every Christmas his daughter mails you a drawing of an airplane.`); else if(st.story.done.CR11) L.push(f.ticoSeat?`Sometimes you still see Tico in the right seat, grinning at the sky. Then you remember the car at Grand Cayman.`:`Nobody ever found out what happened to Tico. You stopped asking.`);
   if(f.boy||f.clinic) L.push(`Somewhere in Tortola, a boy who once couldn't breathe is learning to swim.`); else if(f.oxygen) L.push(`You never found out what happened to the boy from Tortola. You gave him oxygen. You tell yourself that counts.`);
   if(f.hartwellSafe) L.push(['witness','ghost'].includes(end) ? `Lionel Hartwell dives the reefs off Mustique again. Every year a postcard of a sea turtle arrives, with no message.` : end==='kingpin' ? `Lionel Hartwell dives the reefs off Mustique again. He keeps a seat on every one of your planes, just in case.` : `Lionel Hartwell dives the reefs off Mustique again. Once a year he charters you for the day and talks about turtles the whole way.`); else if(st.story.done.CR14) L.push(`Hartwell's foundation closed the next year. Nobody has seen him on Mustique since.`);
   if(f.medinaBurned) L.push(`Rafael Medina is in a Florida prison. He tells anyone who'll listen that it was you.`); else if(f.medinaAlly) L.push(['home','walk','ghost','witness'].includes(end) ? `Medina took the whole Caribbean after you left. He kept it for exactly one year.` : `Medina kept his half of the Caribbean for exactly one year. Then he wanted yours.`); else if(f.medinaDeal) L.push(`Medina never asked for his fifty thousand back. He's patient like that.`);
@@ -7126,6 +7126,7 @@ WHATS_NEW.unshift(['0.99.173','Clinic emergencies, "only radio station" repairs 
 WHATS_NEW.unshift(['0.99.174','The visiting eye surgeon only flies to smaller islands, and relief briefs no longer mention a ferry dock where there isn\'t one.']);
 WHATS_NEW.unshift(['0.99.175','Urgent dispatch calls follow the same place rules as the job board (no airliner stuck at Saba).']);
 WHATS_NEW.unshift(['0.99.176','The Anguilla Butter Cup uses runway 11, like the rest of the game, and the urgent blood-units call is paid by the hospital.']);
+WHATS_NEW.unshift(['0.99.177','Epilogue fixes for Tico, Halcón and Mari in the Ghost ending, and Oona no longer says you flew on Tuesday.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9774,7 +9775,7 @@ const CONTACT_STORY = {
   lou:    [`lou here. my daughter wants to fly. i told her to ask you, not me`, `lou again. took my girl up to the fence to watch you land. she counted your bounces. zero. she was very serious about it`, `Lou: my daughter starts flight school in Antigua in September. you did that. fuel's on me this month`],
   abigail:[`Sister Abigail: The clinic's freezer runs on hope and a generator. Your flights keep the insulin cold. Thank you.`, `Sister Abigail: A boy you flew medicine for came by to say thank you. He is nine and wants to be you. I told him to aim higher.`, `Sister Abigail: The church took up a collection for you. Please don't refuse it. We'd only spend it on candles.`],
   kiko:   [`kiko: paid you same day. you'll find i'm the only broker in san juan who does that`, `kiko: the other pilots on my list are slow, drunk or both. you're neither. keep it that way`, `kiko: put you on my A list. better loads, better pay, and a bonus for putting up with me`],
-  oona:   [`Oona: A client asked who flew her. I said a professional. She said "that's rare". It is.`, `Oona: Don't repeat this, but the man you flew Tuesday owns half a football club. He liked your landing more than the villa.`, `Oona: The villa owners pooled a tip for "the pilot who never talks". Here it is. Keep not talking.`],
+  oona:   [`Oona: A client asked who flew her. I said a professional. She said "that's rare". It is.`, `Oona: Don't repeat this, but the man you flew today owns half a football club. He liked your landing more than the villa.`, `Oona: The villa owners pooled a tip for "the pilot who never talks". Here it is. Keep not talking.`],
   pere:   [`Père Léon: Every family on Marie-Galante now knows your name. Be careful with that.`, `Père Léon: A grandmother in Grand-Bourg has heard all about you and wants to meet you. I said you were busy. She said, so is God.`, `Père Léon: The parish wanted to thank you. It isn't much, and it comes with prayers you didn't ask for.`],
   vic:    [`vic at juliana dispatch. i hear everything on this ramp. you're starting to come up in conversations. good ones, mostly`, `vic: a guy in a linen suit asked who flies for Coral Wing. i said nobody special. you owe me`, `vic: dispatch put money together for the pilot who never misses a slot. that's you. don't tell the other guys`],
 };
@@ -10247,7 +10248,7 @@ function epilogueExtra(st, L){ const c=crime(st), f=flagsOf(st), w=st.w||{};
   if(c.ending==='walk') L.push(`Castillo was arrested two years later for something else entirely. Your name never came up.`, `You still fly. Mostly sunsets over Saba, for honeymooners who think you're just a pilot.`);
   if(c.ending==='home') L.push((f.mari||f.mariBooks)?`Coral Wing Air has two Cessnas now and a third on order. Mari says it's your fault.`:`Coral Wing Air has two Cessnas now and a third on order. Nobody calls it your airline. You like that.`, `Castillo sent one message, the day you quit: "A waste." You had it framed.`);
   // Halcón
-  const hw=(w.halcon&&w.halcon.w)||0, hl=(w.halcon&&w.halcon.l)||0; if(hw+hl>0) L.push(hw>hl ? `Halcón flies for an air ambulance company in Colombia now. He still says he let you win.` : f.medinaBurned ? `Halcón flies freight out of Panama now. Legal freight, he swears.` : `Halcón got Medina's best routes. He sends you a photo of every new airplane.`);
+  const hw=(w.halcon&&w.halcon.w)||0, hl=(w.halcon&&w.halcon.l)||0; if(hw+hl>0) L.push(f.medinaBurned ? `Halcón flies freight out of Panama now. Legal freight, he swears.` : hw>hl ? `Halcón flies for an air ambulance company in Colombia now. He still says he let you win.` : `Halcón got Medina's best routes. He sends you a photo of every new airplane.`);
   // the islands and your businesses
   const best=Object.entries(w.isl||{}).sort((a,b)=>b[1]-a[1])[0]; if(best && best[1]>=20) L.push(`${islPrep(best[0])} ${islSay(best[0])}, they still tell stories about the pilot who always landed soft.`);
   if(w.props && w.props.bar) L.push(f.dezJail?`The beach bar on Anguilla is still open. There's a stool nobody sits on, for Dez.`:`The beach bar on Anguilla is still open. Dez still drinks for free.`);
@@ -11404,7 +11405,7 @@ AFTER_RENDER.push(function coverUI(){ const st=S.st, a=st&&st.active; if(S.view!
 document.addEventListener('change', e=>{ if(!e.target.closest('[data-act="r8-cover"]')||!S.st||!S.st.active) return; S.st.active.cover=e.target.value; save(); render(); });
 
 /* ---- 10. Tico's postcards, whatever you did ---- */
-[{id:'r8tico1', from:'unknown', fromName:'Unknown number', need:['CR13'], not:['CR17'], gate:f=>f.ticoRan, text:`Its me. Im in Panama. Working at a flight school, sweeping floors. One day ill fly. Dont reply to this number`, opts:[{t:`Stay safe, Tico`,reply:`…`},{t:`Delete it`,reply:`…`}]},
+[{id:'r8tico1', from:'unknown', fromName:'Unknown number', need:['CR13'], not:['CR17'], gate:f=>f.ticoRan, text:`Its me. Im in Belize. Working at a flight school, sweeping floors. One day ill fly. Dont reply to this number`, opts:[{t:`Stay safe, Tico`,reply:`…`},{t:`Delete it`,reply:`…`}]},
  {id:'r8tico2', from:'unknown', fromName:'Unknown number', need:['CR15'], not:['CR17'], gate:f=>(f.ticoSeat||f.ticoSchool) && (f.ticoRan||f.ticoHidden), text:`A photo: Tico in a Cessna, grinning, thumbs up. No message.`, opts:[{t:`❤️`,reply:`…`},{t:`Proud of you`,reply:`…`}]},
  {id:'r8tico3', from:'unknown', fromName:'Unknown number', need:['CR16'], not:['CR17'], gate:f=>f.ticoHidden, text:`First solo today. Thank you for the dark runway. You know which one.`, opts:[{t:`Congratulations`,reply:`…`},{t:`Never write again`,reply:`…`}]}].forEach(p=>PHONE_POOL.push(p));
 
@@ -12501,7 +12502,7 @@ addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers
 /* and the years-later lines for the new choices */
 (function(){ const base=epilogue; epilogue=function(st){ const L=base(st); const f=flagsOf(st);
   if(f.arnaudCopy) L.push(crime(st).ending==='witness' ? `You gave Reyes the copy of Arnaud's files too. She never told you who else was on it.` : `Arnaud's files are still in a fuel drum in hangar three. Some nights you think about who else is on it.`);
-  if(f.paidMari){ const e=crime(st).ending; L.push(!(f.mari||f.mariBooks) ? `Mari's postcards never mention the bank letter. You never ask.` : (e==='ghost'||e==='witness') ? `Nobody ever told Mari who paid off the bank. One day she stopped wondering.` : (e==='walk'||e==='home') ? `Mari never mentions the bank letter, and you never ask.` : `Coral Wing Air still flies the 7 a.m. mail run. Mari never mentions the bank letter, and you never ask.`); }
+  if(f.paidMari){ const e=crime(st).ending; L.push((e==='ghost'||e==='witness') ? `Nobody ever told Mari who paid off the bank. One day she stopped wondering.` : !(f.mari||f.mariBooks) ? `Mari's postcards never mention the bank letter. You never ask.` : (e==='walk'||e==='home') ? `Mari never mentions the bank letter, and you never ask.` : `Coral Wing Air still flies the 7 a.m. mail run. Mari never mentions the bank letter, and you never ask.`); }
   if(f.stash) L.push(`There's a safety deposit box in Curaçao that nobody else knows about. You've stopped counting what's in it.`);
   if(f.ticoSchool && f.ticoRan){ const i=L.findIndex(x=>/^Tico flies crop dusters in Belize now\./.test(x)); const t=`Tico got his license in Belize and flies crop dusters there now. His first logbook entry says: "For the boss."`; if(i>=0) L[i]=t; else L.push(t); }
   return L; }; })();
