@@ -325,3 +325,4 @@ WHATS_NEW.unshift(['0.99.176','The Anguilla Butter Cup uses runway 11, like the 
 WHATS_NEW.unshift(['0.99.177','Epilogue fixes for Tico, Halcón and Mari in the Ghost ending, and Oona no longer says you flew on Tuesday.']);
 WHATS_NEW.unshift(['0.99.178','Night-flight reviews, the transition-altitude tips, and "Legend: Type Rated" counts your whole career.']);
 WHATS_NEW.unshift(['0.99.179','Northern weather follows the season (hot Madrid summers, snow at O\'Hare), and big hubs no longer get "tower closes at 19:00" NOTAMs.']);
+WHATS_NEW.unshift(['0.99.180','New company aircraft get the base country\'s registration (HP- in Panama, XA- in Mexico), and a celebrity charter fix.']);

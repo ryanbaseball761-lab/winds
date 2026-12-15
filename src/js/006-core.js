@@ -18,7 +18,7 @@ const CELEBS = {
           `Rex has been watching flight videos online and has opinions about your flare. Many opinions.`,
           `Rex finally admits it: "Landing is harder than qualifying." He leaves a gift on the seat, with a note that says "You'd make a decent racer."`]},
   isa:{n:`Isabella Chen`,what:`tennis champion`,col:'#0891b2',gift:`the racket she won her last final with`,
-    meet:[`Your passenger is stretching in the aisle before takeoff. Isabella Chen, world number one, has a match in two days and a strict routine: water every 15 minutes, no turbulence if you can help it, and absolutely no talking about her opponent.`,
+    meet:[`Your passenger is stretching on the ramp before takeoff. Isabella Chen, world number one, has a match in two days and a strict routine: water every 15 minutes, no turbulence if you can help it, and absolutely no talking about her opponent.`,
           `Isabella is back after winning the title. She lets you hold the trophy on the ramp for exactly four seconds.`,
           `Isabella retires this week. Her last flight as a professional athlete is with you, and she leaves her racket on the seat with a note: "For the smoothest landings on tour."`]},
   dante:{n:`Dante Okoro`,what:`NBA point guard`,col:'#ea580c',gift:`a pair of game-worn sneakers, size 17`,

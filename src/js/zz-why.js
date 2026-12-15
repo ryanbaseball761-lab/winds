@@ -521,3 +521,8 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function coastOnly(st,
       else if(season===0){ w.n='Gray and cold'; w.desc='Northern winter: cold air, a low gray deck and the odd shower. Nothing like the islands.'; } }
     else if(w.ifr){ w.t=ri(lo, Math.max(lo, hi-4)); w.td=w.t-ri(1,3); if(w.t<=1){ w.wx='SN'; w.n='Snow coming through'; w.desc='Low cloud, steady snow and a gusty crosswind. Instrument conditions, northern style.'; } }
   }catch(_){} return w; }; })();
+/* aircraft you buy are registered where the company is based: Caribe Cargo (Panama) gets HP- tails like the 737 and
+   747 it started with, and a Cancún company gets XA-, not a US N-number */
+(function(){ if(typeof regFor!=='function') return; const base=regFor; regFor=function(st){ try{ const c=st.company; const cc=c&&AP[c.base]&&AP[c.base].c; const pre={PAN:'HP-',MEX:'XA-',BLZ:'V3-',CRI:'TI-',GBR:'G-',FRA:'F-',NLD:'PH-',ESP:'EC-'}[cc];
+  if(pre){ const n=c.fleet.length+1; const letters=(c.name.replace(/[^A-Za-z]/g,'').toUpperCase()+'XXX').slice(0,2); const seq=String.fromCharCode(64+((n-1)%26)+1);
+    return pre==='HP-' ? `HP-${1400+n*7}${letters}` : (pre==='G-'||pre==='F-') ? `${pre}${letters}${seq}${String.fromCharCode(65+((n*7)%26))}` : `${pre}${letters}${seq}`; } }catch(_){} return base.apply(this, arguments); }; })();
