@@ -132,7 +132,7 @@ AFTER_RENDER.push(function photoBtn(){ if(S.view!=='flight' || !window.twNative 
 document.addEventListener('click', e=>{ if(e.target.closest('[data-act="photo"]')) photoShot(); if(e.target.closest('[data-act="photo-dir"]') && window.twNative && window.twNative.openFolder) window.twNative.openFolder('photos'); });
 
 /* ---- 18. achievements pay a small reward ---- */
-(function(){ const o=checkAch; checkAch=function(st){ const fresh=o(st)||[]; if(fresh.length){ const amt=fresh.length*250; txn(st,amt,'Gifts & windfalls',`Achievement reward${fresh.length>1?'s':''}`); } return fresh; }; })();
+(function(){ const o=checkAch; checkAch=function(st){ const fresh=o(st)||[]; if(fresh.length){ const amt=fresh.length*250; txn(st,amt,'Gifts & windfalls',`Achievement reward${fresh.length>1?'s':''}: ${fresh.map(a=>a&&a.n).filter(Boolean).join(', ')}`); } return fresh; }; })();
 
 /* ---- 19. name the planes you own ---- */
 function planeName(k){ const n=S.st&&r5().names[k]; return n ? `${n} (${AC[k].n})` : (AC[k]||{}).n||k; }
