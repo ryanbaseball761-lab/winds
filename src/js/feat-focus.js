@@ -27,12 +27,16 @@ function unlocked(k){ const st=S.st; if(!st) return false; const c=crime(st), w=
 
 /* the text that introduces each system, once */
 const UNLOCK_TEXT = {
-  props: st=> (crime(st).on && crime(st).choice.CR4!=null && !castGone(st,'dez')) ? {from:'dez', text:`dive shop on saba is for sale. nice little earner. good for washing money too, if u know what i mean. money page`} : {from:'mari', text:`The office next to ours is for rent. You've got the money now. Have a look on the Money page.`},
-  insurance: ()=>({from:'mari', text:`Your own airplane! Now please tell me you've got hull insurance. Money page. I'm not asking twice.`}),
-  bribe: ()=>({from:'dez', text:`heat's getting up there rookie. i know a customs guy at most of these airports. money page. careful tho`}),
+  props: st=> (crime(st).on && crime(st).choice.CR4!=null && !ulDezOut(st)) ? {from:'dez', text:`dive shop on saba is for sale. nice little earner. good for washing money too, if u know what i mean. money page`} : ulMariOut(st) ? {from:'contact', fromName:ulOps(st), text:`The office next to the hangar is for rent, if you want a desk of your own. It's on the Money page.`} : {from:'mari', text:`The office next to ours is for rent. You've got the money now. Have a look on the Money page.`},
+  insurance: st=> ulMariOut(st) ? {from:'contact', fromName:ulOps(st), text:`New aircraft on the books. Hull insurance is on the Money page, if you want it.`} : {from:'mari', text:`Your own airplane! Now please tell me you've got hull insurance. Money page. I'm not asking twice.`},
+  bribe: st=> ulDezOut(st) ? {from:'contact', fromName: crime(st).ending==='kingpin' ? 'Your people' : (st.story.done||{}).CRB ? 'The network' : 'Castillo\'s people', text:`Your Heat is getting high. Most customs officers have a price. Money page.`} : {from:'dez', text:`heat's getting up there rookie. i know a customs guy at most of these airports. money page. careful tho`},
   loan: ()=>({from:'castillo', text:`If you ever need money quickly, ask me. I'm a reasonable lender. Mostly.`}),
-  market: ()=>({from:'mari', text:`Keep an eye on the board. Every week something happens somewhere, and somebody pays extra for it.`}),
+  market: st=> ulMariOut(st) ? {from:'contact', fromName:ulOps(st), text:`Keep an eye on the board. Every week something happens somewhere, and somebody pays extra for it.`} : {from:'mari', text:`Keep an eye on the board. Every week something happens somewhere, and somebody pays extra for it.`},
 };
+/* who can send these: Dez is out while he's under arrest or gone, Mari once she's left */
+function ulDezOut(st){ const d=st.story.done||{}; return castGone(st,'dez') || (!!d.CR11 && !d.CR12); }
+function ulMariOut(st){ return castGone(st,'mari'); }
+function ulOps(st){ return (st.story.done||{}).CR15 ? 'Caribe Cargo ops' : 'Coral Wing ops'; }
 function unlockCheck(){ const st=S.st; if(!st) return; const w=twW(); w.seenUnlock=w.seenUnlock||{};
   for(const k in UNLOCK_TEXT){ if(!w.seenUnlock[k] && unlocked(k)){ w.seenUnlock[k]=st.day; const m=UNLOCK_TEXT[k](st); if(m) phonePush(m); } } }
 DAY_HOOKS.push(unlockCheck);

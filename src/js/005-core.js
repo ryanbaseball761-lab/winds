@@ -124,6 +124,7 @@ const REVIEW_TXT = {
 };
 function makeReview(st, job, f, res){
   if(job.kind==='check' || (!job.pax && !job.vip)) return null;
+  if(job.kind==='story' || job.network || job.lesson || job.practice || job.checkout || job.arch==='checkout') return null;   /* Castillo, Mari and Hartwell don't leave public reviews, and nor does your instructor */
   let stars = res.crash?1 : {A:5,B:4,C:3,D:2,F:1}[res.grade];
   if(f.landing==='butter' && stars<5 && !res.crash) stars++;
   if(f.landing==='hard') stars = Math.min(stars, 2);

@@ -481,3 +481,5 @@ if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function keepStoryAc(st,
 (function(){ try{ const g=GAZETTE.CR14; if(typeof g!=='function') return; GAZETTE.CR14=f=>{ const r=g(f); return Array.isArray(r)?r.map(t=>swap737('CR14',t)):r; }; }catch(_){} })();
 /* backstory echoes name the aircraft you're actually flying in Keys to the Jet and Hartwell's Secret */
 (function(){ if(typeof echoFor!=='function') return; const base=echoFor; echoFor=function(st, id){ let t=base.apply(this, arguments); try{ if(typeof t==='string'){ if(id==='CR5') t=swapJet(t); if(id==='CR14') t=swap737('CR14', t); } }catch(_){} return t; }; })();
+/* older saves: drop the "public reviews" the story cast left on story flights */
+(function(){ if(typeof migrate!=='function') return; const base=migrate; migrate=function(st){ const r=base.apply(this, arguments); try{ if(st && Array.isArray(st.reviews) && typeof CAST!=='undefined'){ const names=new Set(['mari','dez','castillo','hartwell','tico','reyes','medina','devries','vivienne','abe'].map(k=>CAST[k]&&CAST[k].n).filter(Boolean)); st.reviews=st.reviews.filter(v=>!names.has(v.who)); } }catch(_){} return r; }; })();

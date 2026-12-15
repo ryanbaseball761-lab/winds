@@ -381,6 +381,8 @@ function invRoll(st){ const c=crime(st); if(!c.on || invNow(st)) return; if((c.h
   const nx=(typeof mainChapters==='function'?mainChapters():[]).find(m=>!st.story.done[m.id]); const skip=new Set(nx?[nx.from,nx.to]:[]);   /* never warn you off the airport your next chapter needs */
   const ap=Object.keys(n).filter(k=>!skip.has(k)).sort((a,b)=>n[b]-n[a])[0] || (skip.has(st.loc)?null:st.loc); if(!ap || !AP[ap]) return;
   const w=twW(); w.inv={ap, until:st.day+5, from:st.day};
+  const dn=st.story.done||{}; const dzOut=castGone(st,'dez') || (dn.CR11 && !dn.CR12);
+  if(dzOut){ phonePush({from:'contact', fromName: c.ending==='kingpin' ? 'Your people' : dn.CRB ? 'The network' : 'Castillo\'s people', text: `${ap===st.loc?'Get out of':'Stay away from'} ${placeName(ap)} for a few days. Federal agents are watching the ramp.`}); return; }
   phonePush({from:'dez', text: ap===st.loc ? `get out of ${placeName(ap)} for a few days. feds are sitting on the ramp. i mean it` : `stay away from ${placeName(ap)} for a few days. feds are sitting on the ramp. i mean it`}); }
 DAY_HOOKS.push(invRoll);
 GEN_JOB_STEPS.push(function invJobs(st, L){ if(!L) return; const v=invNow(st); if(!v) return L; return L.filter(j=>!(j.network && (j.to===v.ap || j.from===v.ap))); });

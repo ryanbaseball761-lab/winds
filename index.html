@@ -1829,6 +1829,7 @@ const REVIEW_TXT = {
 };
 function makeReview(st, job, f, res){
   if(job.kind==='check' || (!job.pax && !job.vip)) return null;
+  if(job.kind==='story' || job.network || job.lesson || job.practice || job.checkout || job.arch==='checkout') return null;   /* Castillo, Mari and Hartwell don't leave public reviews, and nor does your instructor */
   let stars = res.crash?1 : {A:5,B:4,C:3,D:2,F:1}[res.grade];
   if(f.landing==='butter' && stars<5 && !res.crash) stars++;
   if(f.landing==='hard') stars = Math.min(stars, 2);
@@ -3737,7 +3738,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.147';
+const TW_VERSION = '0.99.148';
 
 /* ---------- live map ---------- */
 
@@ -7087,6 +7088,7 @@ WHATS_NEW.unshift(['0.99.144','The weekly office report now counts all seven day
 WHATS_NEW.unshift(['0.99.145','Texts and twists that make sense: Mari\'s "first time into…" text works again, Père Léon and the crash call only mention things that happened, turtles only cross at beach airports, and Caribe Cargo gets its own name in the twists.']);
 WHATS_NEW.unshift(['0.99.146','The Fleet card lists the jet and airliner you actually flew, the story remembers them however long your logbook gets, and a crashed job no longer counts toward a regular\'s thank-you.']);
 WHATS_NEW.unshift(['0.99.147','The Gazette and your backstory lines name the aircraft you really flew, the "second chance" bonus stays off airline rotations, and Reyes names the right airport in her accident text.']);
+WHATS_NEW.unshift(['0.99.148','Only real passengers leave reviews now, and warnings and tips that Dez or Mari can\'t send any more come from someone who can, instead of never arriving.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9691,6 +9693,8 @@ function invRoll(st){ const c=crime(st); if(!c.on || invNow(st)) return; if((c.h
   const nx=(typeof mainChapters==='function'?mainChapters():[]).find(m=>!st.story.done[m.id]); const skip=new Set(nx?[nx.from,nx.to]:[]);   /* never warn you off the airport your next chapter needs */
   const ap=Object.keys(n).filter(k=>!skip.has(k)).sort((a,b)=>n[b]-n[a])[0] || (skip.has(st.loc)?null:st.loc); if(!ap || !AP[ap]) return;
   const w=twW(); w.inv={ap, until:st.day+5, from:st.day};
+  const dn=st.story.done||{}; const dzOut=castGone(st,'dez') || (dn.CR11 && !dn.CR12);
+  if(dzOut){ phonePush({from:'contact', fromName: c.ending==='kingpin' ? 'Your people' : dn.CRB ? 'The network' : 'Castillo\'s people', text: `${ap===st.loc?'Get out of':'Stay away from'} ${placeName(ap)} for a few days. Federal agents are watching the ramp.`}); return; }
   phonePush({from:'dez', text: ap===st.loc ? `get out of ${placeName(ap)} for a few days. feds are sitting on the ramp. i mean it` : `stay away from ${placeName(ap)} for a few days. feds are sitting on the ramp. i mean it`}); }
 DAY_HOOKS.push(invRoll);
 GEN_JOB_STEPS.push(function invJobs(st, L){ if(!L) return; const v=invNow(st); if(!v) return L; return L.filter(j=>!(j.network && (j.to===v.ap || j.from===v.ap))); });
@@ -10558,12 +10562,16 @@ function unlocked(k){ const st=S.st; if(!st) return false; const c=crime(st), w=
 
 /* the text that introduces each system, once */
 const UNLOCK_TEXT = {
-  props: st=> (crime(st).on && crime(st).choice.CR4!=null && !castGone(st,'dez')) ? {from:'dez', text:`dive shop on saba is for sale. nice little earner. good for washing money too, if u know what i mean. money page`} : {from:'mari', text:`The office next to ours is for rent. You've got the money now. Have a look on the Money page.`},
-  insurance: ()=>({from:'mari', text:`Your own airplane! Now please tell me you've got hull insurance. Money page. I'm not asking twice.`}),
-  bribe: ()=>({from:'dez', text:`heat's getting up there rookie. i know a customs guy at most of these airports. money page. careful tho`}),
+  props: st=> (crime(st).on && crime(st).choice.CR4!=null && !ulDezOut(st)) ? {from:'dez', text:`dive shop on saba is for sale. nice little earner. good for washing money too, if u know what i mean. money page`} : ulMariOut(st) ? {from:'contact', fromName:ulOps(st), text:`The office next to the hangar is for rent, if you want a desk of your own. It's on the Money page.`} : {from:'mari', text:`The office next to ours is for rent. You've got the money now. Have a look on the Money page.`},
+  insurance: st=> ulMariOut(st) ? {from:'contact', fromName:ulOps(st), text:`New aircraft on the books. Hull insurance is on the Money page, if you want it.`} : {from:'mari', text:`Your own airplane! Now please tell me you've got hull insurance. Money page. I'm not asking twice.`},
+  bribe: st=> ulDezOut(st) ? {from:'contact', fromName: crime(st).ending==='kingpin' ? 'Your people' : (st.story.done||{}).CRB ? 'The network' : 'Castillo\'s people', text:`Your Heat is getting high. Most customs officers have a price. Money page.`} : {from:'dez', text:`heat's getting up there rookie. i know a customs guy at most of these airports. money page. careful tho`},
   loan: ()=>({from:'castillo', text:`If you ever need money quickly, ask me. I'm a reasonable lender. Mostly.`}),
-  market: ()=>({from:'mari', text:`Keep an eye on the board. Every week something happens somewhere, and somebody pays extra for it.`}),
+  market: st=> ulMariOut(st) ? {from:'contact', fromName:ulOps(st), text:`Keep an eye on the board. Every week something happens somewhere, and somebody pays extra for it.`} : {from:'mari', text:`Keep an eye on the board. Every week something happens somewhere, and somebody pays extra for it.`},
 };
+/* who can send these: Dez is out while he's under arrest or gone, Mari once she's left */
+function ulDezOut(st){ const d=st.story.done||{}; return castGone(st,'dez') || (!!d.CR11 && !d.CR12); }
+function ulMariOut(st){ return castGone(st,'mari'); }
+function ulOps(st){ return (st.story.done||{}).CR15 ? 'Caribe Cargo ops' : 'Coral Wing ops'; }
 function unlockCheck(){ const st=S.st; if(!st) return; const w=twW(); w.seenUnlock=w.seenUnlock||{};
   for(const k in UNLOCK_TEXT){ if(!w.seenUnlock[k] && unlocked(k)){ w.seenUnlock[k]=st.day; const m=UNLOCK_TEXT[k](st); if(m) phonePush(m); } } }
 DAY_HOOKS.push(unlockCheck);
@@ -14429,6 +14437,8 @@ if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function keepStoryAc(st,
 (function(){ try{ const g=GAZETTE.CR14; if(typeof g!=='function') return; GAZETTE.CR14=f=>{ const r=g(f); return Array.isArray(r)?r.map(t=>swap737('CR14',t)):r; }; }catch(_){} })();
 /* backstory echoes name the aircraft you're actually flying in Keys to the Jet and Hartwell's Secret */
 (function(){ if(typeof echoFor!=='function') return; const base=echoFor; echoFor=function(st, id){ let t=base.apply(this, arguments); try{ if(typeof t==='string'){ if(id==='CR5') t=swapJet(t); if(id==='CR14') t=swap737('CR14', t); } }catch(_){} return t; }; })();
+/* older saves: drop the "public reviews" the story cast left on story flights */
+(function(){ if(typeof migrate!=='function') return; const base=migrate; migrate=function(st){ const r=base.apply(this, arguments); try{ if(st && Array.isArray(st.reviews) && typeof CAST!=='undefined'){ const names=new Set(['mari','dez','castillo','hartwell','tico','reyes','medina','devries','vivienne','abe'].map(k=>CAST[k]&&CAST[k].n).filter(Boolean)); st.reviews=st.reviews.filter(v=>!names.has(v.who)); } }catch(_){} return r; }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
