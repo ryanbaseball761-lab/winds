@@ -301,3 +301,4 @@ WHATS_NEW.unshift(['0.99.152','Team charters "for the weekend" fly Thursday to S
 WHATS_NEW.unshift(['0.99.153','One switch for urgent dispatch calls in Settings, instead of two that fought each other.']);
 WHATS_NEW.unshift(['0.99.154','Grammar: your company takes delivery of "an Airbus", not "a Airbus".']);
 WHATS_NEW.unshift(['0.99.155','After the story, only real clean jobs count toward your clean reputation, not practice landings or checkrides.']);
+WHATS_NEW.unshift(['0.99.156','Cruise-ship crew changes land before the ship sails at six, no regatta in inland Santiago, and Kingston is one place instead of two.']);

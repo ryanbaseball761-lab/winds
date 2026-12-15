@@ -145,7 +145,7 @@ const MKT = [
 function mktNow(){ const w=twW(); return (w.mkt && w.mkt.until>=S.st.day) ? w.mkt : null; }
 function mktRoll(st){ const w=twW(); if(mktNow()) return; if(w.mktNext && st.day<w.mktNext) return; const r=wSeed(11); if(r()<0.5){ w.mktNext=st.day+2; return; }
   const c=crime(st); const mo=monthOf(st.day); const pool=MKT.filter(m=>(!m.crime||c.on) && !(m.id==='storm' && (mo<5||mo>10)));   /* tropical storms only in hurricane season (June to November) */ const m=pool[Math.floor(r()*pool.length)];
-  const islands=[...new Set(Object.keys(AP).filter(k=>AP[k].r && ['LEE','WIN','VI','ABC','GA'].includes(AP[k].r)).map(k=>AP[k].isl))].filter(Boolean);
+  const islands=[...new Set(Object.keys(AP).filter(k=>AP[k].r && ['LEE','WIN','VI','ABC','GA'].includes(AP[k].r) && !(['regatta','cruise'].includes(m.id) && k==='MDST')).map(k=>AP[k].isl))].filter(Boolean);   /* no regatta or stranded cruise ship in inland Santiago */
   const isl=islands[Math.floor(r()*islands.length)]||'Antigua';
   const reg=m.reg ? m.reg[Math.floor(r()*m.reg.length)] : null;   // storms hit any of their regions, not always the first
   const regName={LEE:'the Leeward Islands',WIN:'the Windward Islands',VI:'Puerto Rico and the Virgin Islands'}[reg||'']||'';
