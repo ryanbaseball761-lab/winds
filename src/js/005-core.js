@@ -128,7 +128,9 @@ function makeReview(st, job, f, res){
   let stars = res.crash?1 : {A:5,B:4,C:3,D:2,F:1}[res.grade];
   if(f.landing==='butter' && stars<5 && !res.crash) stars++;
   if(f.landing==='hard') stars = Math.min(stars, 2);
-  return { day: st.day, stars, who: job.client || `A passenger`, route:`${job.from}→${f.landedAt||job.to}`, text: pick(REVIEW_TXT[stars]) };
+  let text=pick(REVIEW_TXT[stars]);
+  if((job.pax||1)===1){ if(/My kids/.test(text)) text=`I think I left a few years of my life on that runway.`; text=text.replace('Got us there','Got me there').replace('We arrived late','I arrived late').replace('Our pilot','My pilot'); }   /* one passenger writes for one */
+  return { day: st.day, stars, who: job.client || `A passenger`, route:`${job.from}→${f.landedAt||job.to}`, text };
 }
 
 /* ---------- achievements ---------- */

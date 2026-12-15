@@ -1833,7 +1833,9 @@ function makeReview(st, job, f, res){
   let stars = res.crash?1 : {A:5,B:4,C:3,D:2,F:1}[res.grade];
   if(f.landing==='butter' && stars<5 && !res.crash) stars++;
   if(f.landing==='hard') stars = Math.min(stars, 2);
-  return { day: st.day, stars, who: job.client || `A passenger`, route:`${job.from}→${f.landedAt||job.to}`, text: pick(REVIEW_TXT[stars]) };
+  let text=pick(REVIEW_TXT[stars]);
+  if((job.pax||1)===1){ if(/My kids/.test(text)) text=`I think I left a few years of my life on that runway.`; text=text.replace('Got us there','Got me there').replace('We arrived late','I arrived late').replace('Our pilot','My pilot'); }   /* one passenger writes for one */
+  return { day: st.day, stars, who: job.client || `A passenger`, route:`${job.from}→${f.landedAt||job.to}`, text };
 }
 
 /* ---------- achievements ---------- */
@@ -1988,7 +1990,7 @@ const TWISTS = [
   {id:'iguana', w:2, fx:(st,c)=>{ addSouvenir(st,'iguana'); return {title:`A stowaway`, text:`Something moves in the cargo hold. It's a green iguana, about three feet long, who rode the whole way from ${placeName(c.job.from)} without a ticket. Dez names him Iggy. He now lives in the hangar rafters and eats Dez's mangoes.`}; }, ok:c=>!st_has(c.st,'iguana') && !castGone(c.st,'dez') && !(c.st.story.done.CR11 && !c.st.story.done.CR12)},
   {id:'drawing', w:3, fx:(st,c)=>{ addSouvenir(st,'drawing'); return {title:`Art from the back row`, text:`The youngest passenger hands you a crayon drawing on the way out: your airplane, a very large sun, and a stick figure labeled "THE PILOT (COOL)". It goes on the hangar wall.`}; }, ok:c=>c.job.pax>=2 && !st_has(c.st,'drawing')},
   {id:'island', w:1, fx:(st,c)=>{ addSouvenir(st,'key'); st.rep.hartwell=clamp((st.rep.hartwell||10)+3,0,100); return {title:`"I own a small island"`, text:`As you unload, your passenger mentions casually that they own a small island nearby ("very small, really just a sandbar with a palm tree") and hands you a brass key. "The gate's on the north side. Use it whenever you like."`}; }, ok:c=>c.good && c.job.vip && !st_has(c.st,'key')},
-  {id:'magazine', w:3, fx:(st,c)=>{ st.reputation=clamp(st.reputation+6,0,100); return {title:`You're in a magazine`, text:`One of your passengers was a travel writer. Three weeks later, a glossy magazine runs a story called "The Best Way to See the Caribbean Is From the Left Seat," and it mentions you by name. Phones ring at ${(st.story&&st.story.done&&st.story.done.CR15&&(!crime(st).ending||crime(st).ending==='kingpin'))?'Caribe Cargo':'Coral Wing'} all week. (+6 reputation)`}; }, ok:c=>c.good && c.job.pax},
+  {id:'magazine', w:3, fx:(st,c)=>{ st.reputation=clamp(st.reputation+6,0,100); return {title:`You're in a magazine`, text:`${(c.job.pax||1)>1?'One of your passengers':'Your passenger'} was a travel writer. Three weeks later, a glossy magazine runs a story called "The Best Way to See the Caribbean Is From the Left Seat," and it mentions you by name. Phones ring at ${(st.story&&st.story.done&&st.story.done.CR15&&(!crime(st).ending||crime(st).ending==='kingpin'))?'Caribe Cargo':'Coral Wing'} all week. (+6 reputation)`}; }, ok:c=>c.good && c.job.pax},
   {id:'captain', w:3, fx:(st,c)=>{ addSouvenir(st,'cap'); return {title:`A retired captain's advice`, text:`The quiet older passenger turns out to be a retired 747 captain with 31,000 hours. On the ramp he gives you a two-minute debrief: "${pick([`Flare a touch later and hold it off. Let it settle.`,`Your radio calls are good. Slow them down 10 percent and they'll be great.`,`You're looking at the runway numbers on short final. Look at the far end instead.`,`Trim, trim, trim. You were holding pressure the whole approach.`])}" Then he gives you his old cap.`}; }, ok:c=>c.job.pax && !st_has(c.st,'cap')},
   {id:'party', w:2, fx:(st,c)=>{ return {title:`Surprise!`, text:`When you taxi in, the whole Coral Wing crew is on the ramp with a banner, a cake and a cooler. Dez counted: that was your ${st.flights}th flight with the company. Mari makes a speech that's eleven words long. It's perfect.`}; }, ok:c=>c.st.flights>=10 && c.st.flights%10===0 && c.landed==='TNCM' && !castGone(c.st,'mari') && !castGone(c.st,'dez') && !(c.st.story.done.CR11 && !c.st.story.done.CR12)},
   {id:'orchids', w:2, fx:(st,c)=>{ const amt=600; txn(st,amt,'Gifts & windfalls','Plot twist'); return {title:`What was in the crates?`, text:`Customs pulls one box labelled "machine parts" out of your cargo hold for a closer look. Inside: two hundred rare orchids, sent along with the rest of the load, all properly permitted, it turns out. The grower is so relieved they made it alive that she tips you ${money(amt)} and names a new hybrid after your airplane.`, cash:amt}; }, ok:c=>c.job.cargo>50 && !c.job.network && !c.job.local && c.job.arch!=='ferry' && !c.job.drop && AP[c.job.from] && AP[c.landed] && AP[c.job.from].c!==AP[c.landed].c},
@@ -2054,7 +2056,7 @@ function surpriseAfter(st, job, f, res, out){
   if(res.crash) return;
   const landed = f.landedAt || job.to; const good = res.grade==='A' || res.grade==='B';
   // request
-  if(job.request){ const R=REQUESTS.find(r=>r.id===job.request); if(f.request){ const amt=Math.max(50,Math.round(job.pay*0.15/10)*10); txn(st,amt,'Tips & bonuses','Passenger request'); out.pay+=amt; out.notes.push(`You made it happen (${R.n.toLowerCase()}). Your passengers tip ${money(amt)}.`); if(out.review && out.review.stars<5){ out.review.stars++; out.review.text = pick(REVIEW_TXT[out.review.stars]); } if(job.request==='propose') out.twist = out.twist || {title:`She said yes`, text:`Somewhere over the beach, between the second and third bank of the orbit, the answer was yes. The whole cabin cheered. You may have gotten something in your eye.`}; } }
+  if(job.request){ const R=REQUESTS.find(r=>r.id===job.request); if(f.request){ const amt=Math.max(50,Math.round(job.pay*0.15/10)*10); txn(st,amt,'Tips & bonuses','Passenger request'); out.pay+=amt; out.notes.push(`You made it happen (${R.n.toLowerCase()}). ${(job.pax||1)>1?'Your passengers tip':'Your passenger tips'} ${money(amt)}.`); if(out.review && out.review.stars<5){ out.review.stars++; out.review.text = pick(REVIEW_TXT[out.review.stars]); } if(job.request==='propose') out.twist = out.twist || {title:`She said yes`, text:`Somewhere over the beach, between the second and third bank of the orbit, the answer was yes. The whole cabin cheered. You may have gotten something in your eye.`}; } }
   // celebrity (open charter or hidden)
   const c = job.celeb || job.hiddenCeleb;
   if(c){ st.celebs = st.celebs||{}; const n = (st.celebs[c]||0); st.celebs[c] = n+1; const C=CELEBS[c];
@@ -2107,7 +2109,7 @@ function surpriseFlightHTML(job){
   let h='';
   if(job.request){ const R=REQUESTS.find(r=>r.id===job.request); const opened = S.st.active.reqOpen;
     h += opened ? `<section class="surprise open"><p class="label">Passenger request</p><h3 style="margin:4px 0 6px">${esc(R.n)}</h3><p>${esc(R.text)}</p><p class="small" style="margin-top:8px"><b>To make it happen:</b> ${esc(R.how)}</p></section>`
-      : `<section class="surprise"><p class="label">Passenger request</p><h3 style="margin:4px 0 6px">Something's going to come up</h3><p class="small">Open this once you're in cruise. One of your passengers is going to ask you for something. It's optional, but they tip well.</p><button class="btn sm" style="margin-top:10px" data-act="open-req">Open it</button></section>`; }
+      : `<section class="surprise"><p class="label">Passenger request</p><h3 style="margin:4px 0 6px">Something's going to come up</h3><p class="small">Open this once you're in cruise. ${(job.pax||1)>1?'One of your passengers is':'Your passenger is'} going to ask you for something. It's optional, but they tip well.</p><button class="btn sm" style="margin-top:10px" data-act="open-req">Open it</button></section>`; }
   return h;
 }
 function surpriseResultHTML(out){
@@ -3745,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.149';
+const TW_VERSION = '0.99.150';
 
 /* ---------- live map ---------- */
 
@@ -7097,6 +7099,7 @@ WHATS_NEW.unshift(['0.99.146','The Fleet card lists the jet and airliner you act
 WHATS_NEW.unshift(['0.99.147','The Gazette and your backstory lines name the aircraft you really flew, the "second chance" bonus stays off airline rotations, and Reyes names the right airport in her accident text.']);
 WHATS_NEW.unshift(['0.99.148','Only real passengers leave reviews now, and warnings and tips that Dez or Mari can\'t send any more come from someone who can, instead of never arriving.']);
 WHATS_NEW.unshift(['0.99.149','The forgotten-passport twist makes sense now (you fly the passenger back to get it), and after the story ends nobody signs as Caribe Cargo or sends network tips unless Caribe Cargo is still yours.']);
+WHATS_NEW.unshift(['0.99.150','Passenger requests fit the flight, one passenger is "your passenger" (not "your passengers"), and Sunday service runs only show up at the weekend.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -14447,6 +14450,8 @@ if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function keepStoryAc(st,
 (function(){ if(typeof echoFor!=='function') return; const base=echoFor; echoFor=function(st, id){ let t=base.apply(this, arguments); try{ if(typeof t==='string'){ if(id==='CR5') t=swapJet(t); if(id==='CR14') t=swap737('CR14', t); } }catch(_){} return t; }; })();
 /* older saves: drop the "public reviews" the story cast left on story flights */
 (function(){ if(typeof migrate!=='function') return; const base=migrate; migrate=function(st){ const r=base.apply(this, arguments); try{ if(st && Array.isArray(st.reviews) && typeof CAST!=='undefined'){ const names=new Set(['mari','dez','castillo','hartwell','tico','reyes','medina','devries','vivienne','abe'].map(k=>CAST[k]&&CAST[k].n).filter(Boolean)); st.reviews=st.reviews.filter(v=>!names.has(v.who)); } }catch(_){} return r; }; })();
+/* "Sunday service" runs only show up at the weekend: the top bar shows the weekday */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function sundayService(st, L){ if(!L) return L; let wd=0; try{ wd=dateOf(st.day).getUTCDay(); }catch(_){ return L; } if(wd===6||wd===0) return L; return L.filter(j=>j.arch!=='priest'); });
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

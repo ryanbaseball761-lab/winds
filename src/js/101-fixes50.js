@@ -295,3 +295,4 @@ WHATS_NEW.unshift(['0.99.146','The Fleet card lists the jet and airliner you act
 WHATS_NEW.unshift(['0.99.147','The Gazette and your backstory lines name the aircraft you really flew, the "second chance" bonus stays off airline rotations, and Reyes names the right airport in her accident text.']);
 WHATS_NEW.unshift(['0.99.148','Only real passengers leave reviews now, and warnings and tips that Dez or Mari can\'t send any more come from someone who can, instead of never arriving.']);
 WHATS_NEW.unshift(['0.99.149','The forgotten-passport twist makes sense now (you fly the passenger back to get it), and after the story ends nobody signs as Caribe Cargo or sends network tips unless Caribe Cargo is still yours.']);
+WHATS_NEW.unshift(['0.99.150','Passenger requests fit the flight, one passenger is "your passenger" (not "your passengers"), and Sunday service runs only show up at the weekend.']);
