@@ -123,8 +123,8 @@ const AC = {
   ES30:{n:`Heart Aerospace ES-30`,cls:'regional',req:['ATP'],pax:30,useful:7500,cruise:200,burn:0,fuel:'elec',range:216,rwy:3000,xw:25,price:0,op:1000,v:`Cruise ~200 · Approach ~105 KIAS (estimates)`,note:`Experimental electric-hybrid regional airliner. Short range, quiet, and perhaps the future of island hops.`},
   A320:{n:`Airbus A320neo`,cls:'airliner',req:['ATP'],pax:180,useful:74000,cruise:450,burn:5300,fuel:'jeta',range:3400,rwy:6500,xw:38,price:0,op:6000,v:`Vr ~140 · Cruise M0.78 · Vapp ~135 KIAS`,note:`Fly-by-wire workhorse of Caribbean holiday routes.`},
   B38M:{n:`Boeing 737 MAX 8`,cls:'airliner',req:['ATP'],pax:172,useful:80000,cruise:450,burn:5500,fuel:'jeta',range:3500,rwy:7000,xw:33,price:0,op:6200,v:`Vr ~145 · Cruise M0.79 · Vref ~140 KIAS`,note:`The narrowbody you'll see at every island gate.`},
-  A321:{n:`Airbus A321LR`,cls:'airliner',req:['ATP'],pax:200,useful:88000,cruise:450,burn:6000,fuel:'jeta',range:4000,rwy:7500,xw:38,price:0,op:6800,v:`Vr ~150 · Cruise M0.78 · Vapp ~140 KIAS`,note:`Long-range single aisle, able to cross the Atlantic.`},
-  A333:{n:`Airbus A330-300`,cls:'widebody',req:['ATP'],pax:290,useful:100000,cruise:470,burn:13000,fuel:'jeta',range:6000,rwy:8500,xw:38,price:0,op:14000,v:`Vr ~155 · Cruise M0.82 · Vapp ~140 KIAS`,note:`Widebody for Europe–Caribbean holiday flights.`},
+  A321:{n:`Airbus A321LR`,cls:'airliner',req:['ATP'],pax:200,useful:100000,cruise:450,burn:6000,fuel:'jeta',range:4000,rwy:7500,xw:38,price:0,op:6800,v:`Vr ~150 · Cruise M0.78 · Vapp ~140 KIAS`,note:`Long-range single aisle, able to cross the Atlantic.`},
+  A333:{n:`Airbus A330-300`,cls:'widebody',req:['ATP'],pax:290,useful:250000,cruise:470,burn:13000,fuel:'jeta',range:6000,rwy:8500,xw:38,price:0,op:14000,v:`Vr ~155 · Cruise M0.82 · Vapp ~140 KIAS`,note:`Widebody for Europe–Caribbean holiday flights.`},
   B748:{n:`Boeing 747-8 Intercontinental`,cls:'widebody',req:['ATP'],pax:410,useful:440000,cruise:490,burn:22000,fuel:'jeta',range:7700,rwy:10000,xw:30,price:0,op:24000,v:`Vr ~165 · Cruise M0.85 · Vref ~155 KIAS`,note:`The Queen of the Skies. Save her for the long hauls.`}
 };
 const CLS = {
