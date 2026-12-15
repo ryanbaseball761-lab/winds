@@ -3737,7 +3737,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.127';
+const TW_VERSION = '0.99.128';
 
 /* ---------- live map ---------- */
 
@@ -4926,7 +4926,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="sto
   st.active={job:storyJob(st,m,acs[0]), accepted:Date.now()}; save(); S.showResult=false; go('flight'); toast(`You're at ${to}. "${m.title}" is ready.`); }, true);
 /* a failed checkride shouldn't stop the story */
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="signoff"]'); if(!b||!S.st) return; const r=b.dataset.r, st=S.st; if(!RATINGS[r]) return;
-  st.ratings[r]=true; if(st.cooldown) delete st.cooldown[r]; addJournal(st, `Signed off: ${RATINGS[r].n}`, `After a long talk and a few extra circuits, the examiner signs your ${RATINGS[r].n}. "Keep practicing," she says. "The sky will test you again."`, ['wilkins'], 'milestone'); save(); toast(`${RATINGS[r].n} signed off.${storyAvailable(st).some(m=>CRIME_IDS.has(m.id))?' The story continues.':''}`); S.keepScroll=true; render(); });
+  st.ratings[r]=true; if(st.cooldown) delete st.cooldown[r]; addJournal(st, `Signed off: ${RATINGS[r].n}`, `After a long talk and a few extra circuits, ${(CAST[RATINGS[r].examiner]||{}).n||'the examiner'} signs your ${RATINGS[r].n}. "Keep practicing," ${RATINGS[r].examiner==='devries'?'he':'she'} says. "The sky will test you again."`, [RATINGS[r].examiner||'wilkins'], 'milestone'); save(); toast(`${RATINGS[r].n} signed off.${storyAvailable(st).some(m=>CRIME_IDS.has(m.id))?' The story continues.':''}`); S.keepScroll=true; render(); });
 /* story map: main story first, side stories under their own heading; travel buttons start the chapter */
 
 
@@ -7067,6 +7067,7 @@ WHATS_NEW.unshift(['0.99.124','The load sheet fits the job: no side freight on f
 WHATS_NEW.unshift(['0.99.125','Copy buttons only say "copied" when the clipboard really took it; otherwise they show you the text.']);
 WHATS_NEW.unshift(['0.99.126','Expert recurrent checks work as the Pilot page says (jobs needing an overdue rating pay 10% less), and your airline certificate no longer asks for a pilot recurrent.']);
 WHATS_NEW.unshift(['0.99.127','A hard landing in your own plane reports one number, not two different ones; wear and tear only comes up when it\'s time for a repair.']);
+WHATS_NEW.unshift(['0.99.128','Island perks pay up to 10% as promised, and a sign-off after a failed checkride names the examiner who actually signed it.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
