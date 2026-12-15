@@ -158,7 +158,7 @@ const RATINGS = {
     unlocks:`Flights in cloud and low visibility, the Greater Antilles, the Bahamas and South Florida.`,
     tasks:[`Fly the departure using instruments only (cockpit view, no outside view)`,`Hold at a fix: correct entry and one full racetrack`,`Fly an instrument approach (ILS or RNAV) to minimums`,`Fly the published missed approach, then a second approach to landing`,`Partial panel: cover the attitude indicator for 5 minutes in cruise`]},
   ME:{n:`Multi-Engine Rating`,code:`ME`,req:{after:['COMM'],hours:15},ac:['DA62'],scen:'engine_fail_twin',examiner:'wilkins',
-    unlocks:`Twins: DA62, Grumman Goose, Twin Otter, King Air and the DC-3.`,
+    unlocks:`Twins: DA62, Grumman Goose, Twin Otter, King Air, the DC-3, and (with the jet rating) the Citation CJ4.`,
     tasks:[`Vmc demonstration at altitude: recognize the loss of directional control and recover`,`Engine failure after takeoff: identify, verify, feather, and climb at Vyse (blue line)`,`Single-engine approach and landing`,`In-flight engine restart`]},
   TURB:{n:`Turbine Transition`,code:`TRB`,req:{after:['IR'],hours:20},ac:['C208','PC12'],examiner:'wilkins',
     unlocks:`Turboprops (Caravan, Porter, PC-12, TBM, Twin Otter, King Air) and Mexico & Central America.`,

@@ -434,7 +434,11 @@ try{ proDyn('CR10', (f,P)=>{ const st=S.st; if(!st) return P; const e=(st.log||[
 (function(){ const s=document.createElement('style'); s.textContent=`
 /* on phones a long job title was cut off with "…" and took its Bonus tag with it: let it wrap to two lines */
 @media (max-width:560px){ html.ckp .jr-t>span{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical} }
+/* on phones the achievement card (bottom-left) landed on top of the notifications (bottom, full width): it shows at the top instead */
+@media (max-width:560px){ .achpop{top:110px!important;bottom:auto!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important} }
 `; document.head.appendChild(s); })();
 /* Mari was "on the radio" coaching you through Castillo's network runs, which she isn't supposed to know about: Dez takes those, or Mari once she's in */
 (function(){ if(typeof coachFor!=='function') return; const base=coachFor; coachFor=function(job){ const k=base.apply(this, arguments); const st=S.st; if(!st||!job||!job.network||k!=='mari') return k; const f=flagsOf(st);
   if(f.mari||f.mariBooks) return k; const dezAway=castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12); return dezAway ? k : 'dez'; }; })();
+/* the "New message" pop-up sat at a fixed height and covered the top of any toast below it: it now sits above the toast stack */
+(function(){ setInterval(()=>{ try{ const pp=document.querySelector('.ph-pop'); if(!pp) return; const t=document.getElementById('toasts'); let b=84; if(t && t.children.length){ const r=t.getBoundingClientRect(); if(r.height>0) b=Math.max(84, Math.round(innerHeight-r.top+10)); } if(pp.dataset.b!==String(b)){ pp.style.bottom=b+'px'; pp.dataset.b=String(b); } }catch(_){} }, 250); })();

@@ -1166,7 +1166,7 @@ const RATINGS = {
     unlocks:`Flights in cloud and low visibility, the Greater Antilles, the Bahamas and South Florida.`,
     tasks:[`Fly the departure using instruments only (cockpit view, no outside view)`,`Hold at a fix: correct entry and one full racetrack`,`Fly an instrument approach (ILS or RNAV) to minimums`,`Fly the published missed approach, then a second approach to landing`,`Partial panel: cover the attitude indicator for 5 minutes in cruise`]},
   ME:{n:`Multi-Engine Rating`,code:`ME`,req:{after:['COMM'],hours:15},ac:['DA62'],scen:'engine_fail_twin',examiner:'wilkins',
-    unlocks:`Twins: DA62, Grumman Goose, Twin Otter, King Air and the DC-3.`,
+    unlocks:`Twins: DA62, Grumman Goose, Twin Otter, King Air, the DC-3, and (with the jet rating) the Citation CJ4.`,
     tasks:[`Vmc demonstration at altitude: recognize the loss of directional control and recover`,`Engine failure after takeoff: identify, verify, feather, and climb at Vyse (blue line)`,`Single-engine approach and landing`,`In-flight engine restart`]},
   TURB:{n:`Turbine Transition`,code:`TRB`,req:{after:['IR'],hours:20},ac:['C208','PC12'],examiner:'wilkins',
     unlocks:`Turboprops (Caravan, Porter, PC-12, TBM, Twin Otter, King Air) and Mexico & Central America.`,
@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.108';
+const TW_VERSION = '0.99.109';
 
 /* ---------- live map ---------- */
 
@@ -7045,6 +7045,7 @@ WHATS_NEW.unshift(['0.99.105','Bug fixes: checkrides never start from a runway t
 WHATS_NEW.unshift(['0.99.106','Bug fixes: Castillo\'s deadline waits while a chapter is on hold, Calloway gets a proper introduction, the end credits list Hartwell, missing story achievements after an ending point to New Game+, older saves get their first journal entry and follow-up titles corrected, and "Coral Wing Air" is no longer renamed all over the screen after an ending.']);
 WHATS_NEW.unshift(['0.99.107','Bug fixes: chapter 10\'s opening knows how long it\'s been (now for every save), the crew bunk notices Dez is in custody, Butter Cup\'s Anguilla challenge uses runway 10, and the Twitch voting help matches how votes work.']);
 WHATS_NEW.unshift(['0.99.108','Bug fixes: long job titles wrap on phones instead of hiding their Bonus tag, the waybill weight matches the load sheet, network runs get border-crossing advice that fits (and Dez on the radio instead of Mari), Dez no longer warns you off the airport your next chapter needs, light winds show in the METAR, net worth says it leaves out dirty cash, and smaller wording fixes.']);
+WHATS_NEW.unshift(['0.99.109','Bug fixes: the "New message" pop-up no longer covers notifications, achievements show at the top on phones, type-training speeds match each aircraft\'s card, aircraft guides list the right ratings (the CJ4 needs multi-engine), and Mari\'s texts remember what you told her and whether her debt is paid.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -11484,7 +11485,7 @@ const TYPE_GUIDES = {
   land:`Gear down and flaps 50% at about 150 kt, flaps 100% on final. Vref is on the airspeed tape: usually near 90 kt. No reversers, so touch down on speed.`,
   oops:[`Arriving at 140 kt on a 5,000 ft runway. Slow down early.`,`Leaving the power at TO in the climb and overheating the engine.`],
   check:`Jet checkride: 250 kt below 10,000 ft, a stable approach, and touchdown within 10 kt of Vref.`, lessons:['TSF50'] },
- CJ4:{ k:'CJ4', who:'Jet rating, Act 2-3', sum:`A real business jet: two engines, an FMS that does a lot for you, and a lot to set up before you move.`,
+ CJ4:{ k:'CJ4', who:'Jet and Multi-Engine ratings, Act 3', sum:`A real business jet: two engines, an FMS that does a lot for you, and a lot to set up before you move.`,
   setup:`In the FMS: route, PERF INIT, then TOLD for takeoff speeds (V1, VR, V2). Flaps 15°.`,
   to:`Thrust levers to TO. At VR (usually 105-115 kt) rotate to about 10° nose up. Gear up, flaps up at V2+20.`, climb:`240 kt, then Mach 0.64 when it switches over. Autopilot and FLC or VNAV.`,
   cruise:`FL350-450, Mach 0.70-0.72.`, desc:`Let VNAV plan the descent, or use 3 nm per 1,000 ft. 250 kt below 10,000 ft. Speedbrakes if you're high.`,
@@ -11548,14 +11549,14 @@ function typeLesson(id, ac, n, min, why, setup, spec){ const T=TYPE_GUIDES[ac]; 
     {t:`Come back and set up to land: ${spec.landCfg}. ${fixed?'On speed':'Gear down and on speed'} by 1,000 ft above the ground.`, check:s=>air(s) && s.position.aglFt<1000 && s.position.aglFt>200 && (fixed||gearDown(s)) && s.motion.ias<=spec.vapp+15 && s.motion.ias>=spec.vapp-10, live:`Stable at 1,000 ft`},
     {t:`Land gently (under 300 fpm) and stop on the runway.`, check:(s,x,m)=>{ if(air(s)) m.lastVs=s.motion.vsFpm; return s.motion.onGround && s.motion.gs<20 && (m.lastVs==null || m.lastVs>-400); }, live:`Down and stopped`} ];
   LESSONS.push({id, n, lvl:'Type training', min, icon:'', setup, why, steps, tips:T?T.oops:[], real:T?T.check:'' }); }
-typeLesson('TG36','G36','The Bonanza: gear and prop',25,`Your first retractable. The whole lesson is about remembering the gear, both ways.`,`Free flight: Beechcraft Bonanza G36 at TNCM runway 10, clear skies.`,{toCfg:`prop full forward, mixture rich, flaps up, then full power.`, vr:72, climb:[95,115], climbTxt:`100-110 kt`, ap:false, landCfg:`gear down, flaps full, about 85 kt`, vapp:85});
-typeLesson('TDA62','DA62','The DA62: two engines, one hand',25,`Twins are easy until they aren't. Smooth, matched power levers and a stable approach are the whole job.`,`Free flight: Diamond DA62 at TNCM runway 10.`,{toCfg:`flaps T/O, both power levers forward together.`, vr:80, climb:[85,105], climbTxt:`about 90 kt`, ap:true, landCfg:`gear down, flaps LDG, about 90 kt`, vapp:88});
-typeLesson('TC208','C208','The Caravan: flying a turboprop',25,`Torque, condition lever and beta. Once you've got those three, the Caravan is the easiest plane in the game.`,`Free flight: Cessna 208B Grand Caravan EX at TNCM runway 10. Condition lever at HIGH IDLE.`,{toCfg:`flaps 20, condition HIGH IDLE, power up smoothly watching torque.`, vr:70, climb:[100,120], climbTxt:`105-115 kt`, ap:true, landCfg:`flaps full, about 80 kt`, vapp:80});
-typeLesson('TSF50','SF50','The Vision Jet: slowing down',30,`Your first jet. The hard part isn't speed, it's getting rid of it before you land.`,`Free flight: Cirrus Vision Jet G2 at TNCM runway 10.`,{toCfg:`flaps TAKEOFF (50%), throttle to TO.`, vr:85, climb:[160,180], climbTxt:`170 kt`, ap:true, landCfg:`gear down, flaps 100%, about 95 kt`, vapp:95});
-typeLesson('TCJ4','CJ4','The CJ4: FMS to touchdown',35,`A proper two-engine jet. Set the FMS up before you move, and the airplane rewards you.`,`Free flight: Cessna Citation CJ4 at TNCM runway 10 with a short flight plan to TFFJ or TQPF. Fill in PERF INIT and TOLD.`,{toCfg:`flaps 15, V-speeds set in TOLD, thrust TO.`, vr:110, climb:[225,255], climbTxt:`240 kt`, ap:true, landCfg:`gear down, flaps 35, Vref+5 (about 120 kt)`, vapp:120});
+typeLesson('TG36','G36','The Bonanza: gear and prop',25,`Your first retractable. The whole lesson is about remembering the gear, both ways.`,`Free flight: Beechcraft Bonanza G36 at TNCM runway 10, clear skies.`,{toCfg:`prop full forward, mixture rich, flaps up, then full power.`, vr:75, climb:[95,115], climbTxt:`100-110 kt`, ap:false, landCfg:`gear down, flaps full, about 85 kt`, vapp:85});
+typeLesson('TDA62','DA62','The DA62: two engines, one hand',25,`Twins are easy until they aren't. Smooth, matched power levers and a stable approach are the whole job.`,`Free flight: Diamond DA62 at TNCM runway 10.`,{toCfg:`flaps T/O, both power levers forward together.`, vr:80, climb:[85,105], climbTxt:`about 90 kt`, ap:true, landCfg:`gear down, flaps LDG, about 85 kt`, vapp:85});
+typeLesson('TC208','C208','The Caravan: flying a turboprop',25,`Torque, condition lever and beta. Once you've got those three, the Caravan is the easiest plane in the game.`,`Free flight: Cessna 208B Grand Caravan EX at TNCM runway 10. Condition lever at HIGH IDLE.`,{toCfg:`flaps 20, condition HIGH IDLE, power up smoothly watching torque.`, vr:70, climb:[100,120], climbTxt:`105-115 kt`, ap:true, landCfg:`flaps full, about 85 kt`, vapp:85});
+typeLesson('TSF50','SF50','The Vision Jet: slowing down',30,`Your first jet. The hard part isn't speed, it's getting rid of it before you land.`,`Free flight: Cirrus Vision Jet G2 at TNCM runway 10.`,{toCfg:`flaps TAKEOFF (50%), throttle to TO.`, vr:85, climb:[160,180], climbTxt:`170 kt`, ap:true, landCfg:`gear down, flaps 100%, about 90 kt`, vapp:90});
+typeLesson('TCJ4','CJ4','The CJ4: FMS to touchdown',35,`A proper two-engine jet. Set the FMS up before you move, and the airplane rewards you.`,`Free flight: Cessna Citation CJ4 at TNCM runway 10 with a short flight plan to TFFJ or TQPF. Fill in PERF INIT and TOLD.`,{toCfg:`flaps 15, V-speeds set in TOLD, thrust TO.`, vr:105, climb:[225,255], climbTxt:`240 kt`, ap:true, landCfg:`gear down, flaps 35, Vref+5 (about 115 kt)`, vapp:115});
 typeLesson('TB38M','B38M','The 737: a stable approach',40,`Airliners are about planning. If you're stable at 1,000 ft, the landing almost does itself.`,`Free flight: Boeing 737 MAX 8 at TNCM runway 10 with a short flight plan. FMC set up, flaps 5, autobrake RTO.`,{toCfg:`flaps 5, autobrake RTO, N1/TOGA.`, vr:145, climb:[230,260], climbTxt:`250 kt (below 10,000 ft)`, ap:true, landCfg:`flaps 30, autobrake 2, speedbrake armed, about 145 kt`, vapp:145});
 typeLesson('TA320','A320','The A320: managed and selected',40,`Push for managed, pull for selected. Get that into your fingers and the Airbus is a pleasure.`,`Free flight: Airbus A320neo at TNCM runway 10 with a short flight plan. MCDU set up, CONF 1+F.`,{toCfg:`CONF 1+F, thrust levers to FLX or TOGA.`, vr:142, climb:[230,260], climbTxt:`250 kt managed (below 10,000 ft)`, ap:true, landCfg:`CONF FULL, autobrake LO, about 135 kt managed`, vapp:135});
-typeLesson('TB748','B748','The 747: the flare from up high',45,`The 747 lands like a 737 if you remember one thing: start the flare at 30 ft, not when the runway looks close.`,`Free flight: Boeing 747-8 at a long runway (TNCM is tight; try TBPB Barbados or KMIA). FMC set up, flaps 10 or 20.`,{toCfg:`flaps 10 or 20, autobrake RTO, TOGA.`, vr:160, climb:[230,260], climbTxt:`250 kt (below 10,000 ft)`, ap:true, landCfg:`flaps 30, autobrake 2, about 155 kt`, vapp:155});
+typeLesson('TB748','B748','The 747: the flare from up high',45,`The 747 lands like a 737 if you remember one thing: start the flare at 30 ft, not when the runway looks close.`,`Free flight: Boeing 747-8 at a long runway (TNCM is tight; try TBPB Barbados or KMIA). FMC set up, flaps 10 or 20.`,{toCfg:`flaps 10 or 20, autobrake RTO, TOGA.`, vr:165, climb:[230,260], climbTxt:`250 kt (below 10,000 ft)`, ap:true, landCfg:`flaps 30, autobrake 2, about 155 kt`, vapp:155});
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 .tg-grid{display:grid;grid-template-columns:260px 1fr;gap:18px;align-items:start}@media (max-width:760px){.tg-grid{grid-template-columns:1fr}}
@@ -11577,7 +11578,7 @@ Object.assign(TYPE_GUIDES, {
   cruise:`FL350-410, Mach 0.82.`, desc:`Managed descent from the top-of-descent marker. It's heavy: start on time, not late.`,
   land:`CONF FULL, autobrake LO or MED, ground spoilers armed. Vapp about 135-145 kt. "RETARD" at 20 ft: thrust idle.`,
   oops:[`Descending late and fighting to slow down with a heavy widebody.`,`Over-flaring a long fuselage.`], check:`Same standard as the A320: stable by 1,000 ft, touchdown in the zone.`, lessons:['TA320'] },
- DC3:{ k:'DC3', who:'Multi-Engine rating', sum:`A 1930s airliner: two radial engines, a tailwheel, and no computer to help you.`,
+ DC3:{ k:'DC3', who:'Multi-Engine and Instrument ratings', sum:`A 1930s airliner: two radial engines, a tailwheel, and no computer to help you.`,
   setup:`Mixtures rich, props full forward, cowl flaps open for the ground. Tailwheel lock on for takeoff. Start one engine at a time.`,
   to:`Ease the throttles up together, keep it straight with rudder, raise the tail at about 60 kt and let it lift off near 85 kt.`, climb:`About 105-110 kt, power and props back to climb settings.`,
   cruise:`About 150 kt at 6,000-8,000 ft. Lean the mixtures and close the cowl flaps.`, desc:`Plan it early and reduce power gradually so the radials cool slowly.`,
@@ -11589,7 +11590,7 @@ Object.assign(TYPE_GUIDES, {
   cruise:`About 145 kt. Lean the mixtures.`, desc:`Gentle and early. Keep the engines warm.`,
   land:`On water: gear UP, about 80 kt, a steady 100-200 fpm until the hull touches. On a runway: gear DOWN and three green.`,
   oops:[`Landing on water with the wheels down.`,`Glassy water: set a steady descent and wait for it.`], check:`Seaplane standard: a gentle water landing with the gear up.`, lessons:['TDA62'] },
- KA350:{ k:'KA350', who:'Turbine and Multi-Engine', sum:`A twin turboprop business plane: two PT6s, pressurized, and flown like a small airliner.`,
+ KA350:{ k:'KA350', who:'Turbine, Multi-Engine and Instrument ratings', sum:`A twin turboprop business plane: two PT6s, pressurized, and flown like a small airliner.`,
   setup:`Condition levers to LOW IDLE for start, HIGH IDLE to taxi. Props forward. Flaps APPROACH for a short runway, else up.`,
   to:`Power levers up together to takeoff torque, watching ITT. Rotate at about 100 kt. Gear up with a positive climb.`, climb:`About 160 kt, then cruise climb.`,
   cruise:`FL240-FL300, about 300 kt true.`, desc:`3 nm per 1,000 ft, 250 kt below 10,000 ft.`,
@@ -12378,9 +12379,9 @@ storyText('CRT', f=> ({from:'reyes', fromName:'Reyes', text:`Miami. I know about
 /* ---------- Mari ---------- */
 storyText('CR7', f=> ({from:'mari', fromName:'Mari', text:`Police came by. They asked if we ever flew a lawyer named Arnaud. I said no. Did I lie?`}), 11000);
 proDyn('CR8', (f,P)=>{ P.unshift(['Phone call','mari','Nobody is flying in this. The Coast Guard isn\'t flying in this. Tell me you\'re not flying in this.'], ['Phone call',null,'You tell her you\'re at home. Rain is hammering the hangar roof so hard she can probably hear it.']); return P; });
-storyText('CR10', f=> f.paidMari ? {from:'mari', fromName:'Mari', text:`Someone paid off the bank. All of it. The bank won't say who. I'm not stupid, you know. Thank you. And please stop.`} : {from:'mari', fromName:'Mari', text:`Dez says you're doing charters "for a friend." Your friend pays very well. We should talk.`}, 30000);
+storyText('CR10', f=> f.paidMari ? {from:'mari', fromName:'Mari', text:`Someone paid off the bank. All of it. The bank won't say who. I'm not stupid, you know. Thank you. And please stop.`} : (f.toldMari ? {from:'mari', fromName:'Mari', text:`I asked you to stop. Now you're wearing a watch I couldn't afford. We should talk.`} : {from:'mari', fromName:'Mari', text:`Dez says you're doing charters "for a friend." Your friend pays very well. We should talk.`}), 30000);
 proDyn('CR12', (f,P)=>{ P.unshift(['Grand Cayman · hotel bar · 7:55 AM',null,'On your way out, you see Castillo in the hotel bar with a man in a white guayabera. You only see his back. When you look again, they\'re both gone.']); const i=P.findIndex(s=>s[0]==='Phone call'); P.splice(i<0?1:i+1,0,['Phone call','mari','He\'s been my mechanic for twelve years. Whatever you two are into, you get him out.'],['Phone call',null,'She hangs up before you can answer.']); return P; });
-storyText('CR13', f=> f.mari||f.mariBooks ? null : {from:'mari', fromName:'Mari', text:`It's all yours now, the hangar and the debts. Don't call. I'll know if you're okay. I always do.`}, 14000);
+storyText('CR13', f=> f.mari||f.mariBooks ? null : {from:'mari', fromName:'Mari', text: f.paidMari ? `It's all yours now, the hangar and whatever's left in the account. Don't call. I'll know if you're okay. I always do.` : `It's all yours now, the hangar and the debts. Don't call. I'll know if you're okay. I always do.`}, 14000);
 storyText('CR15', f=> (!f.mari && !f.mariBooks && S.st && S.st.story.done.CR13) ? {from:'mari', fromName:'Mari', text:`Saw your airline on the news. Caribe Cargo. Nice paint. Congratulations, I guess.`} : null, 26000);
 
 /* ---------- Castillo and Medina, and Hartwell ---------- */
@@ -14337,10 +14338,14 @@ try{ proDyn('CR10', (f,P)=>{ const st=S.st; if(!st) return P; const e=(st.log||[
 (function(){ const s=document.createElement('style'); s.textContent=`
 /* on phones a long job title was cut off with "…" and took its Bonus tag with it: let it wrap to two lines */
 @media (max-width:560px){ html.ckp .jr-t>span{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical} }
+/* on phones the achievement card (bottom-left) landed on top of the notifications (bottom, full width): it shows at the top instead */
+@media (max-width:560px){ .achpop{top:110px!important;bottom:auto!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important} }
 `; document.head.appendChild(s); })();
 /* Mari was "on the radio" coaching you through Castillo's network runs, which she isn't supposed to know about: Dez takes those, or Mari once she's in */
 (function(){ if(typeof coachFor!=='function') return; const base=coachFor; coachFor=function(job){ const k=base.apply(this, arguments); const st=S.st; if(!st||!job||!job.network||k!=='mari') return k; const f=flagsOf(st);
   if(f.mari||f.mariBooks) return k; const dezAway=castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12); return dezAway ? k : 'dez'; }; })();
+/* the "New message" pop-up sat at a fixed height and covered the top of any toast below it: it now sits above the toast stack */
+(function(){ setInterval(()=>{ try{ const pp=document.querySelector('.ph-pop'); if(!pp) return; const t=document.getElementById('toasts'); let b=84; if(t && t.children.length){ const r=t.getBoundingClientRect(); if(r.height>0) b=Math.max(84, Math.round(innerHeight-r.top+10)); } if(pp.dataset.b!==String(b)){ pp.style.bottom=b+'px'; pp.dataset.b=String(b); } }catch(_){} }, 250); })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
