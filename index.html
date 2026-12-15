@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.162';
+const TW_VERSION = '0.99.163';
 
 /* ---------- live map ---------- */
 
@@ -7112,6 +7112,7 @@ WHATS_NEW.unshift(['0.99.159','Aircraft data: the A330 can finally fly its Europ
 WHATS_NEW.unshift(['0.99.160','Abe rides along on his proficiency check (no stranger manifest), and small strips no longer get NOTAMs about taxiways, PAPIs, lights or towers they don\'t have.']);
 WHATS_NEW.unshift(['0.99.161','Night drops get their own landing tip: no runway lights, just the trucks\' headlights.']);
 WHATS_NEW.unshift(['0.99.162','Dez only invites you to the old hangar when that chapter can actually unlock, and Halcón\'s goodbye texts match where the epilogue says he ends up.']);
+WHATS_NEW.unshift(['0.99.163','Career stats and the end credits count your whole career, not just the last 300 flights in the logbook.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -11168,7 +11169,7 @@ AFTER_RENDER.push(function firstWeek(){ const st=S.st; if(!st) return; const u=s
 
 /* ---- 13. career stats (Pilot page) ---- */
 function statsHTML(st){ if(st.log.length<3) return ''; const cnt=(k)=>{ const m={}; st.log.forEach(l=>{ m[l[k]]=(m[l[k]]||0)+1; }); return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]; };
-  const ac=cnt('ac'), to=cnt('to'), longest=st.log.reduce((a,b)=>(b.min||0)>(a.min||0)?b:a), earned=st.log.reduce((s,l)=>s+(l.pay||0),0), soft=st.log.filter(l=>l.fpm).sort((a,b)=>a.fpm-b.fpm)[0];
+  const ac=cnt('ac'), to=cnt('to'), longest=st.log.reduce((a,b)=>(b.min||0)>(a.min||0)?b:a), earned=(typeof totalEarned==='function')?totalEarned(st):st.log.reduce((s,l)=>s+(l.pay||0),0), soft=st.log.filter(l=>l.fpm).sort((a,b)=>a.fpm-b.fpm)[0];
   return `<section class="panel r6-stats"><div class="section-title"><h2>Career stats</h2></div><div class="ro-strip"><div><small>Favorite plane</small><b>${esc(AC[ac[0]]?planeName(ac[0]):ac[0])}</b><span class="tiny muted">${ac[1]} flight${ac[1]===1?'':'s'}</span></div><div><small>Most visited</small><b>${esc(AP[to[0]]?placeName(to[0]):to[0])}</b><span class="tiny muted">${to[1]} landing${to[1]===1?'':'s'}</span></div><div><small>Longest flight</small><b>${durTxt(longest.min||0)}</b><span class="tiny muted">${esc(longest.from)} → ${esc(longest.to)}</span></div><div><small>Lifetime pay</small><b class="mono">${money(earned)}</b></div>${soft?`<div><small>Softest landing</small><b class="mono">${Math.round(soft.fpm)} fpm</b><span class="tiny muted">${esc(soft.to)}</span></div>`:''}</div></section>`; }
 
 /* ---- 14. airport details on the map ---- */
@@ -11243,7 +11244,7 @@ function historyHTML(st){ const done=mainChapters().filter(m=>st.story.done[m.id
 DAY_HOOKS.push(function dirtyHeat(st){ const c=crime(st); if(!c.on || (c.ending && c.ending!=='kingpin')) return; const d=c.dirty||0; if(d<25000) return; const add=Math.min(3, 1+Math.floor(d/50000)); crBump(c,'heat',add); const R=r7(); if(R.dirtyWarn!==st.day && (!R.dirtyWarnAt || st.day-R.dirtyWarnAt>=5)){ R.dirtyWarn=st.day; R.dirtyWarnAt=st.day; toast(`${money(d)} in dirty cash is drawing attention: Heat +${add} a day until you clean it.`); } });
 
 /* ---- 9. rolling credits after an ending ---- */
-function rollCredits(){ const st=S.st; if(!st) return; const c=crime(st); const earned=st.log.reduce((s,l)=>s+(l.pay||0),0), A=st.log.filter(l=>l.grade==='A').length;
+function rollCredits(){ const st=S.st; if(!st) return; const c=crime(st); const earned=(typeof totalEarned==='function')?totalEarned(st):st.log.reduce((s,l)=>s+(l.pay||0),0), A=Math.max(st.log.filter(l=>l.grade==='A').length, (st.stats&&st.stats.gradeA)||0);   /* whole-career totals, not just the logbook's last 300 flights */
   const card=(k,t,s)=>({card:true,kicker:k,title:t,sub:s?`<p>${s}</p>`:'',auto:2600});
   cutscene({col:'#c8962a', shots:[ card('Calm Hands', END_N[c.ending]||'The end', `${esc((st.pilot&&st.pilot.name)||'Pilot')}, day ${st.day}`),
     card('Flown', plu(st.flights,'flight'), `${fmtH(st.minutes)} in the logbook · ${plu(A,'A grade')}`), card('Earned', money(earned), `${Object.keys(st.visited||{}).length} airports visited`),
@@ -14473,6 +14474,8 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function crewBeforeSix
 /* Abe's proficiency check carries Abe, in the right seat, not Vivienne as a nervous passenger */
 (function(){ if(typeof makeManifest!=='function') return; const base=makeManifest; makeManifest=function(job){ if(job && job.arch==='starling' && /^Abe's Proficiency Check/.test(job.title||'')) return null; return base.apply(this, arguments); }; })();
 AFTER_RENDER.push(function abeAboard(){ const a=S.st&&S.st.active; if(!a||!a.job||a.job.arch!=='starling'||!/^Abe's Proficiency Check/.test(a.job.title||'')) return; document.querySelectorAll('main p.tiny.muted').forEach(p=>{ if(/ is on the radio today\.$/.test(p.textContent)) p.textContent=p.textContent.replace(/ is on the radio today\.$/,' is riding along today.'); }); });
+/* count A grades for the whole career (the logbook only keeps 300 flights) */
+if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function countA(st, job, f, res){ if(!job || job.practice || !res || res.grade!=='A') return; st.stats=st.stats||{}; if(st.stats.gradeA==null) st.stats.gradeA=(st.log||[]).filter(l=>l.grade==='A').length; else st.stats.gradeA++; });
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

@@ -73,7 +73,7 @@ AFTER_RENDER.push(function firstWeek(){ const st=S.st; if(!st) return; const u=s
 
 /* ---- 13. career stats (Pilot page) ---- */
 function statsHTML(st){ if(st.log.length<3) return ''; const cnt=(k)=>{ const m={}; st.log.forEach(l=>{ m[l[k]]=(m[l[k]]||0)+1; }); return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]; };
-  const ac=cnt('ac'), to=cnt('to'), longest=st.log.reduce((a,b)=>(b.min||0)>(a.min||0)?b:a), earned=st.log.reduce((s,l)=>s+(l.pay||0),0), soft=st.log.filter(l=>l.fpm).sort((a,b)=>a.fpm-b.fpm)[0];
+  const ac=cnt('ac'), to=cnt('to'), longest=st.log.reduce((a,b)=>(b.min||0)>(a.min||0)?b:a), earned=(typeof totalEarned==='function')?totalEarned(st):st.log.reduce((s,l)=>s+(l.pay||0),0), soft=st.log.filter(l=>l.fpm).sort((a,b)=>a.fpm-b.fpm)[0];
   return `<section class="panel r6-stats"><div class="section-title"><h2>Career stats</h2></div><div class="ro-strip"><div><small>Favorite plane</small><b>${esc(AC[ac[0]]?planeName(ac[0]):ac[0])}</b><span class="tiny muted">${ac[1]} flight${ac[1]===1?'':'s'}</span></div><div><small>Most visited</small><b>${esc(AP[to[0]]?placeName(to[0]):to[0])}</b><span class="tiny muted">${to[1]} landing${to[1]===1?'':'s'}</span></div><div><small>Longest flight</small><b>${durTxt(longest.min||0)}</b><span class="tiny muted">${esc(longest.from)} → ${esc(longest.to)}</span></div><div><small>Lifetime pay</small><b class="mono">${money(earned)}</b></div>${soft?`<div><small>Softest landing</small><b class="mono">${Math.round(soft.fpm)} fpm</b><span class="tiny muted">${esc(soft.to)}</span></div>`:''}</div></section>`; }
 
 /* ---- 14. airport details on the map ---- */

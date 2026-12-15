@@ -34,7 +34,7 @@ function historyHTML(st){ const done=mainChapters().filter(m=>st.story.done[m.id
 DAY_HOOKS.push(function dirtyHeat(st){ const c=crime(st); if(!c.on || (c.ending && c.ending!=='kingpin')) return; const d=c.dirty||0; if(d<25000) return; const add=Math.min(3, 1+Math.floor(d/50000)); crBump(c,'heat',add); const R=r7(); if(R.dirtyWarn!==st.day && (!R.dirtyWarnAt || st.day-R.dirtyWarnAt>=5)){ R.dirtyWarn=st.day; R.dirtyWarnAt=st.day; toast(`${money(d)} in dirty cash is drawing attention: Heat +${add} a day until you clean it.`); } });
 
 /* ---- 9. rolling credits after an ending ---- */
-function rollCredits(){ const st=S.st; if(!st) return; const c=crime(st); const earned=st.log.reduce((s,l)=>s+(l.pay||0),0), A=st.log.filter(l=>l.grade==='A').length;
+function rollCredits(){ const st=S.st; if(!st) return; const c=crime(st); const earned=(typeof totalEarned==='function')?totalEarned(st):st.log.reduce((s,l)=>s+(l.pay||0),0), A=Math.max(st.log.filter(l=>l.grade==='A').length, (st.stats&&st.stats.gradeA)||0);   /* whole-career totals, not just the logbook's last 300 flights */
   const card=(k,t,s)=>({card:true,kicker:k,title:t,sub:s?`<p>${s}</p>`:'',auto:2600});
   cutscene({col:'#c8962a', shots:[ card('Calm Hands', END_N[c.ending]||'The end', `${esc((st.pilot&&st.pilot.name)||'Pilot')}, day ${st.day}`),
     card('Flown', plu(st.flights,'flight'), `${fmtH(st.minutes)} in the logbook · ${plu(A,'A grade')}`), card('Earned', money(earned), `${Object.keys(st.visited||{}).length} airports visited`),
