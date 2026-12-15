@@ -149,7 +149,7 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function sensibleReque
 /* the Ghost vanished: nobody can send them postcards, letters, rum or drawings, and nobody can call */
 (function(){ const base=epilogue; epilogue=function(st){ const L=base.apply(this, arguments)||[]; if(crime(st).ending!=='ghost') return L;
   const swap=[[/^Mari sends a postcard once a year.*$/, (flagsOf(st).dezFree ? `Mari kept writing to the hangar for a year. Dez read every postcard, then put them in a drawer with your name on it.` : `Mari kept writing to the hangar for a year. Nobody was there to read the postcards.`)],
-    [/He wrote once, to say thank you\.$/, `He wrote once, to an address you no longer use.`],
+    [/(He wrote once, to say thank you|Now and then a photo turns up on your phone from a cockpit, with no message)\.$/, `He wrote once, to an address you no longer use.`],
     [/Every Christmas his daughter mails you a drawing of an airplane\.$/, `His daughter still draws airplanes. Nobody knows where to send them.`],
     [/^Medina moved to Panama\. He sends a bottle of rum every Christmas, with no card\.$/, `Medina moved to Panama. He never found out where you went.`],
     [/^Vivienne still calls whenever the Vision Jet needs a pilot\.$/, `Vivienne still calls your old number sometimes. It just rings.`],

@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.180';
+const TW_VERSION = '0.99.181';
 
 /* ---------- live map ---------- */
 
@@ -5635,7 +5635,7 @@ function epilogue(st){ const f=flagsOf(st), L=[]; const end=crime(st).ending;
     : end==='ghost' ? `Mari found the airline's books balanced to the cent the morning you vanished, and a note that just said "Sorry."`
     : end==='home' ? `Mari runs Coral Wing again, and she makes you fly the mail run on Mondays.`
     : `Mari went back to flying the Juliana mail run. She never asks where you went that night.`);
-  else if(st.story.done.CR13) L.push(end==='ghost' ? `Mari wrote to the hangar for a year after you vanished. ${f.dezFree?'Dez kept the postcards.':'Nobody read them.'}` : `Mari sends a postcard once a year from somewhere cold. It never has a return address.`);
+  else if(st.story.done.CR13) L.push(`Mari sends a postcard once a year from somewhere cold. It never has a return address.`);
   if(f.dezFree) L.push(end==='kingpin'||end==='home' ? `Dez runs your hangar and still calls you "rookie".` : end==='witness' ? `Dez says he's never heard of you. When the agents leave, he raises a beer to the sky.` : `Dez still fixes Coral Wing's Cessnas. He keeps your old headset on a hook, in case.`);
   if(f.dezJail) L.push(`Dez is still in prison. He has never said your name.`);
   if(f.ticoRan) L.push(`Tico flies crop dusters in Belize now. Now and then a photo turns up on your phone from a cockpit, with no message.`); else if(f.ticoHidden) L.push(`Tico flies freight out of Cayman Brac under another name. Every Christmas his daughter mails you a drawing of an airplane.`); else if(st.story.done.CR11) L.push(f.ticoSeat?`Sometimes you still see Tico in the right seat, grinning at the sky. Then you remember the car at Grand Cayman.`:`Nobody ever found out what happened to Tico. You stopped asking.`);
@@ -7130,6 +7130,7 @@ WHATS_NEW.unshift(['0.99.177','Epilogue fixes for Tico, Halcón and Mari in the 
 WHATS_NEW.unshift(['0.99.178','Night-flight reviews, the transition-altitude tips, and "Legend: Type Rated" counts your whole career.']);
 WHATS_NEW.unshift(['0.99.179','Northern weather follows the season (hot Madrid summers, snow at O\'Hare), and big hubs no longer get "tower closes at 19:00" NOTAMs.']);
 WHATS_NEW.unshift(['0.99.180','New company aircraft get the base country\'s registration (HP- in Panama, XA- in Mexico), and a celebrity charter fix.']);
+WHATS_NEW.unshift(['0.99.181','Halcón and Castillo\'s King Air leave the map once the story says they\'re gone.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -11282,7 +11283,8 @@ DAY_HOOKS.push(function birthday(st){ const R=r7(); const b=bdayDay(st); if((st.
 AFTER_RENDER.push(function mapTraffic(){ if(S.view!=='map') return; const svg=document.querySelector('svg.map'); if(!svg || svg.querySelector('.r7-traf')) return; const st=S.st; const v=MAPV[S.mapZoom||'east']; const vb=svg.viewBox.baseVal; const W=vb.width, H=vb.height;
   const X=lon=>(lon-v.lon[0])/(v.lon[1]-v.lon[0])*W, Y=lat=>H-(lat-v.lat[0])/(v.lat[1]-v.lat[0])*H; const inV=k=>AP[k]&&AP[k].lon>=v.lon[0]&&AP[k].lon<=v.lon[1]&&AP[k].lat>=v.lat[0]&&AP[k].lat<=v.lat[1];
   const keys=Object.keys(AP).filter(k=>inV(k)&&!AP[k].water); if(keys.length<4) return; const pickK=s=>keys[hashStr(s+st.day)%keys.length];
-  const fl=[['Halcón','#d0503a',st.story.done.CR5 && !castGone(st,'medina')],['Castillo\'s King Air','#c8962a',st.story.done.CR4 && !castGone(st,'castillo') && !['witness','kingpin'].includes(crime(st).ending)],['Island Air shuttle','#5a9bd4',true],['Mail run','#8aa',true]].filter(x=>x[2]);
+  const hGone=(()=>{ try{ const f=flagsOf(st), h=(st.w&&st.w.halcon)||{w:0,l:0}; return !!(st.story.done.CRT && (f.medinaBurned || h.w>h.l)); }catch(_){ return false; } })();   /* fired and gone home to Colombia, or out of work after the DEA raids */
+  const fl=[['Halcón','#d0503a',crime(st).on && st.story.done.CR5 && !hGone],['Castillo\'s King Air','#c8962a',st.story.done.CR4 && !['witness','kingpin'].includes(crime(st).ending) && !(st.w&&st.w.r4&&st.w.r4.inv&&st.w.r4.inv.buyout)],['Island Air shuttle','#5a9bd4',true],['Mail run','#8aa',true]].filter(x=>x[2]);
   let g='<g class="r7-traf" aria-hidden="true">'; fl.forEach(([n,col],i)=>{ let a=pickK(n+'a'), b=pickK(n+'b'); if(a===b) b=keys[(keys.indexOf(a)+3)%keys.length]; const x1=X(AP[a].lon),y1=Y(AP[a].lat),x2=X(AP[b].lon),y2=Y(AP[b].lat); const dur=18+i*6;
     g+=`<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${col}" stroke-width="1" stroke-dasharray="3 5" opacity=".35" fill="none"/><g><title>${esc(n)}: ${a} → ${b}</title><circle r="5" fill="${col}" stroke="#fff" stroke-width="1.2"><animateMotion dur="${dur}s" repeatCount="indefinite" path="M${x1} ${y1} L${x2} ${y2}"/></circle></g>`; });
   svg.insertAdjacentHTML('beforeend', g+'</g>'); });
@@ -12506,7 +12508,7 @@ addChoice('CR16', { q:`Eighty tons on the ramp at Montego Bay. Castillo's buyers
 /* and the years-later lines for the new choices */
 (function(){ const base=epilogue; epilogue=function(st){ const L=base(st); const f=flagsOf(st);
   if(f.arnaudCopy) L.push(crime(st).ending==='witness' ? `You gave Reyes the copy of Arnaud's files too. She never told you who else was on it.` : `Arnaud's files are still in a fuel drum in hangar three. Some nights you think about who else is on it.`);
-  if(f.paidMari){ const e=crime(st).ending; L.push((e==='ghost'||e==='witness') ? `Nobody ever told Mari who paid off the bank. One day she stopped wondering.` : !(f.mari||f.mariBooks) ? `Mari's postcards never mention the bank letter. You never ask.` : (e==='walk'||e==='home') ? `Mari never mentions the bank letter, and you never ask.` : `Coral Wing Air still flies the 7 a.m. mail run. Mari never mentions the bank letter, and you never ask.`); }
+  if(f.paidMari){ const e=crime(st).ending; L.push(!(f.mari||f.mariBooks) ? `Mari's postcards never mention the bank letter. You never ask.` : (e==='ghost'||e==='witness') ? `Nobody ever told Mari who paid off the bank. One day she stopped wondering.` : (e==='walk'||e==='home') ? `Mari never mentions the bank letter, and you never ask.` : `Coral Wing Air still flies the 7 a.m. mail run. Mari never mentions the bank letter, and you never ask.`); }
   if(f.stash) L.push(`There's a safety deposit box in Curaçao that nobody else knows about. You've stopped counting what's in it.`);
   if(f.ticoSchool && f.ticoRan){ const i=L.findIndex(x=>/^Tico flies crop dusters in Belize now\./.test(x)); const t=`Tico got his license in Belize and flies crop dusters there now. His first logbook entry says: "For the boss."`; if(i>=0) L[i]=t; else L.push(t); }
   return L; }; })();
@@ -14147,7 +14149,7 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function sensibleReque
 /* the Ghost vanished: nobody can send them postcards, letters, rum or drawings, and nobody can call */
 (function(){ const base=epilogue; epilogue=function(st){ const L=base.apply(this, arguments)||[]; if(crime(st).ending!=='ghost') return L;
   const swap=[[/^Mari sends a postcard once a year.*$/, (flagsOf(st).dezFree ? `Mari kept writing to the hangar for a year. Dez read every postcard, then put them in a drawer with your name on it.` : `Mari kept writing to the hangar for a year. Nobody was there to read the postcards.`)],
-    [/He wrote once, to say thank you\.$/, `He wrote once, to an address you no longer use.`],
+    [/(He wrote once, to say thank you|Now and then a photo turns up on your phone from a cockpit, with no message)\.$/, `He wrote once, to an address you no longer use.`],
     [/Every Christmas his daughter mails you a drawing of an airplane\.$/, `His daughter still draws airplanes. Nobody knows where to send them.`],
     [/^Medina moved to Panama\. He sends a bottle of rum every Christmas, with no card\.$/, `Medina moved to Panama. He never found out where you went.`],
     [/^Vivienne still calls whenever the Vision Jet needs a pilot\.$/, `Vivienne still calls your old number sometimes. It just rings.`],

@@ -24,7 +24,7 @@ function epilogue(st){ const f=flagsOf(st), L=[]; const end=crime(st).ending;
     : end==='ghost' ? `Mari found the airline's books balanced to the cent the morning you vanished, and a note that just said "Sorry."`
     : end==='home' ? `Mari runs Coral Wing again, and she makes you fly the mail run on Mondays.`
     : `Mari went back to flying the Juliana mail run. She never asks where you went that night.`);
-  else if(st.story.done.CR13) L.push(end==='ghost' ? `Mari wrote to the hangar for a year after you vanished. ${f.dezFree?'Dez kept the postcards.':'Nobody read them.'}` : `Mari sends a postcard once a year from somewhere cold. It never has a return address.`);
+  else if(st.story.done.CR13) L.push(`Mari sends a postcard once a year from somewhere cold. It never has a return address.`);
   if(f.dezFree) L.push(end==='kingpin'||end==='home' ? `Dez runs your hangar and still calls you "rookie".` : end==='witness' ? `Dez says he's never heard of you. When the agents leave, he raises a beer to the sky.` : `Dez still fixes Coral Wing's Cessnas. He keeps your old headset on a hook, in case.`);
   if(f.dezJail) L.push(`Dez is still in prison. He has never said your name.`);
   if(f.ticoRan) L.push(`Tico flies crop dusters in Belize now. Now and then a photo turns up on your phone from a cockpit, with no message.`); else if(f.ticoHidden) L.push(`Tico flies freight out of Cayman Brac under another name. Every Christmas his daughter mails you a drawing of an airplane.`); else if(st.story.done.CR11) L.push(f.ticoSeat?`Sometimes you still see Tico in the right seat, grinning at the sky. Then you remember the car at Grand Cayman.`:`Nobody ever found out what happened to Tico. You stopped asking.`);
