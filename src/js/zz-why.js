@@ -442,3 +442,6 @@ try{ proDyn('CR10', (f,P)=>{ const st=S.st; if(!st) return P; const e=(st.log||[
   if(f.mari||f.mariBooks) return k; const dezAway=castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12); return dezAway ? k : 'dez'; }; })();
 /* the "New message" pop-up sat at a fixed height and covered the top of any toast below it: it now sits above the toast stack */
 (function(){ setInterval(()=>{ try{ const pp=document.querySelector('.ph-pop'); if(!pp) return; const t=document.getElementById('toasts'); let b=84; if(t && t.children.length){ const r=t.getBoundingClientRect(); if(r.height>0) b=Math.max(84, Math.round(innerHeight-r.top+10)); } if(pp.dataset.b!==String(b)){ pp.style.bottom=b+'px'; pp.dataset.b=String(b); } }catch(_){} }, 250); })();
+/* on phones the cutscene's Skip button and progress dots sat on top of the last line of text and on the answer buttons; decisions can't be skipped anyway, so they hide while you choose */
+(function(){ const s=document.createElement('style'); s.textContent=`.cut.choosing .cut-skip,.cut.choosing .cut-prog{display:none!important}
+@media (max-width:560px){ .cut:not(.choosing) .cut-stage{bottom:calc(11vh + 64px)!important} }`; document.head.appendChild(s); })();

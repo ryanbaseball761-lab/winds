@@ -146,8 +146,8 @@ function surpriseAfter(st, job, f, res, out){
     addJournal(st, `Celebrity guestbook: ${C.n}`, out.celeb.text, [], 'milestone'); }
   // twist
   if(!out.twist && job.kind==='gen' && Math.random() < (job.mystery?0.5:0.25)){
-    const ctx = { st, job, landed, good }; const pool = TWISTS.filter(t=>t.ok(ctx) && !((job.lesson || ['medevac_jet','rig','crewswap','airline','relief','relief_heavy','checkout','school'].includes(job.arch)) && /c\.job\.pax/.test(String(t.ok)) && !(t.id==='drawing' && job.arch==='school'))).map(t=>({...t}));
-    if(pool.length){ const t=wpickArr(pool); const r=t.fx(st,ctx); if(r){ out.twist=r; addJournal(st, r.title, r.text, [], 'flight'); } } }
+    const ctx = { st, job, landed, good }; const pool = TWISTS.filter(t=>t.ok(ctx) && !((job.lesson || ['medevac_jet','rig','crewswap','airline','relief','relief_heavy','checkout','school'].includes(job.arch)) && /c\.job\.pax/.test(String(t.ok)) && !(t.id==='drawing' && job.arch==='school'))).filter(t=>{ const d=(st.twSeen||{})[t.id]; return d==null || st.day-d >= (t.id==='tip'?7:21); }).map(t=>({...t}));
+    if(pool.length){ const t=wpickArr(pool); const r=t.fx(st,ctx); if(r){ (st.twSeen=st.twSeen||{})[t.id]=st.day; out.twist=r; addJournal(st, r.title, r.text, [], 'flight'); } } }
   if(job.aiTwist && !out.twist){ out.twist = { title:`Plot twist`, text: job.aiTwist }; addJournal(st, `Plot twist: ${job.title}`, job.aiTwist, [], 'flight'); }
 }
 

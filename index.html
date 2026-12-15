@@ -2057,8 +2057,8 @@ function surpriseAfter(st, job, f, res, out){
     addJournal(st, `Celebrity guestbook: ${C.n}`, out.celeb.text, [], 'milestone'); }
   // twist
   if(!out.twist && job.kind==='gen' && Math.random() < (job.mystery?0.5:0.25)){
-    const ctx = { st, job, landed, good }; const pool = TWISTS.filter(t=>t.ok(ctx) && !((job.lesson || ['medevac_jet','rig','crewswap','airline','relief','relief_heavy','checkout','school'].includes(job.arch)) && /c\.job\.pax/.test(String(t.ok)) && !(t.id==='drawing' && job.arch==='school'))).map(t=>({...t}));
-    if(pool.length){ const t=wpickArr(pool); const r=t.fx(st,ctx); if(r){ out.twist=r; addJournal(st, r.title, r.text, [], 'flight'); } } }
+    const ctx = { st, job, landed, good }; const pool = TWISTS.filter(t=>t.ok(ctx) && !((job.lesson || ['medevac_jet','rig','crewswap','airline','relief','relief_heavy','checkout','school'].includes(job.arch)) && /c\.job\.pax/.test(String(t.ok)) && !(t.id==='drawing' && job.arch==='school'))).filter(t=>{ const d=(st.twSeen||{})[t.id]; return d==null || st.day-d >= (t.id==='tip'?7:21); }).map(t=>({...t}));
+    if(pool.length){ const t=wpickArr(pool); const r=t.fx(st,ctx); if(r){ (st.twSeen=st.twSeen||{})[t.id]=st.day; out.twist=r; addJournal(st, r.title, r.text, [], 'flight'); } } }
   if(job.aiTwist && !out.twist){ out.twist = { title:`Plot twist`, text: job.aiTwist }; addJournal(st, `Plot twist: ${job.title}`, job.aiTwist, [], 'flight'); }
 }
 
@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.113';
+const TW_VERSION = '0.99.114';
 
 /* ---------- live map ---------- */
 
@@ -7051,6 +7051,7 @@ WHATS_NEW.unshift(['0.99.110','Bug fixes: starting a chapter from the search bar
 WHATS_NEW.unshift(['0.99.111','Bug fixes: the landed panel after The Offer shows only the flight\'s pay, and two epilogue lines fit their endings (the Coming Home mail run is mentioned once, and Medina can\'t send rum to someone in witness protection).']);
 WHATS_NEW.unshift(['0.99.112','Bug fixes: a crashed story chapter no longer says you landed and to "continue the story", a crash doesn\'t earn a "first landing" note or a landing-league place, and the glossary describes cleaning money correctly.']);
 WHATS_NEW.unshift(['0.99.113','Bug fixes: a story chapter flown to the wrong airport no longer pays a partial fare (it pays when you fly it properly) and says "Try it again"; customs searches and seizures name the airport you actually landed at; network diversions talk about the buyers, not a client.']);
+WHATS_NEW.unshift(['0.99.114','The route planner names the aircraft you picked; on phones the cutscene Skip button no longer covers the text or the answers; the same after-landing surprise doesn\'t repeat days later; Dez sends his news in his own voice.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9408,10 +9409,10 @@ function islPayMul(code){ return 1 + clamp(islRep(islOf(code))/500, -0.1, 0.1); 
    ===================================================================== */
 const MKT = [
   {id:'storm', n:'Tropical storm', reg:['LEE','WIN','VI'], cats:['cargo'], mul:1.6, txt:r=>`A tropical storm hit ${r}. Relief and cargo flights there pay 60% more this week.`, from:'mari'},
-  {id:'crack', n:'Customs crackdown', isl:true, mul:1, heat:6, txt:i=>`Customs is cracking down in ${i} this week. Network runs there add 6 more Heat.`, from:'dez', crime:true},
+  {id:'crack', n:'Customs crackdown', isl:true, mul:1, heat:6, txt:i=>`Customs is cracking down in ${i} this week. Network runs there add 6 more Heat.`, say:i=>`customs is all over ${i} this week. network runs there are extra hot. stay away if you can`, from:'dez', crime:true},
   {id:'fest', n:'Film festival', isl:true, cats:['vip','pax'], mul:1.4, txt:i=>`Film festival in ${i}. Charters going there pay 40% more.`, from:'mari'},
   {id:'regatta', n:'Regatta week', isl:true, cats:['pax'], mul:1.3, txt:i=>`Regatta week in ${i}: sailors everywhere and every seat sold. Passenger flights there pay 30% more.`, from:'mari'},
-  {id:'fuel', n:'Fuel strike', isl:true, cats:null, mul:1.25, txt:i=>`Fuel workers are on strike in ${i}. Anyone who flies there anyway gets paid 25% more.`, from:'dez'},
+  {id:'fuel', n:'Fuel strike', isl:true, cats:null, mul:1.25, txt:i=>`Fuel workers are on strike in ${i}. Anyone who flies there anyway gets paid 25% more.`, say:i=>`fuel guys are on strike in ${i}. anyone who flies in anyway gets 25% extra. bring your own gas money`, from:'dez'},
   {id:'cruise', n:'Cruise ship stranded', isl:true, cats:['pax'], mul:1.5, txt:i=>`A cruise ship broke down off ${i}. Six hundred tourists need flights home. Passenger work there pays 50% more.`, from:'mari'},
 ];
 function mktNow(){ const w=twW(); return (w.mkt && w.mkt.until>=S.st.day) ? w.mkt : null; }
@@ -9421,8 +9422,8 @@ function mktRoll(st){ const w=twW(); if(mktNow()) return; if(w.mktNext && st.day
   const isl=islands[Math.floor(r()*islands.length)]||'Antigua';
   const reg=m.reg ? m.reg[Math.floor(r()*m.reg.length)] : null;   // storms hit any of their regions, not always the first
   const regName={LEE:'the Leeward Islands',WIN:'the Windward Islands',VI:'Puerto Rico and the Virgin Islands'}[reg||'']||'';
-  w.mkt={id:m.id, isl:m.isl?isl:null, reg, until:st.day+6, text:m.txt(m.isl?(x=>{ const q=x.match(/^(.*?)\s*\((.*?)\)(.*)$/); if(!q) return x; if(q[3]) return q[1]+q[3]; if(/^Tortola/.test(q[1])) return 'Tortola'; return q[2]+', '+q[1]; })(String(isl)):regName)}; w.mktNext=st.day+9;
-  phonePush({from:m.from, text:w.mkt.text, generic:1}); }
+  const disp=m.isl?(x=>{ const q=x.match(/^(.*?)\s*\((.*?)\)(.*)$/); if(!q) return x; if(q[3]) return q[1]+q[3]; if(/^Tortola/.test(q[1])) return 'Tortola'; return q[2]+', '+q[1]; })(String(isl)):regName; w.mkt={id:m.id, isl:m.isl?isl:null, reg, until:st.day+6, text:m.txt(disp)}; w.mktNext=st.day+9;
+  const dzOut=m.from==='dez' && (castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12)); const msgTxt=(m.say&&m.from==='dez'&&!dzOut&&w.mkt.isl)?m.say(disp):w.mkt.text; const fl=flagsOf(st); if(dzOut && m.crime && !(fl.mari||fl.mariBooks)) return; phonePush({from:dzOut?'mari':m.from, text:msgTxt, generic:1}); }
 function mktHit(job){ const e=mktNow(); if(!e) return null; const m=MKT.find(x=>x.id===e.id); const ap=AP[job.to]; if(!ap||!m) return null;
   const where = e.isl ? ap.isl===e.isl : ap.r===e.reg; if(!where) return null; if(m.cats && !m.cats.includes(job.cat) && !(m.cats.includes('vip')&&job.vip)) return null; return m; }
 DAY_HOOKS.push(mktRoll);
@@ -12582,7 +12583,7 @@ function ownCharterSheet(){ const st=S.st; if(!st) return; if(st.active){ toast(
     .filter(x=>!q || x.k.toLowerCase().includes(q) || String(AP[x.k].n||'').toLowerCase().includes(q) || String(islOf(x.k)||'').toLowerCase().includes(q))
     .sort((x,y)=>(((st.visited||{})[x.k]?1:0)-((st.visited||{})[y.k]?1:0)) || x.d-y.d).slice(0,40);
   const left=ownCharterLeft(st);
-  twSheet('Pick your destination', `<p class="small muted">Once a day you can choose where you fly. Pick an airport ${esc(A.n||ac)} can reach from ${esc(st.loc)} and ${(typeof castGone==='function'&&castGone(st,'mari'))?'the office':'Mari'} finds a client going there. It pays a little less than the board.</p>
+  twSheet('Pick your destination', `<p class="small muted">Once a day you can choose where you fly. Pick an airport the ${esc(A.n||ac)} can reach from ${esc(st.loc)} and ${(typeof castGone==='function'&&castGone(st,'mari'))?'the office':'Mari'} finds a client going there. It pays a little less than the board.</p>
     ${left?'':'<p class="small" style="color:var(--amb)">You\'ve used today\'s charter. Sleep, and you can pick again tomorrow.</p>'}
     <div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap"><select id="own-ac" style="min-width:200px">${acs.map(k=>`<option value="${esc(k)}" ${k===ac?'selected':''}>${esc(AC[k].n||k)}</option>`).join('')}</select><input id="own-q" placeholder="Search airport or island" value="${esc(S._ownQ||'')}" style="flex:1;min-width:180px"></div>
     <div class="own-list">${L.map(x=>`<button class="own-ap" data-act="own-go" data-to="${esc(x.k)}" ${left?'':'disabled'}><b class="mono">${esc(x.k)}</b><span>${esc(AP[x.k].n||'')}<small>${esc(islOf(x.k)||'')}</small></span><span class="mono small">${Number(Math.round(x.d)).toLocaleString()} nm</span>${(st.visited||{})[x.k]?'':'<span class="chip new">New +15%</span>'}</button>`).join('')||'<p class="small muted">Nothing in range.</p>'}</div>`); }
@@ -14352,6 +14353,9 @@ try{ proDyn('CR10', (f,P)=>{ const st=S.st; if(!st) return P; const e=(st.log||[
   if(f.mari||f.mariBooks) return k; const dezAway=castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12); return dezAway ? k : 'dez'; }; })();
 /* the "New message" pop-up sat at a fixed height and covered the top of any toast below it: it now sits above the toast stack */
 (function(){ setInterval(()=>{ try{ const pp=document.querySelector('.ph-pop'); if(!pp) return; const t=document.getElementById('toasts'); let b=84; if(t && t.children.length){ const r=t.getBoundingClientRect(); if(r.height>0) b=Math.max(84, Math.round(innerHeight-r.top+10)); } if(pp.dataset.b!==String(b)){ pp.style.bottom=b+'px'; pp.dataset.b=String(b); } }catch(_){} }, 250); })();
+/* on phones the cutscene's Skip button and progress dots sat on top of the last line of text and on the answer buttons; decisions can't be skipped anyway, so they hide while you choose */
+(function(){ const s=document.createElement('style'); s.textContent=`.cut.choosing .cut-skip,.cut.choosing .cut-prog{display:none!important}
+@media (max-width:560px){ .cut:not(.choosing) .cut-stage{bottom:calc(11vh + 64px)!important} }`; document.head.appendChild(s); })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

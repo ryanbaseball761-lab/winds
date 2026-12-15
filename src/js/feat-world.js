@@ -136,10 +136,10 @@ function islPayMul(code){ return 1 + clamp(islRep(islOf(code))/500, -0.1, 0.1); 
    ===================================================================== */
 const MKT = [
   {id:'storm', n:'Tropical storm', reg:['LEE','WIN','VI'], cats:['cargo'], mul:1.6, txt:r=>`A tropical storm hit ${r}. Relief and cargo flights there pay 60% more this week.`, from:'mari'},
-  {id:'crack', n:'Customs crackdown', isl:true, mul:1, heat:6, txt:i=>`Customs is cracking down in ${i} this week. Network runs there add 6 more Heat.`, from:'dez', crime:true},
+  {id:'crack', n:'Customs crackdown', isl:true, mul:1, heat:6, txt:i=>`Customs is cracking down in ${i} this week. Network runs there add 6 more Heat.`, say:i=>`customs is all over ${i} this week. network runs there are extra hot. stay away if you can`, from:'dez', crime:true},
   {id:'fest', n:'Film festival', isl:true, cats:['vip','pax'], mul:1.4, txt:i=>`Film festival in ${i}. Charters going there pay 40% more.`, from:'mari'},
   {id:'regatta', n:'Regatta week', isl:true, cats:['pax'], mul:1.3, txt:i=>`Regatta week in ${i}: sailors everywhere and every seat sold. Passenger flights there pay 30% more.`, from:'mari'},
-  {id:'fuel', n:'Fuel strike', isl:true, cats:null, mul:1.25, txt:i=>`Fuel workers are on strike in ${i}. Anyone who flies there anyway gets paid 25% more.`, from:'dez'},
+  {id:'fuel', n:'Fuel strike', isl:true, cats:null, mul:1.25, txt:i=>`Fuel workers are on strike in ${i}. Anyone who flies there anyway gets paid 25% more.`, say:i=>`fuel guys are on strike in ${i}. anyone who flies in anyway gets 25% extra. bring your own gas money`, from:'dez'},
   {id:'cruise', n:'Cruise ship stranded', isl:true, cats:['pax'], mul:1.5, txt:i=>`A cruise ship broke down off ${i}. Six hundred tourists need flights home. Passenger work there pays 50% more.`, from:'mari'},
 ];
 function mktNow(){ const w=twW(); return (w.mkt && w.mkt.until>=S.st.day) ? w.mkt : null; }
@@ -149,8 +149,8 @@ function mktRoll(st){ const w=twW(); if(mktNow()) return; if(w.mktNext && st.day
   const isl=islands[Math.floor(r()*islands.length)]||'Antigua';
   const reg=m.reg ? m.reg[Math.floor(r()*m.reg.length)] : null;   // storms hit any of their regions, not always the first
   const regName={LEE:'the Leeward Islands',WIN:'the Windward Islands',VI:'Puerto Rico and the Virgin Islands'}[reg||'']||'';
-  w.mkt={id:m.id, isl:m.isl?isl:null, reg, until:st.day+6, text:m.txt(m.isl?(x=>{ const q=x.match(/^(.*?)\s*\((.*?)\)(.*)$/); if(!q) return x; if(q[3]) return q[1]+q[3]; if(/^Tortola/.test(q[1])) return 'Tortola'; return q[2]+', '+q[1]; })(String(isl)):regName)}; w.mktNext=st.day+9;
-  phonePush({from:m.from, text:w.mkt.text, generic:1}); }
+  const disp=m.isl?(x=>{ const q=x.match(/^(.*?)\s*\((.*?)\)(.*)$/); if(!q) return x; if(q[3]) return q[1]+q[3]; if(/^Tortola/.test(q[1])) return 'Tortola'; return q[2]+', '+q[1]; })(String(isl)):regName; w.mkt={id:m.id, isl:m.isl?isl:null, reg, until:st.day+6, text:m.txt(disp)}; w.mktNext=st.day+9;
+  const dzOut=m.from==='dez' && (castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12)); const msgTxt=(m.say&&m.from==='dez'&&!dzOut&&w.mkt.isl)?m.say(disp):w.mkt.text; const fl=flagsOf(st); if(dzOut && m.crime && !(fl.mari||fl.mariBooks)) return; phonePush({from:dzOut?'mari':m.from, text:msgTxt, generic:1}); }
 function mktHit(job){ const e=mktNow(); if(!e) return null; const m=MKT.find(x=>x.id===e.id); const ap=AP[job.to]; if(!ap||!m) return null;
   const where = e.isl ? ap.isl===e.isl : ap.r===e.reg; if(!where) return null; if(m.cats && !m.cats.includes(job.cat) && !(m.cats.includes('vip')&&job.vip)) return null; return m; }
 DAY_HOOKS.push(mktRoll);
