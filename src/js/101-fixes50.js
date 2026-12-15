@@ -289,3 +289,4 @@ WHATS_NEW.unshift(['0.99.140','Hull insurance is charged once a day, not twice (
 WHATS_NEW.unshift(['0.99.141','After an ending, the Story page leads with your ending instead of burying it under New Game+ and the after-story panels.']);
 WHATS_NEW.unshift(['0.99.142','On phones, the Money page\'s transactions fit the screen, so you can see every amount without scrolling sideways.']);
 WHATS_NEW.unshift(['0.99.143','Practice landings really are "no pay": they no longer count toward the three-day streak bonus.']);
+WHATS_NEW.unshift(['0.99.144','The weekly office report now counts all seven days of the week, and a crash gets one phone call instead of two.']);

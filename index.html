@@ -3737,7 +3737,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.143';
+const TW_VERSION = '0.99.144';
 
 /* ---------- live map ---------- */
 
@@ -7083,6 +7083,7 @@ WHATS_NEW.unshift(['0.99.140','Hull insurance is charged once a day, not twice (
 WHATS_NEW.unshift(['0.99.141','After an ending, the Story page leads with your ending instead of burying it under New Game+ and the after-story panels.']);
 WHATS_NEW.unshift(['0.99.142','On phones, the Money page\'s transactions fit the screen, so you can see every amount without scrolling sideways.']);
 WHATS_NEW.unshift(['0.99.143','Practice landings really are "no pay": they no longer count toward the three-day streak bonus.']);
+WHATS_NEW.unshift(['0.99.144','The weekly office report now counts all seven days of the week, and a crash gets one phone call instead of two.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9743,7 +9744,7 @@ AFTER_RESULT.push(function contactStory(st, job){ if(!job.contact) return; const
 AFTER_RESULT.push(function reactText(st, job, f, res){ if(!res || job.kind==='check') return; const w=twW(); if(w._rtDay===st.day || Math.random()>0.45) return;
   const fpm=f&&f.simFpm, ap=AP[(f&&f.landedAt)||job.to]||{}, isl=placeName((f&&f.landedAt)||job.to), first=!st.visited||st.visited[job.to]===1, crime_=crime(st).on, story=job.kind==='story';
   let m=null;
-  if(res.crash) m={from:'dez', text:`heard about ${isl}. you ok? the plane isn't. call me when you can`};
+  if(res.crash){ if(!story) return; m={from:'dez', text:`heard about ${isl}. you ok? the plane isn't. call me when you can`}; }
   else if(fpm!=null && fpm>=15 && fpm<90) m={from:'mari', text:`Tower at ${(f&&f.landedAt)||job.to} says you put it on at ${fpm} fpm. Don't let it go to your head. (Nice.)`};
   else if(fpm!=null && fpm>450) m={from:'dez', text:`${fpm} fpm into ${isl}?? i'm going to be checking that gear all night`};
   else if(res.grade==='A' && job.network && crime_ && !wDone('CR15')) m={from:'castillo', text:`Clean work at ${isl}. I notice clean work.`};
@@ -11078,7 +11079,7 @@ document.addEventListener('click', e=>{ if(e.target.closest('[data-act="help"]')
 
 /* ---- 2. weekly report ---- */
 DAY_HOOKS.push(function weekly(st){ const R=r6(); const c=crime(st); if(R.wkHeat==null) R.wkHeat=c.heat||0; if(st.day%7!==0 || R.wkDay===st.day) return; R.wkDay=st.day;
-  const L=st.log.filter(l=>l.day>st.day-7); const earned=L.reduce((s,l)=>s+(l.pay||0),0), A=L.filter(l=>l.grade==='A').length; const dh=(c.heat||0)-R.wkHeat; R.wkHeat=c.heat||0;
+  const L=st.log.filter(l=>l.day>=st.day-7 && l.day<st.day && !l.practice); const earned=L.reduce((s,l)=>s+(l.pay||0),0), A=L.filter(l=>l.grade==='A').length; const dh=(c.heat||0)-R.wkHeat; R.wkHeat=c.heat||0;
   const t=L.length ? `Week ${Math.round(st.day/7)} report: ${L.length} flight${L.length>1?'s':''}, ${earned<0?money(-earned)+' lost':money(earned)+' earned'}, ${A} A grade${A===1?'':'s'}.${c.on&&(!c.ending||c.ending==='kingpin')&&st.story&&st.story.done&&st.story.done.CR15?` Heat ${dh>0?'up '+dh:dh<0?'down '+(-dh):'unchanged'}.`:''}` : `Week ${Math.round(st.day/7)} report: no flights this week. The planes miss you.`;
   try{ phonePush({from:'contact', fromName:(S.st.story&&S.st.story.done&&S.st.story.done.CR15&&(!c.ending||c.ending==='kingpin'))?'Caribe Cargo office':'Coral Wing office', text:t}); }catch(_){} });
 
@@ -12280,9 +12281,9 @@ AFTER_RENDER.push(function raidAgain(){ const st=S.st; if(!st||!twW().raidPendin
 GEN_JOB_STEPS.push(function lieLow(st,L){ if(!L) return L; const u=twW().cleanUntil; if(!u||(st.day||0)>=u) return L; return L.filter(j=>!j.network); });
 
 /* (b) after a crash on an ordinary job: someone calls, and the next legit job pays a little extra */
-AFTER_RESULT.push(function crashAftermath(st, job, f, res){ if(!res||!res.crash||job.kind==='story'||job.practice) return; const w=twW(); w.comeback=(st.day||0)+3;
+AFTER_RESULT.push(function crashAftermath(st, job, f, res){ if(!res||!res.crash||job.kind==='story'||job.practice) return; const w=twW(); const again=w.comeback!=null && (st.day||0)<=w.comeback; w.comeback=(st.day||0)+3;
   const done=(st.story&&st.story.done)||{}; const fl=flagsOf(st); const who=(!done.CR13||fl.mari||fl.mariBooks)?'mari':(!done.CR12||fl.dezFree)?'dez':null; if(!who) return;
-  setTimeout(()=>{ try{ phonePush({from:who, fromName:who==='mari'?'Mari':'Dez', text: who==='mari'?`I heard. Are you hurt? Don't answer that, just come by tomorrow. Airplanes get fixed. Pilots are harder. I've got a couple of easy mail runs for you when you're ready.`:`Heard you bent an airplane. You walked away, so it's a good landing. Come see me, I'll find you some work that pays.`}); }catch(_){} }, 2500); });
+  setTimeout(()=>{ try{ phonePush({from:who, fromName:who==='mari'?'Mari':'Dez', text: again?(who==='mari'?`Again? Okay. Are you hurt? Come by the office before you fly anything else. We'll talk.`:`two in a row rookie. you walking ok? come see me before you touch another airplane`): who==='mari'?`I heard. Are you hurt? Don't answer that, just come by tomorrow. Airplanes get fixed. Pilots are harder. I've got a couple of easy mail runs for you when you're ready.`:`Heard you bent an airplane. You walked away, so it's a good landing. Come see me, I'll find you some work that pays.`}); }catch(_){} }, 2500); });
 GEN_JOB_STEPS.push(function comebackPay(st,L){ if(!L) return L; const u=twW().comeback; if(!u||(st.day||0)>u) return L; let n=0; for(const j of L){ if(!j.network&&!j.local&&n<2&&!j.comeback){ j.comeback=1; j.pay=Math.round(j.pay*1.25/10)*10; j.title=`Second chance: ${j.title}`; n++; } } return L; });
 
 /* (c) going broke: Mari's rescue loan gets a scene instead of a line in the journal */
