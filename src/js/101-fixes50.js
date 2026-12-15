@@ -332,3 +332,4 @@ WHATS_NEW.unshift(['0.99.183','The partial-runway emergency at Barbuda fits the 
 WHATS_NEW.unshift(['0.99.184','"In the Exumas", "on Chub Cay" and other place wording fixes.']);
 WHATS_NEW.unshift(['0.99.185','Water landing spots go by their own names (Lac Bay, Big Major Cay, the Tobago Cays).']);
 WHATS_NEW.unshift(['0.99.186','The King Air 350 and DC-3 now need a type rating, as they do in real life (both are over 12,500 lb). Careers that already fly them keep flying them.']);
+WHATS_NEW.unshift(['0.99.187','Butter Cup rivals fly for invented airlines instead of real ones.']);

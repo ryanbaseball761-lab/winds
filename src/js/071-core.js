@@ -7,7 +7,7 @@ if(typeof PORTRAIT!=='undefined'){
   PORTRAIT.tico = {skin:'#b07a4f', hair:'#16110d', style:'messy', top:'tee', topC:'#2f6f4f', acc:[]};
   PORTRAIT.medina = {skin:'#c08a5c', hair:'#2a2018', style:'short', top:'hawaii', topC:'#e9e2d0', acc:['mustache']};
 }
-try{ const r=RIVALS.find(x=>/^Ana Reyes/.test(x.n)); if(r) r.n='Ana Ruiz (Winair)'; }catch(_){}
+try{ const r=RIVALS.find(x=>/^Ana Reyes/.test(x.n)); if(r) r.n='Ana Ruiz (Leeward Link)'; }catch(_){}
 
 /* ================= 1. the cabin goes quiet: no passenger chatter or cabin requests; safety calls stay ================= */
 function spokenText(m){ if(!m.kind) return null; return spokenTextBase(m); }

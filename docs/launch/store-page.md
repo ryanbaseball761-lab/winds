@@ -16,14 +16,24 @@ Calm Hands is a story career that runs alongside MSFS. Every chapter is a real f
 ### Features
 - **A 20-chapter crime story in five acts**: Clean Hands, Fast Money, Bigger Wings, Heavy Metal and The Last Run. Cessna to Vision Jet, Citation CJ4, 737 and 747.
 - **Choices that come back.** Hide the case or leave it. Pass the oxygen back or keep your eyes forward. Let Tico sit up front. Small choices change later scenes, who stands with you and how it all ends.
-- **Three endings**: Kingpin, Witness or Ghost. You only get the ones you earned.
+- **Five endings**: Kingpin, Witness, Ghost, Walk Away or Coming Home. You only get the ones you earned.
 - **Power and Heat.** Every run makes you stronger and more wanted. At Heat 60 customs starts searching your plane; at 80 the feds are watching and you have to lie low.
 - **Run your own operation**: dirty cash to launder, crew to hire, safehouses to buy, your own cargo airline, and a fleet that costs money every day.
 - **Graded by MSFS.** Calm Hands reads your flight live: it starts the flight when the engine runs, finishes it when you park, and grades your touchdown point, centerline, sink rate, fuel and airmanship.
 - **An instructor and a copilot** who call out what matters: unstable approaches, overspeeds, gear, sink rate, fuel.
-- **Earn your licences**: 11 ratings with real checkrides, from Private Pilot to Airline Transport Pilot, including the St. Barth and Saba qualifications.
+- **Earn your licences the real-world way**: 13 ratings with checkrides, from Commercial Pilot to Airline Transport Pilot, including the St. Barth and Saba qualifications and type ratings for the jets, the King Air and the DC-3.
 - **Side work between chapters**: a job board across 110 airports, an eight-chapter legit side story flying private jets, sealed-order emergencies, the Butter Cup landing challenge, 14 academy lessons, weekly challenges and 50 achievements.
 - **New Game+** when the story's over: keep your licences, start the network again, and Heat rises faster.
+
+## Price and where to get it
+- **Full game: $14.99.** Sold on itch.io (itch handles payment and downloads) and linked from the website.
+- **Free demo: Chapters 1–4** (about 1–2 hours), ending on Castillo's offer, plus the first Starling chapter, lessons and up to 25 career flights. The later chapters aren't in the demo's code at all.
+- **Where:** itch.io (demo and full game on one page), flightsim.to (demo only), and the website (links to both).
+- **Careers carry over** from the demo to the full game: the desktop app picks the save up by itself.
+
+### flightsim.to listing (demo only)
+flightsim.to only allows free uploads. A demo is fine as long as the page doesn't push the paid version hard. Keep it to one plain line at the end of the description:
+> The full game (all 20 chapters and five endings) is available on itch.io.
 
 ## Requirements
 - Microsoft Flight Simulator 2024 (MSFS 2020 also works) on Windows.

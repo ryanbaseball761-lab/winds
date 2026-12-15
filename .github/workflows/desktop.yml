@@ -25,6 +25,12 @@ jobs:
       - run: npm run dist
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      # the free demo: chapters 5-20 are taken out of the code, and it never updates itself to the full game
+      - run: npm install --no-save typescript && node tools/make-demo.js
+        working-directory: .
+      - run: npm run dist:demo
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v4
         with:
           name: CalmHands-installer

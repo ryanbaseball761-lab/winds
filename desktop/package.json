@@ -13,7 +13,9 @@
   "scripts": {
     "game": "node -e \"require('fs').mkdirSync('game',{recursive:true});require('fs').copyFileSync('../index.html','game/index.html')\"",
     "start": "npm run game && electron .",
-    "dist": "npm run game && electron-builder --win nsis --publish never"
+    "dist": "npm run game && electron-builder --win nsis --publish never",
+    "game:demo": "node -e \"require('fs').mkdirSync('game',{recursive:true});require('fs').copyFileSync('../dist/demo/index.html','game/index.html')\"",
+    "dist:demo": "npm run game:demo && electron-builder --win nsis --publish never -c.productName=\"Calm Hands Demo\" -c.appId=com.calmhands.demo -c.artifactName=CalmHands-Demo-Setup-${version}.${ext} -c.nsis.shortcutName=\"Calm Hands Demo\" -c.extraMetadata.tradeWinds.feed="
   },
   "dependencies": {
     "node-simconnect": "^4.2.1",
