@@ -96,9 +96,9 @@ SIM_TICK.push(function halconTick(){ const a=S.st&&S.st.active; if(!a || !a.job.
 AFTER_RESULT.push(function halconResult(st, job){ if(!job.rival) return; const a=S._lastActive; const o=a&&a.order; if(!o||!o.race) return; const h=halcon(); if(o.state==='ok') h.w++; else h.l++; });
 const HALCON_MSGS = [
   {id:'hal1', from:'unknown', fromName:'Halcón', need:['CRM'], not:['CRT'], crime:true, text:`Saw you at Kingston. Still flying like an old man. Next time, we race.`},
-  {id:'hal2', from:'unknown', fromName:'Halcón', need:['CRT'], not:['CR17'], crime:true, gate:f=>!f.medinaBurned && halcon().w>halcon().l, text:`Medina fired me. Because of you, amigo. If you ever need a pilot who's fast, I'm free now.`},
+  {id:'hal2', from:'unknown', fromName:'Halcón', need:['CRT'], not:['CR17'], crime:true, gate:f=>!f.medinaBurned && halcon().w>halcon().l, text:`Medina fired me. Because of you, amigo. I'm going home to Colombia. Maybe I fly air ambulance. Honest work. Don't laugh.`},
   {id:'hal3', from:'unknown', fromName:'Halcón', need:['CRT'], not:['CR17'], crime:true, gate:f=>!f.medinaBurned && halcon().w<=halcon().l, get text(){ const f=(typeof flagsOf==='function'&&S.st)?flagsOf(S.st):{}; return f.medinaAlly ? `Medina says we work together now. Fine. I'm still faster.` : `Medina gave me your routes. No hard feelings. Actually, a few.`; }},
-  {id:'hal4', from:'unknown', fromName:'Halcón', need:['CRT'], crime:true, gate:f=>!!f.medinaBurned, text:`The DEA took every Medina route in one night. I'm out of work, amigo. If you ever need a fast pilot, I'm free now.`},
+  {id:'hal4', from:'unknown', fromName:'Halcón', need:['CRT'], crime:true, gate:f=>!!f.medinaBurned, text:`The DEA took every Medina route in one night. I'm out of work, amigo. I'll fly freight out of Panama. Legal freight. Next time we race, it's for fun.`},
 ];
 HALCON_MSGS.forEach(m=>PHONE_POOL.push(m));
 
@@ -131,7 +131,7 @@ STORY.push({id:'SX1',arc:'Epilogue',title:`The First Box`,chars:['dez'],req:{aft
 AFTER_RENDER.push(function secretChapter(){ const st=S.st; if(S.view!=='story'||!st) return; const main=document.querySelector('main'); if(!main||main.querySelector('.sx1')) return; const av=storyAvailable(st); const m=av.find(x=>x.id==='SX1'); if(!m) return;
   const d=document.createElement('section'); d.className='panel sx1'; d.innerHTML=`<p class="label">One more flight</p><h3>${esc(m.title)}</h3><p class="small muted">${esc(m.hook)}</p><div class="row" style="margin-top:8px">${chapterAction(st,m,new Set(av.map(x=>x.id)),true)}</div>`;
   const hero=main.querySelector('.story-card'); if(hero) hero.after(d); else main.prepend(d); });
-PHONE_POOL.push({id:'sx1', from:'dez', need:['CR17'], gate:f=>f.boy&&f.dezFree, text:`rookie. come by the old hangar tomorrow. bring the cessna. i owe u a story`});
+PHONE_POOL.push({id:'sx1', from:'dez', need:['CR17'], gate:f=>f.boy&&f.dezFree&&!!(S.st&&crime(S.st).ending&&!['witness','ghost'].includes(crime(S.st).ending)), text:`rookie. come by the old hangar tomorrow. bring the cessna. i owe u a story`});
 
 /* ---------- 9. New Game+: a different leak ---------- */
 const NG_TWIST = {
