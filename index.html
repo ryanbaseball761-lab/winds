@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.112';
+const TW_VERSION = '0.99.113';
 
 /* ---------- live map ---------- */
 
@@ -7050,6 +7050,7 @@ WHATS_NEW.unshift(['0.99.109','Bug fixes: the "New message" pop-up no longer cov
 WHATS_NEW.unshift(['0.99.110','Bug fixes: starting a chapter from the search bar now books the flight after the opening scene, search-bar shortcuts open the right tab, ? opens one Help sheet instead of two, number keys pick answers in story choices (all five in the finale), and the shortcut list matches what works.']);
 WHATS_NEW.unshift(['0.99.111','Bug fixes: the landed panel after The Offer shows only the flight\'s pay, and two epilogue lines fit their endings (the Coming Home mail run is mentioned once, and Medina can\'t send rum to someone in witness protection).']);
 WHATS_NEW.unshift(['0.99.112','Bug fixes: a crashed story chapter no longer says you landed and to "continue the story", a crash doesn\'t earn a "first landing" note or a landing-league place, and the glossary describes cleaning money correctly.']);
+WHATS_NEW.unshift(['0.99.113','Bug fixes: a story chapter flown to the wrong airport no longer pays a partial fare (it pays when you fly it properly) and says "Try it again"; customs searches and seizures name the airport you actually landed at; network diversions talk about the buyers, not a client.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7221,8 +7222,9 @@ function settleFlight(st, job, f, res){
   if((res.grade==='D'||res.grade==='F') && !res.crash && job.kind!=='check') out.notes.push(`${job.network?((st.story.done||{}).CRB?'Your buyers docked':'Castillo docked'):job.arch==='ferry'?'The owner docked':(job.arch==='checkout'||job.lesson)?((typeof castGone==='function'&&castGone(st,'mari'))?'The office docked':'Mari docked'):(job.airline||job.arch==='airline'||job.arch==='crewswap')?'The airline docked':'The client docked'} your pay for a rough ${job.arch==='checkout'?'checkout':job.lesson?'lesson':'flight'}: you get ${Math.round(factor*100)}% of the ${job.network?'cut':(job.lesson||job.arch==='checkout')?'pay':'fare'}.`);
   if(!res.crash && st.owned && st.owned[job.ac] && job.kind!=='check' && !job.company){ factor*=1.2; out.notes.push(`Your own ${AC[job.ac].n}: no rental cut, 20% more pay.`); }   /* personal aircraft (Money page) */
   if(res.crash){ factor=0; out.ok=false; }
-  else if(landedAt!==job.to && !job.local && !divertedOk){ factor*=0.4; out.notes.push(`You landed at ${landedAt} instead of ${job.to}, so the client pays only part of the fare.`); }
-  else if(landedAt!==job.to && !job.local){ out.notes.push(`Diverting was the right call. The client pays in full, and Coral Wing arranges onward transport.`); st.stats.diverts++; }
+  else if(landedAt!==job.to && !job.local && !divertedOk && job.kind==='story'){ factor=0; }   /* a chapter flown to the wrong field stays open and pays when you fly it properly (see storyWrongField) */
+  else if(landedAt!==job.to && !job.local && !divertedOk){ factor*=0.4; out.notes.push(job.network ? `You landed at ${landedAt} instead of ${job.to}. The buyers had to come and get it, so you get only part of your cut.` : `You landed at ${landedAt} instead of ${job.to}, so the client pays only part of the fare.`); }
+  else if(landedAt!==job.to && !job.local){ out.notes.push(job.network ? `Diverting was the right call. The buyers collect it there, and you keep your full cut.` : `Diverting was the right call. The client pays in full, and ${typeof carrierFor==='function'&&carrierFor(st,job)&&!/Unlisted/.test(carrierFor(st,job))?carrierFor(st,job):'Coral Wing'} arranges onward transport.`); st.stats.diverts++; }
   if(job.kind==='check'){
     const n=job.tasks.length, done=(f.tasks||[]).length;
     const pass = !res.crash && res.score>=70 && done/n>=0.8 && f.landing!=='hard';
@@ -7286,8 +7288,8 @@ const AFTER_RESULT = [
   /* cabin requests, and a fair deal when you divert for fuel or weather */
   function cabinAndDiversion(st, job, f, res){ if(job.practice) return; const o=st.last&&st.last.out; if(!o) return; const rec=S.sim&&S.sim.recorder;
     if(job.ask && !res.crash){ const met=askMet(job, rec); if(met===true){ txn(st, job.ask.amt, 'Tips & bonuses', 'Cabin request'); o.pay+=job.ask.amt; o.notes.push(`Cabin request done: +${money(job.ask.amt)}. The passengers noticed.`); } else if(met===false) o.notes.push(`Cabin request not done this time. No harm done.`); }
-    const landed=f.landedAt||job.to; if(!res.crash && !job.local && !job.scen && landed!==job.to && AP[landed]){ const w=(S.sim&&S.sim.ext&&S.sim.ext.weather)||null; const lowFuel = res.fuelMin!=null && res.fuelMin < plan(job).reserveMin*1.2; const badWx = w && (w.visSm<3 || w.windKt>AC[job.ac].xw+5 || w.inCloud) || job.wx.ifr;
-      if(lowFuel || badWx){ const extra=Math.round(job.pay*0.35/10)*10; txn(st, extra, 'Flight pay', 'Diversion allowance'); o.pay+=extra; o.notes.push(`Good call diverting to ${landed} (${lowFuel?'fuel':'weather'}). The client pays three quarters of the fare.`); st.reputation=clamp(st.reputation+1,0,100); } } },
+    const landed=f.landedAt||job.to; if(!res.crash && !job.local && !job.scen && job.kind!=='story' && landed!==job.to && AP[landed]){ const w=(S.sim&&S.sim.ext&&S.sim.ext.weather)||null; const lowFuel = res.fuelMin!=null && res.fuelMin < plan(job).reserveMin*1.2; const badWx = w && (w.visSm<3 || w.windKt>AC[job.ac].xw+5 || w.inCloud) || job.wx.ifr;
+      if(lowFuel || badWx){ const extra=Math.round(job.pay*0.35/10)*10; txn(st, extra, 'Flight pay', 'Diversion allowance'); o.pay+=extra; o.notes.push(`Good call diverting to ${landed} (${lowFuel?'fuel':'weather'}). ${job.network?'The buyers pay three quarters of your cut.':'The client pays three quarters of the fare.'}`); st.reputation=clamp(st.reputation+1,0,100); } } },
   /* there are no duty hours: landing after midnight simply starts the next day */
   function rollDay(st){ st.duty=0; const o=st.last&&st.last.out; if(o) o.notes=o.notes.filter(n=>!/past midnight/i.test(n)); if(st.clock>=1440){ rest(st); if(o) o.notes.push('A new day starts with fresh jobs on the board.'); } },
   /* one-off special flights are marked done and get their own outcome text */
@@ -7312,12 +7314,12 @@ const AFTER_RESULT = [
     if(job.network){ crBump(c,'heat',c.ng?18:12); crBump(c,'power',1); }   // (a network run is also a 'gen' job, so the −2 above already ran: net +5)
     const _lt=f.landedAt||job.to; const _intl=!(AP[job.from]&&AP[_lt]) || ZONE(AP[job.from].c)!==ZONE(AP[_lt].c);
     if((job.network || (job.kind==='story' && typeof CRIME_IDS!=='undefined' && CRIME_IDS.has(job.story))) && o && _intl){
-      if(c.heat>=90){ const law=Math.max(50000, Math.round(st.cash*0.12/1000)*1000); txn(st,-law,'Payoffs',`Lawyers, ${job.to}`); crBump(c,'power',-10); c.heat=50; o.notes.push(`BUSTED at ${job.to}. Customs found the hidden compartment. The network's lawyers got you out for ${money(law)}. Power −10, Heat down to 50.`); try{ setTimeout(()=>takeover({kind:'orders',kicker:'Busted',title:`Customs at ${placeName(job.to)}`,text:`They found the hidden compartment. The network's lawyers got you out, for ${money(law)}.`,ms:9000}),600); }catch(_){} }
+      if(c.heat>=90){ const law=Math.max(50000, Math.round(st.cash*0.12/1000)*1000); txn(st,-law,'Payoffs',`Lawyers, ${_lt}`); crBump(c,'power',-10); c.heat=50; o.notes.push(`BUSTED at ${_lt}. Customs found the hidden compartment. The network's lawyers got you out for ${money(law)}. Power −10, Heat down to 50.`); try{ setTimeout(()=>takeover({kind:'orders',kicker:'Busted',title:`Customs at ${placeName(job.to)}`,text:`They found the hidden compartment. The network's lawyers got you out, for ${money(law)}.`,ms:9000}),600); }catch(_){} }
       else if((job.network && typeof invNow==='function' && invNow(st) && invNow(st).ap===(f.landedAt||job.to)) || (c.heat>=customsFloor(c)+nightEdge(job) && Math.random() < Math.min(0.75, Math.max(0.15, (c.heat-(customsFloor(c)+nightEdge(job)-10))/45)))){   /* an airport under investigation always searches */ if(res.grade==='A' || (res.grade==='B' && c.heat<75)){ o.notes.push(`Customs came out to the plane, but a clean landing and calm answers got you waved through. Heat −5.`); crBump(c,'heat',-5); }
-        else { const cost=Math.max(Math.round(c.heat*60/10)*10, Math.round(st.cash*0.03/100)*100); txn(st,-cost,'Payoffs',`Customs at ${job.to}`); crBump(c,'heat',-15);
+        else { const cost=Math.max(Math.round(c.heat*60/10)*10, Math.round(st.cash*0.03/100)*100); txn(st,-cost,'Payoffs',`Customs at ${_lt}`); crBump(c,'heat',-15);
           // a searched network run loses its load: the run's pay goes back to the network
-          o.notes.push(`Customs searched the plane at ${job.to}. ${job.network?`Your people kept your name off the report for ${money(cost)}.`:`Your people made it go away for ${money(cost)}.`} Heat −15. (${c.heat+15>=75?'Above 75 Heat, only an A landing gets you waved through.':'A cleaner landing gets you waved through.'})`);
-          if(job.network && o.pay>0){ o.notes=o.notes.filter(n=>!/ docked your pay for a rough flight/.test(n)); txn(st,-o.pay,'Network',`Load seized at ${job.to}`); o.notes.push(`They found the load. It's gone, and so is the ${money(o.pay)} for this run.`); o.pay=0; } } } } },
+          o.notes.push(`Customs searched the plane at ${_lt}. ${job.network?`Your people kept your name off the report for ${money(cost)}.`:`Your people made it go away for ${money(cost)}.`} Heat −15. (${c.heat+15>=75?'Above 75 Heat, only an A landing gets you waved through.':'A cleaner landing gets you waved through.'})`);
+          if(job.network && o.pay>0){ o.notes=o.notes.filter(n=>!/ docked your pay for a rough flight/.test(n)); txn(st,-o.pay,'Network',`Load seized at ${_lt}`); o.notes.push(`They found the load. It's gone, and so is the ${money(o.pay)} for this run.`); o.pay=0; } } } } },
   /* the outcome text follows the choices you made earlier */
   function storyOutcomeText(st, job, f, res){ if(job.kind==='story' && CRIME_IDS.has(job.story) && !res.crash){ const o=st.last&&st.last.out; const m=CRIME.find(x=>x.id===job.story); const mm=dynM(st,m); const outs=job.out||mm.out;
     const tone=toneOf(res); if(o && outs && outs[tone]) o.story=outs[tone]; } },
@@ -7333,7 +7335,7 @@ const AFTER_RESULT = [
     if(T && T.xpdrSeen && T.dark>T.air*0.5){ crBump(crime(st),'heat',-3); o.notes.push('You flew most of it with the transponder in standby. Heat −3.'); }
     if(job.hot){ crBump(crime(st),'heat',3); } },
   /* a search or a bust makes the airport hot for a few days */
-  function hotAirport(st, job){ const o=st.last&&st.last.out; if(o && o.notes.some(n=>/^Customs searched|^BUSTED/.test(n))){ const c=crime(st); c.hot=c.hot||{}; c.hot[job.to]=st.day; o.notes.push(`${job.to} is a hot airport for the next few days: more pay, more Heat.`); } },
+  function hotAirport(st, job){ const o=st.last&&st.last.out; if(o && o.notes.some(n=>/^Customs searched|^BUSTED/.test(n))){ const c=crime(st); c.hot=c.hot||{}; const at=(st.last&&st.last.f&&st.last.f.landedAt)||job.to; c.hot[at]=st.day; o.notes.push(`${at} is a hot airport for the next few days: more pay, more Heat.`); } },
   /* network money is dirty: it has to be laundered before you can spend it */
   function dirtyCash(st, job, f, res, was){ if(job.network && !res.crash){ const gained=st.cash-was.cash; if(gained>0){ const c=crime(st); c.dirty=(c.dirty||0)+gained; st.cash-=gained; try{ move(st,-gained,'Dirty cash','Network pay, held as dirty cash'); }catch(_){} const o=st.last&&st.last.out; if(o) o.notes.unshift(`${money(gained)} is dirty cash. Launder it before you can spend it.`); save(); } } },
   /* crew perks: the loaders take 2 Heat off a network run; Dez halves a payoff */
@@ -11084,7 +11086,7 @@ const TW_TONE={mari:1.25,dez:0.85,tico:1.5,castillo:0.7,medina:0.75,reyes:1.1,vi
 
 /* ---- 10. the next chapter, teased ---- */
 AFTER_RESULT.push(function teaser(st, job, f, res){ if(job.kind!=='story' || res.crash) return; const MC=mainChapters(); if(!MC.some(m=>m.id===job.story)) return; const nx=MC.find(m=>!st.story.done[m.id]); const o=st.last&&st.last.out; if(!nx||!o) return;
-  const nac=(()=>{ try{ const L=storyAircraft(st,nx); if(L&&L.length) return L[0]; }catch(_){} return nx.ac&&nx.ac[0]; })(); o.notes.push(`Next chapter: “${nx.title}”${nac&&AC[nac]?`, in the ${AC[nac].n}`:''}.`); });
+  const nac=(()=>{ try{ const L=storyAircraft(st,nx); if(L&&L.length) return L[0]; }catch(_){} return nx.ac&&nx.ac[0]; })(); o.notes.push(`${nx.id===job.story?'Try it again':'Next chapter'}: “${nx.title}”${nac&&AC[nac]?`, in the ${AC[nac].n}`:''}.`); });
 
 /* ---- 11. easy-read font ---- */
 AFTER_RENDER.push(function easyRead(){ const u=(S.st&&S.st.ui)||{}; document.documentElement.classList.toggle('easyread', !!u.easy); const sec=document.querySelector('.ui3-set'); if(sec && !sec.querySelector('[data-act="ui-easy"]')) sec.insertAdjacentHTML('beforeend', `<label class="row" style="gap:8px;margin-top:6px"><input type="checkbox" data-act="ui-easy" ${u.easy?'checked':''}> Easy-read font (plainer letters, wider spacing)</label><p style="margin-top:10px"><button class="btn sm ghost" data-act="help">Glossary and keys</button></p>`); });

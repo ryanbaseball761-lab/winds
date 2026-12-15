@@ -105,8 +105,8 @@ function settleFlight(st, job, f, res){
   if(!res.crash && st.owned && st.owned[job.ac] && job.kind!=='check' && !job.company){ factor*=1.2; out.notes.push(`Your own ${AC[job.ac].n}: no rental cut, 20% more pay.`); }   /* personal aircraft (Money page) */
   if(res.crash){ factor=0; out.ok=false; }
   else if(landedAt!==job.to && !job.local && !divertedOk && job.kind==='story'){ factor=0; }   /* a chapter flown to the wrong field stays open and pays when you fly it properly (see storyWrongField) */
-  else if(landedAt!==job.to && !job.local && !divertedOk){ factor*=0.4; out.notes.push(`You landed at ${landedAt} instead of ${job.to}, so the client pays only part of the fare.`); }
-  else if(landedAt!==job.to && !job.local){ out.notes.push(`Diverting was the right call. The client pays in full, and Coral Wing arranges onward transport.`); st.stats.diverts++; }
+  else if(landedAt!==job.to && !job.local && !divertedOk){ factor*=0.4; out.notes.push(job.network ? `You landed at ${landedAt} instead of ${job.to}. The buyers had to come and get it, so you get only part of your cut.` : `You landed at ${landedAt} instead of ${job.to}, so the client pays only part of the fare.`); }
+  else if(landedAt!==job.to && !job.local){ out.notes.push(job.network ? `Diverting was the right call. The buyers collect it there, and you keep your full cut.` : `Diverting was the right call. The client pays in full, and ${typeof carrierFor==='function'&&carrierFor(st,job)&&!/Unlisted/.test(carrierFor(st,job))?carrierFor(st,job):'Coral Wing'} arranges onward transport.`); st.stats.diverts++; }
   if(job.kind==='check'){
     const n=job.tasks.length, done=(f.tasks||[]).length;
     const pass = !res.crash && res.score>=70 && done/n>=0.8 && f.landing!=='hard';
@@ -170,8 +170,8 @@ const AFTER_RESULT = [
   /* cabin requests, and a fair deal when you divert for fuel or weather */
   function cabinAndDiversion(st, job, f, res){ if(job.practice) return; const o=st.last&&st.last.out; if(!o) return; const rec=S.sim&&S.sim.recorder;
     if(job.ask && !res.crash){ const met=askMet(job, rec); if(met===true){ txn(st, job.ask.amt, 'Tips & bonuses', 'Cabin request'); o.pay+=job.ask.amt; o.notes.push(`Cabin request done: +${money(job.ask.amt)}. The passengers noticed.`); } else if(met===false) o.notes.push(`Cabin request not done this time. No harm done.`); }
-    const landed=f.landedAt||job.to; if(!res.crash && !job.local && !job.scen && landed!==job.to && AP[landed]){ const w=(S.sim&&S.sim.ext&&S.sim.ext.weather)||null; const lowFuel = res.fuelMin!=null && res.fuelMin < plan(job).reserveMin*1.2; const badWx = w && (w.visSm<3 || w.windKt>AC[job.ac].xw+5 || w.inCloud) || job.wx.ifr;
-      if(lowFuel || badWx){ const extra=Math.round(job.pay*0.35/10)*10; txn(st, extra, 'Flight pay', 'Diversion allowance'); o.pay+=extra; o.notes.push(`Good call diverting to ${landed} (${lowFuel?'fuel':'weather'}). The client pays three quarters of the fare.`); st.reputation=clamp(st.reputation+1,0,100); } } },
+    const landed=f.landedAt||job.to; if(!res.crash && !job.local && !job.scen && job.kind!=='story' && landed!==job.to && AP[landed]){ const w=(S.sim&&S.sim.ext&&S.sim.ext.weather)||null; const lowFuel = res.fuelMin!=null && res.fuelMin < plan(job).reserveMin*1.2; const badWx = w && (w.visSm<3 || w.windKt>AC[job.ac].xw+5 || w.inCloud) || job.wx.ifr;
+      if(lowFuel || badWx){ const extra=Math.round(job.pay*0.35/10)*10; txn(st, extra, 'Flight pay', 'Diversion allowance'); o.pay+=extra; o.notes.push(`Good call diverting to ${landed} (${lowFuel?'fuel':'weather'}). ${job.network?'The buyers pay three quarters of your cut.':'The client pays three quarters of the fare.'}`); st.reputation=clamp(st.reputation+1,0,100); } } },
   /* there are no duty hours: landing after midnight simply starts the next day */
   function rollDay(st){ st.duty=0; const o=st.last&&st.last.out; if(o) o.notes=o.notes.filter(n=>!/past midnight/i.test(n)); if(st.clock>=1440){ rest(st); if(o) o.notes.push('A new day starts with fresh jobs on the board.'); } },
   /* one-off special flights are marked done and get their own outcome text */

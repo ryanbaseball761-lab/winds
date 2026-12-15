@@ -60,7 +60,7 @@ const TW_TONE={mari:1.25,dez:0.85,tico:1.5,castillo:0.7,medina:0.75,reyes:1.1,vi
 
 /* ---- 10. the next chapter, teased ---- */
 AFTER_RESULT.push(function teaser(st, job, f, res){ if(job.kind!=='story' || res.crash) return; const MC=mainChapters(); if(!MC.some(m=>m.id===job.story)) return; const nx=MC.find(m=>!st.story.done[m.id]); const o=st.last&&st.last.out; if(!nx||!o) return;
-  const nac=(()=>{ try{ const L=storyAircraft(st,nx); if(L&&L.length) return L[0]; }catch(_){} return nx.ac&&nx.ac[0]; })(); o.notes.push(`Next chapter: “${nx.title}”${nac&&AC[nac]?`, in the ${AC[nac].n}`:''}.`); });
+  const nac=(()=>{ try{ const L=storyAircraft(st,nx); if(L&&L.length) return L[0]; }catch(_){} return nx.ac&&nx.ac[0]; })(); o.notes.push(`${nx.id===job.story?'Try it again':'Next chapter'}: “${nx.title}”${nac&&AC[nac]?`, in the ${AC[nac].n}`:''}.`); });
 
 /* ---- 11. easy-read font ---- */
 AFTER_RENDER.push(function easyRead(){ const u=(S.st&&S.st.ui)||{}; document.documentElement.classList.toggle('easyread', !!u.easy); const sec=document.querySelector('.ui3-set'); if(sec && !sec.querySelector('[data-act="ui-easy"]')) sec.insertAdjacentHTML('beforeend', `<label class="row" style="gap:8px;margin-top:6px"><input type="checkbox" data-act="ui-easy" ${u.easy?'checked':''}> Easy-read font (plainer letters, wider spacing)</label><p style="margin-top:10px"><button class="btn sm ghost" data-act="help">Glossary and keys</button></p>`); });
