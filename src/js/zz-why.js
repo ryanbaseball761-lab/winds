@@ -510,3 +510,14 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function coastOnly(st,
            'Great flight and great views. A little bumpy, but that\'s the islands.':'Great flight, and the island lights were beautiful. A little bumpy, but that\'s the islands.',
            'Very good. Would have loved a bit more commentary on the sights.':'Very good. Quiet and smooth all the way through the dark.'};
   if(N[r.text]) r.text=N[r.text]; } }catch(_){} return r; }; })();
+/* northern weather follows the season and the city: Madrid in July is hot and clear, O'Hare in January is below
+   freezing (and the shower is snow), and a July day at JFK isn't "gray and cool" */
+(function(){ const CL={KTEB:[[-3,5],[10,19],[25,31]],KJFK:[[-3,5],[10,19],[24,30]],KORD:[[-9,1],[8,18],[24,30]],KATL:[[3,12],[14,23],[27,33]],EGKK:[[2,9],[8,16],[17,24]],LFPG:[[1,8],[8,17],[19,27]],EHAM:[[1,7],[7,15],[17,23]],LEMD:[[2,11],[11,21],[29,36]]};
+  const base=genWx; genWx=function(st, code, force, depMin){ const w=base.apply(this, arguments); try{ const c=CL[code]; if(!c || !(AP[code]&&AP[code].r==='LONG')) return w; const mo=(st&&st.day)?monthOf(st.day):0;
+    const season = (mo>=5&&mo<=7) ? 2 : (mo>=3&&mo<=9) ? 1 : 0; const [lo,hi]=c[season];
+    if(w.key==='temperate'){ w.t=ri(lo,hi); w.td=w.t-ri(season===2?6:2, season===2?12:5);
+      if(season===2){ Object.assign(w,{n:'Warm summer day', cat:'VFR', vis:10, wx:'', cl:[['SCT',4500]], desc:'Northern summer: warm, hazy and a few fair-weather clouds. Still nothing like the trades.'}); }
+      else if(season===0 && w.t<=1){ Object.assign(w,{n:'Gray and cold', wx:'-SN', desc:'Northern winter: cold air, a low gray deck and light snow. Nothing like the islands.'}); }
+      else if(season===0){ w.n='Gray and cold'; w.desc='Northern winter: cold air, a low gray deck and the odd shower. Nothing like the islands.'; } }
+    else if(w.ifr){ w.t=ri(lo, Math.max(lo, hi-4)); w.td=w.t-ri(1,3); if(w.t<=1){ w.wx='SN'; w.n='Snow coming through'; w.desc='Low cloud, steady snow and a gusty crosswind. Instrument conditions, northern style.'; } }
+  }catch(_){} return w; }; })();
