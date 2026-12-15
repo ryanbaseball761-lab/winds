@@ -38,7 +38,7 @@ ARCH.push(
  {id:'proposal',label:`Proposal flight`,kind:'pax',w:2,cls:['ga','hp','turbo'],need:'PPL',pax:[2,2],cargo:[20,40],local:true,
   story:c=>{const a=P_(NAMES.first); return{title:`A ring at 2,000 feet over ${c.from.isl}`,client:`${a} ${P_(NAMES.last)}`,paras:[`${a} has a ring in a pocket and a plan: a scenic flight over ${c.from.isl}, then the question over the prettiest bay you can find. Their partner thinks it's just a sightseeing trip.`,`Smooth air, gentle turns, and a nice bank over the water at the right moment. ${a} will give you a thumbs-up. Don't miss it.`]}}},
  {id:'doctor',label:`Visiting specialist`,kind:'pax',w:3,cls:['ga','hp','turbo','twin'],need:'COMM',pax:[1,2],cargo:[40,120],
-  story:c=>({title:`Eye surgeon to ${c.to.isl}`,client:`Dr. ${P_(NAMES.first)} ${P_(NAMES.last)}`,paras:[`Once a month a visiting eye surgeon flies to ${c.to.isl} and sees forty patients in a day. The waiting room fills at 7 a.m.`,`Every minute late is a patient who goes home without an appointment. The doctor sleeps the whole flight and wakes up exactly when the wheels touch.`]})}
+  story:c=>({title:`Eye surgeon to ${c.to.isl}`,client:`Dr. ${P_(NAMES.first)} ${P_(NAMES.last)}`,paras:[`Once a month a visiting eye surgeon flies to ${c.to.isl} and sees forty patients in a day. The waiting room is full before the clinic opens.`,`Every minute late is a patient who goes home without an appointment. The doctor sleeps the whole flight and wakes up exactly when the wheels touch.`]})}
 );
 
 /* ---- job board: sort and filter ---- */
