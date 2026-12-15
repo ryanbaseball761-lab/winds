@@ -278,3 +278,4 @@ WHATS_NEW.unshift(['0.99.129','If you ride as a passenger into a region your lic
 WHATS_NEW.unshift(['0.99.130','Place names read naturally in the journal, alerts and orders (no more "Puerto Rico (San Juan)"), and a customs bust after a diversion names the airport you actually landed at.']);
 WHATS_NEW.unshift(['0.99.131','New Game+ Heat builds 50% faster as promised (it was being counted twice), and "You\'re at…" messages use place names.']);
 WHATS_NEW.unshift(['0.99.132','When the feds are watching (Heat 80+), the result page no longer offers to fly the next chapter right under the warning that chapters are on hold.']);
+WHATS_NEW.unshift(['0.99.133','Castillo\'s deadlines restart properly once a blocked chapter opens up again, instead of giving you a single day.']);

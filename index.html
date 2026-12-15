@@ -3737,7 +3737,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.132';
+const TW_VERSION = '0.99.133';
 
 /* ---------- live map ---------- */
 
@@ -7072,6 +7072,7 @@ WHATS_NEW.unshift(['0.99.129','If you ride as a passenger into a region your lic
 WHATS_NEW.unshift(['0.99.130','Place names read naturally in the journal, alerts and orders (no more "Puerto Rico (San Juan)"), and a customs bust after a diversion names the airport you actually landed at.']);
 WHATS_NEW.unshift(['0.99.131','New Game+ Heat builds 50% faster as promised (it was being counted twice), and "You\'re at…" messages use place names.']);
 WHATS_NEW.unshift(['0.99.132','When the feds are watching (Heat 80+), the result page no longer offers to fly the next chapter right under the warning that chapters are on hold.']);
+WHATS_NEW.unshift(['0.99.133','Castillo\'s deadlines restart properly once a blocked chapter opens up again, instead of giving you a single day.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -10330,7 +10331,7 @@ const CASTILLO_JOBS=new Set(['CR5','CR6','CR7','CR8','CR10','CR11','CR15','CRB']
 function chDue(st, m){ const c=crime(st); if(!c.on || !st.story.done.CR4 || !CRIME_IDS.has(m.id) || st.story.done[m.id] || !CASTILLO_JOBS.has(m.id) || st.story.done.CRB) return null;
   c.due=c.due||{}; if(c.due[m.id]==null){ const k=chapterStatus(st,m).k; if(k!=='ready' && k!=='travel') return null; c.due[m.id]=st.day+(diff()==='casual'?5:diff()==='expert'?2:3); save(); } return c.due[m.id]; }   /* the clock starts only once you can actually fly it */
 DAY_HOOKS.push(function lateChapters(st){ const c=crime(st); if(!c.on || !c.due) return; c.late=c.late||{};
-  for(const id in c.due){ if(!st.story.done[id] && !c.late[id] && st.day>c.due[id]){ { const mm=CRIME.find(x=>x.id===id); let k='ready'; try{ k=mm?chapterStatus(st,mm).k:'ready'; }catch(_){} if((k!=='ready' && k!=='travel') || (typeof fedsWatching==='function' && fedsWatching(st))){ c.due[id]=st.day; continue; } }   /* not late for a chapter you can't fly yet (Heat lock, a rating) */ c.late[id]=1; crBump(c,'power',-4); const m=CRIME.find(x=>x.id===id);
+  for(const id in c.due){ if(!st.story.done[id] && !c.late[id] && st.day>c.due[id]){ { const mm=CRIME.find(x=>x.id===id); let k='ready'; try{ k=mm?chapterStatus(st,mm).k:'ready'; }catch(_){} if((k!=='ready' && k!=='travel') || (typeof fedsWatching==='function' && fedsWatching(st))){ c.due[id]=st.day+(diff()==='casual'?5:diff()==='expert'?2:3); continue; } }   /* a fresh window once you can fly it again, not just one day */   /* not late for a chapter you can't fly yet (Heat lock, a rating) */ c.late[id]=1; crBump(c,'power',-4); const m=CRIME.find(x=>x.id===id);
     phonePush({from:'castillo', text:`I asked for "${m?m.title:'it'}" by day ${c.due[id]}. I don't like asking twice.`}); } } });
 AFTER_RENDER.push(function dueChip(){ if(S.view!=='story' || !S.st || (S.storyTab && S.storyTab!=='chapter')) return; const main=document.querySelector('main'); if(!main || main.querySelector('.ch-due')) return;
   const MC=mainChapters(); const next=MC.find(m=>!S.st.story.done[m.id]); if(!next) return; if(typeof fedsWatching==='function' && crime(S.st).on && fedsWatching(S.st)) return; const due=chDue(S.st,next); if(due==null) return;
