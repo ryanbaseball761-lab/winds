@@ -3452,7 +3452,7 @@ document.addEventListener('click', e=>{
 const URG_ACCEPT_MIN = 5;   // minutes to say yes
 const URG_TAKEOFF_MIN = 15; // minutes from yes to wheels up
 const URG_REASONS = [
-  {arch:'medical', t:`Medical: blood units needed at {to}`, d:`The hospital at {to} is down to its last units. Wheels up in 15 minutes and Coral Wing pays double.`},
+  {arch:'medical', t:`Medical: blood units needed at {to}`, d:`The hospital at {to} is down to its last units. Wheels up in 15 minutes and the hospital pays double.`},
   {arch:'aog', t:`AOG: airliner stuck at {to}`, d:`An airliner with 180 passengers is stuck at {to} waiting for a part. The airline pays double if you're airborne in 15 minutes.`},
   {arch:'missed_ship', t:`Cruise passengers stranded`, d:`Two passengers missed their ship. It sails from {to} soon. Double pay if you're off the ground in 15 minutes.`},
   {arch:'vip_ceo', t:`Executive needs {to} now`, d:`A CEO's meeting moved up. They'll pay double for a pilot who's rolling in 15 minutes.`},
@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.175';
+const TW_VERSION = '0.99.176';
 
 /* ---------- live map ---------- */
 
@@ -4188,7 +4188,7 @@ const CUP = [
   {id:'maho', ap:'TNCM', n:`Maho Beach`, rw:'10', ac:'Cessna 172 or anything bigger', blurb:`Over the beach, over the fence, onto runway 10 while the crowd films you.`, setup:`MSFS: Sint Maarten (TNCM), start on a 3–5 nm final to runway 10.`, par:[90,160,260]},
   {id:'sbh', ap:'TFFJ', n:`St. Barth dive`, rw:'10', ac:'Cessna 172, Twin Otter or Porter', blurb:`Over the Col de la Tourmente, a steep dive, and a full stop before the beach.`, setup:`MSFS: St. Barthélemy (TFFJ), approach to runway 10 over the ridge.`, par:[110,180,280]},
   {id:'saba', ap:'TNCS', n:`Saba: the shortest`, rw:'12', ac:'Twin Otter, Porter or a backcountry Cub', blurb:`1,312 feet of runway with cliffs at both ends.`, setup:`MSFS: Saba (TNCS), short final to runway 12.`, par:[120,200,300]},
-  {id:'axa', ap:'TQPF', n:`Anguilla crosswind`, rw:'10', ac:'Any light aircraft', blurb:`Set 15 knots of wind from the north and keep it on the centerline.`, setup:`MSFS: Anguilla (TQPF), runway 10, weather: wind 010° at 15 kt.`, par:[100,170,260]},
+  {id:'axa', ap:'TQPF', n:`Anguilla crosswind`, rw:'11', ac:'Any light aircraft', blurb:`Set 15 knots of wind from the north and keep it on the centerline.`, setup:`MSFS: Anguilla (TQPF), runway 11 (some scenery still labels it 10), weather: wind 010° at 15 kt.`, par:[100,170,260]},
   {id:'bequia', ap:'TVSB', n:`Bequia over the water`, rw:'12', ac:'Any light aircraft', blurb:`The runway starts at the sea wall. Don't land short.`, setup:`MSFS: Bequia (TVSB), final to runway 12.`, par:[100,170,260]},
   {id:'teb', ap:'TNCM', n:`Jet into Juliana`, rw:'10', ac:'Vision Jet or Citation CJ4', blurb:`Bring a jet in over Maho without floating halfway down the runway.`, setup:`MSFS: Sint Maarten (TNCM) in the Vision Jet or CJ4, 5 nm final to runway 10.`, par:[120,200,320]}
 ];
@@ -7125,6 +7125,7 @@ WHATS_NEW.unshift(['0.99.172','Coastal errands (film scouts, proposals over the 
 WHATS_NEW.unshift(['0.99.173','Clinic emergencies, "only radio station" repairs and the small-island mail run only go to places that actually fit them.']);
 WHATS_NEW.unshift(['0.99.174','The visiting eye surgeon only flies to smaller islands, and relief briefs no longer mention a ferry dock where there isn\'t one.']);
 WHATS_NEW.unshift(['0.99.175','Urgent dispatch calls follow the same place rules as the job board (no airliner stuck at Saba).']);
+WHATS_NEW.unshift(['0.99.176','The Anguilla Butter Cup uses runway 11, like the rest of the game, and the urgent blood-units call is paid by the hospital.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:

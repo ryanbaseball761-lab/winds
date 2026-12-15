@@ -2,7 +2,7 @@
 const URG_ACCEPT_MIN = 5;   // minutes to say yes
 const URG_TAKEOFF_MIN = 15; // minutes from yes to wheels up
 const URG_REASONS = [
-  {arch:'medical', t:`Medical: blood units needed at {to}`, d:`The hospital at {to} is down to its last units. Wheels up in 15 minutes and Coral Wing pays double.`},
+  {arch:'medical', t:`Medical: blood units needed at {to}`, d:`The hospital at {to} is down to its last units. Wheels up in 15 minutes and the hospital pays double.`},
   {arch:'aog', t:`AOG: airliner stuck at {to}`, d:`An airliner with 180 passengers is stuck at {to} waiting for a part. The airline pays double if you're airborne in 15 minutes.`},
   {arch:'missed_ship', t:`Cruise passengers stranded`, d:`Two passengers missed their ship. It sails from {to} soon. Double pay if you're off the ground in 15 minutes.`},
   {arch:'vip_ceo', t:`Executive needs {to} now`, d:`A CEO's meeting moved up. They'll pay double for a pilot who's rolling in 15 minutes.`},

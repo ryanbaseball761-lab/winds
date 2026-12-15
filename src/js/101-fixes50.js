@@ -321,3 +321,4 @@ WHATS_NEW.unshift(['0.99.172','Coastal errands (film scouts, proposals over the 
 WHATS_NEW.unshift(['0.99.173','Clinic emergencies, "only radio station" repairs and the small-island mail run only go to places that actually fit them.']);
 WHATS_NEW.unshift(['0.99.174','The visiting eye surgeon only flies to smaller islands, and relief briefs no longer mention a ferry dock where there isn\'t one.']);
 WHATS_NEW.unshift(['0.99.175','Urgent dispatch calls follow the same place rules as the job board (no airliner stuck at Saba).']);
+WHATS_NEW.unshift(['0.99.176','The Anguilla Butter Cup uses runway 11, like the rest of the game, and the urgent blood-units call is paid by the hospital.']);
