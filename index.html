@@ -1978,9 +1978,9 @@ function nextCeleb(st){ st.celebs = st.celebs || {}; const met = CELEB_ORDER.fil
 
 const TWISTS = [
   {id:'tip', w:6, fx:(st,c)=>{ const amt=Math.round((c.job.pay*rnd(0.5,1.5))/10)*10+100; txn(st,amt,'Gifts & windfalls','Plot twist'); return {title:`An envelope on the seat`, text:`After everyone has gone, you find an envelope tucked into the seat pocket. Inside: ${money(amt)} in cash and a note: "For the smoothest flight of my life. Don't spend it on fuel."`, cash:amt}; }, ok:c=>c.good && c.job.pax},
-  {id:'forgot', w:4, fx:(st,c)=>{ addFollowup(st, { from:c.landed, to:c.job.from, ac:c.job.ac, pax:0, cargo:5, title:`The forgotten passport`, client:c.job.client||`Your passenger`, mult:1.6,
-      paras:[`Your passenger from the last flight is standing at immigration on ${placeName(c.landed)} with no passport. It's sitting in a hotel safe back on ${placeName(c.job.from)}, and the hotel has agreed to send it to the airport.`,`Fly back, collect one small envelope from a very apologetic hotel manager, and the passenger buys you dinner. Probably.`] });
-      return {title:`"Have you seen my passport?"`, text:`Twenty minutes after landing, your passenger runs back across the ramp, pale. Their passport is still in the hotel safe on ${placeName(c.job.from)}. They'll pay double if you can fetch it. Check the job board.`}; }, ok:c=>c.job.pax && !c.job.local && AP[c.job.from] && AP[c.landed] && ZONE(AP[c.job.from].c)!==ZONE(AP[c.landed].c)},
+  {id:'forgot', w:4, fx:(st,c)=>{ addFollowup(st, { from:c.landed, to:c.job.from, ac:c.job.ac, pax:1, cargo:20, title:`The forgotten passport`, client:c.job.client||`Your passenger`, mult:1.6,
+      paras:[`Your passenger from the last flight is stuck at immigration on ${placeName(c.landed)} with no passport. It's sitting in a hotel safe back on ${placeName(c.job.from)}, and without it they can't enter the country.`,`Immigration will release them to you if you fly them straight back. They'll get the passport out of the safe themselves and start the trip again tomorrow, a little wiser. They're paying for the trouble.`] });
+      return {title:`"Have you seen my passport?"`, text:`Twenty minutes after landing, your passenger is back on the ramp with an immigration officer. Their passport is still in the hotel safe on ${placeName(c.job.from)}, and they can't enter without it. They'll pay double if you fly them back. Check the job board.`}; }, ok:c=>c.job.pax && !c.job.local && AP[c.job.from] && AP[c.landed] && ZONE(AP[c.job.from].c)!==ZONE(AP[c.landed].c)},
   {id:'rebook', w:5, fx:(st,c)=>{ const dests=Object.keys(AP).filter(k=>k!==c.landed && !AP[k].water && allowedRegions(st).includes(AP[k].r) && apOk(st,k,c.job.ac) && distNm(AP[c.landed],AP[k])<AC[c.job.ac].range*0.6 && distNm(AP[c.landed],AP[k])>15); if(!dests.length) return null; const to=pick(dests);
       addFollowup(st, { from:c.landed, to, ac:c.job.ac, pax:c.job.pax||1, cargo:c.job.cargo||0, title:(n=>`${n} ${/&| and /.test(n)?'want':'wants'} you again`)((c.job.client||'Your client').split(/[,(]/)[0].trim()), client:c.job.client||`Your client`, mult:1.3,
         paras:[`Your last client loved the flight so much they cancelled the airline ticket for their next leg. Their assistant called dispatch: "Same pilot. Same airplane. Tomorrow, or today if possible."`,`Next stop: ${placeName(to)}. Repeat clients are how charter pilots stay in business.`] });
@@ -2023,12 +2023,19 @@ const REQUESTS = [
   {id:'song', n:`Requests from the back`, text:`Your passenger is a musician and wants to film a short video of the islands from the air for their new song.`, how:`Fly a smooth stretch with gentle turns so they can film. No steep banks.`}
 ];
 
+/* which passenger requests make sense on which flight: no birthday kid on a honeymoon, no whale-watching on an air ambulance */
+function reqFits(id, j){ const a=j.arch||'', n=j.pax||0;
+  if(['medevac_jet','checkout','record','doctor','airline','crewswap','rig','team'].includes(a)) return false;
+  const work=['vet','surveyor','turtle','chef','divers','radio','election','horses','priest','vip_ceo','film','sail','kite','band','cricket','dive'];
+  if(id==='birthday'||id==='cockpit') return n>=2 && !work.includes(a) && !['honeymoon','proposal'].includes(a);
+  if(id==='propose') return n>=2 && !work.includes(a) && !['honeymoon','proposal','wedding','school'].includes(a);
+  return true; }
 /* ---------- decorate jobs with mysteries, celebrities and requests ---------- */
 function surpriseDecorate(st, jobs){
   const out = [...materializeFollowups(st), ...jobs];
   for(const j of jobs){
     if(j.kind!=='gen' || j.airline || j.company) continue;
-    if(j.pax && Math.random()<0.2) j.request = pick(REQUESTS).id;
+    if(j.pax && Math.random()<0.2){ const ok=REQUESTS.filter(r=>reqFits(r.id, j)); if(ok.length) j.request = pick(ok).id; }
     if(j.pax && Math.random()<0.12 && !['vip_celeb','honeymoon','proposal','missed_ship','vet','radio','record','surveyor','vip_ceo','chef','priest','doctor','sail','kite','turtle','medevac_jet','rig','cricket','school','divers','band','checkout','lesson'].includes(j.arch)){ /* not when the passengers are named people from the booking (a honeymoon couple, the vet, the skipper) */ const c=nextCeleb(st); if(c) j.hiddenCeleb = c; }
     if(Math.random()<0.16){ j.mystery = true; j.pay = Math.round(j.pay*1.35/10)*10; }
   }
@@ -3738,7 +3745,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.148';
+const TW_VERSION = '0.99.149';
 
 /* ---------- live map ---------- */
 
@@ -7089,6 +7096,7 @@ WHATS_NEW.unshift(['0.99.145','Texts and twists that make sense: Mari\'s "first 
 WHATS_NEW.unshift(['0.99.146','The Fleet card lists the jet and airliner you actually flew, the story remembers them however long your logbook gets, and a crashed job no longer counts toward a regular\'s thank-you.']);
 WHATS_NEW.unshift(['0.99.147','The Gazette and your backstory lines name the aircraft you really flew, the "second chance" bonus stays off airline rotations, and Reyes names the right airport in her accident text.']);
 WHATS_NEW.unshift(['0.99.148','Only real passengers leave reviews now, and warnings and tips that Dez or Mari can\'t send any more come from someone who can, instead of never arriving.']);
+WHATS_NEW.unshift(['0.99.149','The forgotten-passport twist makes sense now (you fly the passenger back to get it), and after the story ends nobody signs as Caribe Cargo or sends network tips unless Caribe Cargo is still yours.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -10252,7 +10260,7 @@ AFTER_RESULT.push(function halconResult(st, job){ if(!job.rival) return; const a
 const HALCON_MSGS = [
   {id:'hal1', from:'unknown', fromName:'Halcón', need:['CRM'], not:['CRT'], crime:true, text:`Saw you at Kingston. Still flying like an old man. Next time, we race.`},
   {id:'hal2', from:'unknown', fromName:'Halcón', need:['CRT'], crime:true, gate:f=>!f.medinaBurned && halcon().w>halcon().l, text:`Medina fired me. Because of you, amigo. If you ever need a pilot who's fast, I'm free now.`},
-  {id:'hal3', from:'unknown', fromName:'Halcón', need:['CRT'], crime:true, gate:f=>!f.medinaBurned && halcon().w<=halcon().l, get text(){ const f=(typeof flagsOf==='function'&&S.st)?flagsOf(S.st):{}; return f.medinaAlly ? `Medina says we work together now. Fine. I'm still faster.` : `Medina gave me your routes. No hard feelings. Actually, a few.`; }},
+  {id:'hal3', from:'unknown', fromName:'Halcón', need:['CRT'], not:['CR17'], crime:true, gate:f=>!f.medinaBurned && halcon().w<=halcon().l, get text(){ const f=(typeof flagsOf==='function'&&S.st)?flagsOf(S.st):{}; return f.medinaAlly ? `Medina says we work together now. Fine. I'm still faster.` : `Medina gave me your routes. No hard feelings. Actually, a few.`; }},
   {id:'hal4', from:'unknown', fromName:'Halcón', need:['CRT'], crime:true, gate:f=>!!f.medinaBurned, text:`The DEA took every Medina route in one night. I'm out of work, amigo. If you ever need a fast pilot, I'm free now.`},
 ];
 HALCON_MSGS.forEach(m=>PHONE_POOL.push(m));
@@ -10564,14 +10572,14 @@ function unlocked(k){ const st=S.st; if(!st) return false; const c=crime(st), w=
 const UNLOCK_TEXT = {
   props: st=> (crime(st).on && crime(st).choice.CR4!=null && !ulDezOut(st)) ? {from:'dez', text:`dive shop on saba is for sale. nice little earner. good for washing money too, if u know what i mean. money page`} : ulMariOut(st) ? {from:'contact', fromName:ulOps(st), text:`The office next to the hangar is for rent, if you want a desk of your own. It's on the Money page.`} : {from:'mari', text:`The office next to ours is for rent. You've got the money now. Have a look on the Money page.`},
   insurance: st=> ulMariOut(st) ? {from:'contact', fromName:ulOps(st), text:`New aircraft on the books. Hull insurance is on the Money page, if you want it.`} : {from:'mari', text:`Your own airplane! Now please tell me you've got hull insurance. Money page. I'm not asking twice.`},
-  bribe: st=> ulDezOut(st) ? {from:'contact', fromName: crime(st).ending==='kingpin' ? 'Your people' : (st.story.done||{}).CRB ? 'The network' : 'Castillo\'s people', text:`Your Heat is getting high. Most customs officers have a price. Money page.`} : {from:'dez', text:`heat's getting up there rookie. i know a customs guy at most of these airports. money page. careful tho`},
+  bribe: st=> (crime(st).ending && crime(st).ending!=='kingpin') ? null : ulDezOut(st) ? {from:'contact', fromName: crime(st).ending==='kingpin' ? 'Your people' : (st.story.done||{}).CRB ? 'The network' : 'Castillo\'s people', text:`Your Heat is getting high. Most customs officers have a price. Money page.`} : {from:'dez', text:`heat's getting up there rookie. i know a customs guy at most of these airports. money page. careful tho`},
   loan: ()=>({from:'castillo', text:`If you ever need money quickly, ask me. I'm a reasonable lender. Mostly.`}),
   market: st=> ulMariOut(st) ? {from:'contact', fromName:ulOps(st), text:`Keep an eye on the board. Every week something happens somewhere, and somebody pays extra for it.`} : {from:'mari', text:`Keep an eye on the board. Every week something happens somewhere, and somebody pays extra for it.`},
 };
 /* who can send these: Dez is out while he's under arrest or gone, Mari once she's left */
 function ulDezOut(st){ const d=st.story.done||{}; return castGone(st,'dez') || (!!d.CR11 && !d.CR12); }
 function ulMariOut(st){ return castGone(st,'mari'); }
-function ulOps(st){ return (st.story.done||{}).CR15 ? 'Caribe Cargo ops' : 'Coral Wing ops'; }
+function ulOps(st){ const e=crime(st).ending; return ((st.story.done||{}).CR15 && (!e || e==='kingpin')) ? 'Caribe Cargo ops' : 'Coral Wing ops'; }
 function unlockCheck(){ const st=S.st; if(!st) return; const w=twW(); w.seenUnlock=w.seenUnlock||{};
   for(const k in UNLOCK_TEXT){ if(!w.seenUnlock[k] && unlocked(k)){ w.seenUnlock[k]=st.day; const m=UNLOCK_TEXT[k](st); if(m) phonePush(m); } } }
 DAY_HOOKS.push(unlockCheck);
@@ -12570,7 +12578,7 @@ briefDyn('CR17', (f,B)=> B.map(x=>{ const pilots=f.war||f.castilloPilots; if(f.l
    Only messages the story wrote for that moment come from them after that. */
 function castGone(st, who){ if(!st) return false; const d=(st.story&&st.story.done)||{}, f=flagsOf(st);
   if(who==='dez') return !!(d.CR12 && f.dezJail); if(who==='mari') return !!(d.CR13 && !f.mari && !f.mariBooks); if(who==='tico') return !!(d.CR11 && !f.ticoRan && !f.ticoHidden); return false; }
-(function(){ const base=phonePush; phonePush=function(m){ try{ if(m && !m._story && !m.pid && (castGone(S.st, m.from) || (m.from==='dez' && S.st.story && S.st.story.done.CR11 && !S.st.story.done.CR12))){ if(!m.generic) return; const d=(S.st.story&&S.st.story.done)||{}; m=Object.assign({}, m, {from:'contact', fromName: d.CR15 ? 'Caribe Cargo ops' : 'Coral Wing ops'}); return base.call(this, m); } }catch(_){} return base.apply(this, arguments); }; })();
+(function(){ const base=phonePush; phonePush=function(m){ try{ if(m && !m._story && !m.pid && (castGone(S.st, m.from) || (m.from==='dez' && S.st.story && S.st.story.done.CR11 && !S.st.story.done.CR12))){ if(!m.generic) return; const d=(S.st.story&&S.st.story.done)||{}; const e=crime(S.st).ending; m=Object.assign({}, m, {from:'contact', fromName: (d.CR15 && (!e || e==='kingpin')) ? 'Caribe Cargo ops' : 'Coral Wing ops'}); return base.call(this, m); } }catch(_){} return base.apply(this, arguments); }; })();
 /* the coach on the radio has to be someone who's actually around: not Dez the day he's arrested or once he's in prison,
    not Mari once she's left. In a story chapter they're on the radio unless they're really aboard. */
 const STORY_ABOARD={CW1:['dez'], CR13:['mari']};
@@ -13011,7 +13019,7 @@ storyText('CR14', f=> f.medinaDeal ? {from:'medina', text:`I paid you fifty thou
 storyText('CR5', f=> f.skim ? {from:'dez', fromName:'Dez', text:`The broker in Nevis brought up that light count again. He still hasn't told Castillo. Yet. Be careful, rookie.`} : null, 25000);
 
 /* ---------- 6. a dispatcher line before the flight, an arrival moment after ---------- */
-function dispatchLine(st, job){ const done=(st.story&&st.story.done)||{}; const f=flagsOf(st); const dezHere=(!done.CR11 && !done.CR12) || !!f.dezFree; const mariHere=!done.CR13 || f.mari || f.mariBooks; const pool=[mariHere&&'Mari', dezHere&&'Dez'].filter(Boolean); const k=job.load||'std'; const shady = job.network || k==='extra'; const who = shady ? (dezHere ? 'Dez' : done.CRB ? 'Your loader' : 'Castillo\'s man') : pool.length ? pool[hashStr(job.id)%pool.length] : (done.CR15 ? 'Caribe Ops' : 'Ops');
+function dispatchLine(st, job){ const done=(st.story&&st.story.done)||{}; const f=flagsOf(st); const dezHere=(!done.CR11 && !done.CR12) || !!f.dezFree; const mariHere=!done.CR13 || f.mari || f.mariBooks; const pool=[mariHere&&'Mari', dezHere&&'Dez'].filter(Boolean); const k=job.load||'std'; const shady = job.network || k==='extra'; const who = shady ? (dezHere ? 'Dez' : done.CRB ? 'Your loader' : 'Castillo\'s man') : pool.length ? pool[hashStr(job.id)%pool.length] : ((done.CR15 && (!crime(st).ending || crime(st).ending==='kingpin')) ? 'Caribe Ops' : 'Ops');
   const L={ fresh:'Fish are on ice. Ice doesn\'t last. Don\'t stop for coffee.', fragile:'That crate is glass. Land it like there\'s an egg under each wheel.', heavy:'She\'s heavy today. Use the whole runway and don\'t rush the rotation.', mail:'Birthday cards and electric bills. Somebody\'s waiting on every one.', premium:'Champagne\'s chilled. Smooth air and they\'ll love you.', scenic:'Take them the pretty way. Keep it smooth and keep the bank gentle.', extra:'That second bag wasn\'t on any list. Neither were you.', light:'Good. Nothing on board you didn\'t see.', std: job.network ? 'Lights off, mouth shut, on time.' : job.wx&&job.wx.ifr ? 'Weather\'s down. Brief the approach twice.' : (j=>{ const nt=j.dep!=null&&typeof isNight==='function'&&isNight(j.dep); const nw=S.st&&S.st.types&&!S.st.types[j.ac]; return nt ? 'Night flight. Lights on, fuel checked, and trust the instruments over your eyes.' : nw ? 'New type for you. Read the guide, then fly it by the numbers.' : j.urgent ? 'They\'re in a hurry. You aren\'t. Same checklist as always.' : 'Easy one. Fly it like the boss is watching.'; })(job) }[k];
   return L ? [who, L] : null; }
 AFTER_RENDER.push(function dispatcher(){ const st=S.st, a=st&&st.active; if(S.view!=='flight'||!a||a.started||S.showResult||!loadEligible(a.job)) return; const ls=document.querySelector('main .load-sheet'); if(!ls||ls.querySelector('.ls-disp')) return; const d=dispatchLine(st,a.job); if(!d) return;

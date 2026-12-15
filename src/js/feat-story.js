@@ -97,7 +97,7 @@ AFTER_RESULT.push(function halconResult(st, job){ if(!job.rival) return; const a
 const HALCON_MSGS = [
   {id:'hal1', from:'unknown', fromName:'Halcón', need:['CRM'], not:['CRT'], crime:true, text:`Saw you at Kingston. Still flying like an old man. Next time, we race.`},
   {id:'hal2', from:'unknown', fromName:'Halcón', need:['CRT'], crime:true, gate:f=>!f.medinaBurned && halcon().w>halcon().l, text:`Medina fired me. Because of you, amigo. If you ever need a pilot who's fast, I'm free now.`},
-  {id:'hal3', from:'unknown', fromName:'Halcón', need:['CRT'], crime:true, gate:f=>!f.medinaBurned && halcon().w<=halcon().l, get text(){ const f=(typeof flagsOf==='function'&&S.st)?flagsOf(S.st):{}; return f.medinaAlly ? `Medina says we work together now. Fine. I'm still faster.` : `Medina gave me your routes. No hard feelings. Actually, a few.`; }},
+  {id:'hal3', from:'unknown', fromName:'Halcón', need:['CRT'], not:['CR17'], crime:true, gate:f=>!f.medinaBurned && halcon().w<=halcon().l, get text(){ const f=(typeof flagsOf==='function'&&S.st)?flagsOf(S.st):{}; return f.medinaAlly ? `Medina says we work together now. Fine. I'm still faster.` : `Medina gave me your routes. No hard feelings. Actually, a few.`; }},
   {id:'hal4', from:'unknown', fromName:'Halcón', need:['CRT'], crime:true, gate:f=>!!f.medinaBurned, text:`The DEA took every Medina route in one night. I'm out of work, amigo. If you ever need a fast pilot, I'm free now.`},
 ];
 HALCON_MSGS.forEach(m=>PHONE_POOL.push(m));

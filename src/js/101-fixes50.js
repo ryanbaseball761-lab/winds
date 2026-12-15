@@ -294,3 +294,4 @@ WHATS_NEW.unshift(['0.99.145','Texts and twists that make sense: Mari\'s "first 
 WHATS_NEW.unshift(['0.99.146','The Fleet card lists the jet and airliner you actually flew, the story remembers them however long your logbook gets, and a crashed job no longer counts toward a regular\'s thank-you.']);
 WHATS_NEW.unshift(['0.99.147','The Gazette and your backstory lines name the aircraft you really flew, the "second chance" bonus stays off airline rotations, and Reyes names the right airport in her accident text.']);
 WHATS_NEW.unshift(['0.99.148','Only real passengers leave reviews now, and warnings and tips that Dez or Mari can\'t send any more come from someone who can, instead of never arriving.']);
+WHATS_NEW.unshift(['0.99.149','The forgotten-passport twist makes sense now (you fly the passenger back to get it), and after the story ends nobody signs as Caribe Cargo or sends network tips unless Caribe Cargo is still yours.']);

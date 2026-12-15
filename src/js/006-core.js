@@ -66,9 +66,9 @@ function nextCeleb(st){ st.celebs = st.celebs || {}; const met = CELEB_ORDER.fil
 
 const TWISTS = [
   {id:'tip', w:6, fx:(st,c)=>{ const amt=Math.round((c.job.pay*rnd(0.5,1.5))/10)*10+100; txn(st,amt,'Gifts & windfalls','Plot twist'); return {title:`An envelope on the seat`, text:`After everyone has gone, you find an envelope tucked into the seat pocket. Inside: ${money(amt)} in cash and a note: "For the smoothest flight of my life. Don't spend it on fuel."`, cash:amt}; }, ok:c=>c.good && c.job.pax},
-  {id:'forgot', w:4, fx:(st,c)=>{ addFollowup(st, { from:c.landed, to:c.job.from, ac:c.job.ac, pax:0, cargo:5, title:`The forgotten passport`, client:c.job.client||`Your passenger`, mult:1.6,
-      paras:[`Your passenger from the last flight is standing at immigration on ${placeName(c.landed)} with no passport. It's sitting in a hotel safe back on ${placeName(c.job.from)}, and the hotel has agreed to send it to the airport.`,`Fly back, collect one small envelope from a very apologetic hotel manager, and the passenger buys you dinner. Probably.`] });
-      return {title:`"Have you seen my passport?"`, text:`Twenty minutes after landing, your passenger runs back across the ramp, pale. Their passport is still in the hotel safe on ${placeName(c.job.from)}. They'll pay double if you can fetch it. Check the job board.`}; }, ok:c=>c.job.pax && !c.job.local && AP[c.job.from] && AP[c.landed] && ZONE(AP[c.job.from].c)!==ZONE(AP[c.landed].c)},
+  {id:'forgot', w:4, fx:(st,c)=>{ addFollowup(st, { from:c.landed, to:c.job.from, ac:c.job.ac, pax:1, cargo:20, title:`The forgotten passport`, client:c.job.client||`Your passenger`, mult:1.6,
+      paras:[`Your passenger from the last flight is stuck at immigration on ${placeName(c.landed)} with no passport. It's sitting in a hotel safe back on ${placeName(c.job.from)}, and without it they can't enter the country.`,`Immigration will release them to you if you fly them straight back. They'll get the passport out of the safe themselves and start the trip again tomorrow, a little wiser. They're paying for the trouble.`] });
+      return {title:`"Have you seen my passport?"`, text:`Twenty minutes after landing, your passenger is back on the ramp with an immigration officer. Their passport is still in the hotel safe on ${placeName(c.job.from)}, and they can't enter without it. They'll pay double if you fly them back. Check the job board.`}; }, ok:c=>c.job.pax && !c.job.local && AP[c.job.from] && AP[c.landed] && ZONE(AP[c.job.from].c)!==ZONE(AP[c.landed].c)},
   {id:'rebook', w:5, fx:(st,c)=>{ const dests=Object.keys(AP).filter(k=>k!==c.landed && !AP[k].water && allowedRegions(st).includes(AP[k].r) && apOk(st,k,c.job.ac) && distNm(AP[c.landed],AP[k])<AC[c.job.ac].range*0.6 && distNm(AP[c.landed],AP[k])>15); if(!dests.length) return null; const to=pick(dests);
       addFollowup(st, { from:c.landed, to, ac:c.job.ac, pax:c.job.pax||1, cargo:c.job.cargo||0, title:(n=>`${n} ${/&| and /.test(n)?'want':'wants'} you again`)((c.job.client||'Your client').split(/[,(]/)[0].trim()), client:c.job.client||`Your client`, mult:1.3,
         paras:[`Your last client loved the flight so much they cancelled the airline ticket for their next leg. Their assistant called dispatch: "Same pilot. Same airplane. Tomorrow, or today if possible."`,`Next stop: ${placeName(to)}. Repeat clients are how charter pilots stay in business.`] });
@@ -111,12 +111,19 @@ const REQUESTS = [
   {id:'song', n:`Requests from the back`, text:`Your passenger is a musician and wants to film a short video of the islands from the air for their new song.`, how:`Fly a smooth stretch with gentle turns so they can film. No steep banks.`}
 ];
 
+/* which passenger requests make sense on which flight: no birthday kid on a honeymoon, no whale-watching on an air ambulance */
+function reqFits(id, j){ const a=j.arch||'', n=j.pax||0;
+  if(['medevac_jet','checkout','record','doctor','airline','crewswap','rig','team'].includes(a)) return false;
+  const work=['vet','surveyor','turtle','chef','divers','radio','election','horses','priest','vip_ceo','film','sail','kite','band','cricket','dive'];
+  if(id==='birthday'||id==='cockpit') return n>=2 && !work.includes(a) && !['honeymoon','proposal'].includes(a);
+  if(id==='propose') return n>=2 && !work.includes(a) && !['honeymoon','proposal','wedding','school'].includes(a);
+  return true; }
 /* ---------- decorate jobs with mysteries, celebrities and requests ---------- */
 function surpriseDecorate(st, jobs){
   const out = [...materializeFollowups(st), ...jobs];
   for(const j of jobs){
     if(j.kind!=='gen' || j.airline || j.company) continue;
-    if(j.pax && Math.random()<0.2) j.request = pick(REQUESTS).id;
+    if(j.pax && Math.random()<0.2){ const ok=REQUESTS.filter(r=>reqFits(r.id, j)); if(ok.length) j.request = pick(ok).id; }
     if(j.pax && Math.random()<0.12 && !['vip_celeb','honeymoon','proposal','missed_ship','vet','radio','record','surveyor','vip_ceo','chef','priest','doctor','sail','kite','turtle','medevac_jet','rig','cricket','school','divers','band','checkout','lesson'].includes(j.arch)){ /* not when the passengers are named people from the booking (a honeymoon couple, the vet, the skipper) */ const c=nextCeleb(st); if(c) j.hiddenCeleb = c; }
     if(Math.random()<0.16){ j.mystery = true; j.pay = Math.round(j.pay*1.35/10)*10; }
   }
