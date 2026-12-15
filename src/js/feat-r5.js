@@ -37,7 +37,7 @@ AFTER_RESULT.push(function stormLanding(st, job, f, res){ if(!job.storm || res.c
 /* ---- 5. island reputation unlocks perks ---- */
 const ISL_PERKS=[[15,'Local favorite: work here pays more the better they know you (up to +10%)'],[30,'Friends on the ramp: customs here is easier on you']];
 function islPerks(isl){ const r=islRep(isl); return ISL_PERKS.filter(p=>r>=p[0]).map(p=>p[1]); }
-GEN_JOB_STEPS.push(function islPerkPay(st, L){ if(!L) return L; const isl=islOf(st.loc); if(islRep(isl)<15) return L; for(const j of L){ if(!j.network && j.kind!=='story' && !j.islPerk){ j.islPerk=1; j.pay=Math.round(j.pay*1.05/10)*10; } } return L; });
+GEN_JOB_STEPS.push(function islPerkPay(st, L){ if(!L) return L; const isl=islOf(st.loc); if(islRep(isl)<15) return L; const m=islRep(isl)>=30?1.10:1.05; for(const j of L){ if(!j.network && j.kind!=='story' && !j.islPerk){ j.islPerk=1; j.pay=Math.round(j.pay*m/10)*10; } } return L; });   /* "up to +10%", as the perk says: 5% once they know you, 10% once they're friends */
 (function(){ const o=customsOdds; customsOdds=function(st, ap){ const p=o(st,ap); return p>0 && islRep(islOf(ap))>=30 ? Math.max(0.1, p-0.1) : p; }; })();
 
 /* ---- 6. network runs come in different kinds ---- */

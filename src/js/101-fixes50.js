@@ -272,3 +272,4 @@ WHATS_NEW.unshift(['0.99.123','Vivienne\'s Starling flies her trips as booked (n
 WHATS_NEW.unshift(['0.99.124','The load sheet fits the job: no side freight on ferry flights, no fish beside rescued turtles, no champagne for offshore rig crews, no mail sack on the air ambulance.']);
 WHATS_NEW.unshift(['0.99.125','Copy buttons only say "copied" when the clipboard really took it; otherwise they show you the text.']);
 WHATS_NEW.unshift(['0.99.126','Expert recurrent checks work as the Pilot page says (jobs needing an overdue rating pay 10% less), and your airline certificate no longer asks for a pilot recurrent.']);
+WHATS_NEW.unshift(['0.99.127','A hard landing in your own plane reports one number, not two different ones; wear and tear only comes up when it\'s time for a repair.']);
