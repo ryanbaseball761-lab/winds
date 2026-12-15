@@ -274,3 +274,4 @@ WHATS_NEW.unshift(['0.99.125','Copy buttons only say "copied" when the clipboard
 WHATS_NEW.unshift(['0.99.126','Expert recurrent checks work as the Pilot page says (jobs needing an overdue rating pay 10% less), and your airline certificate no longer asks for a pilot recurrent.']);
 WHATS_NEW.unshift(['0.99.127','A hard landing in your own plane reports one number, not two different ones; wear and tear only comes up when it\'s time for a repair.']);
 WHATS_NEW.unshift(['0.99.128','Island perks pay up to 10% as promised, and a sign-off after a failed checkride names the examiner who actually signed it.']);
+WHATS_NEW.unshift(['0.99.129','If you ride as a passenger into a region your licenses don\'t cover yet, the board there only offers flights back into your own regions.']);

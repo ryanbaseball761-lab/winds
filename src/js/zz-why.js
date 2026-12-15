@@ -459,3 +459,7 @@ try{ proDyn('CR10', (f,P)=>{ const st=S.st; if(!st) return P; const e=(st.log||[
 /* Coming Home when Mari has left: the hangar was handed to you ("It's all yours now"), so there's no boss paying you a junior wage */
 (function(){ const m=CRIME.find(x=>x.id==='CR17'); const o=m&&m.choice&&m.choice.opts.find(x=>x.ending==='home'); if(!o) return; const base=o.out;
   Object.defineProperty(o,'out',{get:()=>{ const st=S.st; if(st && castGone(st,'mari')) return base.replace(/again, on a junior pilot's wage\./, `again. Coral Wing is yours now, and you pay yourself a junior pilot's wage.`); return base; }, configurable:true}); })();
+/* if you travel as a passenger into a region your licenses don't cover yet (the Bahamas before the Instrument Rating, say),
+   the board there only offers work that takes you back into your own regions: no local loops or bush runs inside it */
+GEN_JOB_STEPS.push(function regionLock(st, L){ if(!Array.isArray(L) || !st || typeof allowedRegions!=='function') return L; const R=allowedRegions(st); if(!AP[st.loc] || R.includes(AP[st.loc].r)) return L;
+  return L.filter(j=>{ if(!j || j.locked || j.kind==='story' || j.network || j.company || j.airline) return true; const to=j.local?j.from:j.to; return !AP[to] || R.includes(AP[to].r); }); });
