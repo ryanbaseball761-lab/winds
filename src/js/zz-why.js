@@ -530,3 +530,6 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function coastOnly(st,
    "in" a country (St Vincent & the Grenadines) */
 (function(){ const bs=islSay, bp=islPrep; islSay=function(isl){ const n=bs.apply(this, arguments); return n==='Exumas' ? 'the Exumas' : n; };
   islPrep=function(isl){ const n=islSay(isl); if(n==='the Exumas' || n==='St Vincent & the Grenadines') return 'In'; if(/^(Norman's Cay|Chub Cay|Great Harbour Cay)$/.test(n)) return 'On'; return bp.apply(this, arguments); }; })();
+/* a water landing spot is named for itself: "You're now at Lac Bay", not "at Bonaire"; "Starts at Big Major Cay", not
+   "at Exumas, Bahamas"; the Tobago Cays, not "St Vincent & the Grenadines" */
+(function(){ if(typeof placeName!=='function') return; const base=placeName; placeName=function(code){ const a=AP[code]; if(a && a.water && a.n){ const n=String(a.n).replace(/\s*\(water\)\s*$/i,''); return ({WJVD:'White Bay, Jost Van Dyke', WLAC:'Lac Bay, Bonaire'})[code] || n; } return base.apply(this, arguments); }; })();
