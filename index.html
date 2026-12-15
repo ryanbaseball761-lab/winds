@@ -1369,7 +1369,7 @@ const ARCH = [
  {id:'realestate',label:`Private island tour`,kind:'vip',w:2,cls:['turbo','hp','amph','twin'],need:'COMM',pax:[2,3],cargo:[20,80],vip:true,mult:1.4,minRep:30,
   story:c=>({title:`Island shopping near ${c.to.isl}`,client:`${pick(NAMES.first)} ${pick(NAMES.last)}, buyer`,paras:[`A very wealthy buyer is shopping for a private island and wants to see three candidates near ${c.to.isl} from the air before the broker's boat tour tomorrow.`,`The broker would like you to "really sell the view." You'd like to stay at a legal altitude. You'll both be happy if you show them the coves on a smooth, wide loop.`]})},
  {id:'relief',label:`Hurricane relief`,kind:'cargo',w:0,cls:['turbo','stol','bush','twin','ga'],need:'COMM',pax:[0,0],cargo:[300,3000],season:true,mult:1.2,
-  story:c=>({title:`Relief supplies to ${c.to.isl}`,client:`Disaster relief coordination`,paras:[`A storm brushed ${c.to.isl} this week. Roads are blocked and the ferry dock is damaged, so supplies are moving by air: water, tarps, generators and baby formula.`,`Relief flying is busy and improvised. Expect a crowded frequency, a temporary NOTAM and a coordinator on the radio who sounds as if they haven't slept.`]})},
+  story:c=>({title:`Relief supplies to ${c.to.isl}`,client:`Disaster relief coordination`,paras:[`A storm brushed ${c.to.isl} this week. Roads are blocked and the harbor is closed, so supplies are moving by air: water, tarps, generators and baby formula.`,`Relief flying is busy and improvised. Expect a crowded frequency, a temporary NOTAM and a coordinator on the radio who sounds as if they haven't slept.`]})},
  {id:'rosa',label:`Pastry run`,kind:'cargo',w:5,cls:['ga','stol','hp','bush'],need:'PPL',pax:[0,0],cargo:[80,220],region:'VI',char:'rosa',
   story:c=>({title:`Rosa's pastelillos to ${c.to.isl}`,client:`Rosa Delgado, Culebra`,paras:[`Rosa Delgado's bakery on Culebra supplies half the resort breakfasts in the Virgin Islands, and this morning's trays of guava pastelillos and quesitos are bound for ${c.to.isl}. ${c.fromCode==='TJCP'?'Rosa herself met you on the ramp':`A courier brought them over from Culebra at dawn and met you on the ramp at ${placeName(c.fromCode)}`} with the boxes still warm.`,`Rosa's rule is simple: pastries arrive flat, warm and on time, and pilots who manage all three get a box of their own. Smooth climb, gentle turns, no hard landings.`]})},
  {id:'airline',label:`Scheduled airline leg`,kind:'pax',w:6,cls:['airliner','widebody','regional'],need:'ATP',pax:[60,400],cargo:[2000,12000],airline:true,
@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.173';
+const TW_VERSION = '0.99.174';
 
 /* ---------- live map ---------- */
 
@@ -7123,6 +7123,7 @@ WHATS_NEW.unshift(['0.99.170','No Sunday mail runs, and weekend events like Carn
 WHATS_NEW.unshift(['0.99.171','Vet calls get the right ride home, ballots stay in their own country, and missed-ship passengers only chase cruise ships to real port towns.']);
 WHATS_NEW.unshift(['0.99.172','Coastal errands (film scouts, proposals over the bay, yacht crews, coastline surveys) no longer send you to inland airports.']);
 WHATS_NEW.unshift(['0.99.173','Clinic emergencies, "only radio station" repairs and the small-island mail run only go to places that actually fit them.']);
+WHATS_NEW.unshift(['0.99.174','The visiting eye surgeon only flies to smaller islands, and relief briefs no longer mention a ferry dock where there isn\'t one.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -14494,7 +14495,7 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function ballotsStayHo
 /* coastal errands need a coast: no "Santiago's coves", yacht crews leaving inland Santiago, or a coastline survey off Liberia, Costa Rica */
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function coastOnly(st, L){ if(!L) return L; const INLAND=new Set(['MDST','MRLB','KATL','KORD','LEMD','LFPG','EHAM']); const COAST=new Set(['film','proposal','sail','surveyor','dive','kite','catch','chef','divers','turtle','honeymoon','island']);
   const ROAD=new Set(['TJBQ','TJAB','TJRV','TJMZ','TJPS','MKBS','MKKJ','MDBH','MDLR','MDPC','MDPP','MDCY']);   /* towns on PR, Jamaica and the DR mainland: a road away from a city hospital and a dozen radio stations */
-  return L.filter(j=>(!COAST.has(j.arch) || !(INLAND.has(j.to) || (j.local && INLAND.has(j.from)))) && !(['medical','radio'].includes(j.arch) && ROAD.has(j.to)) && !(j.arch==='mail' && (ROAD.has(j.to) || (typeof CITY_HOSPITAL!=='undefined' && CITY_HOSPITAL.has(j.to)) || (AP[j.to] && ['FL','CAM','LONG'].includes(AP[j.to].r))))); });
+  return L.filter(j=>(!COAST.has(j.arch) || !(INLAND.has(j.to) || (j.local && INLAND.has(j.from)))) && !(['medical','radio'].includes(j.arch) && ROAD.has(j.to)) && !(['mail','doctor'].includes(j.arch) && (ROAD.has(j.to) || (typeof CITY_HOSPITAL!=='undefined' && CITY_HOSPITAL.has(j.to)) || (AP[j.to] && ['FL','CAM','LONG'].includes(AP[j.to].r))))); });
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
