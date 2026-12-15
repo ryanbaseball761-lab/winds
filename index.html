@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.171';
+const TW_VERSION = '0.99.172';
 
 /* ---------- live map ---------- */
 
@@ -7121,6 +7121,7 @@ WHATS_NEW.unshift(['0.99.168','Story text names places instead of bare airport c
 WHATS_NEW.unshift(['0.99.169','Pop-ups name places instead of airport codes ("You\'re now at Sint Maarten").']);
 WHATS_NEW.unshift(['0.99.170','No Sunday mail runs, and weekend events like Carnival in Trinidad or Reggae Sumfest only happen in their real season.']);
 WHATS_NEW.unshift(['0.99.171','Vet calls get the right ride home, ballots stay in their own country, and missed-ship passengers only chase cruise ships to real port towns.']);
+WHATS_NEW.unshift(['0.99.172','Coastal errands (film scouts, proposals over the bay, yacht crews, coastline surveys) no longer send you to inland airports.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -14489,6 +14490,9 @@ if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function countA(st, job,
   weekendEvent=function(st){ const d=dateOf(st.day); const wd=d.getUTCDay(); if(wd!==5 && wd!==6 && wd!==0) return null; const sat = wd===0 ? st.day-1 : wd===5 ? st.day+1 : st.day; const m=dateOf(sat).getUTCMonth(); const pool=WEEKEND.filter(e=>!e.mo || e.mo.includes(m)); if(!pool.length) return null; return pool[Math.floor(sat/7) % pool.length]; }; })();
 /* ballots are counted in their own country: no "ballot boxes from Sint Maarten to the counting center on Anguilla" */
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function ballotsStayHome(st, L){ if(!L) return L; return L.filter(j=>(j.arch!=='election' || (AP[j.from] && AP[j.to] && AP[j.from].c===AP[j.to].c && j.from!==j.to)) && (j.arch!=='missed_ship' || (AP[j.to] && AP[j.to].r!=='LONG' && !['MDST','MRLB'].includes(j.to)))); });   /* and a cruise ship only "reaches" a port town */
+/* coastal errands need a coast: no "Santiago's coves", yacht crews leaving inland Santiago, or a coastline survey off Liberia, Costa Rica */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function coastOnly(st, L){ if(!L) return L; const INLAND=new Set(['MDST','MRLB','KATL','KORD','LEMD','LFPG','EHAM']); const COAST=new Set(['film','proposal','sail','surveyor','dive','kite','catch','chef','divers','turtle','honeymoon','island']);
+  return L.filter(j=>!COAST.has(j.arch) || !(INLAND.has(j.to) || (j.local && INLAND.has(j.from)))); });
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

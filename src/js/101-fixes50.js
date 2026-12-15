@@ -317,3 +317,4 @@ WHATS_NEW.unshift(['0.99.168','Story text names places instead of bare airport c
 WHATS_NEW.unshift(['0.99.169','Pop-ups name places instead of airport codes ("You\'re now at Sint Maarten").']);
 WHATS_NEW.unshift(['0.99.170','No Sunday mail runs, and weekend events like Carnival in Trinidad or Reggae Sumfest only happen in their real season.']);
 WHATS_NEW.unshift(['0.99.171','Vet calls get the right ride home, ballots stay in their own country, and missed-ship passengers only chase cruise ships to real port towns.']);
+WHATS_NEW.unshift(['0.99.172','Coastal errands (film scouts, proposals over the bay, yacht crews, coastline surveys) no longer send you to inland airports.']);
