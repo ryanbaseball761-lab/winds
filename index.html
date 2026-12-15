@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.185';
+const TW_VERSION = '0.99.186';
 
 /* ---------- live map ---------- */
 
@@ -7135,6 +7135,7 @@ WHATS_NEW.unshift(['0.99.182','"Last Entry" names Codrington\'s real runway leng
 WHATS_NEW.unshift(['0.99.183','The partial-runway emergency at Barbuda fits the 1,640 ft strip.']);
 WHATS_NEW.unshift(['0.99.184','"In the Exumas", "on Chub Cay" and other place wording fixes.']);
 WHATS_NEW.unshift(['0.99.185','Water landing spots go by their own names (Lac Bay, Big Major Cay, the Tobago Cays).']);
+WHATS_NEW.unshift(['0.99.186','The King Air 350 and DC-3 now need a type rating, as they do in real life (both are over 12,500 lb). Careers that already fly them keep flying them.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -14537,6 +14538,25 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function coastOnly(st,
 /* a water landing spot is named for itself: "You're now at Lac Bay", not "at Bonaire"; "Starts at Big Major Cay", not
    "at Exumas, Bahamas"; the Tobago Cays, not "St Vincent & the Grenadines" */
 (function(){ if(typeof placeName!=='function') return; const base=placeName; placeName=function(code){ const a=AP[code]; if(a && a.water && a.n){ const n=String(a.n).replace(/\s*\(water\)\s*$/i,''); return ({WJVD:'White Bay, Jost Van Dyke', WLAC:'Lac Bay, Bonaire'})[code] || n; } return base.apply(this, arguments); }; })();
+/* type ratings for the King Air 350 and the DC-3: in real life any aircraft over 12,500 lb needs one, not only jets */
+(function(){
+  RATINGS.TR_BE300={n:`King Air 350 Type Rating`,code:`BE300`,req:{after:['TURB','ME'],hours:22},ac:['KA350'],examiner:'wilkins',
+    unlocks:`The King Air 350i. At 15,000 lb it's over the 12,500 lb line, so it needs a type rating like a jet does.`,
+    tasks:[`Engine start on both sides, watching ITT through light-off`,`Engine failure after V1: identify, verify, feather, and keep climbing at Vyse`,`Single-engine instrument approach to minimums`,`Emergency descent from cruise after a pressurization failure`,`Landing in the touchdown zone with beta and reverse on the rollout`]};
+  RATINGS.TR_DC3={n:`DC-3 Type Rating`,code:`DC-3`,req:{after:['ME','IR'],hours:18},ac:['DC3'],examiner:'wilkins',
+    unlocks:`The Douglas DC-3. At 25,200 lb it's well over the 12,500 lb line, so it needs a type rating.`,
+    tasks:[`Radial engine start: prime, pull the props through, and watch the oil pressure`,`Tailwheel takeoff: rudder ahead of the swing, tail up gently`,`Engine failure in the climb: feather the right propeller and hold the heading`,`Three-point or wheel landing, and keep it straight to taxi speed`]};
+  const i=RATING_ORDER.indexOf('JET'); RATING_ORDER.splice(i, 0, 'TR_BE300', 'TR_DC3');
+  if(typeof TRAINING_FEES!=='undefined'){ TRAINING_FEES.TR_BE300=12000; TRAINING_FEES.TR_DC3=9000; }
+  if(AC.KA350 && !AC.KA350.req.includes('TR_BE300')) AC.KA350.req.push('TR_BE300');
+  if(AC.DC3 && !AC.DC3.req.includes('TR_DC3')) AC.DC3.req.push('TR_DC3');
+  RATINGS.ME.unlocks=`Twins: DA62, Grumman Goose and Twin Otter, and the King Air, DC-3 and Citation CJ4 once you hold their type or jet rating.`;
+})();
+/* an existing career that already flies the King Air or the DC-3 keeps flying it */
+(function(){ if(typeof migrate!=='function') return; const base=migrate; migrate=function(st){ const r=base.apply(this, arguments); try{ if(st && st.ratings){
+  const flown=k=>(st.types&&st.types[k]>0) || (st.owned&&Object.keys(st.owned).some(x=>(st.owned[x]&&st.owned[x].ac)===k||x===k)) || (st.company&&(st.company.fleet||[]).some(f=>f.ac===k));
+  if(flown('KA350')) st.ratings.TR_BE300=true; if(flown('DC3')) st.ratings.TR_DC3=true; } }catch(_){} return r; }; })();
+RATINGS.TURB.unlocks=`Turboprops (Caravan, Porter, PC-12, TBM, Twin Otter, and the King Air with its type rating) and Mexico & Central America.`;
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
