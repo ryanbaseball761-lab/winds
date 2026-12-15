@@ -20,7 +20,7 @@ function flightCardBase(st){
   g.fillStyle='rgba(255,255,255,.7)'; g.font=`500 19px ${body}`; g.fillText(`${placeName(job.from)} to ${placeName(to)}`.slice(0,52),78,266);
   g.fillStyle='#fff'; g.font=`700 30px ${disp}`; wrapText(g, job.title, 76, 322, 590, 36, 2);
   // stats
-  const fpm = f && f.verified ? `${f.simFpm} fpm` : ({butter:'< 100 fpm',smooth:'100–200 fpm',firm:'200–350 fpm',hard:'350+ fpm',crash:'crash'}[f.landing]||'—');
+  const fpm = f && f.verified ? `${f.simFpm} fpm` : f && f.landing==='crash' ? 'crash' : (()=>{ const L=f&&LANDING[f.landing]; const m=L&&/\(([^)]*)\)/.exec(L.n); return m ? m[1].replace(/^under /,'< ').replace(/^(\d+) fpm or more$/,'$1+ fpm') : '—'; })();   /* the same bands as the Pilot page, for this difficulty */
   const stats = [['Touchdown',fpm],['G-force', f&&f.simG?`${f.simG} G`:'—'],['Block',durTxt(res.block)],['Comfort', f&&f.comfort!=null?`${f.comfort}/100`:'—']];
   stats.forEach((s,i)=>{ const x=76+i*155, y=430; g.fillStyle='rgba(255,255,255,.08)'; roundRect(g,x,y,140,86,14); g.fill();
     g.fillStyle='rgba(255,255,255,.6)'; g.font=`700 12px ${body}`; g.fillText(s[0].toUpperCase(),x+14,y+28);

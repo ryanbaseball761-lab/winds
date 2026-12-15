@@ -3097,7 +3097,7 @@ function flightCardBase(st){
   g.fillStyle='rgba(255,255,255,.7)'; g.font=`500 19px ${body}`; g.fillText(`${placeName(job.from)} to ${placeName(to)}`.slice(0,52),78,266);
   g.fillStyle='#fff'; g.font=`700 30px ${disp}`; wrapText(g, job.title, 76, 322, 590, 36, 2);
   // stats
-  const fpm = f && f.verified ? `${f.simFpm} fpm` : ({butter:'< 100 fpm',smooth:'100–200 fpm',firm:'200–350 fpm',hard:'350+ fpm',crash:'crash'}[f.landing]||'—');
+  const fpm = f && f.verified ? `${f.simFpm} fpm` : f && f.landing==='crash' ? 'crash' : (()=>{ const L=f&&LANDING[f.landing]; const m=L&&/\(([^)]*)\)/.exec(L.n); return m ? m[1].replace(/^under /,'< ').replace(/^(\d+) fpm or more$/,'$1+ fpm') : '—'; })();   /* the same bands as the Pilot page, for this difficulty */
   const stats = [['Touchdown',fpm],['G-force', f&&f.simG?`${f.simG} G`:'—'],['Block',durTxt(res.block)],['Comfort', f&&f.comfort!=null?`${f.comfort}/100`:'—']];
   stats.forEach((s,i)=>{ const x=76+i*155, y=430; g.fillStyle='rgba(255,255,255,.08)'; roundRect(g,x,y,140,86,14); g.fill();
     g.fillStyle='rgba(255,255,255,.6)'; g.font=`700 12px ${body}`; g.fillText(s[0].toUpperCase(),x+14,y+28);
@@ -3737,7 +3737,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.134';
+const TW_VERSION = '0.99.135';
 
 /* ---------- live map ---------- */
 
@@ -4133,7 +4133,7 @@ function drawProfileCard(st){
   let gr=g.createLinearGradient(0,0,W,H); gr.addColorStop(0,'#08171c'); gr.addColorStop(.6,'#0e3a40'); gr.addColorStop(1,'#d9732f'); g.fillStyle=gr; g.fillRect(0,0,W,H);
   g.fillStyle='rgba(255,255,255,.08)'; roundRect(g,40,40,W-80,H-80,28); g.fill();
   g.fillStyle='#fff'; g.font=`800 28px ${disp}`; g.fillText('CALM HANDS · PILOT PROFILE',80,100);
-  g.font=`800 72px ${disp}`; g.fillText(st.pilot.name.slice(0,22),80,190); g.fillStyle='rgba(255,255,255,.75)'; g.font=`500 24px ${body}`; g.fillText(`${rankOf(st).name} · ${topRating(st).n}`,82,232);
+  { const nm=String(st.pilot.name||'Pilot'); let fs=72; g.font=`800 ${fs}px ${disp}`; while(fs>36 && g.measureText(nm).width>W-160){ fs-=4; g.font=`800 ${fs}px ${disp}`; } let t=nm; if(g.measureText(t).width>W-160){ while(t.length>1 && g.measureText(t+'…').width>W-160) t=t.slice(0,-1); t+='…'; } g.fillText(t,80,190); }   /* long names shrink to fit instead of being cut mid-word */ g.fillStyle='rgba(255,255,255,.75)'; g.font=`500 24px ${body}`; g.fillText(`${rankOf(st).name} · ${topRating(st).n}`,82,232);
   const tiles=[['HOURS',P.hours.toFixed(1)],['FLIGHTS',String(P.flights)],['AIRPORTS',`${P.visited.length}/${P.apTotal}`],['BEST LANDING',P.best!=null?P.best+' fpm':'—'],['AVG TOUCHDOWN',P.avgFpm!=null?P.avgFpm+' fpm':'—'],['GRADE A',P.aPct+'%']];
   tiles.forEach((t,i)=>{ const x=80+(i%3)*350, y=290+Math.floor(i/3)*130; g.fillStyle='rgba(255,255,255,.1)'; roundRect(g,x,y,320,110,16); g.fill(); g.fillStyle='rgba(255,255,255,.65)'; g.font=`700 15px ${body}`; g.fillText(t[0],x+22,y+36); g.fillStyle='#fff'; g.font=`600 40px ${mono}`; g.fillText(t[1],x+22,y+86); });
   g.fillStyle='rgba(255,255,255,.7)'; g.font=`500 18px ${body}`; g.fillText(`${P.ach} achievement${P.ach===1?"":"s"} · ${P.chapters} story chapter${P.chapters===1?"":"s"} · ${P.nm.toLocaleString()} nm flown in Microsoft Flight Simulator`,80,H-70);
@@ -7074,6 +7074,7 @@ WHATS_NEW.unshift(['0.99.131','New Game+ Heat builds 50% faster as promised (it 
 WHATS_NEW.unshift(['0.99.132','When the feds are watching (Heat 80+), the result page no longer offers to fly the next chapter right under the warning that chapters are on hold.']);
 WHATS_NEW.unshift(['0.99.133','Castillo\'s deadlines restart properly once a blocked chapter opens up again, instead of giving you a single day.']);
 WHATS_NEW.unshift(['0.99.134','Owning both the hangar office and the charter desk gives the reputation each one promises, and the St. Martin carnival is called a season (it runs about three weeks).']);
+WHATS_NEW.unshift(['0.99.135','Share cards: long pilot names fit on the profile card, and the landing card uses the same touchdown bands as the Pilot page.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
