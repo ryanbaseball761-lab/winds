@@ -315,3 +315,4 @@ WHATS_NEW.unshift(['0.99.166','Job briefs that fit: team charters bring their fa
 WHATS_NEW.unshift(['0.99.167','Rosa\'s pastries explain how they left Culebra (no bare airport codes in the story), and the island priest flies in daylight.']);
 WHATS_NEW.unshift(['0.99.168','Story text names places instead of bare airport codes ("Starts at Panama City (MPTO)", "depart and return to Guadeloupe (TFFR)").']);
 WHATS_NEW.unshift(['0.99.169','Pop-ups name places instead of airport codes ("You\'re now at Sint Maarten").']);
+WHATS_NEW.unshift(['0.99.170','No Sunday mail runs, and weekend events like Carnival in Trinidad or Reggae Sumfest only happen in their real season.']);
