@@ -298,3 +298,4 @@ WHATS_NEW.unshift(['0.99.149','The forgotten-passport twist makes sense now (you
 WHATS_NEW.unshift(['0.99.150','Passenger requests fit the flight, one passenger is "your passenger" (not "your passengers"), and Sunday service runs only show up at the weekend.']);
 WHATS_NEW.unshift(['0.99.151','School trips run on school days only, and a client you\'ve already flown is a returning client, not a "new client" every time.']);
 WHATS_NEW.unshift(['0.99.152','Team charters "for the weekend" fly Thursday to Saturday.']);
+WHATS_NEW.unshift(['0.99.153','One switch for urgent dispatch calls in Settings, instead of two that fought each other.']);

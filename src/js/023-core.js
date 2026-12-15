@@ -26,7 +26,7 @@ function urgentBanner(){
 }
 document.addEventListener('click', e=>{
   const b=e.target.closest('[data-act="urg-yes"],[data-act="urg-no"],[data-act="urg-toggle"]'); if(!b || !S.st) return; const st=S.st;
-  if(b.dataset.act==='urg-toggle'){ const on=!urgentOn(); try{ localStorage.setItem('tw.urgent', on?'on':'off'); }catch(_){} toast(on?'Urgent dispatch calls on.':'Urgent dispatch calls off.'); render(); return; }
+  if(b.dataset.act==='urg-toggle'){ const on=!urgentOn(); try{ localStorage.setItem('tw.urgent', on?'on':'off'); }catch(_){} if(on && S.st && S.st.ui) S.st.ui.quiet=false;   /* one switch: turning calls on clears the old quiet-mode flag */ toast(on?'Urgent dispatch calls on.':'Urgent dispatch calls off.'); render(); return; }
   if(b.dataset.act==='urg-no'){ st.urgent=null; save(); render(); return; }
   if(!st.urgent || st.active) return; const j=st.urgent.job; j.wheelsUpBy=Date.now()+URG_TAKEOFF_MIN*60000; j.dep=st.clock+5;
   st.active={job:j, accepted:Date.now()}; st.urgent=null; save(); S.debrief=false; S.showResult=false; go('flight');
