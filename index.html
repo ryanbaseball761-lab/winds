@@ -2894,6 +2894,7 @@ const STARLING_TRIPS = [
 ];
 function starlingTrip(st){
   if(!st.story.done.VJ1 || st.active) return null;
+  if(st.crime && st.crime.ending==='ghost') return null;   /* the Ghost vanished: Vivienne "still calls your old number sometimes. It just rings." */
   const ac = st.story.done.VJ8 ? 'CJ4' : 'SF50';   /* after Starling II, the Vision Jet belongs to someone in Florida */
   if(!st.hangar[ac] || !apOk(st, st.loc, ac)) return null;
   const opts = STARLING_DEST.filter(k=>k!==st.loc && AP[k] && apOk(st,k,ac) && allowedRegions(st).includes(AP[k].r)).filter(k=>{ const d=distNm(AP[st.loc],AP[k]); return d>=60 && d<=Math.min(AC[ac].range*0.75, 850); });
@@ -3736,7 +3737,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.121';
+const TW_VERSION = '0.99.122';
 
 /* ---------- live map ---------- */
 
@@ -7060,6 +7061,7 @@ WHATS_NEW.unshift(['0.99.118','In-flight failures match the aircraft: turboprops
 WHATS_NEW.unshift(['0.99.119','Endings: in Coming Home, Reyes remembers you as her source if you took her deal; in Ghost, Mari\'s postcards are read by Dez when he\'s still at the hangar.']);
 WHATS_NEW.unshift(['0.99.120','Ending polish: Hartwell\'s epilogue fits endings where you no longer own planes, Tico gets one line instead of two, and Coming Home makes sense when Mari has left you the hangar.']);
 WHATS_NEW.unshift(['0.99.121','The Ghost ending no longer mentions a jet you couldn\'t have parked or money you don\'t get; Butter Cup lists only aircraft that can use the Saba and St. Barth runways.']);
+WHATS_NEW.unshift(['0.99.122','After the Ghost ending Vivienne no longer books you, and Mari\'s type checkouts stop once she has left; the Act 5 teaser matches the real landing time.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7551,7 +7553,7 @@ const GEN_JOB_STEPS = [
       const cands=eligibleAircraft(st).filter(k=>k!==j.ac && arch.cls.includes(AC[k].cls) && (used[k]||0)<2).sort((a,b)=>((used[a]||0)-(used[b]||0)) || ((st.types[a]||0)-(st.types[b]||0)));
       for(const k of cands){ const from=j.ac; if(refitJob(st,j,k)){ used[from]--; used[k]=(used[k]||0)+1; break; } } } },
   /* type checkouts with Mari for aircraft you own in MSFS but aren't licensed for yet */
-  function checkoutJobs(st, L){ if(st.company) return;
+  function checkoutJobs(st, L){ if(st.company) return; if(typeof castGone==='function' && castGone(st,'mari')) return; if(st.crime && ['witness','ghost'].includes(st.crime.ending)) return;   /* Mari rides along as instructor: not once she's left, testified or you've vanished */
     const pool=Object.keys(AC).filter(k=>st.hangar[k] && !canFly(st,k) && CHECKOUT_TXT[AC[k].cls] && !AC[k].custom && !['jet','regional','airliner','widebody'].includes(AC[k].cls) && AC[k].req.filter(r=>!st.ratings[r]).length<=2);
     let n=0; for(let t=0;t<10 && n<2 && pool.length;t++){ const acId=pick(pool); if(L.some(j=>j.ac===acId)) continue; const a=AC[acId];
       const tgt=Math.max(25, 40*a.cruise/60); const to=pickDest(st, st.loc, acId, {id:'checkout'}, tgt); if(!to || distNm(AP[st.loc],AP[to])>Math.max(250, tgt*2)) continue;
@@ -11717,7 +11719,7 @@ setTimeout(()=>{ storeRefresh().then(revalidateLicence); }, 4000);
 /* the gate: playing a paid chapter without the full story opens the offer instead */
 window.addEventListener('click', e=>{ const b=e.target.closest('[data-act="accept-story"],[data-act="story-go"],[data-act="ng-start"]'); if(!b||!S.st) return; const id=b.dataset.act==='ng-start'?'NG':b.dataset.id; if(id==='NG' ? ownsFull() : !storyLocked(id)) return; e.preventDefault(); e.stopImmediatePropagation(); offerSheet(id); }, true);
 
-const ACT_TEASE=[['Act 2','Fast Money','Four strangers with no passports. A lawyer who knows too much. A storm the Coast Guard won\'t fly into.'],['Act 3','Bigger Wings','Someone in the crew is talking. Castillo wants you to fly him out.'],['Act 4','Heavy Metal','Fifteen tons in a 737. Then a 747.'],['Act 5','The Last Run','Miami. 11:14 p.m. Rain on the windshield and blue lights on the ramp.']];
+const ACT_TEASE=[['Act 2','Fast Money','Four strangers with no passports. A lawyer who knows too much. A storm the Coast Guard won\'t fly into.'],['Act 3','Bigger Wings','Someone in the crew is talking. Castillo wants you to fly him out.'],['Act 4','Heavy Metal','Fifteen tons in a 737. Then a 747.'],['Act 5','The Last Run','Miami, late at night. Rain on the windshield and blue lights on the ramp.']];
 function offerSheet(fromId){ const c=storeCfg(); const MC=mainChapters(); const left=MC.length-c.trialMain; const m=fromId&&STORY.find(x=>x.id===fromId);
   const buy=c.checkout?`<a class="btn primary" href="${esc(c.checkout)}" target="_blank" rel="noopener" data-act="store-buy">Get the full story · ${priceHTML()}</a>${priceNote()}`:`<span class="small muted">The full story goes on sale at launch.</span>`;
   twSheet('The rest of the story', `<div class="offer">${m?`<p class="offer-next">Next: <b>${esc(m.title)}</b></p>`:''}<p class="offer-lede">That's the end of the free story. Somebody photographed you in San Juan, and now there's a woman sitting in your chair. The rest is ${left} more chapters, five endings and a 747 over Miami.</p>

@@ -54,6 +54,7 @@ const STARLING_TRIPS = [
 ];
 function starlingTrip(st){
   if(!st.story.done.VJ1 || st.active) return null;
+  if(st.crime && st.crime.ending==='ghost') return null;   /* the Ghost vanished: Vivienne "still calls your old number sometimes. It just rings." */
   const ac = st.story.done.VJ8 ? 'CJ4' : 'SF50';   /* after Starling II, the Vision Jet belongs to someone in Florida */
   if(!st.hangar[ac] || !apOk(st, st.loc, ac)) return null;
   const opts = STARLING_DEST.filter(k=>k!==st.loc && AP[k] && apOk(st,k,ac) && allowedRegions(st).includes(AP[k].r)).filter(k=>{ const d=distNm(AP[st.loc],AP[k]); return d>=60 && d<=Math.min(AC[ac].range*0.75, 850); });

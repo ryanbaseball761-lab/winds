@@ -34,7 +34,7 @@ const GEN_JOB_STEPS = [
       const cands=eligibleAircraft(st).filter(k=>k!==j.ac && arch.cls.includes(AC[k].cls) && (used[k]||0)<2).sort((a,b)=>((used[a]||0)-(used[b]||0)) || ((st.types[a]||0)-(st.types[b]||0)));
       for(const k of cands){ const from=j.ac; if(refitJob(st,j,k)){ used[from]--; used[k]=(used[k]||0)+1; break; } } } },
   /* type checkouts with Mari for aircraft you own in MSFS but aren't licensed for yet */
-  function checkoutJobs(st, L){ if(st.company) return;
+  function checkoutJobs(st, L){ if(st.company) return; if(typeof castGone==='function' && castGone(st,'mari')) return; if(st.crime && ['witness','ghost'].includes(st.crime.ending)) return;   /* Mari rides along as instructor: not once she's left, testified or you've vanished */
     const pool=Object.keys(AC).filter(k=>st.hangar[k] && !canFly(st,k) && CHECKOUT_TXT[AC[k].cls] && !AC[k].custom && !['jet','regional','airliner','widebody'].includes(AC[k].cls) && AC[k].req.filter(r=>!st.ratings[r]).length<=2);
     let n=0; for(let t=0;t<10 && n<2 && pool.length;t++){ const acId=pick(pool); if(L.some(j=>j.ac===acId)) continue; const a=AC[acId];
       const tgt=Math.max(25, 40*a.cruise/60); const to=pickDest(st, st.loc, acId, {id:'checkout'}, tgt); if(!to || distNm(AP[st.loc],AP[to])>Math.max(250, tgt*2)) continue;
