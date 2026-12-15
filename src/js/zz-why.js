@@ -146,7 +146,7 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function sensibleReque
 (function(){ const f=fleetCrewHTML; fleetCrewHTML=function(st){ const e=crime(st).ending; if(e && e!=='kingpin') return ''; return f.apply(this, arguments); }; })();
 /* the Ghost vanished: nobody can send them postcards, letters, rum or drawings, and nobody can call */
 (function(){ const base=epilogue; epilogue=function(st){ const L=base.apply(this, arguments)||[]; if(crime(st).ending!=='ghost') return L;
-  const swap=[[/^Mari sends a postcard once a year.*$/, `Mari kept writing to the hangar for a year. Nobody was there to read the postcards.`],
+  const swap=[[/^Mari sends a postcard once a year.*$/, (flagsOf(st).dezFree ? `Mari kept writing to the hangar for a year. Dez read every postcard, then put them in a drawer with your name on it.` : `Mari kept writing to the hangar for a year. Nobody was there to read the postcards.`)],
     [/He wrote once, to say thank you\.$/, `He wrote once, to an address you no longer use.`],
     [/Every Christmas his daughter mails you a drawing of an airplane\.$/, `His daughter still draws airplanes. Nobody knows where to send them.`],
     [/^Medina moved to Panama\. He sends a bottle of rum every Christmas, with no card\.$/, `Medina moved to Panama. He never found out where you went.`],
@@ -202,7 +202,7 @@ AFTER_RENDER.push(function metricLast(){ try{ if(!uiP().metric || typeof toMetri
   if(k==='medina') return f.medinaBurned?'In a Florida prison. Says it was you.':f.medinaAlly?(e==='kingpin'?'Kept his half for a year. Then he wanted yours.':'Took the Caribbean after you left. Kept it a year.'):f.medinaDeal?'Never asked for his fifty thousand back.':e==='kingpin'?'Works for you now. Neither of you says it out loud.':'Moved to Panama.';
   if(k==='castillo' && e==='walk') return 'Arrested two years later, for something else.';
   if(k==='reyes' && ['walk','ghost'].includes(e)) return 'Closed her file on you. Keeps a copy at home.';
-  if(k==='reyes' && e==='home') return 'Still has your photo on a whiteboard, with a question mark.';
+  if(k==='reyes' && e==='home') return (f.informant||f.reyesTalked) ? 'Deputy director now. Lists you as a source, nothing more.' : 'Still has your photo on a whiteboard, with a question mark.';
   return s; }; })();
 /* the manifest names the people the brief names: Mrs. Baptiste is in seat 1A on her own charter, and the honeymooners are
    the honeymooners, not two strangers */
