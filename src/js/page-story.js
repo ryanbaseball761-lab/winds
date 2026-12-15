@@ -95,7 +95,7 @@ function storyView(){
   const tabs=`<nav class="sh-tabs" role="tablist">${[['chapter','Chapter'],['case','Case file'],['people','People']].map(([k,n])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-act="story-tab" data-v="${k}">${n}</button>`).join('')}</nav>`;
   const sideHTML = sNext?`<section class="panel sh-side"><p class="label">Side story</p><h3>${esc(sNext.title)}</h3><p class="small muted">${st.story.done.CR4?'Vivienne\'s private jet charters. Clean money, nothing to do with Castillo.':st.story.done.VJ1?'Vivienne\'s private jet charters, now with you as her pilot. Clean, legal flying.':'Vivienne Okafor-Lang needs a pilot for her Vision Jet, with her instructor in the right seat. Clean, legal flying.'}</p><div class="row" style="margin-top:8px">${(()=>{ const act=chapterAction(st,sNext,availSet,true).replace(' &amp; start · free',' &amp; start (free)'); if(act) return act; const cs=chapterStatus(st,sNext,availSet); const miss=(cs.k==='locked'&&cs.miss)||[]; const ph=miss.map(x=>/^finish /.test(x)?x:/hours flown here/.test(x)?'fly '+x.replace(' flown here',' here'):'earn the '+x); return ph.length?`<span class="small muted">Opens once you ${esc(ph.length>1?ph.slice(0,-1).join(', ')+' and '+ph[ph.length-1]:ph[0])}.</span>`:''; })()}</div></section>`:'';
   let pane='';
-  if(tab==='chapter') pane=`${ngHTML(st)||''}${campaignCard(st)}
+  if(tab==='chapter') pane=`${campaignCard(st)}${ngHTML(st)||''}
     ${epi.length?`<section class="panel"><h3>What became of everyone</h3><ul class="tight">${epi.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`:''}
     ${endingCardHTML(st)}${sideHTML}`;
   else if(tab==='case') pane=`${endingsTrackerHTML(st)}${fedsHTML(st)||''}${stats}

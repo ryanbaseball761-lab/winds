@@ -3737,7 +3737,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.140';
+const TW_VERSION = '0.99.141';
 
 /* ---------- live map ---------- */
 
@@ -7080,6 +7080,7 @@ WHATS_NEW.unshift(['0.99.137','Sharing a Starling chapter names it; the seized-l
 WHATS_NEW.unshift(['0.99.138','The customs-search scene happens where you actually landed, if you diverted.']);
 WHATS_NEW.unshift(['0.99.139','After the story ends, planes you bought yourself still cost their hangar and upkeep (only Castillo\'s fleet goes away), and the daily-costs notice says what it\'s counting.']);
 WHATS_NEW.unshift(['0.99.140','Hull insurance is charged once a day, not twice (it was also being billed inside "Fleet upkeep and crew wages").']);
+WHATS_NEW.unshift(['0.99.141','After an ending, the Story page leads with your ending instead of burying it under New Game+ and the after-story panels.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -8670,7 +8671,7 @@ function storyView(){
   const tabs=`<nav class="sh-tabs" role="tablist">${[['chapter','Chapter'],['case','Case file'],['people','People']].map(([k,n])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-act="story-tab" data-v="${k}">${n}</button>`).join('')}</nav>`;
   const sideHTML = sNext?`<section class="panel sh-side"><p class="label">Side story</p><h3>${esc(sNext.title)}</h3><p class="small muted">${st.story.done.CR4?'Vivienne\'s private jet charters. Clean money, nothing to do with Castillo.':st.story.done.VJ1?'Vivienne\'s private jet charters, now with you as her pilot. Clean, legal flying.':'Vivienne Okafor-Lang needs a pilot for her Vision Jet, with her instructor in the right seat. Clean, legal flying.'}</p><div class="row" style="margin-top:8px">${(()=>{ const act=chapterAction(st,sNext,availSet,true).replace(' &amp; start · free',' &amp; start (free)'); if(act) return act; const cs=chapterStatus(st,sNext,availSet); const miss=(cs.k==='locked'&&cs.miss)||[]; const ph=miss.map(x=>/^finish /.test(x)?x:/hours flown here/.test(x)?'fly '+x.replace(' flown here',' here'):'earn the '+x); return ph.length?`<span class="small muted">Opens once you ${esc(ph.length>1?ph.slice(0,-1).join(', ')+' and '+ph[ph.length-1]:ph[0])}.</span>`:''; })()}</div></section>`:'';
   let pane='';
-  if(tab==='chapter') pane=`${ngHTML(st)||''}${campaignCard(st)}
+  if(tab==='chapter') pane=`${campaignCard(st)}${ngHTML(st)||''}
     ${epi.length?`<section class="panel"><h3>What became of everyone</h3><ul class="tight">${epi.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`:''}
     ${endingCardHTML(st)}${sideHTML}`;
   else if(tab==='case') pane=`${endingsTrackerHTML(st)}${fedsHTML(st)||''}${stats}
@@ -9643,7 +9644,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act]'); 
   if(a==='w-buy'){ if(propBuy(b.dataset.id)){ const p=PROPS.find(x=>x.id===b.dataset.id); toast(`${p.n} is yours.`); S.keepScroll=true; render(); } }
   else if(a==='w-loan'){ loanTake(+b.dataset.a); toast(`${money(+b.dataset.a)} from Castillo. Two weeks.`); S.keepScroll=true; render(); }
   else if(a==='w-repay'){ if(loanRepay()){ toast('Castillo is paid.'); S.keepScroll=true; render(); } }
-  else if(a==='w-bribe'){ const here=S.st.loc, cost=bribeCost(here); if(S.st.cash>=cost){ txn(S.st,-cost,'Payoffs',`Customs officer, ${here}`); twW().bribes[here]={until:S.st.day+BRIBE_DAYS, used:0}; save(); toast(`Paid. ${here} customs won't look too closely for a week.`); S.keepScroll=true; render(); } } });
+  else if(a==='w-bribe'){ const here=S.st.loc, cost=bribeCost(here); if(S.st.cash>=cost){ txn(S.st,-cost,'Payoffs',`Customs officer, ${here}`); twW().bribes[here]={until:S.st.day+BRIBE_DAYS, used:0}; save(); toast(`Paid. Customs in ${placeName(here)} won't look too closely for a week.`); S.keepScroll=true; render(); } } });
 document.addEventListener('change', e=>{ const i=e.target.closest('.w-nick'); if(!i||!S.st) return; acHist(i.dataset.id).nick=i.value.trim().slice(0,24); save(); toast(i.value.trim()?`She's "${i.value.trim()}" now.`:'Name removed.'); });
 
 (function(){ const s=document.createElement('style'); s.textContent=`
@@ -11040,7 +11041,7 @@ AFTER_RENDER.push(function netGuide(){ const st=S.st; if(!st || S.view!=='board'
 /* where the round 5 panels show up */
 AFTER_RENDER.push(function r5Panels(){ const st=S.st; if(!st) return;
   if(S.view==='money' && !document.querySelector('.r5-cash')){ const m=document.querySelector('main'); const h=cashChartHTML(st); if(m&&h){ const f=m.querySelector('section.panel'); if(f) f.insertAdjacentHTML('afterend',h); else m.insertAdjacentHTML('afterbegin',h); } }
-  if(S.view==='story' && !document.querySelector('.r5-ladder')){ const h=ladderHTML(st); const m=document.querySelector('main'); if(h&&m) m.insertAdjacentHTML('afterbegin',h); } });
+  if(S.view==='story' && !document.querySelector('.r5-ladder')){ const h=ladderHTML(st); const m=document.querySelector('main'); const ng=m&&m.querySelector('.ngp'); if(h&&ng) ng.insertAdjacentHTML('beforebegin',h); else if(h&&m) m.insertAdjacentHTML('afterbegin',h); } });   /* after the ending card, not above it */
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 .cut[data-mood="worry"] .cut-who .av, .cut[data-mood="worry"] .cut-who img, .cut[data-mood="worry"] .cut-who svg{filter:saturate(.6) brightness(.9);box-shadow:0 0 0 3px rgba(120,160,220,.55)}

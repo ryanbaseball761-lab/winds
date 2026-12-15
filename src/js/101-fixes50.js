@@ -286,3 +286,4 @@ WHATS_NEW.unshift(['0.99.137','Sharing a Starling chapter names it; the seized-l
 WHATS_NEW.unshift(['0.99.138','The customs-search scene happens where you actually landed, if you diverted.']);
 WHATS_NEW.unshift(['0.99.139','After the story ends, planes you bought yourself still cost their hangar and upkeep (only Castillo\'s fleet goes away), and the daily-costs notice says what it\'s counting.']);
 WHATS_NEW.unshift(['0.99.140','Hull insurance is charged once a day, not twice (it was also being billed inside "Fleet upkeep and crew wages").']);
+WHATS_NEW.unshift(['0.99.141','After an ending, the Story page leads with your ending instead of burying it under New Game+ and the after-story panels.']);

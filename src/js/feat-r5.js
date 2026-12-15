@@ -148,7 +148,7 @@ AFTER_RENDER.push(function netGuide(){ const st=S.st; if(!st || S.view!=='board'
 /* where the round 5 panels show up */
 AFTER_RENDER.push(function r5Panels(){ const st=S.st; if(!st) return;
   if(S.view==='money' && !document.querySelector('.r5-cash')){ const m=document.querySelector('main'); const h=cashChartHTML(st); if(m&&h){ const f=m.querySelector('section.panel'); if(f) f.insertAdjacentHTML('afterend',h); else m.insertAdjacentHTML('afterbegin',h); } }
-  if(S.view==='story' && !document.querySelector('.r5-ladder')){ const h=ladderHTML(st); const m=document.querySelector('main'); if(h&&m) m.insertAdjacentHTML('afterbegin',h); } });
+  if(S.view==='story' && !document.querySelector('.r5-ladder')){ const h=ladderHTML(st); const m=document.querySelector('main'); const ng=m&&m.querySelector('.ngp'); if(h&&ng) ng.insertAdjacentHTML('beforebegin',h); else if(h&&m) m.insertAdjacentHTML('afterbegin',h); } });   /* after the ending card, not above it */
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 .cut[data-mood="worry"] .cut-who .av, .cut[data-mood="worry"] .cut-who img, .cut[data-mood="worry"] .cut-who svg{filter:saturate(.6) brightness(.9);box-shadow:0 0 0 3px rgba(120,160,220,.55)}

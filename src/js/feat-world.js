@@ -340,7 +340,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act]'); 
   if(a==='w-buy'){ if(propBuy(b.dataset.id)){ const p=PROPS.find(x=>x.id===b.dataset.id); toast(`${p.n} is yours.`); S.keepScroll=true; render(); } }
   else if(a==='w-loan'){ loanTake(+b.dataset.a); toast(`${money(+b.dataset.a)} from Castillo. Two weeks.`); S.keepScroll=true; render(); }
   else if(a==='w-repay'){ if(loanRepay()){ toast('Castillo is paid.'); S.keepScroll=true; render(); } }
-  else if(a==='w-bribe'){ const here=S.st.loc, cost=bribeCost(here); if(S.st.cash>=cost){ txn(S.st,-cost,'Payoffs',`Customs officer, ${here}`); twW().bribes[here]={until:S.st.day+BRIBE_DAYS, used:0}; save(); toast(`Paid. ${here} customs won't look too closely for a week.`); S.keepScroll=true; render(); } } });
+  else if(a==='w-bribe'){ const here=S.st.loc, cost=bribeCost(here); if(S.st.cash>=cost){ txn(S.st,-cost,'Payoffs',`Customs officer, ${here}`); twW().bribes[here]={until:S.st.day+BRIBE_DAYS, used:0}; save(); toast(`Paid. Customs in ${placeName(here)} won't look too closely for a week.`); S.keepScroll=true; render(); } } });
 document.addEventListener('change', e=>{ const i=e.target.closest('.w-nick'); if(!i||!S.st) return; acHist(i.dataset.id).nick=i.value.trim().slice(0,24); save(); toast(i.value.trim()?`She's "${i.value.trim()}" now.`:'Name removed.'); });
 
 (function(){ const s=document.createElement('style'); s.textContent=`
