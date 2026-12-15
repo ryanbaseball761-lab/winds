@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.157';
+const TW_VERSION = '0.99.158';
 
 /* ---------- live map ---------- */
 
@@ -7107,6 +7107,7 @@ WHATS_NEW.unshift(['0.99.154','Grammar: your company takes delivery of "an Airbu
 WHATS_NEW.unshift(['0.99.155','After the story, only real clean jobs count toward your clean reputation, not practice landings or checkrides.']);
 WHATS_NEW.unshift(['0.99.156','Cruise-ship crew changes land before the ship sails at six, no regatta in inland Santiago, and Kingston is one place instead of two.']);
 WHATS_NEW.unshift(['0.99.157','Runway data: Santo Domingo has one runway (17/35), Arthur\'s Town and Inagua each list their one runway once, and La Isabela and Las Américas count as the same city.']);
+WHATS_NEW.unshift(['0.99.158','If Mari only keeps the books, checkouts and the Academy use an outside instructor instead of her.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7275,7 +7276,7 @@ function settleFlight(st, job, f, res){
   // pay follows the grade: a rough flight costs real money (A 115%, B 100%, C 85%, D 60%, F 35%)
   const PAYG = diff()==='casual' ? {A:1.15,B:1.05,C:0.95,D:0.8,F:0.6} : diff()==='expert' ? {A:1.15,B:1,C:0.75,D:0.45,F:0.2} : {A:1.15,B:1,C:0.85,D:0.6,F:0.35};   /* how much a rough flight costs depends on difficulty */
   let factor = PAYG[res.grade] ?? (0.6 + res.score/100*0.6);
-  if((res.grade==='D'||res.grade==='F') && !res.crash && job.kind!=='check') out.notes.push(`${job.network?((st.story.done||{}).CRB?'Your buyers docked':'Castillo docked'):job.arch==='ferry'?'The owner docked':(job.arch==='checkout'||job.lesson)?((typeof castGone==='function'&&castGone(st,'mari'))?'The office docked':'Mari docked'):(job.airline||job.arch==='airline'||job.arch==='crewswap')?'The airline docked':'The client docked'} your pay for a rough ${job.arch==='checkout'?'checkout':job.lesson?'lesson':'flight'}: you get ${Math.round(factor*100)}% of the ${job.network?'cut':(job.lesson||job.arch==='checkout')?'pay':'fare'}.`);
+  if((res.grade==='D'||res.grade==='F') && !res.crash && job.kind!=='check') out.notes.push(`${job.network?((st.story.done||{}).CRB?'Your buyers docked':'Castillo docked'):job.arch==='ferry'?'The owner docked':(job.arch==='checkout'||job.lesson)?((typeof mariNotFlying==='function'&&mariNotFlying(st))?'The office docked':'Mari docked'):(job.airline||job.arch==='airline'||job.arch==='crewswap')?'The airline docked':'The client docked'} your pay for a rough ${job.arch==='checkout'?'checkout':job.lesson?'lesson':'flight'}: you get ${Math.round(factor*100)}% of the ${job.network?'cut':(job.lesson||job.arch==='checkout')?'pay':'fare'}.`);
   if(!res.crash && st.owned && st.owned[job.ac] && job.kind!=='check' && !job.company){ factor*=1.2; out.notes.push(`Your own ${AC[job.ac].n}: no rental cut, 20% more pay.`); }   /* personal aircraft (Money page) */
   if(res.crash){ factor=0; out.ok=false; }
   else if(landedAt!==job.to && !job.local && !divertedOk && job.kind==='story'){ factor=0; }   /* a chapter flown to the wrong field stays open and pays when you fly it properly (see storyWrongField) */
@@ -14011,9 +14012,11 @@ fxLine=function(o){ const s=fxSub(o); return s?`<p class="small muted fx-line" s
   if(!A('starling')) ACH.push({id:'starling', n:'Starling Crew', d:'Finish the Starling side story.', t:s=>!!(s.story&&s.story.done.VJ8)});
 })();
 /* once Mari has left, checkouts and lessons are with another instructor, not her */
-GEN_JOB_STEPS.push(function noMariCheckouts(st, L){ if(!L || typeof castGone!=='function' || !castGone(st,'mari')) return L;
+/* Mari doesn't instruct once she's gone, or once she only keeps the books ("Runs your books. Not the flying.") */
+function mariNotFlying(st){ if(!st || typeof castGone!=='function') return false; if(castGone(st,'mari')) return true; const f=flagsOf(st); return !!(st.story.done.CR13 && f.mariBooks && !f.mari); }
+GEN_JOB_STEPS.push(function noMariCheckouts(st, L){ if(!L || !mariNotFlying(st)) return L;
   L.forEach(j=>{ if(j.arch==='checkout'){ j.label='Type checkout · with an instructor'; j.client='Island Aero Training'; j.paras=[`Your insurer wants you checked out before you fly this type on your own. An instructor from Island Aero Training rides in the right seat. Fly it to ${placeName(j.to)} to their standards, and they'll sign your logbook.`].concat((j.paras||[]).slice(1).map(t=>String(t).replace(/Mari's rule/g,'The rule').replace(/(^|[.!?]\s+)Mari\b/g,'$1The instructor').replace(/\bMari\b/g,'the instructor'))); } }); return L; });
-AFTER_RENDER.push(function academyName(){ if(S.view!=='academy' || !S.st || typeof castGone!=='function' || !castGone(S.st,'mari')) return; const h=document.querySelector('main .ac-hero h1'); if(h && /Mari/.test(h.textContent)) h.textContent='Island Aero flight school'; document.querySelectorAll('main .ac-hero p').forEach(p=>{ if(/Mari pays you/.test(p.innerHTML)) p.innerHTML=p.innerHTML.replace(/Mari pays you/g,'The school pays you'); }); });
+AFTER_RENDER.push(function academyName(){ if(S.view!=='academy' || !S.st || !mariNotFlying(S.st)) return; const h=document.querySelector('main .ac-hero h1'); if(h && /Mari/.test(h.textContent)) h.textContent='Island Aero flight school'; document.querySelectorAll('main .ac-hero p').forEach(p=>{ if(/Mari pays you/.test(p.innerHTML)) p.innerHTML=p.innerHTML.replace(/Mari pays you/g,'The school pays you'); }); });
 /* promises the story remembers */
 (function(){ const r=CRIME.find(x=>x.id==='CR3'); if(!r || !r.choice || r.choice._pm) return; const base=Object.getOwnPropertyDescriptor(r.choice,'q'); const get=base&&base.get?base.get:(()=>base.value); r.choice._pm=1;
   Object.defineProperty(r.choice,'q',{configurable:true, get(){ const q=get.call(r.choice); const f=(S.st&&typeof flagsOf==='function')?flagsOf(S.st):{}; return f.promisedMari ? q.replace('Is there something you need to tell me?"','You said you\'d tell me later. It\'s later."') : q; }}); })();
