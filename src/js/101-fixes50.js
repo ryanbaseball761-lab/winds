@@ -285,3 +285,4 @@ WHATS_NEW.unshift(['0.99.136','Share cards: a long pilot name no longer pushes t
 WHATS_NEW.unshift(['0.99.137','Sharing a Starling chapter names it; the seized-load scene names the airport you actually landed at; the first night run\'s scene names the island, not an airport code.']);
 WHATS_NEW.unshift(['0.99.138','The customs-search scene happens where you actually landed, if you diverted.']);
 WHATS_NEW.unshift(['0.99.139','After the story ends, planes you bought yourself still cost their hangar and upkeep (only Castillo\'s fleet goes away), and the daily-costs notice says what it\'s counting.']);
+WHATS_NEW.unshift(['0.99.140','Hull insurance is charged once a day, not twice (it was also being billed inside "Fleet upkeep and crew wages").']);

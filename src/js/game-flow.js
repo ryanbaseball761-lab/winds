@@ -374,7 +374,7 @@ function rest(st){
   // Heat: Boss rank cools it; hot airports cool off after 3 days
   try{ const c=crime(st); if(c.power>=85) crBump(c,'heat',-2); for(const k in (c.hot||{})) if(st.day-c.hot[k]>3) delete c.hot[k]; }catch(_){}
   // fleet upkeep and crew wages; a safehouse cools Heat
-  try{ const c=crime(st); const L=dailyCosts(st); const tot=L.reduce((s,x)=>s+x[1],0); if(tot){ txn(st,-tot,'Operation','Fleet upkeep and crew wages'); const changed=st._lastCosts!==tot; st._lastCosts=tot; if(changed) setTimeout(()=>toast(`Your daily running costs (upkeep, wages and insurance, not counting rent) are now ${money(tot)}.`),400); }   /* told only when the amount changes */
+  try{ const c=crime(st); const L=dailyCosts(st).filter(x=>x[0]!=='Hull insurance'); const tot=L.reduce((s,x)=>s+x[1],0);   /* insurance is billed on its own line each morning (feat-meta); it's in the daily-costs list only so the Money page shows it */ if(tot){ txn(st,-tot,'Operation','Fleet upkeep and crew wages'); const changed=st._lastCosts!==tot; st._lastCosts=tot; if(changed) setTimeout(()=>toast(`Your daily upkeep and wages are now ${money(tot)}.`),400); }   /* told only when the amount changes */
     const lv=safeLevel(st); if(lv>=0) crBump(c,'heat',-(lv+1)); }catch(_){}
   // lying low while the feds watch cools Heat faster
   try{ if(fedsWatching(st)) crBump(crime(st),'heat',-4); }catch(_){}

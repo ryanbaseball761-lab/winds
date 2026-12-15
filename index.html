@@ -3737,7 +3737,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.139';
+const TW_VERSION = '0.99.140';
 
 /* ---------- live map ---------- */
 
@@ -7079,6 +7079,7 @@ WHATS_NEW.unshift(['0.99.136','Share cards: a long pilot name no longer pushes t
 WHATS_NEW.unshift(['0.99.137','Sharing a Starling chapter names it; the seized-load scene names the airport you actually landed at; the first night run\'s scene names the island, not an airport code.']);
 WHATS_NEW.unshift(['0.99.138','The customs-search scene happens where you actually landed, if you diverted.']);
 WHATS_NEW.unshift(['0.99.139','After the story ends, planes you bought yourself still cost their hangar and upkeep (only Castillo\'s fleet goes away), and the daily-costs notice says what it\'s counting.']);
+WHATS_NEW.unshift(['0.99.140','Hull insurance is charged once a day, not twice (it was also being billed inside "Fleet upkeep and crew wages").']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7520,7 +7521,7 @@ function rest(st){
   // Heat: Boss rank cools it; hot airports cool off after 3 days
   try{ const c=crime(st); if(c.power>=85) crBump(c,'heat',-2); for(const k in (c.hot||{})) if(st.day-c.hot[k]>3) delete c.hot[k]; }catch(_){}
   // fleet upkeep and crew wages; a safehouse cools Heat
-  try{ const c=crime(st); const L=dailyCosts(st); const tot=L.reduce((s,x)=>s+x[1],0); if(tot){ txn(st,-tot,'Operation','Fleet upkeep and crew wages'); const changed=st._lastCosts!==tot; st._lastCosts=tot; if(changed) setTimeout(()=>toast(`Your daily running costs (upkeep, wages and insurance, not counting rent) are now ${money(tot)}.`),400); }   /* told only when the amount changes */
+  try{ const c=crime(st); const L=dailyCosts(st).filter(x=>x[0]!=='Hull insurance'); const tot=L.reduce((s,x)=>s+x[1],0);   /* insurance is billed on its own line each morning (feat-meta); it's in the daily-costs list only so the Money page shows it */ if(tot){ txn(st,-tot,'Operation','Fleet upkeep and crew wages'); const changed=st._lastCosts!==tot; st._lastCosts=tot; if(changed) setTimeout(()=>toast(`Your daily upkeep and wages are now ${money(tot)}.`),400); }   /* told only when the amount changes */
     const lv=safeLevel(st); if(lv>=0) crBump(c,'heat',-(lv+1)); }catch(_){}
   // lying low while the feds watch cools Heat faster
   try{ if(fedsWatching(st)) crBump(crime(st),'heat',-4); }catch(_){}
