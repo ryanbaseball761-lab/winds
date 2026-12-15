@@ -242,8 +242,8 @@ const SCEN = {
     sim:`Keep flying your own airplane. Talk him through it on the radio (out loud is fine), then continue or divert based on your weather.`,
     book:[`Fly your own airplane first. Don't follow him into weather.`,`Relay his MAYDAY to ATC if they can't hear him.`,`Talk him through it: wings level on the attitude indicator, a gentle 180° turn, descend only over water with terrain clearance.`]},
   runway_short:{n:`Partial runway`,cls:'*',trigger:`Open 15 minutes before arrival.`,
-    text:`The relief coordinator radios that only the first 2,400 ft of the runway is clear of debris.`,
-    sim:`Land and stop within the first 2,400 ft, or divert if your aircraft can't.`,
+    text:`The relief coordinator radios that only the first 1,100 ft of the runway is clear of debris.`,
+    sim:`Land and stop within the first 1,100 ft, or divert if your aircraft can't.`,
     book:[`Work out your landing distance before the approach, not during it.`,`Use full flaps, precise speed and maximum braking or beta/reverse.`,`If it doesn't work on paper, it won't work on the runway. Divert.`]}
 };
 const NAMES = {

@@ -1250,8 +1250,8 @@ const SCEN = {
     sim:`Keep flying your own airplane. Talk him through it on the radio (out loud is fine), then continue or divert based on your weather.`,
     book:[`Fly your own airplane first. Don't follow him into weather.`,`Relay his MAYDAY to ATC if they can't hear him.`,`Talk him through it: wings level on the attitude indicator, a gentle 180° turn, descend only over water with terrain clearance.`]},
   runway_short:{n:`Partial runway`,cls:'*',trigger:`Open 15 minutes before arrival.`,
-    text:`The relief coordinator radios that only the first 2,400 ft of the runway is clear of debris.`,
-    sim:`Land and stop within the first 2,400 ft, or divert if your aircraft can't.`,
+    text:`The relief coordinator radios that only the first 1,100 ft of the runway is clear of debris.`,
+    sim:`Land and stop within the first 1,100 ft, or divert if your aircraft can't.`,
     book:[`Work out your landing distance before the approach, not during it.`,`Use full flaps, precise speed and maximum braking or beta/reverse.`,`If it doesn't work on paper, it won't work on the runway. Divert.`]}
 };
 const NAMES = {
@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.182';
+const TW_VERSION = '0.99.183';
 
 /* ---------- live map ---------- */
 
@@ -7132,6 +7132,7 @@ WHATS_NEW.unshift(['0.99.179','Northern weather follows the season (hot Madrid s
 WHATS_NEW.unshift(['0.99.180','New company aircraft get the base country\'s registration (HP- in Panama, XA- in Mexico), and a celebrity charter fix.']);
 WHATS_NEW.unshift(['0.99.181','Halcón and Castillo\'s King Air leave the map once the story says they\'re gone.']);
 WHATS_NEW.unshift(['0.99.182','"Last Entry" names Codrington\'s real runway length and the aircraft that can use it.']);
+WHATS_NEW.unshift(['0.99.183','The partial-runway emergency at Barbuda fits the 1,640 ft strip.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
