@@ -290,3 +290,4 @@ WHATS_NEW.unshift(['0.99.141','After an ending, the Story page leads with your e
 WHATS_NEW.unshift(['0.99.142','On phones, the Money page\'s transactions fit the screen, so you can see every amount without scrolling sideways.']);
 WHATS_NEW.unshift(['0.99.143','Practice landings really are "no pay": they no longer count toward the three-day streak bonus.']);
 WHATS_NEW.unshift(['0.99.144','The weekly office report now counts all seven days of the week, and a crash gets one phone call instead of two.']);
+WHATS_NEW.unshift(['0.99.145','Texts and twists that make sense: Mari\'s "first time into…" text works again, Père Léon and the crash call only mention things that happened, turtles only cross at beach airports, and Caribe Cargo gets its own name in the twists.']);

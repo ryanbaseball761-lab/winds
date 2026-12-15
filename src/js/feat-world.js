@@ -425,7 +425,7 @@ const CONTACT_STORY = {
   abigail:[`Sister Abigail: The clinic's freezer runs on hope and a generator. Your flights keep the insulin cold. Thank you.`, `Sister Abigail: A boy you flew medicine for came by to say thank you. He is nine and wants to be you. I told him to aim higher.`, `Sister Abigail: The church took up a collection for you. Please don't refuse it. We'd only spend it on candles.`],
   kiko:   [`kiko: paid you same day. you'll find i'm the only broker in san juan who does that`, `kiko: the other pilots on my list are slow, drunk or both. you're neither. keep it that way`, `kiko: put you on my A list. better loads, better pay, and a bonus for putting up with me`],
   oona:   [`Oona: A client asked who flew her. I said a professional. She said "that's rare". It is.`, `Oona: Don't repeat this, but the man you flew Tuesday owns half a football club. He liked your landing more than the villa.`, `Oona: The villa owners pooled a tip for "the pilot who never talks". Here it is. Keep not talking.`],
-  pere:   [`Père Léon: Every family on Marie-Galante now knows your name. Be careful with that.`, `Père Léon: The wedding you flew the cake for? The bride's grandmother wants to meet you. I said you were busy. She said, so is God.`, `Père Léon: The parish wanted to thank you. It isn't much, and it comes with prayers you didn't ask for.`],
+  pere:   [`Père Léon: Every family on Marie-Galante now knows your name. Be careful with that.`, `Père Léon: A grandmother in Grand-Bourg has heard all about you and wants to meet you. I said you were busy. She said, so is God.`, `Père Léon: The parish wanted to thank you. It isn't much, and it comes with prayers you didn't ask for.`],
   vic:    [`vic at juliana dispatch. i hear everything on this ramp. you're starting to come up in conversations. good ones, mostly`, `vic: a guy in a linen suit asked who flies for Coral Wing. i said nobody special. you owe me`, `vic: dispatch put money together for the pilot who never misses a slot. that's you. don't tell the other guys`],
 };
 AFTER_RESULT.push(function contactStory(st, job){ if(!job.contact) return; const lv=(twW().contacts[job.contact]||0), lines=CONTACT_STORY[job.contact]; if(!lines) return;
@@ -435,7 +435,7 @@ AFTER_RESULT.push(function contactStory(st, job){ if(!job.contact) return; const
 /* ===================== the cast notices how you fly =====================
    After some flights (at most one a day), Mari or Dez texts about that landing, that airport, that weather. */
 AFTER_RESULT.push(function reactText(st, job, f, res){ if(!res || job.kind==='check') return; const w=twW(); if(w._rtDay===st.day || Math.random()>0.45) return;
-  const fpm=f&&f.simFpm, ap=AP[(f&&f.landedAt)||job.to]||{}, isl=placeName((f&&f.landedAt)||job.to), first=!st.visited||st.visited[job.to]===1, crime_=crime(st).on, story=job.kind==='story';
+  const fpm=f&&f.simFpm, ap=AP[(f&&f.landedAt)||job.to]||{}, isl=placeName((f&&f.landedAt)||job.to), first=!!(st.last&&st.last.out&&(st.last.out.notes||[]).some(n=>/^First landing at /.test(n))), crime_=crime(st).on, story=job.kind==='story';
   let m=null;
   if(res.crash){ if(!story) return; m={from:'dez', text:`heard about ${isl}. you ok? the plane isn't. call me when you can`}; }
   else if(fpm!=null && fpm>=15 && fpm<90) m={from:'mari', text:`Tower at ${(f&&f.landedAt)||job.to} says you put it on at ${fpm} fpm. Don't let it go to your head. (Nice.)`};
