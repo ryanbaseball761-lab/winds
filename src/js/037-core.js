@@ -28,6 +28,7 @@ function cupTick(){
   const c=CUP.find(x=>x.id===C.cur); const near=nearestAirport(r.touchdown.lat, r.touchdown.lon); const fpm=r.touchdown.fpm, b=r.bounces||0;
   C.cur=null; C.recId=null;
   if(near.code!==c.ap || near.d>3){ toast(`That landing was at ${near.code}, not ${c.ap}. Try again.`); save(); render(); return; }
+  { const allow={teb:['SF50','CJ4'], sbh:['C172','DHC6','C208'], saba:['DHC6','XCUB','NXCUB','C172']}[c.id]; const title=s.aircraft&&s.aircraft.title; if(allow && title && !allow.some(k=>AC[k] && acMatches(title,k))){ { const nm=allow.map(k=>AC[k].n); toast(`${c.n} only counts in a ${nm.length>1?nm.slice(0,-1).join(', ')+' or '+nm[nm.length-1]:nm[0]}. That landing doesn't go on the board.`); } save(); render(); return; } }   /* the card's aircraft rule is enforced, so a Cessna can't win the jet cup */
   const medal=medalFor(c,fpm,b); const prev=C.best[c.id]; const better=!prev || fpm<prev.fpm;
   if(better) C.best[c.id]={fpm, g:r.touchdown.g, bounces:b, medal, day:st.day};
   const firstMedal = medal && (!prev || !prev.medal || ['bronze','silver','gold'].indexOf(medal)>['bronze','silver','gold'].indexOf(prev.medal));

@@ -2896,7 +2896,7 @@ function starlingTrip(st){
   if(!st.story.done.VJ1 || st.active) return null;
   const ac = st.story.done.VJ8 ? 'CJ4' : 'SF50';   /* after Starling II, the Vision Jet belongs to someone in Florida */
   if(!st.hangar[ac] || !apOk(st, st.loc, ac)) return null;
-  const opts = STARLING_DEST.filter(k=>k!==st.loc && AP[k] && apOk(st,k,ac)).filter(k=>{ const d=distNm(AP[st.loc],AP[k]); return d>=60 && d<=Math.min(AC[ac].range*0.75, 850); });
+  const opts = STARLING_DEST.filter(k=>k!==st.loc && AP[k] && apOk(st,k,ac) && allowedRegions(st).includes(AP[k].r)).filter(k=>{ const d=distNm(AP[st.loc],AP[k]); return d>=60 && d<=Math.min(AC[ac].range*0.75, 850); });
   if(!opts.length) return null;
   const to = pick(opts);
   const ctx = {from:AP[st.loc], to:AP[to]};
@@ -3736,7 +3736,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.115';
+const TW_VERSION = '0.99.116';
 
 /* ---------- live map ---------- */
 
@@ -4202,6 +4202,7 @@ function cupTick(){
   const c=CUP.find(x=>x.id===C.cur); const near=nearestAirport(r.touchdown.lat, r.touchdown.lon); const fpm=r.touchdown.fpm, b=r.bounces||0;
   C.cur=null; C.recId=null;
   if(near.code!==c.ap || near.d>3){ toast(`That landing was at ${near.code}, not ${c.ap}. Try again.`); save(); render(); return; }
+  { const allow={teb:['SF50','CJ4'], sbh:['C172','DHC6','C208'], saba:['DHC6','XCUB','NXCUB','C172']}[c.id]; const title=s.aircraft&&s.aircraft.title; if(allow && title && !allow.some(k=>AC[k] && acMatches(title,k))){ { const nm=allow.map(k=>AC[k].n); toast(`${c.n} only counts in a ${nm.length>1?nm.slice(0,-1).join(', ')+' or '+nm[nm.length-1]:nm[0]}. That landing doesn't go on the board.`); } save(); render(); return; } }   /* the card's aircraft rule is enforced, so a Cessna can't win the jet cup */
   const medal=medalFor(c,fpm,b); const prev=C.best[c.id]; const better=!prev || fpm<prev.fpm;
   if(better) C.best[c.id]={fpm, g:r.touchdown.g, bounces:b, medal, day:st.day};
   const firstMedal = medal && (!prev || !prev.medal || ['bronze','silver','gold'].indexOf(medal)>['bronze','silver','gold'].indexOf(prev.medal));
@@ -7053,6 +7054,7 @@ WHATS_NEW.unshift(['0.99.112','Bug fixes: a crashed story chapter no longer says
 WHATS_NEW.unshift(['0.99.113','Bug fixes: a story chapter flown to the wrong airport no longer pays a partial fare (it pays when you fly it properly) and says "Try it again"; customs searches and seizures name the airport you actually landed at; network diversions talk about the buyers, not a client.']);
 WHATS_NEW.unshift(['0.99.114','The route planner names the aircraft you picked; on phones the cutscene Skip button no longer covers the text or the answers; the same after-landing surprise doesn\'t repeat days later; Dez sends his news in his own voice.']);
 WHATS_NEW.unshift(['0.99.115','Hidden celebrities only turn up on anonymous charters, not on the honeymoon couple\'s flight; lesson 7 has a clearer name; the beach bar listing and the bank-loan choice match what happens later; chapter 15 no longer says "two years ago" two weeks in.']);
+WHATS_NEW.unshift(['0.99.116','Starling owner trips stay inside the regions your licenses cover; chapter 16 opens where your 737 actually is; Butter Cup approaches only count in the aircraft they list.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -12378,7 +12380,7 @@ storyText('CR9', f=> f.informant ? {from:'reyes', fromName:'Reyes', text:`Tuesda
 storyText('CR10', f=> ({from:'reyes', fromName:'Reyes', text: f.informant ? `Jamaica. A CJ4, tail ending Mike Charlie. Next time tell me before, not after.` : `Nice Citation. Did you know the CJ4 keeps a flight data recorder? I did.`}), 20000);
 storyText('CRM', f=> f.informant ? {from:'reyes', fromName:'Reyes', text:`Castillo is looking for a leak. Keep your head down this week.`} : null, 9000);
 /* chapter 16: the near-arrest on the ramp */
-proDyn('CR15', (f,P)=>{ P.unshift(['Juliana cargo ramp · 5:50 AM','reyes','Routine inspection. Eighteen tons of flowers. I love flowers.'], ['Cargo ramp',null,'She cuts open the first pallet. Roses. The second. Roses. She stands in front of the third one for a long time.'], ['Cargo ramp','reyes','Next time I open the third one.']); return P; });
+proDyn('CR15', (f,P)=>{ P.unshift(['Las Américas cargo ramp · 5:50 AM','reyes','Routine inspection. Eighteen tons of flowers. I love flowers.'], ['Cargo ramp',null,'She cuts open the first pallet. Roses. The second. Roses. She stands in front of the third one for a long time.'], ['Cargo ramp','reyes','Next time I open the third one.']); return P; });
 /* the warning nobody else gives you: Castillo is talking to Medina (sets up chapter 17) */
 storyText('CR15', f=> ({from:'reyes', fromName:'Reyes', text:`Castillo had lunch with Rafael Medina in Kingston on Tuesday. Two hours, private room. Did he mention it? I didn't think so.`}), 15000);
 storyText('CRB', f=> ({from:'reyes', fromName:'Reyes', text: f.tipped ? `Three trucks at Cancún and an empty ramp. Somebody tipped you off. Castillo's friends aren't your friends. My number hasn't changed.` : f.informant ? `I heard about the trucks. I told you. Are you ready to end this now?` : `I heard you lost a whole load. Castillo's friends aren't your friends. My number hasn't changed.`}), 9000);
