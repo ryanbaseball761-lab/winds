@@ -47,7 +47,7 @@ AFTER_RENDER.push(function cupShare(){ if(S.view!=='cup'||!S.st) return; const m
     <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><input id="cup-friend-n" placeholder="Friend's name" maxlength="20" aria-label="Friend's name" style="width:160px"><input id="cup-friend-c" placeholder="CH-MAHO-84-0-…" maxlength="40" aria-label="Friend's code" style="width:240px"><button class="btn sm" data-act="cup-add">Add to my board</button></div>`;
   main.appendChild(d); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="cup-copy"],[data-act="cup-add"]'); if(!b||!S.st) return;
-  if(b.dataset.act==='cup-copy'){ try{ navigator.clipboard.writeText(b.dataset.c); toast('Code copied.'); }catch(_){ toast(b.dataset.c); } return; }
+  if(b.dataset.act==='cup-copy'){ const c=b.dataset.c; try{ navigator.clipboard.writeText(c).then(()=>toast('Code copied.'), ()=>toast(`Copy this code: ${c}`)); }catch(_){ toast(`Copy this code: ${c}`); } return; }   /* only say "copied" once the clipboard actually took it */
   const n=(document.getElementById('cup-friend-n').value||'Friend').trim().slice(0,20), r=cupDecode(document.getElementById('cup-friend-c').value);
   if(!r){ toast('That code doesn\'t look right.'); return; } if(r.old){ toast('That code is from another week. The board resets every Monday.'); return; }
   const C=cupState(S.st); C.friends=(C.friends||[]).filter(f=>!(f.n===n&&f.cid===r.cid)).concat([{n, cid:r.cid, fpm:r.fpm, b:r.b, wk:isoWeek()}]).slice(-30); save(); toast(`${n} is on your ${CUP.find(c=>c.id===r.cid).n} board.`); S.keepScroll=true; render(); });
