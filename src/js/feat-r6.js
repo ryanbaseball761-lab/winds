@@ -83,8 +83,8 @@ function apInfoHTML(st,k){ const a=AP[k]; if(!a) return ''; const isl=islOf(k), 
 /* ---- 15. best deal today, 16. Carnival week ---- */
 function carnivalOn(day){ const d=dateOf(day), m=d.getUTCMonth(), n=d.getUTCDate(); return (m===3 && n>=15) || (m===4 && n<=3); }   /* St. Maarten Carnival: mid-April to early May, once a year */
 GEN_JOB_STEPS.push(function dealsAndCarnival(st, L){ if(!L) return L; if(carnivalOn(st.day)) for(const j of L){ if(!j.network && j.kind!=='story' && !j.carnival && (j.pax||0)>0 && ['TNCM','TFFG'].includes(j.to)){ j.carnival=1; j.pay=Math.round(j.pay*1.3/10)*10; } }
-  const legit=L.filter(j=>!j.network && j.kind!=="story" && j.est>0); legit.forEach(j=>delete j.deal); const best=legit.slice().sort((a,b)=>b.pay/b.est-a.pay/a.est)[0]; if(best) best.deal=1; return L; });
-(function(){ const o=forecastHTML; forecastHTML=function(st){ let h=o(st); if(carnivalOn(st.day)) h=h.replace('</p>',' <b>Carnival week on St. Martin:</b> passenger jobs there pay 30% more.</p>'); return h; }; })();
+  const legit=L.filter(j=>!j.network && j.kind!=="story" && j.est>0 && !j.locked);   /* the best deal is one you can actually take */ legit.forEach(j=>delete j.deal); const best=legit.slice().sort((a,b)=>b.pay/b.est-a.pay/a.est)[0]; if(best) best.deal=1; return L; });
+(function(){ const o=forecastHTML; forecastHTML=function(st){ let h=o(st); if(carnivalOn(st.day)) h=h.replace('</p>',' <b>Carnival season on St. Martin:</b> passenger jobs there pay 30% more.</p>'); return h; }; })();
 
 /* ---- 17. Castillo's mood (Story, People tab) ---- */
 function castilloMood(st){ const c=crime(st), f=c.flags||{}; if(!st.story.done.CR4) return null; if(st.story.done.CR17) return ({witness:['In prison','You put him there. He has never sent you a single word.'], kingpin:['Retired','He handed you the network in Miami. Now he sends rum at Christmas.'], home:['Done with you','One message, the day you quit: "A waste."']})[c.ending]||['Gone','After Miami, he stopped calling.'];

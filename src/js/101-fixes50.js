@@ -279,3 +279,4 @@ WHATS_NEW.unshift(['0.99.130','Place names read naturally in the journal, alerts
 WHATS_NEW.unshift(['0.99.131','New Game+ Heat builds 50% faster as promised (it was being counted twice), and "You\'re at…" messages use place names.']);
 WHATS_NEW.unshift(['0.99.132','When the feds are watching (Heat 80+), the result page no longer offers to fly the next chapter right under the warning that chapters are on hold.']);
 WHATS_NEW.unshift(['0.99.133','Castillo\'s deadlines restart properly once a blocked chapter opens up again, instead of giving you a single day.']);
+WHATS_NEW.unshift(['0.99.134','Owning both the hangar office and the charter desk gives the reputation each one promises, and the St. Martin carnival is called a season (it runs about three weeks).']);

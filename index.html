@@ -3737,7 +3737,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.133';
+const TW_VERSION = '0.99.134';
 
 /* ---------- live map ---------- */
 
@@ -7073,6 +7073,7 @@ WHATS_NEW.unshift(['0.99.130','Place names read naturally in the journal, alerts
 WHATS_NEW.unshift(['0.99.131','New Game+ Heat builds 50% faster as promised (it was being counted twice), and "You\'re at…" messages use place names.']);
 WHATS_NEW.unshift(['0.99.132','When the feds are watching (Heat 80+), the result page no longer offers to fly the next chapter right under the warning that chapters are on hold.']);
 WHATS_NEW.unshift(['0.99.133','Castillo\'s deadlines restart properly once a blocked chapter opens up again, instead of giving you a single day.']);
+WHATS_NEW.unshift(['0.99.134','Owning both the hangar office and the charter desk gives the reputation each one promises, and the St. Martin carnival is called a season (it runs about three weeks).']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9515,7 +9516,7 @@ DAY_HOOKS.push(st=>{ const w=twW(); const c=crime(st); let inc=0, washed=0, fee=
   for(const p of PROPS){ if(!w.props[p.id]) continue; inc+=p.inc;
     if(p.front && c.dirty>0){ const amt=Math.min(c.dirty, p.launder); const f=Math.round(amt*0.08); c.dirty-=amt; washed+=amt-f; fee+=f; if(p.id==='bar' && amt>3000) crBump(c,'heat',1); } }
   if(inc) txn(st, inc, 'Property income', 'From your businesses'); if(washed) { txn(st, washed, 'Laundered', 'Through your businesses'); c.laundered=(c.laundered||0)+washed; }
-  if((w.props.office||w.props.desk) && st.day%7===0) st.reputation=Math.min(100,st.reputation+1);
+  if(st.day%7===0){ const n=(w.props.office?1:0)+(w.props.desk?1:0); if(n) st.reputation=Math.min(100,st.reputation+n); }   /* each says "+1 reputation a week": owning both gives both */
   w.wk=w.wk||{inc:0,washed:0}; w.wk.inc+=inc; w.wk.washed+=washed;
   if(st.day%7===0 && (w.wk.inc||w.wk.washed)){ phonePush({from:'bank', text:`Island Credit Union weekly summary: your businesses earned ${money(w.wk.inc)}${w.wk.washed?` and deposited ${money(w.wk.washed)} in "takings"`:''}.`}); w.wk={inc:0,washed:0}; } });
 
@@ -11133,8 +11134,8 @@ function apInfoHTML(st,k){ const a=AP[k]; if(!a) return ''; const isl=islOf(k), 
 /* ---- 15. best deal today, 16. Carnival week ---- */
 function carnivalOn(day){ const d=dateOf(day), m=d.getUTCMonth(), n=d.getUTCDate(); return (m===3 && n>=15) || (m===4 && n<=3); }   /* St. Maarten Carnival: mid-April to early May, once a year */
 GEN_JOB_STEPS.push(function dealsAndCarnival(st, L){ if(!L) return L; if(carnivalOn(st.day)) for(const j of L){ if(!j.network && j.kind!=='story' && !j.carnival && (j.pax||0)>0 && ['TNCM','TFFG'].includes(j.to)){ j.carnival=1; j.pay=Math.round(j.pay*1.3/10)*10; } }
-  const legit=L.filter(j=>!j.network && j.kind!=="story" && j.est>0); legit.forEach(j=>delete j.deal); const best=legit.slice().sort((a,b)=>b.pay/b.est-a.pay/a.est)[0]; if(best) best.deal=1; return L; });
-(function(){ const o=forecastHTML; forecastHTML=function(st){ let h=o(st); if(carnivalOn(st.day)) h=h.replace('</p>',' <b>Carnival week on St. Martin:</b> passenger jobs there pay 30% more.</p>'); return h; }; })();
+  const legit=L.filter(j=>!j.network && j.kind!=="story" && j.est>0 && !j.locked);   /* the best deal is one you can actually take */ legit.forEach(j=>delete j.deal); const best=legit.slice().sort((a,b)=>b.pay/b.est-a.pay/a.est)[0]; if(best) best.deal=1; return L; });
+(function(){ const o=forecastHTML; forecastHTML=function(st){ let h=o(st); if(carnivalOn(st.day)) h=h.replace('</p>',' <b>Carnival season on St. Martin:</b> passenger jobs there pay 30% more.</p>'); return h; }; })();
 
 /* ---- 17. Castillo's mood (Story, People tab) ---- */
 function castilloMood(st){ const c=crime(st), f=c.flags||{}; if(!st.story.done.CR4) return null; if(st.story.done.CR17) return ({witness:['In prison','You put him there. He has never sent you a single word.'], kingpin:['Retired','He handed you the network in Miami. Now he sends rum at Christmas.'], home:['Done with you','One message, the day you quit: "A waste."']})[c.ending]||['Gone','After Miami, he stopped calling.'];
