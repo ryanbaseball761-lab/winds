@@ -300,3 +300,4 @@ WHATS_NEW.unshift(['0.99.151','School trips run on school days only, and a clien
 WHATS_NEW.unshift(['0.99.152','Team charters "for the weekend" fly Thursday to Saturday.']);
 WHATS_NEW.unshift(['0.99.153','One switch for urgent dispatch calls in Settings, instead of two that fought each other.']);
 WHATS_NEW.unshift(['0.99.154','Grammar: your company takes delivery of "an Airbus", not "a Airbus".']);
+WHATS_NEW.unshift(['0.99.155','After the story, only real clean jobs count toward your clean reputation, not practice landings or checkrides.']);
