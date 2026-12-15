@@ -87,7 +87,7 @@ document.addEventListener('input', e=>{ if(!e.target.closest('[data-act="r8-phq"
 
 /* ---- 16. the first night run gets a scene ---- */
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="accept"]')) return; setTimeout(()=>{ const st=S.st, a=st&&st.active; if(!a||!a.job.network||!isNight(a.job.dep)||r8().nightScene) return; r8().nightScene=1; save();
-  try{ cutscene({col:'#2a3550', art:(typeof nightRampArt==='function'?nightRampArt(a.job.ac,false):''), shots:[[`Ramp · ${a.job.from}`, null, `No moon. The ramp lights are off on purpose. Someone you've never met loads the cargo without a word and walks away.`],[`Ramp · ${a.job.from}`, null, `Transponder on standby. Nav lights off until you're airborne. Your own breathing is very loud.`]], onEnd:()=>{} }); }catch(_){} }, 700); });
+  try{ cutscene({col:'#2a3550', art:(typeof nightRampArt==='function'?nightRampArt(a.job.ac,false):''), shots:[[`Ramp · ${placeName(a.job.from)}`, null, `No moon. The ramp lights are off on purpose. Someone you've never met loads the cargo without a word and walks away.`],[`Ramp · ${placeName(a.job.from)}`, null, `Transponder on standby. Nav lights off until you're airborne. Your own breathing is very loud.`]], onEnd:()=>{} }); }catch(_){} }, 700); });
 
 /* ---- 17. which ending you're leaning toward ---- */
 function leaningHTML(st){ const c=crime(st); if(!c.on||c.ending||!st.story.done.CR4) return ''; const f=c.flags||{}; const s={kingpin:(c.power||0)+(f.skim?10:0)+(f.war?15:0), witness:(f.informant?40:0)+(f.ledgers?30:0), ghost:20+((c.heat||0)<40?10:0), walk:(f.mari?15:0)+(f.clinic?10:0)+(f.politeNo?10:0), home:(f.mari?10:0)+((c.power||0)<25?20:0)};

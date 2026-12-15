@@ -3737,7 +3737,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.136';
+const TW_VERSION = '0.99.137';
 
 /* ---------- live map ---------- */
 
@@ -7076,6 +7076,7 @@ WHATS_NEW.unshift(['0.99.133','Castillo\'s deadlines restart properly once a blo
 WHATS_NEW.unshift(['0.99.134','Owning both the hangar office and the charter desk gives the reputation each one promises, and the St. Martin carnival is called a season (it runs about three weeks).']);
 WHATS_NEW.unshift(['0.99.135','Share cards: long pilot names fit on the profile card, and the landing card uses the same touchdown bands as the Pilot page.']);
 WHATS_NEW.unshift(['0.99.136','Share cards: a long pilot name no longer pushes the date off the landing card, local flights say so, and side-story chapter cards name the story instead of a blank chapter number.']);
+WHATS_NEW.unshift(['0.99.137','Sharing a Starling chapter names it; the seized-load scene names the airport you actually landed at; the first night run\'s scene names the island, not an airport code.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -10510,7 +10511,7 @@ AFTER_RESULT.push(function tourOff(st){ if(!st.tourDone){ st.tourDone=true; } })
 /* ---- one-click share to Discord: copy the picture (or the text) and open Discord, ready to paste ---- */
 const DISCORD_URL='https://discord.com/channels/@me';
 async function shareDiscord(what, b){ let text='', cv=null;
-  if(what==='chapter'){ const m=S.st.last&&S.st.last.job&&(S.st.last.job.story||S.st.last.job.mission); const ch=m&&mainChapters().find(x=>x.id===m); text=`Calm Hands: just finished ${ch&&ch.title?'"'+ch.title+'"':'a chapter'}, grade ${S.st.last.res.grade}.`; try{ cv=drawChapterCard(S.st); }catch(_){} }
+  if(what==='chapter'){ const m=S.st.last&&S.st.last.job&&(S.st.last.job.story||S.st.last.job.mission); const ch=m&&STORY.find(x=>x.id===m); text=`Calm Hands: just finished ${ch&&ch.title?'"'+ch.title+'"':'a chapter'}, grade ${S.st.last.res.grade}.`; try{ cv=drawChapterCard(S.st); }catch(_){} }
   else if(what==='cup'){ text=`Butter Cup, ${b.dataset.n}: ${b.dataset.fpm} fpm. Beat it in Calm Hands with my code ${b.dataset.c}`; }
   let how='text';
   try{ if(cv && window.ClipboardItem && navigator.clipboard.write){ const blob=await new Promise(r=>cv.toBlob(r,'image/png')); await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]); how='image'; } else { await navigator.clipboard.writeText(text); } }
@@ -10844,7 +10845,7 @@ AFTER_RENDER.push(function moneyTour(){ const st=S.st; if(!st || S.view!=='money
   twSheet('How money works', `<ol style="list-style:none;padding:0;margin:0">${crime(st).on ? step(1,'Clean money','What you earn from legit jobs. Banks, fuel and the bills are paid from here.')+step(2,'Dirty money','Pay from the network. You can\'t spend it openly: big buys with it raise Heat.')+step(3,'Cleaning it','Run dirty money through a business to make it clean. It costs a cut and takes days.')+step(4,'Daily costs','Rent and upkeep for your planes and crew come out every morning. The investments further down this page lower them.') : step(1,'Cash','What you earn from jobs. Fuel, rent and repairs are paid from here.')+step(2,'Daily costs','Rent and upkeep come out every morning when you sleep. Fly enough to stay ahead of them.')+step(3,'Savings and loans','Park spare cash in savings for interest, or borrow from the bank to buy a plane later.')+step(4,'Income statement','Everything you earn and spend shows up below, by week or by month.')}</ol><button class="btn primary" data-act="sheet-close" onclick="twSheetClose()">Got it</button>`); });
 
 /* ---- 12. a short scene when a load is seized ---- */
-AFTER_RESULT.push(function seizedScene(st, job){ const o=st.last&&st.last.out; if(!o||!job.network) return; if(!o.notes.some(n=>/They found the load/.test(n))) return; const to=(typeof placeName==='function')?placeName(job.to):job.to, isl=to;
+AFTER_RESULT.push(function seizedScene(st, job, f){ const o=st.last&&st.last.out; if(!o||!job.network) return; if(!o.notes.some(n=>/They found the load/.test(n))) return; const lt=(f&&f.landedAt)||job.to; const to=(typeof placeName==='function')?placeName(lt):lt, isl=to;   /* where you actually landed, if you diverted */
   setTimeout(()=>{ try{ cutscene({col:'#a8432f', art:(typeof nightRampArt==='function'?nightRampArt(job.ac,false):''), shots:[{card:true,kicker:'Seized',title:`Customs at ${isl}`,auto:1800},[`Ramp · ${to}`, null, `Flashlights in the cabin. A dog in the cargo hold. Somebody pulls the panel behind the seats and goes quiet.`],((crime(st).ending || (typeof castGone==='function' && castGone(st,'castillo')) || (crime(st).flags||{}).war) ? [`Ramp`, null, `It was your load. Nobody calls to shout at you. That's almost worse.`] : [`Phone`, 'castillo', `You lost my load. I don't care why. Fly cleaner, or fly for someone else.`])], onEnd:()=>{} }); }catch(_){} }, 900); });
 
 /* ---- 13. airport favourites and nearest first ---- */
@@ -11374,7 +11375,7 @@ document.addEventListener('input', e=>{ if(!e.target.closest('[data-act="r8-phq"
 
 /* ---- 16. the first night run gets a scene ---- */
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="accept"]')) return; setTimeout(()=>{ const st=S.st, a=st&&st.active; if(!a||!a.job.network||!isNight(a.job.dep)||r8().nightScene) return; r8().nightScene=1; save();
-  try{ cutscene({col:'#2a3550', art:(typeof nightRampArt==='function'?nightRampArt(a.job.ac,false):''), shots:[[`Ramp · ${a.job.from}`, null, `No moon. The ramp lights are off on purpose. Someone you've never met loads the cargo without a word and walks away.`],[`Ramp · ${a.job.from}`, null, `Transponder on standby. Nav lights off until you're airborne. Your own breathing is very loud.`]], onEnd:()=>{} }); }catch(_){} }, 700); });
+  try{ cutscene({col:'#2a3550', art:(typeof nightRampArt==='function'?nightRampArt(a.job.ac,false):''), shots:[[`Ramp · ${placeName(a.job.from)}`, null, `No moon. The ramp lights are off on purpose. Someone you've never met loads the cargo without a word and walks away.`],[`Ramp · ${placeName(a.job.from)}`, null, `Transponder on standby. Nav lights off until you're airborne. Your own breathing is very loud.`]], onEnd:()=>{} }); }catch(_){} }, 700); });
 
 /* ---- 17. which ending you're leaning toward ---- */
 function leaningHTML(st){ const c=crime(st); if(!c.on||c.ending||!st.story.done.CR4) return ''; const f=c.flags||{}; const s={kingpin:(c.power||0)+(f.skim?10:0)+(f.war?15:0), witness:(f.informant?40:0)+(f.ledgers?30:0), ghost:20+((c.heat||0)<40?10:0), walk:(f.mari?15:0)+(f.clinic?10:0)+(f.politeNo?10:0), home:(f.mari?10:0)+((c.power||0)<25?20:0)};
