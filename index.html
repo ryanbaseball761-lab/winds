@@ -2328,7 +2328,7 @@ document.addEventListener('click', e=>{
   switch(act){
     case 'nav': go(b.dataset.v); return;
     case 'map-sel': S.mapSel=b.dataset.k; S.keepScroll=true; render(); return;
-    case 'map-zoom': S.mapZoom=b.dataset.z; S.keepScroll=true; render(); return;
+    case 'map-zoom': { S.mapZoom=b.dataset.z; const v=MAPV[S.mapZoom], a=S.mapSel&&AP[S.mapSel]; if(a && v && (a.lon<v.lon[0]||a.lon>v.lon[1]||a.lat<v.lat[0]||a.lat>v.lat[1])) S.mapSel=null; S.keepScroll=true; render(); return; }
     case 'accept': { const job = st.jobs.find(j=>j.id===b.dataset.id); if(!job) return; st.jobs = st.jobs.filter(j=>j.id!==job.id); st.followups=(st.followups||[]).filter(x=>x.id!==job.id); st.active={job, accepted:Date.now()}; save(); S.debrief=false; S.showResult=false; go('flight'); return; }
     case 'accept-story': { const m = STORY.find(x=>x.id===b.dataset.id); const sel = document.querySelector(`[data-story-ac="${m.id}"]`); const acs = storyAircraft(st,m); const acId = sel?sel.value:acs[0]; if(!acId) return; st.active={job:storyJob(st,m,acId), accepted:Date.now()}; save(); S.showResult=false; go('flight'); return; }
     case 'deadhead': { const to=b.dataset.to; if(!to||!AP[to]) return; const d=deadheadCost(st,to); if(st.cash<d.cost) return; txn(st,-d.cost,'Travel','Deadhead to '+to); st.duty+=d.min; st.clock+=d.min; st.loc=to; st.visited[to]=true; st.jobsKey=''; addJournal(st, `Deadheaded to ${placeName(to)}`, `Rode in the back of ${longestRwy(AP[to])>=5000&&!AP[to].water?'an airliner':'a commuter plane'} to ${AP[to].n}. ${d.cost?money(d.cost)+' for the ticket and a window seat.':(typeof castGone==='function'&&castGone(st,'mari')?'The company paid for the ticket.':'Coral Wing paid for the ticket.')}`, [], 'travel'); save(); toast(`You're now at ${placeName(to)}.`); render(); window.scrollTo(0,0); return; }
@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.194';
+const TW_VERSION = '0.99.195';
 
 /* ---------- live map ---------- */
 
@@ -5690,7 +5690,7 @@ function showBeatBase(a, b, idx){
   // a line with no question waits while a question is still on screen
   { const cur=document.querySelector('.beat'); if(cur && cur.querySelector('.bt-o') && b && !b.opts){ const tries=(b._wait||0)+1; if(tries<=20){ const bb=Object.assign({}, b, {_wait:tries}); setTimeout(()=>{ try{ showBeatBase(a, bb, idx); }catch(_){} }, 3000); } return null; } }
   const w=WHO[b.who]||WHO.self; document.querySelectorAll('.beat').forEach(x=>x.remove()); const d=document.createElement('div'); d.className='beat beat-'+b.who; d.setAttribute('role','alertdialog');
-  d.innerHTML=`<div class="bt-in"><p class="bt-k">${b.who==='self'?'':'<span class="bt-ring"></span>'}${esc(w[0])}</p><p class="bt-t">${(()=>{ const [say,nar]=String(b.text).split('|'); return (b.who==='self'?esc(say):`“${esc(say)}”`)+(nar?` <span class="bt-nar">${esc(nar)}</span>`:''); })()}</p>${b.opts?`<div class="bt-o">${b.opts.map((o,i)=>`<button class="btn ${i?'':'primary'} sm" data-act="beat-opt" data-i="${i}">${esc(o.t)}</button>`).join('')}</div>`:''}</div>`;
+  d.innerHTML=`<div class="bt-in"><p class="bt-k">${b.who==='self'?'':'<span class="bt-ring"></span>'}${esc(w[0])}</p><p class="bt-t">${(()=>{ const [say,nar]=String(b.text).split('|'); return (b.who==='self'?esc(say):`“${esc(String(say).replace(/^\s*["“]([^"“”]*)["”]\s*$/,'$1'))}”`)+(nar?` <span class="bt-nar">${esc(nar)}</span>`:''); })()}</p>${b.opts?`<div class="bt-o">${b.opts.map((o,i)=>`<button class="btn ${i?'':'primary'} sm" data-act="beat-opt" data-i="${i}">${esc(o.t)}</button>`).join('')}</div>`:''}</div>`;
   document.body.appendChild(d); try{ crackle && b.who==='radio' && crackle(0.2,0.2); }catch(_){}
   const close=()=>{ d.classList.add('out'); setTimeout(()=>d.remove(),400); };
   d.addEventListener('click', e=>{ const btn=e.target.closest('[data-act="beat-opt"]'); if(!btn){ if(!b.opts) close(); return; } const o=b.opts[Number(btn.dataset.i)]; const c=crime(); if(o.flag) c.flags[o.flag]=1; if(o.heat) crBump(c,'heat',o.heat); if(o.power) crBump(c,'power',o.power); a.beatPick=a.beatPick||{}; a.beatPick[idx]=Number(btn.dataset.i); save(); d.querySelector('.bt-o').outerHTML=`<p class="bt-r">${esc(o.reply||'')}</p>`; setTimeout(close, 5000); });
@@ -7144,6 +7144,7 @@ WHATS_NEW.unshift(['0.99.191','Story touch-ups in chapters 4, 6 and 9, and decis
 WHATS_NEW.unshift(['0.99.192','Lines that assumed things about your career now match what you actually did: your first logbook entry, your first trip to the States, the title screen, your passport stamps and more.']);
 WHATS_NEW.unshift(['0.99.193','Job and review text now matches the flight (no afternoon board meetings at 10 p.m., reviews only praise the landing you made), and a story checkride at a short runway now offers a ride to a bigger airport.']);
 WHATS_NEW.unshift(['0.99.194','The forecast no longer lists "Bahamas" three times with different weather, photo and filming charters only fly in daylight, kitesurfers only chase real wind, and two story lines now match the time of day.']);
+WHATS_NEW.unshift(['0.99.195','"Roll the credits" works again, the Eastern islands map button works when a far airport is selected, phone calls no longer show doubled quote marks, and the free demo no longer says "Story complete" after Chapter 4.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9021,7 +9022,7 @@ function cutscene(opt){
     if(s.card){ el.classList.add('carding'); stage.innerHTML=`<div class="cut-title"><p>${esc(s.kicker||'')}</p><h1>${esc(s.title||'')}</h1>${s.sub?`<div class="cut-sub">${s.sub}</div>`:''}</div>`; txt=null; full=''; try{ whoosh&&whoosh(); }catch(_){} if(s.auto) setTimeout(()=>{ if(shots[i]===s) show(); }, s.auto); return; }
     if(s.choice){ el.classList.add('choosing'); waiting=true; stage.innerHTML=`<p class="cut-place">Your call</p><p class="cut-text cut-q">${esc(s.q)}</p><div class="cut-opts">${s.opts.map((o,k)=>`<button class="cut-opt" data-k="${k}" ${o.why?'disabled':''}>${esc(o.t)}${o.why?`<small>${esc(o.why)}</small>`:''}</button>`).join('')}</div>`; txt=null; full=''; return; }
     const [pl,k,t]=s; stage.innerHTML=`<p class="cut-place">${esc(pl||'')}</p><div class="cut-line in">${k&&CAST[k]?`<div class="cut-who">${avatar(k)}<b>${esc(CAST[k].n)}</b></div>`:''}<p class="cut-text ${k?'':'nar'}"></p></div>`;
-    txt=stage.querySelector('.cut-text'); full=k?`“${t}”`:t; let n=0; clearInterval(typing); const me=s, box=txt; typing=setInterval(()=>{ if(!box || !box.isConnected){ clearInterval(typing); return; } n+=2; box.textContent=full.slice(0,n); if(n>=full.length){ clearInterval(typing); if(cutAuto()){ clearTimeout(el._auto); el._auto=setTimeout(()=>{ if(shots[i]===me && !waiting) show(); }, 1800+full.length*28); } } }, 22); if(k) say(k,t); };
+    txt=stage.querySelector('.cut-text'); full=k?`“${String(t).replace(/^\s*["“]([^"“”]*)["”]\s*$/,'$1')}”`:t; let n=0; clearInterval(typing); const me=s, box=txt; typing=setInterval(()=>{ if(!box || !box.isConnected){ clearInterval(typing); return; } n+=2; box.textContent=full.slice(0,n); if(n>=full.length){ clearInterval(typing); if(cutAuto()){ clearTimeout(el._auto); el._auto=setTimeout(()=>{ if(shots[i]===me && !waiting) show(); }, 1800+full.length*28); } } }, 22); if(k) say(k,t); };
   /* a fast double click (or a held key) must never skip a line the player hasn't read: each click does one thing, and a line stays up at least 700 ms */
   let lastAct=0;
   const next=()=>{ if(waiting) return; const now=Date.now(); if(now-lastAct<700) return; lastAct=now; if(txt && txt.textContent.length<full.length){ clearInterval(typing); txt.textContent=full; return; } show(); };
@@ -11281,7 +11282,7 @@ DAY_HOOKS.push(function dirtyHeat(st){ const c=crime(st); if(!c.on || (c.ending 
 /* ---- 9. rolling credits after an ending ---- */
 function rollCredits(){ const st=S.st; if(!st) return; const c=crime(st); const earned=(typeof totalEarned==='function')?totalEarned(st):st.log.reduce((s,l)=>s+(l.pay||0),0), A=Math.max(st.log.filter(l=>l.grade==='A').length, (st.stats&&st.stats.gradeA)||0);   /* whole-career totals, not just the logbook's last 300 flights */
   const card=(k,t,s)=>({card:true,kicker:k,title:t,sub:s?`<p>${s}</p>`:'',auto:2600});
-  cutscene({col:'#c8962a', shots:[ card('Calm Hands', END_N[c.ending]||'The end', `${esc((st.pilot&&st.pilot.name)||'Pilot')}, day ${st.day}`),
+  cutscene({col:'#c8962a', replay:true, shots:[ card('Calm Hands', END_N[c.ending]||'The end', `${esc((st.pilot&&st.pilot.name)||'Pilot')}, day ${st.day}`),
     card('Flown', plu(st.flights,'flight'), `${fmtH(st.minutes)} in the logbook · ${plu(A,'A grade')}`), card('Earned', money(earned), `${Object.keys(st.visited||{}).length} airports visited`),
     card('Starring', 'Mari · Dez · Tico', `Mateo Castillo · Agent Elena Reyes · Lionel Hartwell · Rafael Medina · Halcón${st.story.done.VJ1?' · Vivienne & Abe':''}`), card('Made with', 'Ryan', 'and a lot of Caribbean weather'), card('Thank you for flying', 'Coral Wing', 'The trade winds are still blowing. Keep flying.') ], onEnd:()=>{ r7().credits=1; save(); } }); }
 AFTER_RENDER.push(function creditsBtn(){ const st=S.st; if(!st || S.view!=='story' || !crime(st).ending) return; const m=document.querySelector('main'); if(!m || m.querySelector('[data-act="r7-credits"]')) return; const h=`<p style="margin:10px 0"><button class="btn sm" data-act="r7-credits">▶ Roll the credits</button></p>`; const t=m.querySelector('.sh-tabs'); if(t) t.insertAdjacentHTML('afterend',h); else m.insertAdjacentHTML('afterbegin',h);

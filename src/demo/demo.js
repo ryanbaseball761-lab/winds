@@ -26,3 +26,13 @@ try{ const base=genJobs; genJobs=function(st){ const L=base.apply(this, argument
 try{ const base=starlingTrip; starlingTrip=function(st){ return demoOver(st) ? null : base.apply(this, arguments); }; }catch(_){}
 /* jobs already on the board when the demo ends are cleared too */
 AFTER_RENDER.push(function demoClear(){ const st=S.st; if(!st || !demoOver(st) || !(st.jobs||[]).length || st.active) return; st.jobs=[]; try{ save(); render(); }catch(_){} });
+/* the demo holds only the first four chapters, so to the game "every chapter is done" after Chapter 4. It isn't the
+   end of the story: no "Story complete", no "Ending: The end", no After-the-story ladder or challenges, no credits */
+try{ storyDone=function(){ return false; }; }catch(_){}
+(function(){ const RW=[[/^Story complete$/,'Free demo complete'],[/^Ending: The end$/,'To be continued'],[/^Side jobs (and|are still)[^.]*\.$/,'Chapter 5 and the rest of the story are in the full game.'],[/^Story complete · /,'Free demo complete · ']];
+  const fix=root=>{ try{ const w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ const v=n.nodeValue.trim(); for(const [re,to] of RW){ if(re.test(v)){ n.nodeValue=v.replace(re,to); break; } } } }catch(_){} };
+  AFTER_RENDER.push(function demoNotTheEnd(){ const st=S.st; if(!st || !demoOver(st)) return; const m=document.querySelector('main'); if(!m) return; fix(m);
+    m.querySelectorAll('section.panel').forEach(s=>{ const l=s.querySelector('.label'); if(l && /^After the story$/.test(l.textContent.trim())) s.remove(); }); const sa=m.querySelector('.sc-act'); if(sa && /^Act \d+: /.test(sa.textContent) && typeof CRIME_ACTS!=='undefined' && CRIME_ACTS[1]){ sa.textContent=`Act 2: ${CRIME_ACTS[1].arc}`; const card=sa.closest('.story-card'); if(card) card.style.setProperty('--arc', CRIME_ACTS[1].col); } if(S.view==='board'){ const e=m.querySelector('.empty'); if(e){ e.innerHTML='<h3>That\'s all the flying in the demo</h3><p>The jobs, the rest of the story and every airport are waiting in the full game.</p>'; } m.querySelectorAll('.b2-hint').forEach(x=>x.remove()); } m.querySelectorAll('[data-act="r7-credits"]').forEach(b=>{ const p=b.closest('p'); (p||b).remove(); }); });
+  try{ new MutationObserver(()=>{ const t=document.querySelector('.title-screen'); if(t && S.st && demoOver(S.st)) fix(t); }).observe(document.body,{childList:true,subtree:true}); }catch(_){} })();
+/* after the demo, a new day doesn't promise fresh jobs */
+try{ const tb=toast; toast=function(m){ if(S.st && demoOver(S.st) && /Fresh jobs are posted|fresh work/i.test(String(m))) m=String(m).replace(/\s*Fresh jobs are posted\.?/,'').trim()||'New day.'; return tb.apply(this,[m].concat([].slice.call(arguments,1))); }; }catch(_){}
