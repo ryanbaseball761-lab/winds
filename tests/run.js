@@ -67,7 +67,7 @@ const results=[]; const ok=(n,c,info)=>{ results.push([n,!!c,info||'']); };
   ok('MSFS clock lands on the planned time for any sim offset', clk.every(x=>x.ok && x.d<=3), JSON.stringify(clk.filter(x=>!x.ok||x.d>3)));
   // 10. airline: airliners, facilities, bases, refits, route market
   const co=await p.evaluate(()=>{ const st=S.st; st.cash=9e7; st.company={name:'Test Air',base:'TNCM',fleet:[],ledger:[],founded:1}; S.downPct=100; S.view='company'; render();
-    document.querySelector('[data-act="co-buy"][data-src="new:A320"]').click(); const f=st.company.fleet[0]; const o={bought:!!f, hired:f&&f.hired===!canFly(st,'A320')};
+    { const bb=document.querySelector('[data-act="co-buy"][data-src="new:A320"]'); bb.click(); bb.click(); }   /* buying asks for a second click */ const f=st.company.fleet[0]; const o={bought:!!f, hired:f&&f.hired===!canFly(st,'A320')};
     f.route={to:'TJSJ',fare:refFare(distNm(AP.TNCM,AP.TJSJ))}; const r0=routeDay(st,f,false);
     S.view='company'; render(); document.querySelector('[data-act="co-upg"][data-v="mkt"]').click(); const r1=routeDay(st,f,false); o.mktUp=r1.pax>=r0.pax;
     const f2={...f, fid:'x'}; st.company.fleet.push(f2); const r2=routeDay(st,f,false); o.shared=r2.pax<=r1.pax; st.company.fleet.pop();

@@ -588,3 +588,24 @@ try{ if(CUT_10.invest){
     if(!document.querySelector('tr.w-biz:not(.w-pgroup)')) document.querySelectorAll('tr.w-pgroup.w-biz').forEach(r=>r.remove());
     document.querySelectorAll('.r4-tour li, .tw-sheet li').forEach(li=>{ if(/The investments further down this page lower them\./.test(li.innerHTML)) li.innerHTML=li.innerHTML.replace(/ The investments further down this page lower them\./,''); }); });
 } }catch(_){}
+/* a checkride starts where you are, so it only offers aircraft that can use this runway: no DA62 or jet checkride
+   booked on Saba's 1,312 ft strip, no A320 out of Anguilla. When the runway is the only problem, the game says so
+   instead of "add an aircraft" */
+(function(){ const base=checkrideAircraft; const fitsHere=(st,k)=>{ const ap=AP[st.loc]; return !!ap && !ap.water && AC[k].rwy <= longestRwy(ap); };
+  checkrideAircraft=function(st, rid){ return base.apply(this, arguments).filter(k=>fitsHere(st,k)); };
+  window.checkrideRunwayNote=function(st, rid){ const all=base(st, rid); if(!all.length || all.some(k=>fitsHere(st,k))) return null; const need=Math.min(...all.map(k=>AC[k].rwy)); return `The ${RATINGS[rid].n} checkride needs a runway of at least ${need.toLocaleString()} ft. Fly to a bigger airport to take it.`; };
+  AFTER_RENDER.push(function checkrideRunwayHint(){ const st=S.st; if(!st) return;
+    document.querySelectorAll('[data-act="nav"][data-v="hangar"]').forEach(b=>{ const m=/Add an aircraft for the (.+) checkride/.exec(b.textContent); if(!m) return; const rid=Object.keys(RATINGS).find(k=>RATINGS[k].n===m[1]); const note=rid&&checkrideRunwayNote(st,rid); if(note){ b.outerHTML=`<span class="chip warn">${esc(note)}</span>`; } });
+    document.querySelectorAll('.rung').forEach(r=>{ const c=[...r.querySelectorAll('.chip.warn')].find(x=>/No suitable aircraft in your hangar/.test(x.textContent)); if(!c) return; const rid=Object.keys(RATINGS).find(k=>r.textContent.includes(RATINGS[k].n)); const note=rid&&checkrideRunwayNote(st,rid); if(note) c.textContent=note; }); }); })();
+/* selling an aircraft you own took one click and lost 20% of its price on the spot (over $2 million on a CJ4).
+   The first click now asks "Sell for $X?" and only a second click within five seconds sells */
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="own-sell"],[data-act="own-buy"]'); if(!b||!S.st) return; const k=b.dataset.id; if(!AC[k]) return; const buying=b.dataset.act==='own-buy';
+  if(b.dataset.armed==='1' && Date.now()-(+b.dataset.at||0)<5000) return;   // second click: let the sale through
+  e.stopImmediatePropagation(); e.preventDefault(); b.dataset.armed='1'; b.dataset.at=Date.now(); const was=b.textContent;
+  b.textContent=buying?`Buy for ${money(AC[k].price)}? Click again`:`Sell for ${money(Math.round(AC[k].price*0.8))}? Click again`; b.classList.add('danger');
+  setTimeout(()=>{ if(b.isConnected){ b.dataset.armed=''; b.textContent=was; b.classList.remove('danger'); } }, 5000); }, true);
+/* the same for buying an aircraft for your airline (a down payment plus a loan) */
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="co-buy"]'); if(!b||!S.st) return;
+  if(b.dataset.armed==='1' && Date.now()-(+b.dataset.at||0)<5000) return;
+  e.stopImmediatePropagation(); e.preventDefault(); b.dataset.armed='1'; b.dataset.at=Date.now(); const was=b.textContent; b.textContent='Buy it? Click again'; b.classList.add('danger');
+  setTimeout(()=>{ if(b.isConnected){ b.dataset.armed=''; b.textContent=was; b.classList.remove('danger'); } }, 5000); }, true);
