@@ -26,7 +26,7 @@ const PRO = {
       [`Cockpit`,null,`He's sweating through his shirt. You start the engine before he's finished buckling in.`]],
  CR8:[[`San Juan · 3:30 PM`,null,`The sky to the east is a wall of gray. The Coast Guard helicopters are being towed into their hangar.`],
       [`Phone call`,'castillo',`Nobody will fly in this. That's the point. Name a number. I'll double it.`],
-      [`The ramp`,'tico',`Boss! It's me, Tico, from the Tortola night. Tonight I do your bags. Twenty bags, in this weather. You're crazy, boss. One day I'm gonna be crazy like you.`]],
+      [`The ramp`,'tico',`Boss! It's me, Tico, from the Tortola night. Today I do your bags. Twenty bags, in this weather. You're crazy, boss. One day I'm gonna be crazy like you.`]],
  CR9:[[`Punta Cana · 9:40 AM`,null,`A routine run. A sealed case, a contact on St. Croix. Just another delivery.`],
       [`Cockpit`,null,`You don't notice the man in the terminal window, taking pictures of your tail number.`]],
  CR10:[[`St. Croix · 11:30 AM`,null,`A Citation CJ4 waits on the ramp. Your name is painted under the cockpit window.`],

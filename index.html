@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.193';
+const TW_VERSION = '0.99.194';
 
 /* ---------- live map ---------- */
 
@@ -5422,7 +5422,7 @@ const CRIME = [
  {id:'CR15',arc:'Heavy Metal',title:`Caribe Cargo`,chars:['castillo','mari'],req:{after:'CR14'},from:'MDSD',to:'MPTO',ac:LINER,pax:0,cargo:36000,cargoLabel:`18 tons of "fresh flowers"`,time:'night',dep:1230,wx:'trades',
   hook:`Your own cargo airline, eighteen tons a night, and a partner who wants half.`,
   recap:`You launched Caribe Cargo, your own airline, and flew eighteen tons of "flowers" to Panama.`,
-  brief:[`The 737 runs pay better than anything you've ever flown. You stop renting airplanes and buy a struggling freight company and paint a new name on the tails: Caribe Cargo. On paper it flies flowers and fish. In reality it flies eighteen tons a night of whatever pays.`,`Tonight's first run is eighteen tons to Panama. Castillo's driver stands at the cargo door and counts every pallet that goes in.`],
+  brief:[`The 737 runs pay better than anything you've ever flown. You stop renting airplanes and buy a struggling freight company and paint a new name on the tails: Caribe Cargo. On paper it flies flowers and fish. In reality it flies eighteen tons a night of whatever pays.`,`Tonight's run is eighteen tons to Panama. Castillo's driver stands at the cargo door and counts every pallet that goes in.`],
   teach:[`A long night leg to Panama City. Plan your fuel with a real reserve, and expect thunderstorms near the coast.`],
   out:{good:`Eighteen tons of "flowers" land at Tocumen right on schedule. Customs waves the pallets through without looking. It's your airline now.`,ok:`The flowers land in Panama. Customs barely looks. It's your airline now.`,bad:`A rough night and a firm landing, but the pallets are in Panama. It's your airline now.`},rep:{castillo:4},
   choice:{q:`Castillo wants half of Caribe Cargo. He's smiling, but his driver isn't.`,opts:[
@@ -5769,7 +5769,7 @@ const PRO = {
       [`Cockpit`,null,`He's sweating through his shirt. You start the engine before he's finished buckling in.`]],
  CR8:[[`San Juan · 3:30 PM`,null,`The sky to the east is a wall of gray. The Coast Guard helicopters are being towed into their hangar.`],
       [`Phone call`,'castillo',`Nobody will fly in this. That's the point. Name a number. I'll double it.`],
-      [`The ramp`,'tico',`Boss! It's me, Tico, from the Tortola night. Tonight I do your bags. Twenty bags, in this weather. You're crazy, boss. One day I'm gonna be crazy like you.`]],
+      [`The ramp`,'tico',`Boss! It's me, Tico, from the Tortola night. Today I do your bags. Twenty bags, in this weather. You're crazy, boss. One day I'm gonna be crazy like you.`]],
  CR9:[[`Punta Cana · 9:40 AM`,null,`A routine run. A sealed case, a contact on St. Croix. Just another delivery.`],
       [`Cockpit`,null,`You don't notice the man in the terminal window, taking pictures of your tail number.`]],
  CR10:[[`St. Croix · 11:30 AM`,null,`A Citation CJ4 waits on the ramp. Your name is painted under the cockpit window.`],
@@ -7143,6 +7143,7 @@ WHATS_NEW.unshift(['0.99.190','Checkrides only offer aircraft that can use the r
 WHATS_NEW.unshift(['0.99.191','Story touch-ups in chapters 4, 6 and 9, and decisions with lots of options no longer run off small screens.']);
 WHATS_NEW.unshift(['0.99.192','Lines that assumed things about your career now match what you actually did: your first logbook entry, your first trip to the States, the title screen, your passport stamps and more.']);
 WHATS_NEW.unshift(['0.99.193','Job and review text now matches the flight (no afternoon board meetings at 10 p.m., reviews only praise the landing you made), and a story checkride at a short runway now offers a ride to a bigger airport.']);
+WHATS_NEW.unshift(['0.99.194','The forecast no longer lists "Bahamas" three times with different weather, photo and filming charters only fly in daylight, kitesurfers only chase real wind, and two story lines now match the time of day.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -11307,7 +11308,7 @@ AFTER_RENDER.push(function mapTraffic(){ if(S.view!=='map') return; const svg=do
 /* ---- 12. island weather on the forecast ---- */
 function islWx(isl, day){ const h=hashStr('wx'+isl+day)%10; return h<5?'sunny':h<8?'scattered showers':'low cloud'; }
 (function(){ const o=forecastHTML; forecastHTML=function(st){ const h=o(st); const here=islOf(st.loc); const isls=[...new Set(Object.keys(AP).filter(k=>!AP[k].water && distNm(AP[st.loc],AP[k])<150).map(k=>islOf(k)))].filter(i=>i!==here && !(/^(Sint Maarten|Saint-Martin)$/.test(i) && /^(Sint Maarten|Saint-Martin)$/.test(here))).filter((i,n,A)=>!(i==='Saint-Martin' && A.includes('Sint Maarten'))).slice(0,window.innerWidth<560?1:3);
-  const line=[here].concat(isls).map(i=>`${esc(String(i).replace(/^(.+?) \((.+)\)$/,'$1'))}: ${stormOn(st.day)?'storms':islWx(i,st.day)}`).join(' · '); return stormOn(st.day) ? h : h.replace('Today: trade winds, scattered cloud. ','').replace('</p>', `<br><span class="muted">Today · ${line}</span></p>`); }; })();
+  const nm=i=>String(i).replace(/^(.+?) \((.+)\)$/,'$2'); const line=[here].concat(isls).filter((i,k,A)=>A.findIndex(x=>nm(x)===nm(i))===k).map(i=>`${esc(nm(i))}: ${stormOn(st.day)?'storms':islWx(i,st.day)}`).join(' · '); return stormOn(st.day) ? h : h.replace('Today: trade winds, scattered cloud. ','').replace('</p>', `<br><span class="muted">Today · ${line}</span></p>`); }; })();
 
 /* ---- 13. more of the jobs you like ---- */
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="accept"]')) return; setTimeout(()=>{ const a=S.st&&S.st.active; if(!a||a.r7p) return; a.r7p=1; const k=a.job.arch; if(!k||a.job.network||a.job.kind==='story') return; const R=r7(); R.pick[k]=(R.pick[k]||0)+1; },300); });
@@ -14664,6 +14665,15 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function timeWordsLast
 document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-act="book-check"]'); if(!b || !S.st) return; const rid=b.dataset.r; if(!rid || document.getElementById('cr-'+rid)) return;
   try{ if(checkrideAircraft(S.st, rid).length) return; e.preventDefault(); e.stopImmediatePropagation(); const note=typeof checkrideRunwayNote==='function' && checkrideRunwayNote(S.st, rid);
     toast(note || `No aircraft in your hangar can fly the ${RATINGS[rid].n} checkride. Tick one in the Hangar.`); }catch(_){} }, true);
+/* photo and filming flights need daylight: aerial shots of the coves, shoreline survey passes and reef photos only
+   show up when you'd land before dark. And "Norman's Cay, Exumas's coves" reads as "the coves around Norman's Cay, Exumas" */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function daylightPhotos(st, L){ if(!Array.isArray(L)) return L;
+  const out=L.filter(j=>{ if(!j || j.kind==='story' || j.dep==null || !Array.isArray(j.paras)) return true; const t=j.paras.join(' '); if(!/aerial shots of the coastline|shoreline photographed|photos of the reef/.test(t)) return true;
+    let est=j.est; if(est==null){ try{ est=plan(j).est||0; }catch(_){ est=0; } } const dep=j.dep%1440; return dep>=360 && dep+est<=1110; });
+  out.forEach(j=>{ if(j && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/, and ([^.]+?)'s coves are on the shortlist/, ', and the coves around $1 are on the shortlist'):p); });
+  return out; });
+/* a kitesurfing team only flies to "perfect wind" when the destination actually has wind */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function kiteWind(st, L){ if(!Array.isArray(L)) return L; return L.filter(j=>!(j && j.arch==='kite' && j.wx && (j.wx.spd||0)<10)); });
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

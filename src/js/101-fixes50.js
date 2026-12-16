@@ -339,3 +339,4 @@ WHATS_NEW.unshift(['0.99.190','Checkrides only offer aircraft that can use the r
 WHATS_NEW.unshift(['0.99.191','Story touch-ups in chapters 4, 6 and 9, and decisions with lots of options no longer run off small screens.']);
 WHATS_NEW.unshift(['0.99.192','Lines that assumed things about your career now match what you actually did: your first logbook entry, your first trip to the States, the title screen, your passport stamps and more.']);
 WHATS_NEW.unshift(['0.99.193','Job and review text now matches the flight (no afternoon board meetings at 10 p.m., reviews only praise the landing you made), and a story checkride at a short runway now offers a ride to a bigger airport.']);
+WHATS_NEW.unshift(['0.99.194','The forecast no longer lists "Bahamas" three times with different weather, photo and filming charters only fly in daylight, kitesurfers only chase real wind, and two story lines now match the time of day.']);

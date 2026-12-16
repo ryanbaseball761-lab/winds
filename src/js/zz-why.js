@@ -649,3 +649,12 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function timeWordsLast
 document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-act="book-check"]'); if(!b || !S.st) return; const rid=b.dataset.r; if(!rid || document.getElementById('cr-'+rid)) return;
   try{ if(checkrideAircraft(S.st, rid).length) return; e.preventDefault(); e.stopImmediatePropagation(); const note=typeof checkrideRunwayNote==='function' && checkrideRunwayNote(S.st, rid);
     toast(note || `No aircraft in your hangar can fly the ${RATINGS[rid].n} checkride. Tick one in the Hangar.`); }catch(_){} }, true);
+/* photo and filming flights need daylight: aerial shots of the coves, shoreline survey passes and reef photos only
+   show up when you'd land before dark. And "Norman's Cay, Exumas's coves" reads as "the coves around Norman's Cay, Exumas" */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function daylightPhotos(st, L){ if(!Array.isArray(L)) return L;
+  const out=L.filter(j=>{ if(!j || j.kind==='story' || j.dep==null || !Array.isArray(j.paras)) return true; const t=j.paras.join(' '); if(!/aerial shots of the coastline|shoreline photographed|photos of the reef/.test(t)) return true;
+    let est=j.est; if(est==null){ try{ est=plan(j).est||0; }catch(_){ est=0; } } const dep=j.dep%1440; return dep>=360 && dep+est<=1110; });
+  out.forEach(j=>{ if(j && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/, and ([^.]+?)'s coves are on the shortlist/, ', and the coves around $1 are on the shortlist'):p); });
+  return out; });
+/* a kitesurfing team only flies to "perfect wind" when the destination actually has wind */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function kiteWind(st, L){ if(!Array.isArray(L)) return L; return L.filter(j=>!(j && j.arch==='kite' && j.wx && (j.wx.spd||0)<10)); });
