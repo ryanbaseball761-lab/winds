@@ -100,7 +100,7 @@ document.addEventListener('keydown', e=>{ if(!(e.ctrlKey&&e.shiftKey&&(e.key==='
 /* title screen: a note in Mari's hand above the logo, and shade behind the menu */
 document.head.insertAdjacentHTML('beforeend', `<style id="hm3">
 .title-screen .ts-logo{position:relative}
-.title-screen .ts-logo::before{content:"Sint Maarten, about 1 a.m.";position:absolute;left:4px;top:-34px;font-family:var(--f-hand);font-size:26px;color:#f0b49f;transform:rotate(-2deg);white-space:nowrap}
+.title-screen .ts-logo::before{content:attr(data-cap);position:absolute;left:4px;top:-34px;font-family:var(--f-hand);font-size:26px;color:#f0b49f;transform:rotate(-2deg);white-space:nowrap}
 .title-screen .ts-shade{background:linear-gradient(90deg,rgba(12,14,18,.82) 0%,rgba(12,14,18,.55) 38%,rgba(12,14,18,0) 70%)!important}
 .title-screen .ts-menu button b{font-family:var(--f-display)!important;font-size:24px!important;letter-spacing:.03em}
 </style>`);

@@ -98,7 +98,7 @@ document.head.insertAdjacentHTML('beforeend', `<style id="ux6">.sv-av > *{border
 
 /* ---------- clean-up pass ---------- */
 /* profile: islands you've landed on, as passport stamps instead of a dot plot */
-AFTER_RENDER.push(function passport(){ if(S.view!=='profile') return; const svg=document.querySelector('main svg.pf-map'); if(!svg||svg.dataset.pp) return; svg.dataset.pp=1; const st=S.st; const vis=Object.keys(st.visited||{}).filter(k=>AP[k]);
+AFTER_RENDER.push(function passport(){ if(S.view!=='profile') return; const svg=document.querySelector('main svg.pf-map'); if(!svg||svg.dataset.pp) return; svg.dataset.pp=1; const st=S.st; const vis=Object.keys(st.landedAt||st.visited||{}).filter(k=>AP[k]);
   const byIsl={}; vis.forEach(k=>{ const raw=(AP[k].isl||'').replace(/\s*\(.*\)/,''); const i=(raw.includes(',')?raw.split(',').pop():raw).trim(); if(!byIsl[i]) byIsl[i]=k; });
   const firstDay=k=>{ const l=(st.log||[]).filter(x=>x.to===k).map(x=>x.day); return l.length?Math.min(...l):null; };
   const cols=['#ef8a72','#5fc4b6','#8fb0e6','#d99ab4','#e2c167']; const html=`<div class="pp">${Object.keys(byIsl).map((i,n)=>{ const k=byIsl[i], d=firstDay(k), h=hashStr(i); return `<div class="pp-st" style="--c:${cols[h%cols.length]};transform:rotate(${(h%17)-8}deg);border-radius:${h%2?"50%":"4px"} !important"><b>${esc(i)}</b><span>${esc(k)}</span>${d?`<small>DAY ${d}</small>`:''}</div>`; }).join('')||'<p class="muted">No stamps yet. Land somewhere new.</p>'}</div>`;

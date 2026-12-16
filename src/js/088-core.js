@@ -29,7 +29,7 @@ document.addEventListener('click', async e=>{ const b=e.target.closest('[data-ac
   S.keepScroll=true; render(); });
 
 /* ---- 20. leftovers from the old career: Academy, Butter Cup and old names ---- */
-TEXT_FIX.push([/Coral Wing's (pilots|crews|chief pilot)/g,'the island pilots'],[/Mari says,?/g,'Your instructor says'],[/the Coral Wing (team|family)/g,'the islands']);
+TEXT_FIX.push([/Coral Wing's (pilots|crews|chief pilot)/g,'the island pilots'],[/Mari says,?/g,(m,off,str)=>{ if(typeof S==='undefined' || S.view!=='academy') return m; const pre=String(str).slice(0,off); return (/[,\u201d"]\s*$/.test(pre) && !/[.!?][\u201d"]?\s*$/.test(pre) ? 'your' : 'Your')+' instructor says'; }],[/the Coral Wing (team|family)/g,'the islands']);
 
 (function(){ const s=document.createElement('style'); s.textContent=`
 .now-pill{display:flex;align-items:center;gap:10px;padding:4px 4px 4px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13px;max-width:420px}.now-pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}.now-pill .btn{border-radius:999px;white-space:nowrap}

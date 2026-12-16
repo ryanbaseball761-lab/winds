@@ -24,7 +24,7 @@ function profileView(){
   const tile=(l,v,s='')=>`<div class="pf-tile"><span>${l}</span><b class="mono">${v}</b>${s?`<small>${s}</small>`:''}</div>`;
   const lands=['butter','smooth','firm','hard'].map(k=>[k,P.landings[k]||0]); const lmax=Math.max(1,...lands.map(x=>x[1]));
   return `<main class="wrap stack fade">
-    <section class="pf-hero"><div class="pav big">${esc(initials(st.pilot.name))}</div><div style="min-width:0"><p class="label" style="color:inherit;opacity:.75">${esc(r.n)} · ${esc(DIFF[diff()].n)} difficulty</p><h1>${esc(st.pilot.name)}</h1><p>${esc(rk.name)}${st.company?` · ${esc(st.company.name)}`:' · Coral Wing Air'} · flying since day 1 of the career</p></div>
+    <section class="pf-hero"><div class="pav big">${esc(initials(st.pilot.name))}</div><div style="min-width:0"><p class="label" style="color:inherit;opacity:.75">${esc(r.n)} · ${esc(DIFF[diff()].n)} difficulty</p><h1>${esc(st.pilot.name)}</h1><p>${esc(rk.name)}${st.company?` · ${esc(st.company.name)}`:' · Coral Wing Air'} · ${(st.day||1)<=1?'first day in the islands':`day ${st.day} in the islands`}</p></div>
       <button class="btn" data-act="pf-card">Save profile card</button></section>
     <div class="pf-tiles">${tile('Hours',P.hours.toFixed(1))}${tile('Flights',P.flights)}${tile('Distance',P.nm.toLocaleString(),'nm')}${tile('Airports',`${P.visited.length}/${P.apTotal}`)}${tile('Avg touchdown',P.avgFpm!=null?P.avgFpm:'—','fpm, MSFS-verified')}${tile('Best landing',P.best!=null?P.best:'—','fpm')}${tile('Grade A',P.aPct+'%','of flights')}${tile('Achievements',`${P.ach}/${P.achTotal}`)}${tile('Story',`${P.chapters}/${P.chTotal}`,'chapters')}${tile('Earned',money(P.earned))}</div>
     <div class="grid-2">

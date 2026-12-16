@@ -616,3 +616,17 @@ document.head.insertAdjacentHTML('beforeend', `<style>.cut.choosing .cut-stage{t
 .cut.choosing .cut-stage>:last-child{margin-bottom:auto}
 .cut.choosing .cut-opts:has(.cut-opt:nth-child(5)) .cut-opt{padding:10px 16px;font-size:16px}
 .cut.choosing .cut-stage:has(.cut-opt:nth-child(5)) .cut-q{font-size:clamp(18px,2.4vh,26px)!important;margin-bottom:12px!important}</style>`);
+/* lines that assumed something about your career that may not be true */
+TEXT_FIX.push(
+  /* Ferry North: only "your first flight into the United States" if it really is */
+  [/It's your first flight into the United States as pilot in command\./, m=>{ try{ const been=(S.st.log||[]).some(l=>l.story!=='AB1' && [l.from,l.to].some(k=>AP[k]&&AP[k].c==='USA')); return been ? `It isn't your first time into the United States, but the rules haven't gotten any shorter.` : m; }catch(_){ return m; } }],
+  /* Mari's text about your first logbook entry quotes the flight you actually flew first */
+  [/Found your first logbook entry from Coral Wing\. Twenty minutes to Anguilla\./, m=>{ try{ const L=S.st.log||[]; const f=L[L.length-1]; if(!f||!AP[f.to]) return m; const pl=placeName(f.to), n=Math.max(1,Math.round(f.min||0)); if(pl==='Anguilla' && n>=15 && n<=25) return m; return `Found your first logbook entry from Coral Wing. ${n} minutes ${f.from===f.to?'around':'to'} ${pl}.`; }catch(_){ return m; } }]);
+/* Hartwell thanks you for looking after his Vision Jet: not if you flew Keys to the Jet in the CJ4 */
+(function(){ try{ const h=PHONE_POOL.find(m=>m.id==='h1'); if(!h) return; const g=h.gate; h.gate=function(f){ return (!g||g.apply(this,arguments)) && !(typeof storyAcNow==='function' && storyAcNow('CR5')==='CJ4'); }; }catch(_){} })();
+/* the handwritten line over the title says where and when your career actually is (it always said "Sint Maarten,
+   about 1 a.m.", over a sunset, even with your pilot parked on Saba at noon) */
+(function(){ const cap=()=>{ try{ const st=S.st; if(!st||!st.loc||!AP[st.loc]||!(st.log||[]).length) return 'Sint Maarten, at sunset'; const h=Math.round(((st.clock||0)%1440)/60)%24;
+    const t= h===0?'about midnight' : h===12?'about noon' : `about ${h%12} ${h<12?'a.m.':'p.m.'}`; return `${placeName(st.loc)}, ${t}`; }catch(_){ return 'Sint Maarten, at sunset'; } };
+  const set=()=>document.querySelectorAll('.title-screen .ts-logo').forEach(e=>{ const c=cap(); if(e.dataset.cap!==c) e.dataset.cap=c; });
+  try{ new MutationObserver(()=>{ if(document.querySelector('.title-screen .ts-logo:not([data-cap])')) set(); }).observe(document.body,{childList:true,subtree:true}); }catch(_){} set(); })();

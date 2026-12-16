@@ -1759,7 +1759,7 @@ const TIPS = [
 const MSGS = {
   dez:[`Rookie, the coffee machine finally died. I've ordered a new one. Fly safe and bring pastries.`,`West Indies need 40 runs off 6 overs tonight. If you hear screaming from the hangar, that's me.`,`Fueled up the Skyhawk, checked the oil, found a lizard in the cowling. Released him. He's fine.`,`Someone landed a Caravan so hard last night the tower called to ask if we were okay. Wasn't you, so you're my favorite today.`,`Reminder: tie-downs are not optional. A gust flipped a Cub at Grand Case last year.`],
   mari:[`Short-field practice at Grand Case if you have time today. The airplane doesn't care how many hours you have.`,`Read the NOTAMs before every flight. Half of what goes wrong in the islands was in a NOTAM somebody skipped.`,`Good work this week. Don't let it go to your head. Go fly.`,`If the weather looks bad from the ground, it looks worse from the air. You're allowed to say no.`],
-  calloway:[`Heard you're good at the short ones now. Bet you can't beat my landing roll at Anegada.`,`Your Skyhawk's parked crooked again. Just saying.`,`Fine, I filed a flight plan. Happy?`],
+  calloway:[`Heard you're good at the short ones now. Bet you can't beat my landing roll at Anegada.`,`Your airplane's parked crooked again. Just saying.`,`Fine, I filed a flight plan. Happy?`],
   celeste:[`Darling, I may need you on Friday. A very important guest. Very, very important. Don't wear the flip-flops.`,`The champagne arrived perfectly last time. My guests talk about the "pilot with the gentle hands."`],
   rosa:[`I'm saving you a box of quesitos. Don't let Dez eat them before you get here.`,`The ferry is broken again, so planes are my only hope for the resort orders this week.`],
   amara:[`The coral nursery photos came out beautifully. Thirty new colonies this month!`,`Saw a manta ray off Canouan this morning. If you ever fly over the Cays, look down.`],
@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.191';
+const TW_VERSION = '0.99.192';
 
 /* ---------- live map ---------- */
 
@@ -4126,7 +4126,7 @@ function profileView(){
   const tile=(l,v,s='')=>`<div class="pf-tile"><span>${l}</span><b class="mono">${v}</b>${s?`<small>${s}</small>`:''}</div>`;
   const lands=['butter','smooth','firm','hard'].map(k=>[k,P.landings[k]||0]); const lmax=Math.max(1,...lands.map(x=>x[1]));
   return `<main class="wrap stack fade">
-    <section class="pf-hero"><div class="pav big">${esc(initials(st.pilot.name))}</div><div style="min-width:0"><p class="label" style="color:inherit;opacity:.75">${esc(r.n)} · ${esc(DIFF[diff()].n)} difficulty</p><h1>${esc(st.pilot.name)}</h1><p>${esc(rk.name)}${st.company?` · ${esc(st.company.name)}`:' · Coral Wing Air'} · flying since day 1 of the career</p></div>
+    <section class="pf-hero"><div class="pav big">${esc(initials(st.pilot.name))}</div><div style="min-width:0"><p class="label" style="color:inherit;opacity:.75">${esc(r.n)} · ${esc(DIFF[diff()].n)} difficulty</p><h1>${esc(st.pilot.name)}</h1><p>${esc(rk.name)}${st.company?` · ${esc(st.company.name)}`:' · Coral Wing Air'} · ${(st.day||1)<=1?'first day in the islands':`day ${st.day} in the islands`}</p></div>
       <button class="btn" data-act="pf-card">Save profile card</button></section>
     <div class="pf-tiles">${tile('Hours',P.hours.toFixed(1))}${tile('Flights',P.flights)}${tile('Distance',P.nm.toLocaleString(),'nm')}${tile('Airports',`${P.visited.length}/${P.apTotal}`)}${tile('Avg touchdown',P.avgFpm!=null?P.avgFpm:'—','fpm, MSFS-verified')}${tile('Best landing',P.best!=null?P.best:'—','fpm')}${tile('Grade A',P.aPct+'%','of flights')}${tile('Achievements',`${P.ach}/${P.achTotal}`)}${tile('Story',`${P.chapters}/${P.chTotal}`,'chapters')}${tile('Earned',money(P.earned))}</div>
     <div class="grid-2">
@@ -5636,7 +5636,7 @@ function epilogue(st){ const f=flagsOf(st), L=[]; const end=crime(st).ending;
     : end==='home' ? `Mari runs Coral Wing again, and she makes you fly the mail run on Mondays.`
     : `Mari went back to flying the Juliana mail run. She never asks where you went that night.`);
   else if(st.story.done.CR13) L.push(`Mari sends a postcard once a year from somewhere cold. It never has a return address.`);
-  if(f.dezFree) L.push(end==='kingpin'||end==='home' ? `Dez runs your hangar and still calls you "rookie".` : end==='witness' ? `Dez says he's never heard of you. When the agents leave, he raises a beer to the sky.` : `Dez still fixes Coral Wing's Cessnas. He keeps your old headset on a hook, in case.`);
+  if(f.dezFree) L.push(end==='kingpin' ? `Dez runs your hangar and still calls you "rookie".` : end==='home' ? `Dez runs the hangar and still calls you "rookie".` : end==='witness' ? `Dez says he's never heard of you. When the agents leave, he raises a beer to the sky.` : `Dez still fixes Coral Wing's Cessnas. He keeps your old headset on a hook, in case.`);
   if(f.dezJail) L.push(`Dez is still in prison. He has never said your name.`);
   if(f.ticoRan) L.push(`Tico flies crop dusters in Belize now. Now and then a photo turns up on your phone from a cockpit, with no message.`); else if(f.ticoHidden) L.push(`Tico flies freight out of Cayman Brac under another name. Every Christmas his daughter mails you a drawing of an airplane.`); else if(st.story.done.CR11) L.push(f.ticoSeat?`Sometimes you still see Tico in the right seat, grinning at the sky. Then you remember the car at Grand Cayman.`:`Nobody ever found out what happened to Tico. You stopped asking.`);
   if(f.boy||f.clinic) L.push(`Somewhere in Tortola, a boy who once couldn't breathe is learning to swim.`); else if(f.oxygen) L.push(`You never found out what happened to the boy from Tortola. You gave him oxygen. You tell yourself that counts.`);
@@ -5964,7 +5964,7 @@ const MID = {
   CR6:{at:'descent',who:'self',text:`The boy is wheezing hard. There's an oxygen bottle in the emergency kit, and Castillo's rule is no stops, no favors.`,opts:[{t:'Pass the oxygen back',reply:`His mother holds the mask to his face. His breathing eases a little.`,flag:'oxygen'},{t:'Keep your eyes forward',reply:`You fly. You don't look back.`,power:2}]},
   CR7:{at:'cruise',who:'self',text:`Arnaud is asleep. His hard drive is sticking out of his jacket pocket.`,opts:[{t:'Copy the drive onto your phone',reply:`Ninety seconds. Every account, every name. Insurance.`,flag:'drivecopy',power:4,echo:`You still have a copy of Arnaud's hard drive on your phone.`},{t:'Leave it alone',reply:`Some things it's safer not to know.`}]},
   CR8:{at:'cruise',who:'radio',text:`Punta Cana is reporting a thunderstorm over the field.|Two of the twenty bags are soaking up water from a leak in the hold.`,opts:[{t:'Push through and land on time',reply:`You thread the cells. Castillo will hear about this.`,power:4,heat:2},{t:'Hold for twenty minutes',reply:`You circle in the bumps until the cell drifts off. Late, but in one piece.`,cash:-1500,echo:`You held over Punta Cana in the storm, and Castillo noticed you were late.`}]},
-  CR9:{at:'cruise',who:'self',text:`Sealed case behind the seat. Your stomach hasn't felt like this since the Cessna.`,opts:[{t:'Hide the case in the avionics bay',reply:`Two screws, one panel. If anyone looks, they'll have to look hard.`,flag:'hidcase',heat:-4},{t:'Leave it where it is',reply:`It's a routine run. Probably.`}]},
+  CR9:{at:'cruise',who:'self',text:`Sealed case behind the seat. Your stomach hasn't felt like this since that first bag to Nevis.`,opts:[{t:'Hide the case in the avionics bay',reply:`Two screws, one panel. If anyone looks, they'll have to look hard.`,flag:'hidcase',heat:-4},{t:'Leave it where it is',reply:`It's a routine run. Probably.`}]},
   CR10:{at:'cruise',who:'tico',text:`Boss, can I sit up front? One minute. I just wanna see it. I won't touch nothing.`,opts:[{t:'Let Tico take the right seat',reply:`Tico doesn't say a word for ten minutes. He just stares out at the sky, grinning.`,flag:'ticoSeat'},{t:'Tell him to stay with the cargo',reply:`"Yes, boss." He sits back down. Quieter than usual.`,power:2}]},
   CR12:{at:'cruise',who:'castillo',text:`She works for me, not for Dez. Remember that when she starts asking questions.`,opts:[{t:'Tell the lawyer everything',reply:`She writes it all down. "This helps Dez," she says. "It doesn't help you."`,heat:4,flag:'toldLawyer'},{t:'Say nothing',reply:`You fly. She reads. Nobody talks.`}]},
   CR14:{at:'cruise',who:'hartwell',text:`If I hand you the ledgers he'll know it was me. So I'd like a seat on a plane out. Somewhere with no extradition and decent tea.`,opts:[{t:'Promise him a seat out',reply:`Hartwell closes his eyes. "Thank you."`,flag:'hartwellSafe'},{t:'Make no promises',reply:`"I see," he says, and looks out of the window for the rest of the flight.`,power:4}]},
@@ -6271,7 +6271,7 @@ document.addEventListener('click', async e=>{ const b=e.target.closest('[data-ac
   S.keepScroll=true; render(); });
 
 /* ---- 20. leftovers from the old career: Academy, Butter Cup and old names ---- */
-TEXT_FIX.push([/Coral Wing's (pilots|crews|chief pilot)/g,'the island pilots'],[/Mari says,?/g,'Your instructor says'],[/the Coral Wing (team|family)/g,'the islands']);
+TEXT_FIX.push([/Coral Wing's (pilots|crews|chief pilot)/g,'the island pilots'],[/Mari says,?/g,(m,off,str)=>{ if(typeof S==='undefined' || S.view!=='academy') return m; const pre=String(str).slice(0,off); return (/[,\u201d"]\s*$/.test(pre) && !/[.!?][\u201d"]?\s*$/.test(pre) ? 'your' : 'Your')+' instructor says'; }],[/the Coral Wing (team|family)/g,'the islands']);
 
 (function(){ const s=document.createElement('style'); s.textContent=`
 .now-pill{display:flex;align-items:center;gap:10px;padding:4px 4px 4px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13px;max-width:420px}.now-pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}.now-pill .btn{border-radius:999px;white-space:nowrap}
@@ -7141,6 +7141,7 @@ WHATS_NEW.unshift(['0.99.188','A cleaner first screen and landing card, and the 
 WHATS_NEW.unshift(['0.99.189','Trimmed for 1.0: the Spanish menus, the multiplayer Market, premium AI voices and businesses & investments are switched off. Housing and safehouses stay.']);
 WHATS_NEW.unshift(['0.99.190','Checkrides only offer aircraft that can use the runway you\'re at, and buying or selling an aircraft now takes a confirming second click.']);
 WHATS_NEW.unshift(['0.99.191','Story touch-ups in chapters 4, 6 and 9, and decisions with lots of options no longer run off small screens.']);
+WHATS_NEW.unshift(['0.99.192','Lines that assumed things about your career now match what you actually did: your first logbook entry, your first trip to the States, the title screen, your passport stamps and more.']);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -10252,7 +10253,7 @@ function beatTimer(b){ return; /* no countdowns: nothing in the game decides for
 (function(){ const m=CRIME.find(x=>x.id==='CR17'); if(!m||!m.choice) return;
   if(!m.choice.opts.some(o=>o.ending==='walk')) m.choice.opts.push(
     {t:`Walk away clean`, out:`You taxi to the cargo terminal, sign the 747 over to the leasing company that actually owns it, and leave Castillo sitting in the jump seat. You walk out through the terminal like any other crew. Nobody stops you. Nobody ever finds a reason to.`, heat:-40, power:-30, ending:'walk'},
-    {t:`Go home`, out:`You switch off the engines, hand Castillo his bag, and tell him you're done. Outside the fence, someone is waiting with Dez's old truck. Three weeks later you're flying the 7 a.m. mail run to Anguilla again, on a junior pilot's wage. It's the best job you've ever had.`, heat:-20, power:-50, ending:'home'});
+    {t:`Go home`, out:`You switch off the engines, hand Castillo his bag, and tell him you're done. Outside the fence, someone is waiting with Dez's old truck. Three weeks later you're flying Coral Wing's 7 a.m. mail run to Anguilla, on a junior pilot's wage. It's the best job you've ever had.`, heat:-20, power:-50, ending:'home'});
   if(typeof ENDING_REQ!=='undefined'){ ENDING_REQ.walk=c=>c.heat<40 ? null : `Needs Heat under 40 (you have ${c.heat})`; ENDING_REQ.home=c=>(c.flags.mari||c.flags.dezFree) ? null : `Nobody's waiting for you`; } })();
 
 
@@ -12084,7 +12085,7 @@ document.head.insertAdjacentHTML('beforeend', `<style id="ux6">.sv-av > *{border
 
 /* ---------- clean-up pass ---------- */
 /* profile: islands you've landed on, as passport stamps instead of a dot plot */
-AFTER_RENDER.push(function passport(){ if(S.view!=='profile') return; const svg=document.querySelector('main svg.pf-map'); if(!svg||svg.dataset.pp) return; svg.dataset.pp=1; const st=S.st; const vis=Object.keys(st.visited||{}).filter(k=>AP[k]);
+AFTER_RENDER.push(function passport(){ if(S.view!=='profile') return; const svg=document.querySelector('main svg.pf-map'); if(!svg||svg.dataset.pp) return; svg.dataset.pp=1; const st=S.st; const vis=Object.keys(st.landedAt||st.visited||{}).filter(k=>AP[k]);
   const byIsl={}; vis.forEach(k=>{ const raw=(AP[k].isl||'').replace(/\s*\(.*\)/,''); const i=(raw.includes(',')?raw.split(',').pop():raw).trim(); if(!byIsl[i]) byIsl[i]=k; });
   const firstDay=k=>{ const l=(st.log||[]).filter(x=>x.to===k).map(x=>x.day); return l.length?Math.min(...l):null; };
   const cols=['#ef8a72','#5fc4b6','#8fb0e6','#d99ab4','#e2c167']; const html=`<div class="pp">${Object.keys(byIsl).map((i,n)=>{ const k=byIsl[i], d=firstDay(k), h=hashStr(i); return `<div class="pp-st" style="--c:${cols[h%cols.length]};transform:rotate(${(h%17)-8}deg);border-radius:${h%2?"50%":"4px"} !important"><b>${esc(i)}</b><span>${esc(k)}</span>${d?`<small>DAY ${d}</small>`:''}</div>`; }).join('')||'<p class="muted">No stamps yet. Land somewhere new.</p>'}</div>`;
@@ -13645,7 +13646,7 @@ document.addEventListener('keydown', e=>{ if(!(e.ctrlKey&&e.shiftKey&&(e.key==='
 /* title screen: a note in Mari's hand above the logo, and shade behind the menu */
 document.head.insertAdjacentHTML('beforeend', `<style id="hm3">
 .title-screen .ts-logo{position:relative}
-.title-screen .ts-logo::before{content:"Sint Maarten, about 1 a.m.";position:absolute;left:4px;top:-34px;font-family:var(--f-hand);font-size:26px;color:#f0b49f;transform:rotate(-2deg);white-space:nowrap}
+.title-screen .ts-logo::before{content:attr(data-cap);position:absolute;left:4px;top:-34px;font-family:var(--f-hand);font-size:26px;color:#f0b49f;transform:rotate(-2deg);white-space:nowrap}
 .title-screen .ts-shade{background:linear-gradient(90deg,rgba(12,14,18,.82) 0%,rgba(12,14,18,.55) 38%,rgba(12,14,18,0) 70%)!important}
 .title-screen .ts-menu button b{font-family:var(--f-display)!important;font-size:24px!important;letter-spacing:.03em}
 </style>`);
@@ -14626,6 +14627,20 @@ document.head.insertAdjacentHTML('beforeend', `<style>.cut.choosing .cut-stage{t
 .cut.choosing .cut-stage>:last-child{margin-bottom:auto}
 .cut.choosing .cut-opts:has(.cut-opt:nth-child(5)) .cut-opt{padding:10px 16px;font-size:16px}
 .cut.choosing .cut-stage:has(.cut-opt:nth-child(5)) .cut-q{font-size:clamp(18px,2.4vh,26px)!important;margin-bottom:12px!important}</style>`);
+/* lines that assumed something about your career that may not be true */
+TEXT_FIX.push(
+  /* Ferry North: only "your first flight into the United States" if it really is */
+  [/It's your first flight into the United States as pilot in command\./, m=>{ try{ const been=(S.st.log||[]).some(l=>l.story!=='AB1' && [l.from,l.to].some(k=>AP[k]&&AP[k].c==='USA')); return been ? `It isn't your first time into the United States, but the rules haven't gotten any shorter.` : m; }catch(_){ return m; } }],
+  /* Mari's text about your first logbook entry quotes the flight you actually flew first */
+  [/Found your first logbook entry from Coral Wing\. Twenty minutes to Anguilla\./, m=>{ try{ const L=S.st.log||[]; const f=L[L.length-1]; if(!f||!AP[f.to]) return m; const pl=placeName(f.to), n=Math.max(1,Math.round(f.min||0)); if(pl==='Anguilla' && n>=15 && n<=25) return m; return `Found your first logbook entry from Coral Wing. ${n} minutes ${f.from===f.to?'around':'to'} ${pl}.`; }catch(_){ return m; } }]);
+/* Hartwell thanks you for looking after his Vision Jet: not if you flew Keys to the Jet in the CJ4 */
+(function(){ try{ const h=PHONE_POOL.find(m=>m.id==='h1'); if(!h) return; const g=h.gate; h.gate=function(f){ return (!g||g.apply(this,arguments)) && !(typeof storyAcNow==='function' && storyAcNow('CR5')==='CJ4'); }; }catch(_){} })();
+/* the handwritten line over the title says where and when your career actually is (it always said "Sint Maarten,
+   about 1 a.m.", over a sunset, even with your pilot parked on Saba at noon) */
+(function(){ const cap=()=>{ try{ const st=S.st; if(!st||!st.loc||!AP[st.loc]||!(st.log||[]).length) return 'Sint Maarten, at sunset'; const h=Math.round(((st.clock||0)%1440)/60)%24;
+    const t= h===0?'about midnight' : h===12?'about noon' : `about ${h%12} ${h<12?'a.m.':'p.m.'}`; return `${placeName(st.loc)}, ${t}`; }catch(_){ return 'Sint Maarten, at sunset'; } };
+  const set=()=>document.querySelectorAll('.title-screen .ts-logo').forEach(e=>{ const c=cap(); if(e.dataset.cap!==c) e.dataset.cap=c; });
+  try{ new MutationObserver(()=>{ if(document.querySelector('.title-screen .ts-logo:not([data-cap])')) set(); }).observe(document.body,{childList:true,subtree:true}); }catch(_){} set(); })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
