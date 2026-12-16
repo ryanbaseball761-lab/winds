@@ -336,3 +336,4 @@ WHATS_NEW.unshift(['0.99.187','Butter Cup rivals fly for invented airlines inste
 WHATS_NEW.unshift(['0.99.188','A cleaner first screen and landing card, and the title screen no longer says "Free beta".']);
 WHATS_NEW.unshift(['0.99.189','Trimmed for 1.0: the Spanish menus, the multiplayer Market, premium AI voices and businesses & investments are switched off. Housing and safehouses stay.']);
 WHATS_NEW.unshift(['0.99.190','Checkrides only offer aircraft that can use the runway you\'re at, and buying or selling an aircraft now takes a confirming second click.']);
+WHATS_NEW.unshift(['0.99.191','Story touch-ups in chapters 4, 6 and 9, and decisions with lots of options no longer run off small screens.']);

@@ -609,3 +609,10 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="co-
   if(b.dataset.armed==='1' && Date.now()-(+b.dataset.at||0)<5000) return;
   e.stopImmediatePropagation(); e.preventDefault(); b.dataset.armed='1'; b.dataset.at=Date.now(); const was=b.textContent; b.textContent='Buy it? Click again'; b.classList.add('danger');
   setTimeout(()=>{ if(b.isConnected){ b.dataset.armed=''; b.textContent=was; b.classList.remove('danger'); } }, 5000); }, true);
+/* a decision with many options (or long ones) never runs off the bottom of the screen: the question and options sit
+   between the black bars, centred when they fit and scrollable when they don't; five or more options get a little tighter */
+document.head.insertAdjacentHTML('beforeend', `<style>.cut.choosing .cut-stage{top:calc(11vh + 14px)!important;bottom:calc(11vh + 14px)!important;overflow-y:auto;display:flex;flex-direction:column;padding-top:4px;padding-bottom:4px}
+.cut.choosing .cut-stage>:first-child{margin-top:auto}
+.cut.choosing .cut-stage>:last-child{margin-bottom:auto}
+.cut.choosing .cut-opts:has(.cut-opt:nth-child(5)) .cut-opt{padding:10px 16px;font-size:16px}
+.cut.choosing .cut-stage:has(.cut-opt:nth-child(5)) .cut-q{font-size:clamp(18px,2.4vh,26px)!important;margin-bottom:12px!important}</style>`);
