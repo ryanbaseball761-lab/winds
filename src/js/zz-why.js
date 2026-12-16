@@ -583,7 +583,7 @@ try{ if(CUT_10.invest){
   const ownedInv=()=>{ try{ const R=r4(); return Object.keys(R.inv||{}).filter(k=>R.inv[k]); }catch(_){ return []; } };
   const baseInv=investHTML; investHTML=function(st){ return ownedInv().length ? baseInv.apply(this, arguments) : ''; };
   if(typeof UNLOCK_TEXT!=='undefined' && UNLOCK_TEXT.props) UNLOCK_TEXT.props=function(){ return null; };
-  for(const id of ['r4_invest']){ const i=ACH.findIndex(a=>a.id===id); if(i>=0) ACH.splice(i,1); }
+  for(const id of ['r4_invest','r4_buyout']){ const i=ACH.findIndex(a=>a.id===id); if(i>=0) ACH.splice(i,1); }
   AFTER_RENDER.push(function noBusinesses(){ if(S.view!=='money') return; const rows=[...document.querySelectorAll('tr.w-biz:not(.w-pgroup)')]; rows.forEach(r=>{ if(!r.querySelector('.chip.good')) r.remove(); });
     if(!document.querySelector('tr.w-biz:not(.w-pgroup)')) document.querySelectorAll('tr.w-pgroup.w-biz').forEach(r=>r.remove());
     document.querySelectorAll('.r4-tour li, .tw-sheet li').forEach(li=>{ if(/The investments further down this page lower them\./.test(li.innerHTML)) li.innerHTML=li.innerHTML.replace(/ The investments further down this page lower them\./,''); }); });
@@ -630,3 +630,22 @@ TEXT_FIX.push(
     const t= h===0?'about midnight' : h===12?'about noon' : `about ${h%12} ${h<12?'a.m.':'p.m.'}`; return `${placeName(st.loc)}, ${t}`; }catch(_){ return 'Sint Maarten, at sunset'; } };
   const set=()=>document.querySelectorAll('.title-screen .ts-logo').forEach(e=>{ const c=cap(); if(e.dataset.cap!==c) e.dataset.cap=c; });
   try{ new MutationObserver(()=>{ if(document.querySelector('.title-screen .ts-logo:not([data-cap])')) set(); }).observe(document.body,{childList:true,subtree:true}); }catch(_){} set(); })();
+/* last pass over a job's words, after every step that can move its departure: "this afternoon's deal" on a 10 p.m.
+   flight becomes tonight's, a lost-bags run at 1 a.m. says the bags turned up yesterday, and the compressor weighs
+   what the waybill says */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function timeWordsLast(st, L){ if(!Array.isArray(L)) return L;
+  for(const j of L){ if(!j || j.kind==='story' || j.dep==null || !Array.isArray(j.paras)) continue; let est=j.est; if(est==null){ try{ est=plan(j).est||0; }catch(_){ est=0; } }
+    const dep=j.dep%1440, arr=dep+est; const map=f=>{ j.paras=j.paras.map(p=>typeof p==='string'?f(p):p); };
+    if(arr>=1050) map(p=>p.replace(/this afternoon/g,'tonight').replace(/The skipper wants them aboard by sunset\./,'The skipper wants them aboard tonight.').replace(/ and be back on the ground before dark\./,' and keep the turns gentle: it\'s dark out there.'));
+    if(dep<300){ map(p=>p.replace(/ this morning, including/,' yesterday morning, including').replace(/The wedding is tomorrow at noon\. Get the bags there today/,'The wedding is at noon today. Get the bags there in time').replace(/since this morning/g,'since last night')); if(typeof j.title==='string') j.title=j.title.replace(/ this afternoon/,' tonight'); }
+    map(p=>p.replace(/\b([A-Z][\w'’.-]*(?: [A-Z][\w'’.-]*)*) in \1\b/g,'$1'));   /* "to Teterboro in Teterboro" */
+    if(j.arch==='divers' && j.cargo>0) map(p=>p.replace(/A 200-lb compressor/, `A ${Math.round(j.cargo/10)*10}-lb compressor`)); }
+  return L; });
+/* a review only praises the landing you actually made, and only a family has kids crying in the back */
+(function(){ if(typeof makeReview!=='function') return; const base=makeReview; makeReview=function(st, job, f, res){ const r=base.apply(this, arguments); try{ if(r && typeof r.text==='string'){ const l=f&&f.landing;
+  if(l!=='butter') r.text=r.text.replace('Professional, friendly, and that landing was pure butter.','Professional, friendly, and right on time.').replace('Smoothest flight of my life. Didn\'t even feel the landing.', l==='smooth'?'Smoothest flight of my life. Barely felt the landing.':'Smoothest flight of my life.');
+  if(/My kids are still crying\./.test(r.text) && !/family/i.test(String(job.client||''))) r.text='I think I left a few years of my life on that runway.'; } }catch(_){} return r; }; })();
+/* a "Book the checkride" button never does nothing: if no aircraft can fly it from here, say why */
+document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-act="book-check"]'); if(!b || !S.st) return; const rid=b.dataset.r; if(!rid || document.getElementById('cr-'+rid)) return;
+  try{ if(checkrideAircraft(S.st, rid).length) return; e.preventDefault(); e.stopImmediatePropagation(); const note=typeof checkrideRunwayNote==='function' && checkrideRunwayNote(S.st, rid);
+    toast(note || `No aircraft in your hangar can fly the ${RATINGS[rid].n} checkride. Tick one in the Hangar.`); }catch(_){} }, true);

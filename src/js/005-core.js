@@ -119,7 +119,7 @@ const REVIEW_TXT = {
   5:[`Smoothest flight of my life. Didn't even feel the landing.`,`Our pilot narrated every island like a tour guide. Five stars, would fly again tomorrow.`,`Professional, friendly, and that landing was pure butter.`,`I'm a nervous flyer and I actually enjoyed it. Thank you!`],
   4:[`Great flight and great views. A little bumpy, but that's the islands.`,`On time, friendly, and a solid landing. Recommended.`,`Very good. Would have loved a bit more commentary on the sights.`],
   3:[`Got us there. The landing woke me up.`,`Fine flight, nothing special. The air was rough.`,`Okay overall. A few nervous moments on the approach.`],
-  2:[`That landing rattled my fillings.`,`We arrived late and a little shaken.`,`I spilled my coffee twice. Not ideal.`],
+  2:[`That landing rattled my fillings.`,`We got off that airplane a little shaken.`,`I spilled my coffee twice. Not ideal.`],
   1:[`Never again.`,`I think I left a few years of my life on that runway.`,`My kids are still crying.`]
 };
 function makeReview(st, job, f, res){
@@ -129,7 +129,7 @@ function makeReview(st, job, f, res){
   if(f.landing==='butter' && stars<5 && !res.crash) stars++;
   if(f.landing==='hard') stars = Math.min(stars, 2);
   let text=pick(REVIEW_TXT[stars]);
-  if((job.pax||1)===1){ if(/My kids/.test(text)) text=`I think I left a few years of my life on that runway.`; text=text.replace('Got us there','Got me there').replace('We arrived late','I arrived late').replace('Our pilot','My pilot'); }   /* one passenger writes for one */
+  if((job.pax||1)===1){ if(/My kids/.test(text)) text=`I think I left a few years of my life on that runway.`; text=text.replace('Got us there','Got me there').replace('We got off','I got off').replace('Our pilot','My pilot'); }   /* one passenger writes for one */
   return { day: st.day, stars, who: job.client || `A passenger`, route:`${job.from}→${f.landedAt||job.to}`, text };
 }
 

@@ -37,7 +37,7 @@ const log=await p.evaluate(async(PICK)=>{ const W=ms=>new Promise(r=>setTimeout(
     S.view='story'; render(); await W(100); snap('story');
     const go=q('.panel [data-act="story-go"], .panel [data-act="accept-story"]'); if(go){ go.click(); await W(500); await clickCuts(); continue; }
     const bk=q('[data-act="book-check"]'); if(bk){ bk.click(); await W(300); await clickCuts(); continue; }
-    const pa=[...document.querySelectorAll('main button')].find(b=>/Play chapter|Book|checkride/i.test(b.textContent)); if(pa){ L.push('main button: '+pa.textContent.trim()+' ['+pa.dataset.act+(pa.dataset.v?':'+pa.dataset.v:'')+']'); pa.click(); await W(400); await clickCuts();
+    const pa=[...document.querySelectorAll('main button')].find(b=>/Play chapter|Book|checkride/i.test(b.textContent)); if(pa){ L.push('main button: '+pa.textContent.trim()+' ['+pa.dataset.act+(pa.dataset.v?':'+pa.dataset.v:'')+']'); pa.click(); await W(400); await clickCuts(); if(pa.dataset.act==='deadhead') continue;
       if(!S.st.active){ const bk2=q('[data-act="book-check"]'); if(bk2){ L.push('  then '+bk2.textContent.trim()+' on '+S.view); bk2.click(); await W(400); await clickCuts(); } else { L.push('  landed on '+S.view+': '+(q('main')||{}).innerText.slice(0,160).replace(/\s+/g,' ')); break; } }
       continue; }
     if(/Still needed:[^.]*hours flown here/.test((q('main')||{}).innerText||'') && (S.st.__hrs||0)<6){ S.st.__hrs=(S.st.__hrs||0)+1; S.st.minutes+=600; save(); T.push('TEST added 10 hours (bot flies no jobs)'); continue; }

@@ -338,3 +338,4 @@ WHATS_NEW.unshift(['0.99.189','Trimmed for 1.0: the Spanish menus, the multiplay
 WHATS_NEW.unshift(['0.99.190','Checkrides only offer aircraft that can use the runway you\'re at, and buying or selling an aircraft now takes a confirming second click.']);
 WHATS_NEW.unshift(['0.99.191','Story touch-ups in chapters 4, 6 and 9, and decisions with lots of options no longer run off small screens.']);
 WHATS_NEW.unshift(['0.99.192','Lines that assumed things about your career now match what you actually did: your first logbook entry, your first trip to the States, the title screen, your passport stamps and more.']);
+WHATS_NEW.unshift(['0.99.193','Job and review text now matches the flight (no afternoon board meetings at 10 p.m., reviews only praise the landing you made), and a story checkride at a short runway now offers a ride to a bigger airport.']);

@@ -164,7 +164,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="ng-
 AFTER_RESULT.push(function storyNoteWords(st, job){ if(job.kind!=='story' || !CRIME.some(m=>m.id===job.story)) return; const o=st.last&&st.last.out; if(!o||!o.notes) return; const crimeOn=crime(st).on; const who=(['CRT','CR17'].includes(job.story) || (job.story!=='CR16' && (crime(st).flags||{}).war)) ? 'The buyers' : 'Castillo';
   o.notes=o.notes.map(n=>n.replace(/^The client docked your pay for a rough flight: you get (\d+)% of the fare\./, crimeOn?who+' docked your fee for a rough flight: you get $1% of it.':'Your fee was cut for a rough flight: you get $1% of it.')
     .replace(/^Client tip for an excellent flight:/, crimeOn?(who==='Castillo'?'Castillo liked how you flew it:':'The buyers liked how you flew it:'):'A bonus for an excellent flight:')
-    .replace(/^The passengers loved the ride: (\$[\d,]+) comfort bonus\./, 'A smooth ride, and somebody noticed: $1 extra.')); });
+    .replace(/^(?:The passengers|Your passenger) loved the ride: (\$[\d,]+) comfort bonus\./, 'A smooth ride, and somebody noticed: $1 extra.')); });
 
 /* ---------- continuity (1.0) ---------- */
 /* chapter 18: why you're flying a load for the man who just sold you out */

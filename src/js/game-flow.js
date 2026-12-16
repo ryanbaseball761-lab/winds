@@ -331,7 +331,7 @@ function afterFlight(st, job, f, res, out){
   // passenger comfort
   if(job.pax && typeof job.comfort==='number' && !res.crash){
     out.notes.push(`Passenger comfort: ${job.comfort}/100.`);
-    if(job.comfort>=90 && !job.company && job.arch!=='checkout' && !job.lesson){ const tip=Math.max(20, Math.round(job.pay*0.08/10)*10); txn(st, tip, 'Tips & bonuses', 'Comfort bonus'); out.pay += tip; out.notes.push(`The passengers loved the ride: ${money(tip)} comfort bonus.`); }
+    if(job.comfort>=90 && !job.company && job.arch!=='checkout' && !job.lesson){ const tip=Math.max(20, Math.round(job.pay*0.08/10)*10); txn(st, tip, 'Tips & bonuses', 'Comfort bonus'); out.pay += tip; out.notes.push(`${(job.pax||0)===1?'Your passenger':'The passengers'} loved the ride: ${money(tip)} comfort bonus.`); }
     else if(job.comfort<50){ st.reputation = clamp(st.reputation-2,0,100); out.notes.push(`A rough ride. Word gets around: reputation −2.`); }
   }
   // the instructor's summary
