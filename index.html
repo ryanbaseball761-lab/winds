@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.198';
+const TW_VERSION = '0.99.199';
 
 /* ---------- live map ---------- */
 
@@ -7148,6 +7148,7 @@ WHATS_NEW.unshift(['0.99.195','"Roll the credits" works again, the Eastern islan
 WHATS_NEW.unshift(['0.99.196','Ferry North knows San Juan and St. Thomas count as the United States; lines about your early airplane name the one you actually flew (Cessna, Diamond or Bonanza); and Mari only quotes your first logbook entry when the game really knows which one it was.']);
 WHATS_NEW.unshift(['0.99.197',"Confirm buttons need a real second click (a double-click no longer buys property or starts New Game+), safehouses ask before you buy, Mari only texts about tricky new airports, and Dez's sunglasses joke waits until you've been around a while."]);
 WHATS_NEW.unshift(['0.99.198',"Story outcomes describe the landing you actually made (no more 'A smooth landing' after a firm one), and the Play chapter button stays on screen at 1280x720."]);
+WHATS_NEW.unshift(['0.99.199',"The Start the story button fits on 1280x720 and 1366x768 screens, the flight header says 'Take off runway 10 · Land runway 11', and phone alerts show game time instead of your PC clock."]);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -8384,7 +8385,7 @@ function inflightView(){
   const st=S.st, a=st.active, job=a.job, ac=AC[job.ac];
   const mins = flightMinutes(a);
   const rec=S.sim&&S.sim.recorder; const airborne = S.simState==='live' && ((S.sim.motion&&!S.sim.motion.onGround) || (rec && rec.takeoff && simRecFor(a)));
-  let runways=''; try{ const R=runwayPlan(job); if(R.dep) runways=`<p class="if-rw">Take off <b class="mono">${esc(R.dep.water?'into wind':R.dep.rw)}</b>${R.arr?` · Land <b class="mono">${esc(R.arr.water?'into wind':R.arr.rw)}</b>`:''} · wind ${pad3(job.wx.dir)}°/${job.wx.spd}${job.wx.gust?'G'+job.wx.gust:''} kt</p>`; }catch(_){}
+  let runways=''; try{ const R=runwayPlan(job); if(R.dep) runways=`<p class="if-rw">Take off ${R.dep.water?'':'runway '}<b class="mono">${esc(R.dep.water?'into wind':R.dep.rw)}</b>${R.arr?` · Land ${R.arr.water?'':'runway '}<b class="mono">${esc(R.arr.water?'into wind':R.arr.rw)}</b>`:''} · wind ${pad3(job.wx.dir)}°/${job.wx.spd}${job.wx.gust?'G'+job.wx.gust:''} kt</p>`; }catch(_){}
   const orders = job.scen && a.opened && a.scenPlan ? ordersHTML(a,!!S.ordersPop) : job.scen ? `<div class="notice small">📩 Sealed orders aboard. They open automatically ${TRIG_LABEL[SCEN_TRIGGER[job.scen]||'mid']}.</div>` : '';
   return `<main class="wrap stack fade inflight">${testSkipBar()}<div class="fm-bar"><span class="fm-dot"></span> Flight mode <button class="btn sm ghost" data-act="fm-menu">${S.fmMenu?'Hide menu':'Show menu'}</button></div>${hudHTML(a)}<div class="fo-host">${orderChipHTML(a)}</div>${guideActive()?guideHTML(a):''}
     <section class="if-head">
@@ -14746,6 +14747,26 @@ AFTER_RESULT.push(function landingMatchesWords(st, job, f, res){ try{ if(!job ||
    it moves up to just under the chapter's one-line summary, so the main action is always in view */
 AFTER_RENDER.push(function storyButtonInView(){ try{ if(S.view!=='story' || innerHeight>820) return; const go=document.querySelector('main .sc-next .sc-go'); const hook=document.querySelector('main .sc-next .sc-hook'); if(!go || !hook || go.dataset.moved) return;
   const r=go.getBoundingClientRect(); if(r.bottom + (document.scrollingElement.scrollTop||0) <= innerHeight - 4) return; hook.insertAdjacentElement('afterend', go); go.dataset.moved='1'; go.style.margin='0 0 18px'; }catch(_){} });
+/* the very first screen: on a 1280x720 or 1366x768 window "Start the story" sat 150 px below the bottom edge
+   with nothing hinting you could scroll. On short screens the setup card packs a little tighter so the whole
+   form, Start button included, fits on screen */
+document.head.insertAdjacentHTML('beforeend', `<style>@media (max-height:820px){
+ main.setup2 .s2-grid{padding-top:14px!important}
+ main.setup2 section .setup-card:not(#q):not(#q){padding-top:16px!important;padding-bottom:16px!important;gap:10px!important}
+ main.setup2 .setup-card h2{margin:0 0 2px!important}
+ main.setup2 .setup-card .field{margin:0!important;gap:4px!important}
+ main.setup2 .setup-card .field input{padding-top:8px!important;padding-bottom:8px!important}
+ main.setup2 .setup-card fieldset label{padding-top:6px!important;padding-bottom:6px!important;min-height:0!important}
+ main.setup2 .setup-card fieldset p,main.setup2 .setup-card fieldset small{margin-top:4px!important;margin-bottom:0!important}
+ main.setup2 .setup-card .row.small{margin:0!important}
+ main.setup2 .setup-card .btn.big{margin-top:4px!important}
+ main.setup2 .setup-card .setup-diff label,main.setup2 .setup-card .setup-back label{padding:7px 12px!important;min-height:0!important;height:auto!important}
+ main.setup2 .setup-card .setup-diff p{margin:2px 0 0!important;line-height:1.35!important}
+ main.setup2 .s2-side{padding-top:0!important;margin-top:-28px!important}}</style>`);
+
+// 0.99.199: phone Alerts were stamped with the real-world clock (e.g. "02:20 PM") beside game-time messages ("Day 1 · 9:35 AM"). Stamp and show game time.
+(function(){ const o=toast; toast=function(msg){ const r=o.apply(this,arguments); try{ const n=S.notifs&&S.notifs[0]; if(n&&S.st&&n.gd==null&&n.m===String(msg)){ n.gd=S.st.day; n.gt=S.st.clock; } }catch(_){} return r; }; })();
+(function(){ const o=phoneHTML; phoneHTML=function(tab){ let h=o.apply(this,arguments); try{ if(/ph-notifs/.test(h)){ const L=S.notifs||[]; let i=0; h=h.replace(/(<ul class="ph-notifs">)([\s\S]*?)(<\/ul>)/,(all,a,body,c)=>a+body.replace(/<li><small class="mono">[^<]*<\/small>/g,()=>{ const n=L[i++]; const s=n&&n.gd!=null?`Day ${n.gd} · ${hhmm(n.gt)}`:''; return `<li><small class="mono">${s}</small>`; })+c); } }catch(_){} return h; }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

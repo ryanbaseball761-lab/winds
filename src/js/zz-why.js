@@ -726,3 +726,23 @@ AFTER_RESULT.push(function landingMatchesWords(st, job, f, res){ try{ if(!job ||
    it moves up to just under the chapter's one-line summary, so the main action is always in view */
 AFTER_RENDER.push(function storyButtonInView(){ try{ if(S.view!=='story' || innerHeight>820) return; const go=document.querySelector('main .sc-next .sc-go'); const hook=document.querySelector('main .sc-next .sc-hook'); if(!go || !hook || go.dataset.moved) return;
   const r=go.getBoundingClientRect(); if(r.bottom + (document.scrollingElement.scrollTop||0) <= innerHeight - 4) return; hook.insertAdjacentElement('afterend', go); go.dataset.moved='1'; go.style.margin='0 0 18px'; }catch(_){} });
+/* the very first screen: on a 1280x720 or 1366x768 window "Start the story" sat 150 px below the bottom edge
+   with nothing hinting you could scroll. On short screens the setup card packs a little tighter so the whole
+   form, Start button included, fits on screen */
+document.head.insertAdjacentHTML('beforeend', `<style>@media (max-height:820px){
+ main.setup2 .s2-grid{padding-top:14px!important}
+ main.setup2 section .setup-card:not(#q):not(#q){padding-top:16px!important;padding-bottom:16px!important;gap:10px!important}
+ main.setup2 .setup-card h2{margin:0 0 2px!important}
+ main.setup2 .setup-card .field{margin:0!important;gap:4px!important}
+ main.setup2 .setup-card .field input{padding-top:8px!important;padding-bottom:8px!important}
+ main.setup2 .setup-card fieldset label{padding-top:6px!important;padding-bottom:6px!important;min-height:0!important}
+ main.setup2 .setup-card fieldset p,main.setup2 .setup-card fieldset small{margin-top:4px!important;margin-bottom:0!important}
+ main.setup2 .setup-card .row.small{margin:0!important}
+ main.setup2 .setup-card .btn.big{margin-top:4px!important}
+ main.setup2 .setup-card .setup-diff label,main.setup2 .setup-card .setup-back label{padding:7px 12px!important;min-height:0!important;height:auto!important}
+ main.setup2 .setup-card .setup-diff p{margin:2px 0 0!important;line-height:1.35!important}
+ main.setup2 .s2-side{padding-top:0!important;margin-top:-28px!important}}</style>`);
+
+// 0.99.199: phone Alerts were stamped with the real-world clock (e.g. "02:20 PM") beside game-time messages ("Day 1 · 9:35 AM"). Stamp and show game time.
+(function(){ const o=toast; toast=function(msg){ const r=o.apply(this,arguments); try{ const n=S.notifs&&S.notifs[0]; if(n&&S.st&&n.gd==null&&n.m===String(msg)){ n.gd=S.st.day; n.gt=S.st.clock; } }catch(_){} return r; }; })();
+(function(){ const o=phoneHTML; phoneHTML=function(tab){ let h=o.apply(this,arguments); try{ if(/ph-notifs/.test(h)){ const L=S.notifs||[]; let i=0; h=h.replace(/(<ul class="ph-notifs">)([\s\S]*?)(<\/ul>)/,(all,a,body,c)=>a+body.replace(/<li><small class="mono">[^<]*<\/small>/g,()=>{ const n=L[i++]; const s=n&&n.gd!=null?`Day ${n.gd} · ${hhmm(n.gt)}`:''; return `<li><small class="mono">${s}</small>`; })+c); } }catch(_){} return h; }; })();

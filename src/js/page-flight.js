@@ -129,7 +129,7 @@ function inflightView(){
   const st=S.st, a=st.active, job=a.job, ac=AC[job.ac];
   const mins = flightMinutes(a);
   const rec=S.sim&&S.sim.recorder; const airborne = S.simState==='live' && ((S.sim.motion&&!S.sim.motion.onGround) || (rec && rec.takeoff && simRecFor(a)));
-  let runways=''; try{ const R=runwayPlan(job); if(R.dep) runways=`<p class="if-rw">Take off <b class="mono">${esc(R.dep.water?'into wind':R.dep.rw)}</b>${R.arr?` · Land <b class="mono">${esc(R.arr.water?'into wind':R.arr.rw)}</b>`:''} · wind ${pad3(job.wx.dir)}°/${job.wx.spd}${job.wx.gust?'G'+job.wx.gust:''} kt</p>`; }catch(_){}
+  let runways=''; try{ const R=runwayPlan(job); if(R.dep) runways=`<p class="if-rw">Take off ${R.dep.water?'':'runway '}<b class="mono">${esc(R.dep.water?'into wind':R.dep.rw)}</b>${R.arr?` · Land ${R.arr.water?'':'runway '}<b class="mono">${esc(R.arr.water?'into wind':R.arr.rw)}</b>`:''} · wind ${pad3(job.wx.dir)}°/${job.wx.spd}${job.wx.gust?'G'+job.wx.gust:''} kt</p>`; }catch(_){}
   const orders = job.scen && a.opened && a.scenPlan ? ordersHTML(a,!!S.ordersPop) : job.scen ? `<div class="notice small">📩 Sealed orders aboard. They open automatically ${TRIG_LABEL[SCEN_TRIGGER[job.scen]||'mid']}.</div>` : '';
   return `<main class="wrap stack fade inflight">${testSkipBar()}<div class="fm-bar"><span class="fm-dot"></span> Flight mode <button class="btn sm ghost" data-act="fm-menu">${S.fmMenu?'Hide menu':'Show menu'}</button></div>${hudHTML(a)}<div class="fo-host">${orderChipHTML(a)}</div>${guideActive()?guideHTML(a):''}
     <section class="if-head">
