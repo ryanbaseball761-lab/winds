@@ -116,7 +116,7 @@ function settleFlight(st, job, f, res){
   } else {
     let gross = Math.round(job.pay*factor);
     if(job.company){ const rev = Math.round(gross*2.6); const cb = companyFlightCost(st, job, res.block); const cost = cb.total; out.pay = rev; out.costs = cost; out.costBreak = cb; txn(st, rev, 'Company revenue', job.title); txn(st, -cb.fuel, 'Fuel', job.title); txn(st, -cb.maint, 'Maintenance', job.title); txn(st, -cb.fees, 'Landing & handling fees', job.title); const f2 = st.company.fleet.find(x=>x.ac===job.ac && !x.hired); if(f2){ f2.cond = Math.max(30, f2.cond - (f.landing==='hard'?6:f.landing==='firm'?1.2:0.6)); f2.flights=(f2.flights||0)+1; } }
-    else { out.pay = gross; txn(st, gross, 'Flight pay', job.title); }
+    else { out.pay = gross; out.base = gross; txn(st, gross, 'Flight pay', job.title); }
     if(res.grade==='A' && !res.crash && job.arch!=='checkout' && !job.lesson && (landedAt===job.to || job.local || divertedOk)){ const bonus = Math.round(job.pay*0.1/10)*10; if(!job.company && job.kind!=='check' && bonus>0){ const who = job.network ? ((st.story.done||{}).CRB?'Your people add a bonus for a clean run':'Castillo\'s people add a bonus for a clean run') : job.arch==='ferry' ? 'The owner adds a bonus for an excellent delivery' : (!job.pax && job.cargo) ? 'The shipper adds a bonus for an excellent flight' : 'Client tip for an excellent flight'; txn(st, bonus, 'Tips & bonuses', job.network?'Network bonus':'Client tip'); out.notes.push(`${who}: ${money(bonus)}.`); out.pay += bonus; } }
   }
   if(res.crash){ const fine = Math.round(Math.max(2000, (a.price||5e6)*0.002)); txn(st, -fine, 'Accidents & fines', job.title); out.costs += fine; out.notes.push(`Accident investigation, insurance excess and repairs: ${money(fine)}.`); st.stats.crash++; }
@@ -171,7 +171,7 @@ const AFTER_RESULT = [
   function cabinAndDiversion(st, job, f, res){ if(job.practice) return; const o=st.last&&st.last.out; if(!o) return; const rec=S.sim&&S.sim.recorder;
     if(job.ask && !res.crash){ const met=askMet(job, rec); if(met===true){ txn(st, job.ask.amt, 'Tips & bonuses', 'Cabin request'); o.pay+=job.ask.amt; o.notes.push(`Cabin request done: +${money(job.ask.amt)}. The passengers noticed.`); } else if(met===false) o.notes.push(`Cabin request not done this time. No harm done.`); }
     const landed=f.landedAt||job.to; if(!res.crash && !job.local && !job.scen && job.kind!=='story' && landed!==job.to && AP[landed]){ const w=(S.sim&&S.sim.ext&&S.sim.ext.weather)||null; const lowFuel = res.fuelMin!=null && res.fuelMin < plan(job).reserveMin*1.2; const badWx = w && (w.visSm<3 || w.windKt>AC[job.ac].xw+5 || w.inCloud) || job.wx.ifr;
-      if(lowFuel || badWx){ const extra=Math.round(job.pay*0.35/10)*10; txn(st, extra, 'Flight pay', 'Diversion allowance'); o.pay+=extra; o.notes.push(`Good call diverting to ${landed} (${lowFuel?'fuel':'weather'}). ${job.network?'The buyers pay three quarters of your cut.':'The client pays three quarters of the fare.'}`); st.reputation=clamp(st.reputation+1,0,100); } } },
+      if(lowFuel || badWx){ const extra=Math.round(job.pay*0.35/10)*10; txn(st, extra, 'Flight pay', 'Diversion allowance'); o.pay+=extra; if(o.base!=null) o.base+=extra; o.notes.push(`Good call diverting to ${landed} (${lowFuel?'fuel':'weather'}). ${job.network?'The buyers pay three quarters of your cut.':'The client pays three quarters of the fare.'}`); st.reputation=clamp(st.reputation+1,0,100); } } },
   /* there are no duty hours: landing after midnight simply starts the next day */
   function rollDay(st){ st.duty=0; const o=st.last&&st.last.out; if(o) o.notes=o.notes.filter(n=>!/past midnight/i.test(n)); if(st.clock>=1440){ rest(st); if(o) o.notes.push('A new day starts with fresh jobs on the board.'); } },
   /* one-off special flights are marked done and get their own outcome text */
@@ -346,7 +346,7 @@ function afterFlight(st, job, f, res, out){
   if(diff()==='casual' && job.comfort!=null && job.comfort<50) st.reputation=clamp(st.reputation+2,0,100); // undo the rough-ride penalty
   // urgent jobs: the 2× rate needs wheels up inside the window
   if(job.realtime && job.wheelsUpBy && !res.crash){ const t = job._toAt || null;
-    if(!t || t > job.wheelsUpBy){ const cut=Math.round(out.pay/2/10)*10; txn(st,-cut,'Flight pay','Missed urgent window'); out.pay-=cut; out.notes.push(t?`Wheels up ${Math.round((t-job.wheelsUpBy)/60000)} min late: the 2× urgent rate became standard pay.`:`MSFS didn't record a takeoff, so the urgent 2× rate couldn't be confirmed. Paid at the standard rate.`); }
+    if(!t || t > job.wheelsUpBy){ const cut=Math.round(out.pay/2/10)*10; txn(st,-cut,'Flight pay','Missed urgent window'); out.pay-=cut; if(out.base!=null) out.base-=cut; out.notes.push(t?`Wheels up ${Math.round((t-job.wheelsUpBy)/60000)} min late: the 2× urgent rate became standard pay.`:`MSFS didn't record a takeoff, so the urgent 2× rate couldn't be confirmed. Paid at the standard rate.`); }
     else out.notes.push(`Wheels up with ${Math.round((job.wheelsUpBy-t)/60000)} min to spare. Full 2× urgent pay.`); }
   if(!job.company) wearAirframe(st, job, f, res, out);
   // each passenger's verdict, and their tips

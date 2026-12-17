@@ -345,3 +345,4 @@ WHATS_NEW.unshift(['0.99.196','Ferry North knows San Juan and St. Thomas count a
 WHATS_NEW.unshift(['0.99.197',"Confirm buttons need a real second click (a double-click no longer buys property or starts New Game+), safehouses ask before you buy, Mari only texts about tricky new airports, and Dez's sunglasses joke waits until you've been around a while."]);
 WHATS_NEW.unshift(['0.99.198',"Story outcomes describe the landing you actually made (no more 'A smooth landing' after a firm one), and the Play chapter button stays on screen at 1280x720."]);
 WHATS_NEW.unshift(['0.99.199',"The Start the story button fits on 1280x720 and 1366x768 screens, the flight header says 'Take off runway 10 · Land runway 11', and phone alerts show game time instead of your PC clock."]);
+WHATS_NEW.unshift(['0.99.200',"The pay line on a flight result now matches the Money page: grade and difficulty boosts count as pay, and only real bonuses and tips are listed as bonuses."]);
