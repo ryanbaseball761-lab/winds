@@ -691,3 +691,38 @@ TEXT_FIX.push([/a Cessna with a cracked seat|a taped box in a Cessna|that Cessna
 /* Dez's "you left your sunglasses in the plane again. third pair" can't arrive in your first week */
 (function(){ if(typeof phonePush!=='function') return; const base=phonePush; phonePush=function(m){ try{ if(m && typeof m.text==='string' && /your sunglasses in the cessna again\. third pair\. /.test(m.text) && S.st && (S.st.day||1)<8){
     m=Object.assign({}, m, {text:`rookie you left your sunglasses in the ${earlyAcWord('CR2').toLowerCase()}. im keeping them`}); } }catch(_){} return base.apply(this, [m].concat([].slice.call(arguments,1))); }; })();
+/* a chapter's outcome (good / ok / bad) comes from the whole flight, but many outcome lines describe the landing:
+   a firm touchdown on an A flight read "A smooth landing", a butter touchdown on a messy flight read "A rough
+   landing". The outcome stays; only the words about the landing follow the landing you actually made */
+const LANDING_WORDS=[
+  // [pattern, when butter/smooth, when firm, when hard]   (null = leave as written)
+  [/The box took a beating on that landing\./, 'The box took a beating on the way.', null, null],
+  [/Castillo straightens his cuffs after the landing\./, 'Castillo straightens his cuffs after the flight.', null, null],
+  [/A decent landing in a jet/, null, null, 'A hard landing in a jet'],
+  [/A firm landing at Beef Island\./, 'A smooth landing at Beef Island.', null, 'A hard landing at Beef Island.'],
+  [/A clean landing, for all the good/, null, 'A firm landing, for all the good', 'A hard landing, for all the good'],
+  [/A rough landing, and an audience\./, 'A rough flight, and an audience.', null, null],
+  [/"Rough landing\. Let's talk anyway\."/, '"Rough flight. Let\'s talk anyway."', null, null],
+  [/A smooth landing at Grand Cayman\./, null, 'A firm landing at Grand Cayman.', 'A hard landing at Grand Cayman.'],
+  [/A firm landing at Grand Cayman\./, 'A smooth landing at Grand Cayman.', null, 'A hard landing at Grand Cayman.'],
+  [/A rough landing at Grand Cayman\./, 'A rough flight into Grand Cayman.', 'A firm landing at Grand Cayman.', null],
+  [/still pale from the landing\./, 'still pale from the flight.', null, null],
+  [/A heavy landing\./, 'A rough flight.', 'A firm landing.', null],
+  [/A rough night and a firm landing, but/, 'A rough night and a soft landing, but', null, 'A rough night and a hard landing, but'],
+  [/A heavy, heavy landing, but/, 'A rough, heavy flight, but', 'A firm, heavy landing, but', null],
+  [/A perfect landing in front of everyone who matters\./, null, 'A firm, tidy landing in front of everyone who matters.', 'A hard landing in front of everyone who matters.'],
+  [/A solid landing\./, null, null, 'A hard landing.'],
+  [/A heavy landing in front of everyone who matters\./, 'A messy flight in front of everyone who matters.', 'A firm landing in front of everyone who matters.', null],
+  [/A hard landing at Miami jolts Castillo awake\./, 'The wheels touch down at Miami and Castillo wakes.', 'A firm landing at Miami jolts Castillo awake.', null],
+  [/explains the landing to you on a napkin/, 'explains the flight to you on a napkin', null, null],
+  [/A firm landing jolts the cabin, but/, "It wasn't a tidy flight, but", null, 'A hard landing jolts the cabin, but'],
+  [/A bumpy landing\./, 'A bumpy flight.', null, null],
+  [/"The landing we can fix\."/, '"The rest we can fix."', null, null]];
+function landingWords(text, landing){ if(typeof text!=='string' || !landing) return text; const col=(landing==='butter'||landing==='smooth')?1:landing==='firm'?2:landing==='hard'?3:0; if(!col) return text;
+  for(const row of LANDING_WORDS){ if(row[col] && row[0].test(text)){ text=text.replace(row[0], row[col]); } } return text; }
+AFTER_RESULT.push(function landingMatchesWords(st, job, f, res){ try{ if(!job || job.kind!=='story' || !f || res.crash) return; const o=st.last&&st.last.out; if(o && typeof o.story==='string') o.story=landingWords(o.story, f.landing); }catch(_){} });
+/* on a 720-800 px tall screen the Story page's main button (▶ Play chapter) slid below the bottom edge once a
+   chapter had a longer quote or a deadline line: on short screens, if the button row would sit below the window,
+   it moves up to just under the chapter's one-line summary, so the main action is always in view */
+AFTER_RENDER.push(function storyButtonInView(){ try{ if(S.view!=='story' || innerHeight>820) return; const go=document.querySelector('main .sc-next .sc-go'); const hook=document.querySelector('main .sc-next .sc-hook'); if(!go || !hook || go.dataset.moved) return;
+  const r=go.getBoundingClientRect(); if(r.bottom + (document.scrollingElement.scrollTop||0) <= innerHeight - 4) return; hook.insertAdjacentElement('afterend', go); go.dataset.moved='1'; go.style.margin='0 0 18px'; }catch(_){} });
