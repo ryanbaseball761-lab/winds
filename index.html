@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.196';
+const TW_VERSION = '0.99.197';
 
 /* ---------- live map ---------- */
 
@@ -7146,6 +7146,7 @@ WHATS_NEW.unshift(['0.99.193','Job and review text now matches the flight (no af
 WHATS_NEW.unshift(['0.99.194','The forecast no longer lists "Bahamas" three times with different weather, photo and filming charters only fly in daylight, kitesurfers only chase real wind, and two story lines now match the time of day.']);
 WHATS_NEW.unshift(['0.99.195','"Roll the credits" works again, the Eastern islands map button works when a far airport is selected, phone calls no longer show doubled quote marks, and the free demo no longer says "Story complete" after Chapter 4.']);
 WHATS_NEW.unshift(['0.99.196','Ferry North knows San Juan and St. Thomas count as the United States; lines about your early airplane name the one you actually flew (Cessna, Diamond or Bonanza); and Mari only quotes your first logbook entry when the game really knows which one it was.']);
+WHATS_NEW.unshift(['0.99.197',"Confirm buttons need a real second click (a double-click no longer buys property or starts New Game+), safehouses ask before you buy, Mari only texts about tricky new airports, and Dez's sunglasses joke waits until you've been around a while."]);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -9814,7 +9815,7 @@ AFTER_RESULT.push(function reactText(st, job, f, res){ if(!res || job.kind==='ch
   else if(fpm!=null && fpm>=15 && fpm<90) m={from:'mari', text:`Tower at ${(f&&f.landedAt)||job.to} says you put it on at ${fpm} fpm. Don't let it go to your head. (Nice.)`};
   else if(fpm!=null && fpm>450) m={from:'dez', text:`${fpm} fpm into ${isl}?? i'm going to be checking that gear all night`};
   else if(res.grade==='A' && job.network && crime_ && !wDone('CR15')) m={from:'castillo', text:`Clean work at ${isl}. I notice clean work.`};
-  else if(first && ap.n && !story && !job.practice) m={from:'mari', text:`First time into ${placeName((f&&f.landedAt)||job.to)}? Tell me how it was. Some of those approaches look easier on the chart.`};   /* not after a story chapter: those have their own texts (no "tell me how it was" after a DEA interrogation) */
+  else if(first && ap.n && !story && !job.practice && !ap.water && longestRwy(ap)<4000 && !(w._ftDay && st.day-w._ftDay<4) && (w._ftDay=st.day)) m={from:'mari', text:`First time into ${placeName((f&&f.landedAt)||job.to)}? Tell me how it was. Some of those approaches look easier on the chart.`};   /* not after a story chapter: those have their own texts (no "tell me how it was" after a DEA interrogation) */
   else if(job.wx && /storm|rain|squall/i.test(JSON.stringify(job.wx))) m={from:'dez', text:`flying in that weather to ${isl}. you're braver than me. or dumber. can't decide`};
   else if(res.grade==='D'||res.grade==='F') m={from:'mari', text:`That one to ${isl} wasn't your best. Happens to everyone. Once.`};
   if(!m) return; w._rtDay=st.day; setTimeout(()=>phonePush(m), 4000); });
@@ -14697,6 +14698,18 @@ function earlyAcText(t){ if(typeof t!=='string' || !/[Cc]essna/.test(t)) return 
           .replace(/your sunglasses in the cessna again/g, `your sunglasses in the ${w2.toLowerCase()} again`); }
 TEXT_FIX.push([/a Cessna with a cracked seat|a taped box in a Cessna|that Cessna with the cracked seat|the Cessna still has your seat set|your sunglasses in the cessna again/g, m=>earlyAcText(m)]);
 (function(){ if(typeof cutscene!=='function') return; const base=cutscene; cutscene=function(o){ try{ if(o && Array.isArray(o.shots)) o.shots=o.shots.map(sh=>Array.isArray(sh)&&typeof sh[2]==='string' ? [sh[0],sh[1],earlyAcText(sh[2])].concat(sh.slice(3)) : sh); }catch(_){} return base.apply(this, arguments); }; })();
+/* "click again to confirm" means a second, deliberate click: a double-click (two clicks within half a second) no
+   longer arms and confirms in one go, on every confirm button in the game (buying and selling aircraft and
+   property, New Game+, restoring a backup, deleting a career...). Safehouses get the same confirm as other purchases */
+(function(){ const last=new WeakMap();
+  window.addEventListener('click', e=>{ const b=e.target && e.target.closest && e.target.closest('[data-act]'); if(!b) return; const now=Date.now(), prev=last.get(b)||0; last.set(b, now);
+    if((b.dataset.ok || b.dataset.armed) && now-prev < 450){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('click', e=>{ const b=e.target && e.target.closest && e.target.closest('[data-act="buy-safe"]'); if(!b || b.disabled) return;
+    if(b.dataset.armed && Date.now()-(+b.dataset.at||0) < 5000) return; e.stopImmediatePropagation(); e.preventDefault(); b.dataset.armed='1'; b.dataset.at=Date.now();
+    const was=b.textContent; b.textContent='Buy it? Click again'; b.classList.add('danger'); setTimeout(()=>{ if(b.isConnected && b.dataset.armed){ delete b.dataset.armed; b.textContent=was; b.classList.remove('danger'); } }, 5000); }, true); })();
+/* Dez's "you left your sunglasses in the plane again. third pair" can't arrive in your first week */
+(function(){ if(typeof phonePush!=='function') return; const base=phonePush; phonePush=function(m){ try{ if(m && typeof m.text==='string' && /your sunglasses in the cessna again\. third pair\. /.test(m.text) && S.st && (S.st.day||1)<8){
+    m=Object.assign({}, m, {text:`rookie you left your sunglasses in the ${earlyAcWord('CR2').toLowerCase()}. im keeping them`}); } }catch(_){} return base.apply(this, [m].concat([].slice.call(arguments,1))); }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

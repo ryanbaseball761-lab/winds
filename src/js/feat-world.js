@@ -443,7 +443,7 @@ AFTER_RESULT.push(function reactText(st, job, f, res){ if(!res || job.kind==='ch
   else if(fpm!=null && fpm>=15 && fpm<90) m={from:'mari', text:`Tower at ${(f&&f.landedAt)||job.to} says you put it on at ${fpm} fpm. Don't let it go to your head. (Nice.)`};
   else if(fpm!=null && fpm>450) m={from:'dez', text:`${fpm} fpm into ${isl}?? i'm going to be checking that gear all night`};
   else if(res.grade==='A' && job.network && crime_ && !wDone('CR15')) m={from:'castillo', text:`Clean work at ${isl}. I notice clean work.`};
-  else if(first && ap.n && !story && !job.practice) m={from:'mari', text:`First time into ${placeName((f&&f.landedAt)||job.to)}? Tell me how it was. Some of those approaches look easier on the chart.`};   /* not after a story chapter: those have their own texts (no "tell me how it was" after a DEA interrogation) */
+  else if(first && ap.n && !story && !job.practice && !ap.water && longestRwy(ap)<4000 && !(w._ftDay && st.day-w._ftDay<4) && (w._ftDay=st.day)) m={from:'mari', text:`First time into ${placeName((f&&f.landedAt)||job.to)}? Tell me how it was. Some of those approaches look easier on the chart.`};   /* not after a story chapter: those have their own texts (no "tell me how it was" after a DEA interrogation) */
   else if(job.wx && /storm|rain|squall/i.test(JSON.stringify(job.wx))) m={from:'dez', text:`flying in that weather to ${isl}. you're braver than me. or dumber. can't decide`};
   else if(res.grade==='D'||res.grade==='F') m={from:'mari', text:`That one to ${isl} wasn't your best. Happens to everyone. Once.`};
   if(!m) return; w._rtDay=st.day; setTimeout(()=>phonePush(m), 4000); });

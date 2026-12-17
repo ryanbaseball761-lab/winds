@@ -679,3 +679,15 @@ function earlyAcText(t){ if(typeof t!=='string' || !/[Cc]essna/.test(t)) return 
           .replace(/your sunglasses in the cessna again/g, `your sunglasses in the ${w2.toLowerCase()} again`); }
 TEXT_FIX.push([/a Cessna with a cracked seat|a taped box in a Cessna|that Cessna with the cracked seat|the Cessna still has your seat set|your sunglasses in the cessna again/g, m=>earlyAcText(m)]);
 (function(){ if(typeof cutscene!=='function') return; const base=cutscene; cutscene=function(o){ try{ if(o && Array.isArray(o.shots)) o.shots=o.shots.map(sh=>Array.isArray(sh)&&typeof sh[2]==='string' ? [sh[0],sh[1],earlyAcText(sh[2])].concat(sh.slice(3)) : sh); }catch(_){} return base.apply(this, arguments); }; })();
+/* "click again to confirm" means a second, deliberate click: a double-click (two clicks within half a second) no
+   longer arms and confirms in one go, on every confirm button in the game (buying and selling aircraft and
+   property, New Game+, restoring a backup, deleting a career...). Safehouses get the same confirm as other purchases */
+(function(){ const last=new WeakMap();
+  window.addEventListener('click', e=>{ const b=e.target && e.target.closest && e.target.closest('[data-act]'); if(!b) return; const now=Date.now(), prev=last.get(b)||0; last.set(b, now);
+    if((b.dataset.ok || b.dataset.armed) && now-prev < 450){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('click', e=>{ const b=e.target && e.target.closest && e.target.closest('[data-act="buy-safe"]'); if(!b || b.disabled) return;
+    if(b.dataset.armed && Date.now()-(+b.dataset.at||0) < 5000) return; e.stopImmediatePropagation(); e.preventDefault(); b.dataset.armed='1'; b.dataset.at=Date.now();
+    const was=b.textContent; b.textContent='Buy it? Click again'; b.classList.add('danger'); setTimeout(()=>{ if(b.isConnected && b.dataset.armed){ delete b.dataset.armed; b.textContent=was; b.classList.remove('danger'); } }, 5000); }, true); })();
+/* Dez's "you left your sunglasses in the plane again. third pair" can't arrive in your first week */
+(function(){ if(typeof phonePush!=='function') return; const base=phonePush; phonePush=function(m){ try{ if(m && typeof m.text==='string' && /your sunglasses in the cessna again\. third pair\. /.test(m.text) && S.st && (S.st.day||1)<8){
+    m=Object.assign({}, m, {text:`rookie you left your sunglasses in the ${earlyAcWord('CR2').toLowerCase()}. im keeping them`}); } }catch(_){} return base.apply(this, [m].concat([].slice.call(arguments,1))); }; })();

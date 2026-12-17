@@ -33,7 +33,7 @@ const results=[]; const ok=(n,c,info)=>{ results.push([n,!!c,info||'']); };
   // 7. economy, feds, New Game+
   p=await page(); const e=await p.evaluate(()=>{ const st=S.st; for(const m of mainChapters().slice(0,10)) st.story.done[m.id]=1; const c=crime(st); c.on=true; c.power=40; c.heat=85; S.view='story'; S.storyTab='case'; render(); const feds=!!document.querySelector('.feds');
     st.jobs=genJobs(st); const net=st.jobs.filter(j=>j.network).length; document.querySelector('[data-act="pay-fix"]').click(); const h=c.heat; st.ach=st.ach||{}; ACH.forEach(a=>st.ach[a.id]=st.ach[a.id]||1); const cash0=st.cash; rest(st); const daily=cash0-st.cash;
-    mainChapters().forEach(m=>st.story.done[m.id]=1); c.ending='kingpin'; S.view='story'; S.storyTab='chapter'; render(); const ng=document.querySelector('[data-act="ng-start"]'); ng.click(); ng.click(); document.querySelectorAll('.cut').forEach(x=>x.remove());
+    mainChapters().forEach(m=>st.story.done[m.id]=1); c.ending='kingpin'; S.view='story'; S.storyTab='chapter'; render(); const ng=document.querySelector('[data-act="ng-start"]'); ng.click(); { const dn=Date.now; Date.now=()=>dn()+1000; ng.click(); Date.now=dn; } document.querySelectorAll('.cut').forEach(x=>x.remove());
     return {feds,net,h,daily,ngDone:Object.keys(st.story.done).filter(k=>CRIME_IDS.has(k)).length, ng:crime(st).ng}; });
   ok('feds block at Heat 80+, no network runs then', e.feds && e.net===0, JSON.stringify(e)); ok('paying the fix cuts Heat', e.h<=55, String(e.h)); ok('new day charges fleet upkeep', e.daily>=330, String(e.daily)); ok('New Game+ restarts the story', e.ngDone===0 && e.ng===1, JSON.stringify(e));
   ok('no script errors in economy checks', p._errs.length===0, p._errs.join(' | ')); await p.close();
@@ -67,7 +67,7 @@ const results=[]; const ok=(n,c,info)=>{ results.push([n,!!c,info||'']); };
   ok('MSFS clock lands on the planned time for any sim offset', clk.every(x=>x.ok && x.d<=3), JSON.stringify(clk.filter(x=>!x.ok||x.d>3)));
   // 10. airline: airliners, facilities, bases, refits, route market
   const co=await p.evaluate(()=>{ const st=S.st; st.cash=9e7; st.company={name:'Test Air',base:'TNCM',fleet:[],ledger:[],founded:1}; S.downPct=100; S.view='company'; render();
-    { const bb=document.querySelector('[data-act="co-buy"][data-src="new:A320"]'); bb.click(); bb.click(); }   /* buying asks for a second click */ const f=st.company.fleet[0]; const o={bought:!!f, hired:f&&f.hired===!canFly(st,'A320')};
+    { const bb=document.querySelector('[data-act="co-buy"][data-src="new:A320"]'); bb.click(); const dn=Date.now; Date.now=()=>dn()+1000; bb.click(); Date.now=dn; }   /* buying asks for a second, deliberate click (a double-click doesn't count) */ const f=st.company.fleet[0]; const o={bought:!!f, hired:f&&f.hired===!canFly(st,'A320')};
     f.route={to:'TJSJ',fare:refFare(distNm(AP.TNCM,AP.TJSJ))}; const r0=routeDay(st,f,false);
     S.view='company'; render(); document.querySelector('[data-act="co-upg"][data-v="mkt"]').click(); const r1=routeDay(st,f,false); o.mktUp=r1.pax>=r0.pax;
     const f2={...f, fid:'x'}; st.company.fleet.push(f2); const r2=routeDay(st,f,false); o.shared=r2.pax<=r1.pax; st.company.fleet.pop();
