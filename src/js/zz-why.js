@@ -619,9 +619,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>.cut.choosing .cut-stage{t
 /* lines that assumed something about your career that may not be true */
 TEXT_FIX.push(
   /* Ferry North: only "your first flight into the United States" if it really is */
-  [/It's your first flight into the United States as pilot in command\./, m=>{ try{ const been=(S.st.log||[]).some(l=>l.story!=='AB1' && [l.from,l.to].some(k=>AP[k]&&AP[k].c==='USA')); return been ? `It isn't your first time into the United States, but the rules haven't gotten any shorter.` : m; }catch(_){ return m; } }],
+  [/It's your first flight into the United States as pilot in command\./, m=>{ try{ const been=(S.st.log||[]).some(l=>l.story!=='AB1' && [l.from,l.to].some(k=>AP[k]&&ZONE(AP[k].c)==='US')); return been ? `It isn't your first time into the United States, but the rules haven't gotten any shorter.` : m; }catch(_){ return m; } }],
   /* Mari's text about your first logbook entry quotes the flight you actually flew first */
-  [/Found your first logbook entry from Coral Wing\. Twenty minutes to Anguilla\./, m=>{ try{ const L=S.st.log||[]; const f=L[L.length-1]; if(!f||!AP[f.to]) return m; const pl=placeName(f.to), n=Math.max(1,Math.round(f.min||0)); if(pl==='Anguilla' && n>=15 && n<=25) return m; return `Found your first logbook entry from Coral Wing. ${n} minutes ${f.from===f.to?'around':'to'} ${pl}.`; }catch(_){ return m; } }]);
+  [/Found your first logbook entry from Coral Wing\. Twenty minutes to Anguilla\./, m=>{ try{ const f=firstFlightOf(S.st); if(f==='lost') return `Found one of your early logbook pages from Coral Wing.`; if(!f||!AP[f.to]) return m; const pl=placeName(f.to), n=Math.max(1,Math.round(f.min||0)); if(pl==='Anguilla' && n>=15 && n<=25) return m; return `Found your first logbook entry from Coral Wing. ${n} minutes ${f.from===f.to?'around':'to'} ${pl}.`; }catch(_){ return m; } }]);
 /* Hartwell thanks you for looking after his Vision Jet: not if you flew Keys to the Jet in the CJ4 */
 (function(){ try{ const h=PHONE_POOL.find(m=>m.id==='h1'); if(!h) return; const g=h.gate; h.gate=function(f){ return (!g||g.apply(this,arguments)) && !(typeof storyAcNow==='function' && storyAcNow('CR5')==='CJ4'); }; }catch(_){} })();
 /* the handwritten line over the title says where and when your career actually is (it always said "Sint Maarten,
@@ -658,3 +658,24 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function daylightPhoto
   return out; });
 /* a kitesurfing team only flies to "perfect wind" when the destination actually has wind */
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function kiteWind(st, L){ if(!Array.isArray(L)) return L; return L.filter(j=>!(j && j.arch==='kite' && j.wx && (j.wx.spd||0)<10)); });
+/* your very first flight is kept on its own in the save (the logbook only holds the latest 300). Older saves:
+   if no flight has dropped off the logbook yet, its last entry IS the first flight; otherwise it's gone, and
+   Mari's text says "one of your early pages" instead of claiming to know which one was first */
+function firstFlightOf(st){ if(!st) return null; if(st.firstFlight) return st.firstFlight.lost ? 'lost' : st.firstFlight; const L=st.log||[];
+  if(!L.length) return null; if((st.flights||0) > L.length) return 'lost'; return L[L.length-1]; }
+const keepFirst=st=>{ try{ if(!st || st.firstFlight) return; const L=st.log||[]; if(!L.length) return; if((st.flights||0) > L.length){ st.firstFlight={lost:true}; return; }
+  const f=L[L.length-1]; st.firstFlight={from:f.from,to:f.to,min:f.min,day:f.day,ac:f.ac,story:f.story}; }catch(_){} };
+AFTER_RESULT.push(function rememberFirstFlight(st){ keepFirst(st); });
+(function(){ if(typeof migrate!=='function') return; const base=migrate; migrate=function(st){ const r=base.apply(this, arguments); keepFirst(r||st); return r; }; })();
+
+/* the early-story airplane, named for what you actually flew: the C172 or C152 is "the Cessna", the DA40 "the
+   Diamond", the G36 "the Bonanza". The taped box and the cracked seat were Chapter 1's airplane; the sunglasses
+   Chapter 2's. If the game can't tell, it says "the trainer" */
+function earlyAcWord(id){ let k=null; try{ k=storyAcNow(id); }catch(_){} if(!k){ try{ const f=(S.st.log||[]).filter(l=>l.story===id).pop(); k=f&&f.ac; }catch(_){} }
+  return ({C172:'Cessna',C152:'Cessna',DA40:'Diamond',G36:'Bonanza'})[k] || (k&&AC[k]&&AC[k].n ? AC[k].n.replace(/^(Cessna|Diamond|Beechcraft|Piper)\s+/,'').split(' ')[0] : 'trainer'); }
+function earlyAcText(t){ if(typeof t!=='string' || !/[Cc]essna/.test(t)) return t; const w1=earlyAcWord('CW1'), w2=earlyAcWord('CR2'); if(w1==='Cessna' && w2==='Cessna') return t;
+  return t.replace(/a Cessna with a cracked seat/g, `a ${w1} with a cracked seat`).replace(/a taped box in a Cessna/g, `a taped box in a ${w1}`)
+          .replace(/that Cessna with the cracked seat/g, `that ${w1} with the cracked seat`).replace(/the Cessna still has your seat set/g, `the ${w1} still has your seat set`)
+          .replace(/your sunglasses in the cessna again/g, `your sunglasses in the ${w2.toLowerCase()} again`); }
+TEXT_FIX.push([/a Cessna with a cracked seat|a taped box in a Cessna|that Cessna with the cracked seat|the Cessna still has your seat set|your sunglasses in the cessna again/g, m=>earlyAcText(m)]);
+(function(){ if(typeof cutscene!=='function') return; const base=cutscene; cutscene=function(o){ try{ if(o && Array.isArray(o.shots)) o.shots=o.shots.map(sh=>Array.isArray(sh)&&typeof sh[2]==='string' ? [sh[0],sh[1],earlyAcText(sh[2])].concat(sh.slice(3)) : sh); }catch(_){} return base.apply(this, arguments); }; })();

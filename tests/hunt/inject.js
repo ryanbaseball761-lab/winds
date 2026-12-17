@@ -1,0 +1,9 @@
+(function(){ if(window.__C) return; const C=window.__C={facts:[],lines:{}}; let lastKey='';
+ const gone=k=>{ try{ return castGone(S.st,k)?1:0; }catch(_){ return -1; } };
+ const facts=()=>{ const st=S.st; if(!st) return null; const c=(typeof crime==='function')?crime(st):{}; let n=0; try{ n=mainChapters().filter(m=>st.story.done[m.id]).length; }catch(_){}
+   const L=st.log||[]; return {day:st.day,clock:st.clock,loc:st.loc,view:S.view,ch:n,gone:{dez:gone('dez'),tico:gone('tico'),mari:gone('mari'),castillo:gone('castillo'),reyes:gone('reyes'),medina:gone('medina')},flags:Object.keys((c&&c.flags)||{}).filter(k=>c.flags[k]),ending:c&&c.ending||'',crimeOn:!!(c&&c.on),cash:Math.round(st.cash||0),company:!!st.company,ratings:Object.keys(st.ratings||{}).filter(k=>st.ratings[k]),active:st.active?{t:st.active.job.title,from:st.active.job.from,to:st.active.job.to,dep:st.active.job.dep,ac:st.active.job.ac,story:st.active.job.story||''}:null,lastAc:L[0]&&L[0].ac,flights:L.length}; };
+ const grab=()=>{ const parts=[]; const add=(sel,tag)=>document.querySelectorAll(sel).forEach(e=>{ if(e.offsetParent!==null || getComputedStyle(e).position==='fixed') parts.push([tag,e.innerText]); });
+   add('main','main'); add('header','header'); add('.cut .cut-stage','cut'); add('.tw-sheet','sheet'); add('.toast','toast'); add('.title-screen','title'); return parts; };
+ const tick=()=>{ try{ const f=facts(); if(!f) return; const key=JSON.stringify(f); let fi=C.facts.length-1; if(key!==lastKey){ C.facts.push(f); fi=C.facts.length-1; lastKey=key; }
+   for(const [tag,txt] of grab()){ for(let line of String(txt||'').split('\n')){ line=line.trim(); if(line.length<3) continue; const k=tag+'|'+line; const e=C.lines[k]; if(!e) C.lines[k]=[fi]; else if(e[e.length-1]!==fi && e.length<40) e.push(fi); } } }catch(e){} };
+ setInterval(tick,350); })();
