@@ -746,3 +746,23 @@ document.head.insertAdjacentHTML('beforeend', `<style>@media (max-height:820px){
 // 0.99.199: phone Alerts were stamped with the real-world clock (e.g. "02:20 PM") beside game-time messages ("Day 1 · 9:35 AM"). Stamp and show game time.
 (function(){ const o=toast; toast=function(msg){ const r=o.apply(this,arguments); try{ const n=S.notifs&&S.notifs[0]; if(n&&S.st&&n.gd==null&&n.m===String(msg)){ n.gd=S.st.day; n.gt=S.st.clock; } }catch(_){} return r; }; })();
 (function(){ const o=phoneHTML; phoneHTML=function(tab){ let h=o.apply(this,arguments); try{ if(/ph-notifs/.test(h)){ const L=S.notifs||[]; let i=0; h=h.replace(/(<ul class="ph-notifs">)([\s\S]*?)(<\/ul>)/,(all,a,body,c)=>a+body.replace(/<li><small class="mono">[^<]*<\/small>/g,()=>{ const n=L[i++]; const s=n&&n.gd!=null?`Day ${n.gd} · ${hhmm(n.gt)}`:''; return `<li><small class="mono">${s}</small>`; })+c); } }catch(_){} return h; }; })();
+
+// 0.99.201: desktop app: a clear title strip to drag the window by, plus a thin window border. The native min/max/close buttons sit at the right end of it.
+function twStrip(){ const H=document.documentElement; if(!H.classList.contains('tw-app') || document.getElementById('tw-drag')) return; H.classList.add('tw-strip');
+  document.head.insertAdjacentHTML('beforeend', `<style id="tw-strip-css">
+html.tw-strip{--tbh:38px}
+#tw-drag{position:fixed;top:0;left:0;right:0;height:var(--tbh);z-index:2147483646;-webkit-app-region:drag;user-select:none;display:flex;align-items:center;gap:10px;padding:0 14px;background:#08171c;border-bottom:1px solid rgba(232,115,90,.55);color:#9fb4b2;font:600 12px/1 "Instrument Sans","Segoe UI",system-ui,sans-serif;letter-spacing:.06em;cursor:grab}
+#tw-drag .grip{width:14px;height:10px;opacity:.6;background:radial-gradient(circle,#9fb4b2 1.2px,transparent 1.6px) 0 0/5px 5px}
+#tw-frame{position:fixed;inset:0;z-index:2147483647;pointer-events:none;border:1px solid rgba(159,180,178,.35)}
+html.tw-strip body{padding-top:var(--tbh)!important}
+html.tw-strip .cut,html.tw-strip .cut-veil,html.tw-strip .title-screen,html.tw-strip .tw-sheet-bg,html.tw-strip .overlay,html.tw-strip .pc-wrap,html.tw-strip .takeover,html.tw-strip .lic-overlay,html.tw-strip .cmd,html.tw-strip .bigmode,html.tw-strip #tw-splash,html.tw-strip .confetti{top:var(--tbh)!important}
+html.tw-strip .side,html.tw-strip .topbar,html.tw-strip .cbar,html.tw-strip .band{top:var(--tbh)!important}
+html.tw-strip .side{height:calc(100vh - var(--tbh))!important}
+html.tw-strip.tw-app .cbar{padding-right:0!important}
+@media (max-height:760px){ html.tw-strip main.setup2 section .setup-card:not(#q):not(#q){gap:5px!important;padding-top:12px!important;padding-bottom:12px!important}
+ html.tw-strip main.setup2 .setup-card .setup-diff label,html.tw-strip main.setup2 .setup-card .setup-back label{padding:5px 12px!important}
+ html.tw-strip main.setup2 .s2-grid{padding-top:8px!important} }
+html.tw-strip .tb-in{padding-right:max(16px,env(safe-area-inset-right,0px))}
+</style>`);
+  document.body.insertAdjacentHTML('afterbegin', `<div id="tw-drag" title="Drag here to move the window · double-click to maximize"><span class="grip"></span>CALM HANDS</div><div id="tw-frame"></div>`); }
+try{ if(document.body) twStrip(); else document.addEventListener('DOMContentLoaded', twStrip); }catch(_){}

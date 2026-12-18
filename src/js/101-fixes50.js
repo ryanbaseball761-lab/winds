@@ -346,3 +346,4 @@ WHATS_NEW.unshift(['0.99.197',"Confirm buttons need a real second click (a doubl
 WHATS_NEW.unshift(['0.99.198',"Story outcomes describe the landing you actually made (no more 'A smooth landing' after a firm one), and the Play chapter button stays on screen at 1280x720."]);
 WHATS_NEW.unshift(['0.99.199',"The Start the story button fits on 1280x720 and 1366x768 screens, the flight header says 'Take off runway 10 · Land runway 11', and phone alerts show game time instead of your PC clock."]);
 WHATS_NEW.unshift(['0.99.200',"The pay line on a flight result now matches the Money page: grade and difficulty boosts count as pay, and only real bonuses and tips are listed as bonuses."]);
+WHATS_NEW.unshift(['0.99.201',"Desktop app: a clear title strip across the top to drag the window by (double-click it to maximize), with the window buttons at its right end and a thin border around the window. The island mail fee now shows in the flight result's pay."]);

@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.200';
+const TW_VERSION = '0.99.201';
 
 /* ---------- live map ---------- */
 
@@ -7150,6 +7150,7 @@ WHATS_NEW.unshift(['0.99.197',"Confirm buttons need a real second click (a doubl
 WHATS_NEW.unshift(['0.99.198',"Story outcomes describe the landing you actually made (no more 'A smooth landing' after a firm one), and the Play chapter button stays on screen at 1280x720."]);
 WHATS_NEW.unshift(['0.99.199',"The Start the story button fits on 1280x720 and 1366x768 screens, the flight header says 'Take off runway 10 · Land runway 11', and phone alerts show game time instead of your PC clock."]);
 WHATS_NEW.unshift(['0.99.200',"The pay line on a flight result now matches the Money page: grade and difficulty boosts count as pay, and only real bonuses and tips are listed as bonuses."]);
+WHATS_NEW.unshift(['0.99.201',"Desktop app: a clear title strip across the top to drag the window by (double-click it to maximize), with the window buttons at its right end and a thin border around the window. The island mail fee now shows in the flight result's pay."]);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -12902,7 +12903,7 @@ AFTER_RESULT.push(function loadResult(st, job, f, res){ if(!job.load) return; le
   if(o.k==='fragile'){ if(land==='hard'){ const cut=Math.round((pay-base)+base*0.2); txn(st,-cut,'Claims','Damaged crate'); say(`Hard landing: two screens in the crate cracked. The claim costs you ${money(cut)}.`); } else if(land==='firm'){ const cut=Math.round(base*0.08/10)*10; txn(st,-cut,'Claims','Crate claim'); say(`A firm landing and one cracked glass panel. The claim is ${money(cut)}.`); } else say('Not a scratch on the crate. The shipper asks for you by name next time.'); }
   if(o.k==='heavy') say(`You hauled ${Math.round((job.cargo||0)-(job.cargoBase||0)).toLocaleString()} lb of extra machine parts.`);
   if(o.k==='mail' && !job.local && ((f&&f.landedAt)||job.to)!==job.to){ say('The mail sack never reached its island, so the post office pays nothing for it.'); }
-  else if(o.k==='mail'){ txn(st,o.flat,'Flight pay','Island mail'); say(`The post office paid ${money(o.flat)} for the mail sack.`); try{ islBump(islOf(job.local?job.from:job.to), 1); }catch(_){} }
+  else if(o.k==='mail'){ txn(st,o.flat,'Flight pay','Island mail'); if(out){ out.pay=(out.pay||0)+o.flat; if(out.base!=null) out.base+=o.flat; } say(`The post office paid ${money(o.flat)} for the mail sack.`); try{ islBump(islOf(job.local?job.from:job.to), 1); }catch(_){} }
   if(o.k==='premium'){ const n=job.pax||1, cost=o.cost*n; txn(st,-cost,'Catering','Champagne service'); const smooth=f && f.smooth!==false && land!=='hard' && land!=='firm'; if(smooth){ const tip=Math.round(cost*1.9/5)*5; txn(st,tip,'Tips & bonuses','Champagne service tips'); say(`Champagne service cost ${money(cost)}. A smooth ride brought back ${money(tip)} in tips.`); } else say(`Champagne service cost ${money(cost)}. After that landing, nobody was in a tipping mood.`); }
   if(o.heat){ const c=crime(st); crBump(c,'heat',o.heat); say(o.heat>0?`The extra package: Heat +${o.heat}.`:`A light load: Heat ${o.heat}.`); }
   /* the person at the other end texts you */
@@ -14768,6 +14769,26 @@ document.head.insertAdjacentHTML('beforeend', `<style>@media (max-height:820px){
 // 0.99.199: phone Alerts were stamped with the real-world clock (e.g. "02:20 PM") beside game-time messages ("Day 1 · 9:35 AM"). Stamp and show game time.
 (function(){ const o=toast; toast=function(msg){ const r=o.apply(this,arguments); try{ const n=S.notifs&&S.notifs[0]; if(n&&S.st&&n.gd==null&&n.m===String(msg)){ n.gd=S.st.day; n.gt=S.st.clock; } }catch(_){} return r; }; })();
 (function(){ const o=phoneHTML; phoneHTML=function(tab){ let h=o.apply(this,arguments); try{ if(/ph-notifs/.test(h)){ const L=S.notifs||[]; let i=0; h=h.replace(/(<ul class="ph-notifs">)([\s\S]*?)(<\/ul>)/,(all,a,body,c)=>a+body.replace(/<li><small class="mono">[^<]*<\/small>/g,()=>{ const n=L[i++]; const s=n&&n.gd!=null?`Day ${n.gd} · ${hhmm(n.gt)}`:''; return `<li><small class="mono">${s}</small>`; })+c); } }catch(_){} return h; }; })();
+
+// 0.99.201: desktop app: a clear title strip to drag the window by, plus a thin window border. The native min/max/close buttons sit at the right end of it.
+function twStrip(){ const H=document.documentElement; if(!H.classList.contains('tw-app') || document.getElementById('tw-drag')) return; H.classList.add('tw-strip');
+  document.head.insertAdjacentHTML('beforeend', `<style id="tw-strip-css">
+html.tw-strip{--tbh:38px}
+#tw-drag{position:fixed;top:0;left:0;right:0;height:var(--tbh);z-index:2147483646;-webkit-app-region:drag;user-select:none;display:flex;align-items:center;gap:10px;padding:0 14px;background:#08171c;border-bottom:1px solid rgba(232,115,90,.55);color:#9fb4b2;font:600 12px/1 "Instrument Sans","Segoe UI",system-ui,sans-serif;letter-spacing:.06em;cursor:grab}
+#tw-drag .grip{width:14px;height:10px;opacity:.6;background:radial-gradient(circle,#9fb4b2 1.2px,transparent 1.6px) 0 0/5px 5px}
+#tw-frame{position:fixed;inset:0;z-index:2147483647;pointer-events:none;border:1px solid rgba(159,180,178,.35)}
+html.tw-strip body{padding-top:var(--tbh)!important}
+html.tw-strip .cut,html.tw-strip .cut-veil,html.tw-strip .title-screen,html.tw-strip .tw-sheet-bg,html.tw-strip .overlay,html.tw-strip .pc-wrap,html.tw-strip .takeover,html.tw-strip .lic-overlay,html.tw-strip .cmd,html.tw-strip .bigmode,html.tw-strip #tw-splash,html.tw-strip .confetti{top:var(--tbh)!important}
+html.tw-strip .side,html.tw-strip .topbar,html.tw-strip .cbar,html.tw-strip .band{top:var(--tbh)!important}
+html.tw-strip .side{height:calc(100vh - var(--tbh))!important}
+html.tw-strip.tw-app .cbar{padding-right:0!important}
+@media (max-height:760px){ html.tw-strip main.setup2 section .setup-card:not(#q):not(#q){gap:5px!important;padding-top:12px!important;padding-bottom:12px!important}
+ html.tw-strip main.setup2 .setup-card .setup-diff label,html.tw-strip main.setup2 .setup-card .setup-back label{padding:5px 12px!important}
+ html.tw-strip main.setup2 .s2-grid{padding-top:8px!important} }
+html.tw-strip .tb-in{padding-right:max(16px,env(safe-area-inset-right,0px))}
+</style>`);
+  document.body.insertAdjacentHTML('afterbegin', `<div id="tw-drag" title="Drag here to move the window · double-click to maximize"><span class="grip"></span>CALM HANDS</div><div id="tw-frame"></div>`); }
+try{ if(document.body) twStrip(); else document.addEventListener('DOMContentLoaded', twStrip); }catch(_){}
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
