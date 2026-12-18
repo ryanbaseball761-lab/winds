@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.201';
+const TW_VERSION = '0.99.202';
 
 /* ---------- live map ---------- */
 
@@ -7151,6 +7151,7 @@ WHATS_NEW.unshift(['0.99.198',"Story outcomes describe the landing you actually 
 WHATS_NEW.unshift(['0.99.199',"The Start the story button fits on 1280x720 and 1366x768 screens, the flight header says 'Take off runway 10 · Land runway 11', and phone alerts show game time instead of your PC clock."]);
 WHATS_NEW.unshift(['0.99.200',"The pay line on a flight result now matches the Money page: grade and difficulty boosts count as pay, and only real bonuses and tips are listed as bonuses."]);
 WHATS_NEW.unshift(['0.99.201',"Desktop app: a clear title strip across the top to drag the window by (double-click it to maximize), with the window buttons at its right end and a thin border around the window. The island mail fee now shows in the flight result's pay."]);
+WHATS_NEW.unshift(['0.99.202',"Licenses follow one more real-world rule: until you hold an Instrument Rating, a commercial pilot can't fly paying passengers more than 50 nm or at night. The Instrument Rating checkride now comes before Chapter 4's charter to Antigua, and until then passenger jobs stay short and in daylight. Cargo runs and checkouts with Mari are unaffected."]);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -8962,7 +8963,7 @@ function pilotFold(h){ const t=tpl(h); const main=t.content.querySelector('main'
   return t.innerHTML; }
 /* the ratings the story needs, in order, with a Book button when one is ready */
 function storyLadderHTML(st){ const steps=LADDER.map(([r,u])=>{ const has=st.ratings[r]; const ready=!has && checkrideReady(st,r).ok; return `<div class="lad ${has?'has':ready?'ready':''}"><span class="lad-dot">${has?'✓':ready?'!':''}</span><b>${esc(RATINGS[r].n)}</b><small>${esc(u)}</small>${ready?(checkrideAircraft(st,r).length?`<button class="btn sm action" data-act="book-check" data-r="${r}">Book checkride · ${money(feeFor(st,r))}</button>`:`<a href="#" class="small" data-act="nav" data-v="hangar">Tick an aircraft for it in the Hangar</a>`):''}</div>`; }).join('<i class="lad-line"></i>');
-  return `<section class="panel ladder"><p class="label">Your path through the story</p><div class="lad-row">${steps}</div><p class="small muted" style="margin-top:8px">Real-world order: you start with a commercial license, add the instrument rating before the jet, and multi-engine before anything with two engines: the Citation and the airliners. The other ratings open up side work.</p></section>`; }
+  return `<section class="panel ladder"><p class="label">Your path through the story</p><div class="lad-row">${steps}</div><p class="small muted" style="margin-top:8px">Real-world order: you start with a commercial license, add the instrument rating before flying paying passengers more than 50 nm or at night (chapter 4) and before the jet, and multi-engine before anything with two engines: the Citation and the airliners. The other ratings open up side work.</p></section>`; }
 /* ===================== CUTSCENES =====================
    One engine plays every scene: prologues, aftermaths, decisions, recaps and endings.
      cutscene({shots, col, art, onEnd, rain})
@@ -14789,6 +14790,20 @@ html.tw-strip .tb-in{padding-right:max(16px,env(safe-area-inset-right,0px))}
 </style>`);
   document.body.insertAdjacentHTML('afterbegin', `<div id="tw-drag" title="Drag here to move the window · double-click to maximize"><span class="grip"></span>CALM HANDS</div><div id="tw-frame"></div>`); }
 try{ if(document.body) twStrip(); else document.addEventListener('DOMContentLoaded', twStrip); }catch(_){}
+
+// 0.99.202: real-life rule (14 CFR 61.133): a commercial pilot without an instrument rating may not carry passengers for hire
+// more than 50 nm or at night. The IR now comes before Chapter 4 (a 93 nm charter to Antigua with two passengers), and until then
+// passenger work stays within 50 nm and in daylight. Cargo-only work and checkouts with Mari (training, not for hire) are unaffected.
+const IR_PAX_NM=50;
+function irPaxBlocked(st, j){ if(!st || !j || (st.ratings&&st.ratings.IR) || !(j.pax>0)) return false; if(j.kind==='story' || j.kind==='check' || j.arch==='checkout' || j.lesson || j.network) return false;
+  const far=!j.local && AP[j.from] && AP[j.to] && distNm(AP[j.from],AP[j.to])>IR_PAX_NM; const nt=isNight(j.dep||0) || isNight((j.dep||0)+(j.est||30)); return far||nt; }
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function irPaxRule(st, L){ if(!L) return L; return L.filter(j=>!irPaxBlocked(st,j)); });
+(function(){ try{ for(const id of ['CR4','LB2','LB3','DZ1']){ const m=STORY.find(x=>x.id===id)||(typeof SPECIALS!=='undefined'&&SPECIALS.find(x=>x.id===id)); if(m){ m.req=m.req||{}; m.req.ratings=[...new Set([...(m.req.ratings||[]),'IR'])]; } }
+  RATINGS.IR.unlocks=`Passenger charters beyond 50 nm and at night (without it, a commercial pilot can't carry paying passengers that far or after dark), flights in cloud and low visibility, the Greater Antilles, the Bahamas and South Florida.`;
+}catch(_){} })();
+try{ const i=LADDER.findIndex(x=>x[0]==='IR'); if(i>=0) LADDER[i][1]='Before chapter 4 · longer charters, night and cloud'; }catch(_){}
+AFTER_RENDER.push(function irPaxNote(){ try{ const st=S.st; if(S.view!=='board' || !st || st.ratings.IR || document.getElementById('ir-pax-note')) return; const h=document.querySelector('main .b2-head'); if(!h) return;
+  h.insertAdjacentHTML('afterend', `<p id="ir-pax-note" class="small muted" style="margin:4px 0 8px">Without an Instrument Rating, passenger charters stay within ${IR_PAX_NM} nm and in daylight (the real-world rule for commercial pilots). Cargo runs can go farther. <a href="#" data-act="nav" data-v="pilot">See the Instrument Rating</a></p>`); }catch(_){} });
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

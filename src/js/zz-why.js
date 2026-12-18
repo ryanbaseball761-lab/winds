@@ -766,3 +766,17 @@ html.tw-strip .tb-in{padding-right:max(16px,env(safe-area-inset-right,0px))}
 </style>`);
   document.body.insertAdjacentHTML('afterbegin', `<div id="tw-drag" title="Drag here to move the window · double-click to maximize"><span class="grip"></span>CALM HANDS</div><div id="tw-frame"></div>`); }
 try{ if(document.body) twStrip(); else document.addEventListener('DOMContentLoaded', twStrip); }catch(_){}
+
+// 0.99.202: real-life rule (14 CFR 61.133): a commercial pilot without an instrument rating may not carry passengers for hire
+// more than 50 nm or at night. The IR now comes before Chapter 4 (a 93 nm charter to Antigua with two passengers), and until then
+// passenger work stays within 50 nm and in daylight. Cargo-only work and checkouts with Mari (training, not for hire) are unaffected.
+const IR_PAX_NM=50;
+function irPaxBlocked(st, j){ if(!st || !j || (st.ratings&&st.ratings.IR) || !(j.pax>0)) return false; if(j.kind==='story' || j.kind==='check' || j.arch==='checkout' || j.lesson || j.network) return false;
+  const far=!j.local && AP[j.from] && AP[j.to] && distNm(AP[j.from],AP[j.to])>IR_PAX_NM; const nt=isNight(j.dep||0) || isNight((j.dep||0)+(j.est||30)); return far||nt; }
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function irPaxRule(st, L){ if(!L) return L; return L.filter(j=>!irPaxBlocked(st,j)); });
+(function(){ try{ for(const id of ['CR4','LB2','LB3','DZ1']){ const m=STORY.find(x=>x.id===id)||(typeof SPECIALS!=='undefined'&&SPECIALS.find(x=>x.id===id)); if(m){ m.req=m.req||{}; m.req.ratings=[...new Set([...(m.req.ratings||[]),'IR'])]; } }
+  RATINGS.IR.unlocks=`Passenger charters beyond 50 nm and at night (without it, a commercial pilot can't carry paying passengers that far or after dark), flights in cloud and low visibility, the Greater Antilles, the Bahamas and South Florida.`;
+}catch(_){} })();
+try{ const i=LADDER.findIndex(x=>x[0]==='IR'); if(i>=0) LADDER[i][1]='Before chapter 4 · longer charters, night and cloud'; }catch(_){}
+AFTER_RENDER.push(function irPaxNote(){ try{ const st=S.st; if(S.view!=='board' || !st || st.ratings.IR || document.getElementById('ir-pax-note')) return; const h=document.querySelector('main .b2-head'); if(!h) return;
+  h.insertAdjacentHTML('afterend', `<p id="ir-pax-note" class="small muted" style="margin:4px 0 8px">Without an Instrument Rating, passenger charters stay within ${IR_PAX_NM} nm and in daylight (the real-world rule for commercial pilots). Cargo runs can go farther. <a href="#" data-act="nav" data-v="pilot">See the Instrument Rating</a></p>`); }catch(_){} });
