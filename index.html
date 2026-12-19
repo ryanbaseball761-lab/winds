@@ -3747,7 +3747,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 /* Hartwell now follows The Buyout */
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.202';
+const TW_VERSION = '0.99.203';
 
 /* ---------- live map ---------- */
 
@@ -7152,6 +7152,7 @@ WHATS_NEW.unshift(['0.99.199',"The Start the story button fits on 1280x720 and 1
 WHATS_NEW.unshift(['0.99.200',"The pay line on a flight result now matches the Money page: grade and difficulty boosts count as pay, and only real bonuses and tips are listed as bonuses."]);
 WHATS_NEW.unshift(['0.99.201',"Desktop app: a clear title strip across the top to drag the window by (double-click it to maximize), with the window buttons at its right end and a thin border around the window. The island mail fee now shows in the flight result's pay."]);
 WHATS_NEW.unshift(['0.99.202',"Licenses follow one more real-world rule: until you hold an Instrument Rating, a commercial pilot can't fly paying passengers more than 50 nm or at night. The Instrument Rating checkride now comes before Chapter 4's charter to Antigua, and until then passenger jobs stay short and in daylight. Cargo runs and checkouts with Mari are unaffected."]);
+WHATS_NEW.unshift(['0.99.203',"Design pass: the Jobs page shows jobs without scrolling (story card is one line; forecast, newspaper and first-week checklist sit below the list), jobs sort by soonest departure by default, the season and charter demand note moved to the Jobs page, the new-message pop-up is smaller and shrinks after 5 seconds, flight pay is stamped at landing time on the Money page, Mari's lessons are labeled as lessons, and the setup screen's dots are all the same color."]);
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -8619,7 +8620,7 @@ function boardView(){
   const tab=S.jobTab||'all'; let jobs=(st.jobs||[]).slice(); try{ jobs=filterJobs(jobs); }catch(_){}
   const count=k=>(st.jobs||[]).filter(j=>k==='all'||jobTabOf(j)===k).length;
   if(tab!=='all') jobs=jobs.filter(j=>jobTabOf(j)===tab);
-  const sort=S.jobSort||'pay'; if(sort==='pay') jobs.sort((a,b)=>b.pay-a.pay); else if(sort==='short') jobs.sort((a,b)=>(a.est||plan(a).est)-(b.est||plan(b).est)); else jobs.sort((a,b)=>a.dep-b.dep);
+  const sort=S.jobSort||'soon'; if(sort==='pay') jobs.sort((a,b)=>b.pay-a.pay); else if(sort==='short') jobs.sort((a,b)=>(a.est||plan(a).est)-(b.est||plan(b).est)); else jobs.sort((a,b)=>a.dep-b.dep);
   const lim=S.allJobs?999:6; const shown=jobs.slice(0,lim);
   const tabs=[['all','All'],['network','Network runs'],['legit','Legit'],['special','VIP & specials']].filter(([k])=>k==='all'||(count(k)&&count(k)<count('all'))).map(([k,n])=>`<button class="${tab===k?'on':''}" data-act="job-tab" data-v="${k}">${n} <small>${count(k)}</small></button>`).join('');
   const rows=shown.filter(j=>canAcceptJob(st,j));
@@ -8794,7 +8795,7 @@ function moneyView(){
   const c=crime(st); const opGrid = (!c.on || (c.ending && c.ending!=='kingpin')) ? '' : `<div class="sh-grid">${fleetCrewHTML(st)||''}<section class="panel"><h3>Rank rewards <span class="small muted">Power ${c.power}</span></h3><ul class="perks">${RANK_PERKS.map(([v,n,p])=>`<li class="${c.power>=v?'on':''}"><b>${n}</b> <span class="mono small">${v}+</span><p>${esc(p)}</p></li>`).join('')}</ul></section></div>`;
   return `<main class="wrap stack fade">${safeHTML(()=>operationHTML(st))}${opGrid}${safeHTML(()=>launderHTML(st))}
     <div class="tiles">
-      <div class="tile"><span class="label">Cash</span><b class="mono">${money(st.cash)}</b><span class="tiny muted">${seasonName(st)} · charter demand ${demandIndex(st)>=1?'+':''}${Math.round((demandIndex(st)-1)*100)}%</span></div>
+      <div class="tile"><span class="label">Cash</span><b class="mono">${money(st.cash)}</b><span class="tiny muted">On hand for fuel, rent and repairs</span></div>
       <div class="tile"><span class="label">Savings</span><b class="mono">${money(F.savings)}</b><span class="tiny muted">4.5% APY</span></div>
       <div class="tile"><span class="label">Debt</span><b class="mono">${money(debtTotal(st))}</b><span class="tiny muted">Credit score ${Math.round(F.score)}</span></div>
       <div class="tile"><span class="label">Net worth</span><b class="mono">${money(netWorth(st))}</b>${crime(st).dirty>0?`<span class="small muted">Not counting ${money(crime(st).dirty)} dirty cash</span>`:""}</div>
@@ -14803,7 +14804,25 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function irPaxRule(st,
 }catch(_){} })();
 try{ const i=LADDER.findIndex(x=>x[0]==='IR'); if(i>=0) LADDER[i][1]='Before chapter 4 · longer charters, night and cloud'; }catch(_){}
 AFTER_RENDER.push(function irPaxNote(){ try{ const st=S.st; if(S.view!=='board' || !st || st.ratings.IR || document.getElementById('ir-pax-note')) return; const h=document.querySelector('main .b2-head'); if(!h) return;
-  h.insertAdjacentHTML('afterend', `<p id="ir-pax-note" class="small muted" style="margin:4px 0 8px">Without an Instrument Rating, passenger charters stay within ${IR_PAX_NM} nm and in daylight (the real-world rule for commercial pilots). Cargo runs can go farther. <a href="#" data-act="nav" data-v="pilot">See the Instrument Rating</a></p>`); }catch(_){} });
+  h.insertAdjacentHTML('afterend', `<p id="ir-pax-note" class="small muted" style="margin:4px 0 8px">Until your Instrument Rating, passenger jobs stay within ${IR_PAX_NM} nm and in daylight (real-world rule). Cargo can go farther. <a href="#" data-act="nav" data-v="pilot">Instrument Rating</a></p>`); }catch(_){} });
+// 0.99.203: Mari's lessons were built from a local job and kept its label, so the board said "Sightseeing tour" under "Mari's lesson: night circuits".
+GEN_JOB_STEPS.push(function lessonLabel(st, L){ (L||[]).forEach(j=>{ if(j.lesson){ j.label=j.lesson==='night'?'Lesson with Mari · night flying':'Lesson with Mari · low cloud'; j.cat='pax'; } }); return L; });
+
+// 0.99.203 design pass (1280x720): the Jobs page shows jobs without scrolling, quieter message pop-up, pay stamped at landing, season note on Jobs, coral setup dots.
+document.head.insertAdjacentHTML('beforeend', `<style id="dp203">
+main.board2 .b2-story.with-voice figure.sv{display:none!important}
+main.board2 .b2-story{padding-top:12px!important;padding-bottom:12px!important;min-height:0!important}
+main.board2 .b2-after{margin-top:22px}
+.ph-pop{width:280px!important;padding:10px 14px!important}.ph-pop .ph-pop-t{margin:2px 0 8px!important;font-size:13px}
+main.setup2 input[type=radio],main.setup2 input[type=checkbox]{accent-color:#e8735a}
+</style>`);
+AFTER_RENDER.push(function boardJobsFirst(){ try{ if(S.view!=='board') return; const m=document.querySelector('main.board2'); if(!m) return; const list=m.querySelector('.jlist'); if(!list) return;
+  let box=m.querySelector('.b2-after'); const movers=[...m.querySelectorAll(':scope > .r6-fw, :scope > .r4-fc, :scope > .gazette')]; if(movers.length){ if(!box){ box=document.createElement('div'); box.className='b2-after'; const foot=m.querySelector(':scope > .b2-foot'); if(foot) foot.before(box); else m.appendChild(box); } movers.forEach(x=>box.appendChild(x)); }
+  const stt=m.querySelector('.b2-status'); const st=S.st; if(stt && st && !stt.querySelector('.b2-season')){ const d=demandIndex(st); stt.insertAdjacentHTML('beforeend', `<span class="small muted b2-season" style="margin-left:14px">${esc(seasonName(st))} · charter demand ${d>=1?'+':''}${Math.round((d-1)*100)}%</span>`); }
+}catch(_){} });
+(function(){ const o=phPop; phPop=function(){ const r=o.apply(this,arguments); try{ clearTimeout(phPop._m2); phPop._m2=setTimeout(()=>{ const d=document.querySelector('.ph-pop'); if(d) d.classList.add('ph-mini'); }, 5000); }catch(_){} return r; }; })();
+(function(){ const o=applyResult; applyResult=function(st){ let F=null, top=null; try{ F=fin(st); top=F.ledger[0]; }catch(_){} const r=o.apply(this,arguments);
+  try{ if(F){ const fresh=[]; for(const e of F.ledger){ if(e===top) break; fresh.push(e); } if(fresh.length) setTimeout(()=>{ try{ fresh.forEach(e=>{ if(e.d===st.day && st.clock>e.t) e.t=st.clock; }); save(); }catch(_){} }, 0); } }catch(_){} return r; }; })();
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();

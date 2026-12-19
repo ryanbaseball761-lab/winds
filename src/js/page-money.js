@@ -30,7 +30,7 @@ function moneyView(){
   const c=crime(st); const opGrid = (!c.on || (c.ending && c.ending!=='kingpin')) ? '' : `<div class="sh-grid">${fleetCrewHTML(st)||''}<section class="panel"><h3>Rank rewards <span class="small muted">Power ${c.power}</span></h3><ul class="perks">${RANK_PERKS.map(([v,n,p])=>`<li class="${c.power>=v?'on':''}"><b>${n}</b> <span class="mono small">${v}+</span><p>${esc(p)}</p></li>`).join('')}</ul></section></div>`;
   return `<main class="wrap stack fade">${safeHTML(()=>operationHTML(st))}${opGrid}${safeHTML(()=>launderHTML(st))}
     <div class="tiles">
-      <div class="tile"><span class="label">Cash</span><b class="mono">${money(st.cash)}</b><span class="tiny muted">${seasonName(st)} · charter demand ${demandIndex(st)>=1?'+':''}${Math.round((demandIndex(st)-1)*100)}%</span></div>
+      <div class="tile"><span class="label">Cash</span><b class="mono">${money(st.cash)}</b><span class="tiny muted">On hand for fuel, rent and repairs</span></div>
       <div class="tile"><span class="label">Savings</span><b class="mono">${money(F.savings)}</b><span class="tiny muted">4.5% APY</span></div>
       <div class="tile"><span class="label">Debt</span><b class="mono">${money(debtTotal(st))}</b><span class="tiny muted">Credit score ${Math.round(F.score)}</span></div>
       <div class="tile"><span class="label">Net worth</span><b class="mono">${money(netWorth(st))}</b>${crime(st).dirty>0?`<span class="small muted">Not counting ${money(crime(st).dirty)} dirty cash</span>`:""}</div>

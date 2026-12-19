@@ -779,4 +779,22 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function irPaxRule(st,
 }catch(_){} })();
 try{ const i=LADDER.findIndex(x=>x[0]==='IR'); if(i>=0) LADDER[i][1]='Before chapter 4 · longer charters, night and cloud'; }catch(_){}
 AFTER_RENDER.push(function irPaxNote(){ try{ const st=S.st; if(S.view!=='board' || !st || st.ratings.IR || document.getElementById('ir-pax-note')) return; const h=document.querySelector('main .b2-head'); if(!h) return;
-  h.insertAdjacentHTML('afterend', `<p id="ir-pax-note" class="small muted" style="margin:4px 0 8px">Without an Instrument Rating, passenger charters stay within ${IR_PAX_NM} nm and in daylight (the real-world rule for commercial pilots). Cargo runs can go farther. <a href="#" data-act="nav" data-v="pilot">See the Instrument Rating</a></p>`); }catch(_){} });
+  h.insertAdjacentHTML('afterend', `<p id="ir-pax-note" class="small muted" style="margin:4px 0 8px">Until your Instrument Rating, passenger jobs stay within ${IR_PAX_NM} nm and in daylight (real-world rule). Cargo can go farther. <a href="#" data-act="nav" data-v="pilot">Instrument Rating</a></p>`); }catch(_){} });
+// 0.99.203: Mari's lessons were built from a local job and kept its label, so the board said "Sightseeing tour" under "Mari's lesson: night circuits".
+GEN_JOB_STEPS.push(function lessonLabel(st, L){ (L||[]).forEach(j=>{ if(j.lesson){ j.label=j.lesson==='night'?'Lesson with Mari · night flying':'Lesson with Mari · low cloud'; j.cat='pax'; } }); return L; });
+
+// 0.99.203 design pass (1280x720): the Jobs page shows jobs without scrolling, quieter message pop-up, pay stamped at landing, season note on Jobs, coral setup dots.
+document.head.insertAdjacentHTML('beforeend', `<style id="dp203">
+main.board2 .b2-story.with-voice figure.sv{display:none!important}
+main.board2 .b2-story{padding-top:12px!important;padding-bottom:12px!important;min-height:0!important}
+main.board2 .b2-after{margin-top:22px}
+.ph-pop{width:280px!important;padding:10px 14px!important}.ph-pop .ph-pop-t{margin:2px 0 8px!important;font-size:13px}
+main.setup2 input[type=radio],main.setup2 input[type=checkbox]{accent-color:#e8735a}
+</style>`);
+AFTER_RENDER.push(function boardJobsFirst(){ try{ if(S.view!=='board') return; const m=document.querySelector('main.board2'); if(!m) return; const list=m.querySelector('.jlist'); if(!list) return;
+  let box=m.querySelector('.b2-after'); const movers=[...m.querySelectorAll(':scope > .r6-fw, :scope > .r4-fc, :scope > .gazette')]; if(movers.length){ if(!box){ box=document.createElement('div'); box.className='b2-after'; const foot=m.querySelector(':scope > .b2-foot'); if(foot) foot.before(box); else m.appendChild(box); } movers.forEach(x=>box.appendChild(x)); }
+  const stt=m.querySelector('.b2-status'); const st=S.st; if(stt && st && !stt.querySelector('.b2-season')){ const d=demandIndex(st); stt.insertAdjacentHTML('beforeend', `<span class="small muted b2-season" style="margin-left:14px">${esc(seasonName(st))} · charter demand ${d>=1?'+':''}${Math.round((d-1)*100)}%</span>`); }
+}catch(_){} });
+(function(){ const o=phPop; phPop=function(){ const r=o.apply(this,arguments); try{ clearTimeout(phPop._m2); phPop._m2=setTimeout(()=>{ const d=document.querySelector('.ph-pop'); if(d) d.classList.add('ph-mini'); }, 5000); }catch(_){} return r; }; })();
+(function(){ const o=applyResult; applyResult=function(st){ let F=null, top=null; try{ F=fin(st); top=F.ledger[0]; }catch(_){} const r=o.apply(this,arguments);
+  try{ if(F){ const fresh=[]; for(const e of F.ledger){ if(e===top) break; fresh.push(e); } if(fresh.length) setTimeout(()=>{ try{ fresh.forEach(e=>{ if(e.d===st.day && st.clock>e.t) e.t=st.clock; }); save(); }catch(_){} }, 0); } }catch(_){} return r; }; })();
